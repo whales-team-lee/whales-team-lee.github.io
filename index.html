@@ -1,4 +1,30 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}
+/* ===== 2026-12-01 훈련·계산 도구 통일 테마 ① 오션 클린: 굵은 잉크 선 · 평면 색 · 딱딱한 그림자 (tools/theme_preview.html) ===== */
+.room.tt{--tk:#1c2430;--ta:#2bb3c6;--tad:#1f95a6;--tl:#d9f1f5;--thl:#fff4c2;--tw:#d2453c}
+.room.tt .q{font-size:17px;color:var(--tk)}
+.room.tt .warn{background:#fff!important;color:var(--tw)!important;border:2.5px solid var(--tk);border-radius:10px;font-weight:800}
+.room.tt .swbox,.room.tt .stp,.room.tt .hist,.room.tt .tdesc{background:#fff;border:3px solid var(--tk);border-radius:16px;box-shadow:none}
+.room.tt .stp{padding:8px 10px}.room.tt .stp.rec{background:#fff}
+.room.tt .sr{border-bottom:1.5px dashed #dbe8ec}.room.tt .sr:last-child{border:0}
+.room.tt .sb{border:2.5px solid var(--tk)!important;background:#fff;box-shadow:2px 2px 0 var(--tk)}
+.room.tt .sb:active{transform:translate(2px,2px);box-shadow:none}
+.room.tt .opt{background:#fff;color:var(--tk);border:3px solid var(--tk);border-radius:12px;box-shadow:0 4px 0 var(--tk);font-weight:900;margin-bottom:4px}
+.room.tt .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk)}
+.room.tt .opt.go,.room.tt .seg button[aria-pressed="true"],.room.tt .seg .opt.on{background:var(--ta);color:#fff}
+.room.tt #swStop.danger,.room.tt #rStop.danger{background:var(--tw);color:#fff}
+.room.tt .dial{background:conic-gradient(var(--ta) var(--p,0%),var(--tl) 0);border:3px solid var(--tk);padding:14px}
+.room.tt .dial.hold{background:conic-gradient(var(--tad) var(--p,0%),var(--tl) 0)}
+.room.tt .face{background:#fff;border:3px solid var(--tk)}.room.tt .face b{color:var(--tk)}.room.tt .face span{color:#5f7682}
+.room.tt .tbl{border-collapse:separate;border-spacing:0;border:3px solid var(--tk);border-radius:12px;overflow:hidden;background:#fff}
+.room.tt .tbl th{background:var(--tl)!important;color:var(--tk)!important;border-bottom:2.5px solid var(--tk)}
+.room.tt .tbl td{background:#fff!important;color:var(--tk)!important;border-bottom:1.5px solid #dbe8ec}
+.room.tt .tbl tr:last-child td{border-bottom:0}.room.tt .tbl tr.now td{background:var(--thl)!important}
+.room.tt .ttot b{color:var(--tad)}
+.room.tt .rtt{background:var(--ta);color:#fff;border:3px solid var(--tk);border-radius:10px;box-shadow:0 3px 0 var(--tk)}
+.room.tt .laps li b{color:var(--tad)}
+.room.tt .sr,.room.tt .sr.g1,.room.tt .sr.g2,.room.tt .sr.g3{background:transparent!important;border-radius:0}.room.tt .sr b{color:var(--tk)!important}.room.tt .sr.g3 b{color:var(--tad)!important}
+.room.tt .tall{color:var(--tk)!important}.room.tt .tsub{color:#5f7682}
+</style></head><body>
 <title>프리다이빙리조트 메타버스 시연</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -276,6 +302,8 @@ const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
+/* 고화질판(.hd=4) 그림: 원본 좌표 그대로 쓰도록 drawImage가 배율을 곱함 */
+{const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
   [W,O,CH,AM,PETS]=await Promise.all(['walk.json?v=1126w','objects.json?v=1126f','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
@@ -283,6 +311,8 @@ try{
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','kit_food1','kit_food2','kit_rtable','kit_rtable2','npc_coach','npc_local','kit_yfloor','win_bld10','win_bld66','win_bld95','kit_bld10','kit_bld66','kit_bld95','kit_info','kit_rental','kit_restaurant','kit_yoga_roof','props','kit_cot0','kit_cot1','kit_cot2','kit_cot3'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS=await J('props.json?v=1125m');
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
+  /* 2026-12-01 강의실: 코드로 새로 그린 그림(tools/map_build/classroom.html → hd/kit3_bld10.webp, 4배). 창문 덧그림은 끔 */
+  await IMG('hd/kit3_bld10.webp?v=1201a').then(im=>{if(img.kit_bld10&&im.width===img.kit_bld10.width*4){im.hd=4;img.kit_bld10=im;img.win_bld10=null}}).catch(()=>{});
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
@@ -474,7 +504,7 @@ function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는
 /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
 function fitPlw(){const f=roomEl.querySelector('iframe.plw');if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
-function sub(html){roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
+function sub(html){roomEl.classList.toggle('tt',/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
 function closeRoom(){stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */document.getElementById('chatbar').hidden=roomOpen!=='restaurant-chat'?true:false;roomOpen=null}
 function lookCanvas(id){return `<canvas data-look="${id}" width="74" height="108"></canvas>`}
 function paintLooks(){roomEl.querySelectorAll('canvas[data-look]').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,74,108);g.drawImage(img['look_'+c.dataset.look],0,0,CH.cell[0],CH.cell[1],0,0,74,108)})}
@@ -506,7 +536,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='rename')sub(`<p>머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt" data-act="saveId">저장</button></div>`);
   else if(a==='saveId'){const v=(document.getElementById('newId').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}if(RB&&PROF().nick&&v!==G.id){if(G.gem<NICK_FEE){toast(`진주 ${NICK_FEE}개가 필요해요`);return}G.gem-=NICK_FEE;const pr=PROF();pr.nick=v;pr.nickAt=Date.now();PROFSET(pr);drawStats()}G.id=v;save();toast('닉네임을 바꿨어요');openRoom('lobby')}
   else if(a==='quiz')showQuiz();
-  else if(a==='deep'){waveSet(false);sub(`<iframe class="plw" src="deep.html?v=1128d" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
+  else if(a==='deep'){waveSet(false);sub(`<iframe class="plw" src="deep.html?v=1201t" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
   else if(a==='controls')sub('<ul><li>화면을 누르면 그곳으로 걸어가요. 두 번 누르면 빠르게 걸어요.</li><li>화면을 누른 채 끌면 지도가 움직여요. 화면 아래쪽에서 끌면 조이스틱이 나와요.</li><li>두 손가락으로 벌리면 확대, 오므리면 축소. 오른쪽 아래 +/− 버튼도 돼요.</li><li>왼쪽 위 메뉴(☰)에서 리조트 지도를 열고, 가고 싶은 곳을 누르면 이동해요.</li><li>오른쪽 위 내 얼굴 버튼을 누르면 아바타를 꾸밀 수 있어요.</li><li>건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요.</li><li>아래 버튼: 앉기 · 인사 · OK · 점프 · 브이 · 하트</li><li>해변 쓰레기를 주우면 진주를 받아요 (하루 10개).</li></ul>');
   else if(a==='ad')sub('<div class="q">광고 문의</div><p>리조트 안 광고판과 전광판에 광고를 실을 수 있어요.</p><ul><li>이메일: <a href="mailto:attack6035@naver.com">attack6035@naver.com</a></li><li>카카오톡 채널: 웨일스다이빙 채널로 문의해 주세요.</li></ul>');
   else if(a==='partner')sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><p>이메일: <b>attack6035@naver.com</b></p>');
@@ -984,7 +1014,7 @@ function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.4
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
 O.objects=O.objects.filter(o=>![102,107,19].includes(o.i));/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
-const objs=O.objects.map((o,i)=>({...o,idx:i,w:o.src?img[o.src].width:O.atlas[o.i][2],h:o.src?img[o.src].height:O.atlas[o.i][3]}));
+const objs=O.objects.map((o,i)=>({...o,idx:i,w:o.src?img[o.src].width/(img[o.src].hd||1):O.atlas[o.i][2],h:o.src?img[o.src].height/(img[o.src].hd||1):O.atlas[o.i][3]}));
 function objBehind(o,x,y){const [x0,x1,y0,y1]=o.box,inside=x>x0&&x<x1&&y>y0&&y<y1;
   if(o.k==='floor')return inside||x>=x1||y>=y1||!(x<=x0||y<=y0);
   if(o.k==='roof'&&inside)return false;

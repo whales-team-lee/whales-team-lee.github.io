@@ -373,6 +373,25 @@ select,input[type=number]{min-height:38px;padding-top:6px;padding-bottom:6px}
 .intro,.mobile .intro{padding:8px 0 8px}
 .viewport{border:0;border-radius:14px;""", 1)
 
+# 2-11) 훈련·계산 도구 통일 테마 ① 오션 클린 (2026-12-01, tools/theme_preview.html): 굵은 잉크 선 · 평면 색 · 딱딱한 그림자
+TT = """
+/* ---- 통일 테마 ① 오션 클린 ---- */
+:root{--mint:#2bb3c6;--accent-bg:#d9f1f5;--accent-ink:#1c2430;--text:#1c2430;--muted:#5f7682;--edge:#1c2430}
+.panel{border:3px solid #1c2430;border-radius:16px;box-shadow:none}
+.mode{border:2.5px solid #1c2430;border-radius:12px}.mode:has(:checked){background:#d9f1f5}
+select,input[type=number],textarea{border:2.5px solid #1c2430}
+button{border:3px solid #1c2430!important;border-radius:12px;box-shadow:0 4px 0 #1c2430;font-weight:900}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1c2430}
+.primary{background:#2bb3c6;color:#fff}.secondary{background:#fff;color:#1c2430}
+.modeseg button[aria-pressed="true"],.modeseg button.on{background:#2bb3c6;color:#fff}
+.viewport{border:3px solid #1c2430}
+.mast{border-bottom:2.5px solid #1c2430}
+.warnbox{background:#fff!important;color:#d2453c!important;border:2.5px solid #1c2430!important;border-radius:10px!important;font-weight:800}
+"""
+old = "</style></head>"
+assert js.count(old) == 1
+js = js.replace(old, TT + old, 1)
+
 # 3) 미리듣기 WAV → AAC
 pre = 'src="data:audio/wav;base64,'
 if pre in js:   # 2-7에서 미리듣기를 지웠으면 건너뜀
