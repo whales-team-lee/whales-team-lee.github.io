@@ -50,6 +50,13 @@
 .ap .ah.en{background:#DFF4FF;padding:10px 14px!important;margin-bottom:6px}
 .ap .ah.en b{font:700 11px var(--font)!important;color:var(--accent);letter-spacing:.06em}
 .ap .ah.en button{height:36px;padding:0 16px;border-radius:999px;background:var(--ink)!important;color:#fff!important;font:900 14px var(--font)!important;border:2px solid var(--ink)!important}
+
+/* 2026-12-01 상점은 아래에서 올라오는 창이 아니라 전체 화면 */
+.av.full{background:#fff;align-items:stretch}
+.av.full .ap{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important}
+.av.full .ah.en{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+.av.full .stage{flex:1 1 auto;min-height:200px!important}
+.av.full .stage canvas#avCv{height:min(40dvh,340px)!important;max-height:none!important;width:auto!important}
 </style></head><body>
 <title>프리다이빙리조트 메타버스 시연</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -724,7 +731,7 @@ function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))ret
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
 function openShop(){AV.mode='shop';AV.tab='suit';openAvatar()}
 function confirmGen(ng){document.getElementById('avBody').insertAdjacentHTML('afterbegin',`<div class="tip" style="background:#FFF4E5;border-radius:10px;padding:8px;margin-bottom:6px">성별을 바꾸면 진주 ${GEN_FEE}개를 써요. 산 장비는 그대로이고, 다른 성별 전용 옷은 잠겨요. <button type="button" data-gpay="${ng}" style="margin-left:6px;border:0;border-radius:8px;background:#5B5BEF;color:#fff;font:800 11px var(--font);padding:5px 9px">진주 ${GEN_FEE}개로 변경</button></div>`)}
-function openAvatar(){if(!RB||!window.HKMETA)return;if(AV.mode!=='shop'){AV.mode='av';if(!['skin','cloth','hair','gear'].includes(AV.tab))AV.tab='hair'}const sh=AV.mode==='shop';AV.el.querySelector('.ah b').textContent=sh?'SHOP':'프리다이버 꾸미기';AV.el.querySelector('.ah').classList.toggle('en',sh);document.getElementById('avX').textContent=sh?'나가기':'×';/* 2026-12-01 상점도 위쪽에 영문 위치명 + 오른쪽 나가기 */document.getElementById('avTabs').innerHTML=(sh?[['suit','슈트'],['mask','마스크'],['fin','핀'],['acc','액세서리']]:[['skin','피부'],['cloth','옷'],['hair','헤어'],['gear','장비']]).map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join('');document.getElementById('avSave').parentNode.hidden=sh;AV.orig=JSON.parse(JSON.stringify(hkFix(G.wear)));AV.try=JSON.parse(JSON.stringify(AV.orig));AV.dir=0;AV.el.hidden=false;P.path=[];avTabs();avDraw()}
+function openAvatar(){if(!RB||!window.HKMETA)return;if(AV.mode!=='shop'){AV.mode='av';if(!['skin','cloth','hair','gear'].includes(AV.tab))AV.tab='hair'}const sh=AV.mode==='shop';AV.el.querySelector('.ah b').textContent=sh?'SHOP':'프리다이버 꾸미기';AV.el.querySelector('.ah').classList.toggle('en',sh);AV.el.classList.toggle('full',sh);document.getElementById('avX').textContent=sh?'나가기':'×';/* 2026-12-01 상점도 위쪽에 영문 위치명 + 오른쪽 나가기 */document.getElementById('avTabs').innerHTML=(sh?[['suit','슈트'],['mask','마스크'],['fin','핀'],['acc','액세서리']]:[['skin','피부'],['cloth','옷'],['hair','헤어'],['gear','장비']]).map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join('');document.getElementById('avSave').parentNode.hidden=sh;AV.orig=JSON.parse(JSON.stringify(hkFix(G.wear)));AV.try=JSON.parse(JSON.stringify(AV.orig));AV.dir=0;AV.el.hidden=false;P.path=[];avTabs();avDraw()}
 function closeAvatar(){AV.el.hidden=true;AV.mode='av';AV.tab='hair'}
 function avTabs(){document.querySelectorAll('#avTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===AV.tab))}
 const sw2=(attr,v,rgb,on,label)=>`<button class="sw2" type="button" data-${attr}="${v}" aria-pressed="${on}" aria-label="${label}" style="background:rgb(${rgb})"></button>`;
