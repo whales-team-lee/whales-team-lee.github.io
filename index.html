@@ -290,6 +290,8 @@ try{
   /* 2026-12-01 새 건물 그림(GPT, 4배 크기): 옛 그림 자리에 맞춰 넣고 선명하게 그림. 창문 그림(win_)은 새 그림에 들어 있어 뺌 */
   /* 2026-12-01 원래 건물 그림을 AI 업스케일러(Real-ESRGAN anime, 4배)로 키운 고화질판 hd/*.webp. 크기는 원래대로 그리고 선명하게 */
   await Promise.all(['kit_bld10','kit_rental','kit_restaurant','kit_bld95','kit_cot0','kit_cot1','kit_yfloor','kit_ydeck','kit_yoga_roof','kit_food1','kit_food2','win_bld10','win_bld95','kit_rtable','kit_rtable2','gull','turtle','npc_local','npc_mfg','npc_judge','npc_coach'].map(n=>IMG('hd/'+n+'.webp?v=1202i').then(im=>{if(img[n]&&im.width===img[n].width*4){im.hd=4;img[n]=im}}).catch(()=>{})));
+  /* 2026-12-01 건물·소품을 코드로 새로 그린 그림(tools/map_build/buildings.html → hd/kit2_*.webp)이 있으면 그것을 씀. 창문 덧그림(win_)은 끔 */
+  await Promise.all(['kit_bld10','kit_bld95','kit_rental','kit_restaurant','kit_cot0','kit_cot1','kit_food1','kit_food2','kit_rtable','kit_rtable2'].map(n=>IMG('hd/kit2_'+n.slice(4)+'.webp?v=1202j').then(im=>{if(img[n]&&im.width===img[n].width/(img[n].hd||1)*4){im.hd=4;img[n]=im;img['win_'+n.slice(4)]=null}}).catch(()=>{})));
   /* 소품(아틀라스 물건·props.png)도 4배 고화질판: hd/atl_번호.webp, hd/props.webp */
   await Promise.all([...new Set(O.objects.filter(o=>!o.src).map(o=>o.i))].map(i=>IMG('hd/atl_'+i+'.webp?v=1202h').then(im=>{img['atl_'+i]=im}).catch(()=>{})).concat(IMG('hd/props.webp?v=1201q').then(im=>{if(img.props&&im.width===img.props.width*4){im.hd=4;img.props=im}}).catch(()=>{})));
   /* 2026-12-01 경계 선명하게: 인도·수영장 데크·수영장을 게임이 화면 해상도로 다시 그림 (mapvec.json) */
