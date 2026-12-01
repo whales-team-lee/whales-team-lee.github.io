@@ -1,0 +1,55 @@
+diff --git a/index.html b/index.html
+index ab8635d..4058f5c 100644
+--- a/index.html
++++ b/index.html
+@@ -57,6 +57,15 @@
+ .av.full .ah.en{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+ .av.full .stage{flex:1 1 auto;min-height:200px!important}
+ .av.full .stage canvas#avCv{height:min(40dvh,340px)!important;max-height:none!important;width:auto!important}
++
++/* 조작법 카드 */
++.room .ctl{display:flex;flex-direction:column;gap:10px}
++.room .ctlh{font:900 17px var(--font);color:#1c2430}.room .ctlh b{display:inline-block;background:#2bb3c6;color:#fff;border:2.5px solid #1c2430;border-radius:8px;padding:1px 8px;margin-right:6px;font-size:13px}
++.room .ctlimg{position:relative;width:min(100%,300px,calc((100dvh - 330px)*375/812));margin:0 auto;border:3px solid #1c2430;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #1c2430;background:#cfe9f2}
++.room .ctlimg img{display:block;width:100%;height:auto}.room .ctlimg svg{position:absolute;inset:0;width:100%;height:100%}
++.room .ctld{font:700 14px/1.6 var(--font);color:#1c2430;background:#fff;border:2.5px solid #1c2430;border-radius:12px;padding:10px 12px;margin:0}
++.room .ctln{display:flex;align-items:center;gap:8px}.room .ctln .opt{flex:0 0 92px;justify-content:center;margin:0}
++.room .ctldots{flex:1;display:flex;justify-content:center;gap:6px}.room .ctldots i{width:9px;height:9px;border-radius:50%;background:#d9f1f5;border:2px solid #1c2430}.room .ctldots i.on{background:#2bb3c6}
+ </style></head><body>
+ <title>프리다이빙리조트 메타버스 시연</title>
+ <meta name="claude:viewport-fit-sides" content="cover">
+@@ -537,6 +546,25 @@ function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는
+ /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
+ function fitPlw(){const f=roomEl.querySelector('iframe.plw');if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
+ addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
++
++/* ---- 2026-12-02 조작법: 실제 게임 화면(guide/ctl_1·2.webp, 375×812 기준) 위에 손가락·화살표를 코드로 그림 ---- */
++const CTL=(()=>{const tap=(x,y,n=1)=>`<g><circle cx="${x}" cy="${y}" r="17" fill="rgba(255,255,255,.55)" stroke="#1c2430" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#1c2430"/>`+Array.from({length:n},(_,k)=>`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#2bb3c6" stroke-width="4"><animate attributeName="r" from="17" to="38" dur="1.2s" begin="${k*.25}s" repeatCount="indefinite"/><animate attributeName="opacity" from="1" to="0" dur="1.2s" begin="${k*.25}s" repeatCount="indefinite"/></circle>`).join('')+`</g>`,
++  arrow=(x1,y1,x2,y2,c='#2bb3c6')=>{const a=Math.atan2(y2-y1,x2-x1),h=14,p=(t)=>[x2-h*Math.cos(a+t),y2-h*Math.sin(a+t)];return `<g stroke-linecap="round" stroke-linejoin="round"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1c2430" stroke-width="9"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="5" stroke-dasharray="10 8"><animate attributeName="stroke-dashoffset" from="36" to="0" dur=".8s" repeatCount="indefinite"/></line><polygon points="${x2},${y2} ${p(.5)} ${p(-.5)}" fill="${c}" stroke="#1c2430" stroke-width="3"/></g>`},
++  box=(x,y,w,h,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="#1c2430" stroke-width="7"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="#ffd23f" stroke-width="4"><animate attributeName="stroke-opacity" values="1;.35;1" dur="1.2s" repeatCount="indefinite"/></rect>`,
++  tag=(x,y,t)=>`<g><rect x="${x-t.length*7-10}" y="${y-15}" width="${t.length*14+20}" height="30" rx="8" fill="#1c2430"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Noto Sans KR,sans-serif">${t}</text></g>`;
++ return [
++  {img:1,t:'누르면 걸어가요',d:'가고 싶은 곳을 누르면 그곳까지 걸어가요. 두 번 누르면 빠르게 걸어요.',s:arrow(187,420,292,505)+tap(300,512,2)+tag(300,560,'톡 · 톡톡')},
++  {img:1,t:'조이스틱으로 움직여요',d:'화면 아래쪽(조이스틱 높이)에서 끌면 조이스틱이 나와요. 끄는 방향으로 걸어가요.',s:box(16,664,94,94,47)+arrow(62,710,118,668)+tap(62,710)+tag(150,640,'아래쪽에서 끌기')},
++  {img:1,t:'지도를 둘러봐요',d:'화면 위쪽을 누른 채 끌면 지도가 움직여요. 다시 걸으면 화면이 캐릭터를 따라와요.',s:arrow(260,300,140,360)+tap(262,298)+tag(205,250,'위쪽에서 끌기')},
++  {img:1,t:'크게 · 작게 보기',d:'두 손가락으로 벌리면 크게, 오므리면 작게 보여요. 오른쪽 아래 + − 버튼도 돼요.',s:box(326,674,40,80)+arrow(200,560,140,500)+arrow(240,600,300,660)+tap(205,566)+tap(235,594)+tag(258,640,'두 손가락')},
++  {img:2,t:'노란 세모로 들어가요',d:'건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요. 입장을 누르면 들어가요.',s:box(200,392,42,46,10)+box(190,690,160,46,12)+tap(270,713)+tag(300,470,'노란 세모')+arrow(270,452,236,428,'#ffd23f')},
++  {img:1,t:'행동 버튼',d:'아래 버튼으로 앉기 · 인사 · OK · 점프 · 브이 · 하트를 할 수 있어요.',s:box(40,762,296,42,14)+tag(188,738,'행동 버튼')},
++  {img:1,t:'위쪽 버튼',d:'☰ 메뉴: 지도 · 출석 · 공지. 확성기: 외치기(진주 5개). 내 얼굴: 프리다이버 꾸미기.',s:box(12,10,44,44,12)+box(267,10,44,44,12)+box(320,10,44,44,12)+tag(80,78,'메뉴')+tag(250,78,'외치기')+tag(330,108,'꾸미기')},
++ ]})();
++function showControls(i=0){const c=CTL[i],n=CTL.length;
++  sub(`<div class="ctl"><div class="ctlh"><b>${i+1} / ${n}</b> ${c.t}</div><div class="ctlimg"><img src="guide/ctl_${c.img}.webp?v=1202a" alt="${c.t} 화면"><svg viewBox="0 0 375 812" aria-hidden="true">${c.s}</svg></div><p class="ctld">${c.d}</p>
++   <div class="ctln"><button type="button" class="opt" data-ci="${i-1}" ${i?'':'disabled'}>이전</button><span class="ctldots">${CTL.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span><button type="button" class="opt go" data-ci="${i<n-1?i+1:-9}">${i<n-1?'다음':'처음부터'}</button></div></div>`);
++  roomEl.classList.add('tt');roomEl.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ci;showControls(k===-9?0:k)})}
+ function sub(html){roomEl.classList.toggle('tt',/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
+ function closeRoom(){stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */document.getElementById('chatbar').hidden=roomOpen!=='restaurant-chat'?true:false;roomOpen=null}
+ function lookCanvas(id){return `<canvas data-look="${id}" width="74" height="108"></canvas>`}
+@@ -570,7 +598,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
+   else if(a==='saveId'){const v=(document.getElementById('newId').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}if(RB&&PROF().nick&&v!==G.id){if(G.gem<NICK_FEE){toast(`진주 ${NICK_FEE}개가 필요해요`);return}G.gem-=NICK_FEE;const pr=PROF();pr.nick=v;pr.nickAt=Date.now();PROFSET(pr);drawStats()}G.id=v;save();toast('닉네임을 바꿨어요');openRoom('lobby')}
+   else if(a==='quiz')showQuiz();
+   else if(a==='deep'){waveSet(false);sub(`<iframe class="plw" src="deep.html?v=1201t" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
+-  else if(a==='controls')sub('<ul><li>화면을 누르면 그곳으로 걸어가요. 두 번 누르면 빠르게 걸어요.</li><li>화면을 누른 채 끌면 지도가 움직여요. 화면 아래쪽에서 끌면 조이스틱이 나와요.</li><li>두 손가락으로 벌리면 확대, 오므리면 축소. 오른쪽 아래 +/− 버튼도 돼요.</li><li>왼쪽 위 메뉴(☰)에서 리조트 지도를 열고, 가고 싶은 곳을 누르면 이동해요.</li><li>오른쪽 위 내 얼굴 버튼을 누르면 아바타를 꾸밀 수 있어요.</li><li>건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요.</li><li>아래 버튼: 앉기 · 인사 · OK · 점프 · 브이 · 하트</li><li>해변 쓰레기를 주우면 진주를 받아요 (하루 10개).</li></ul>');
++  else if(a==='controls')showControls();
+   else if(a==='ad')sub('<div class="q">광고 문의</div><p>리조트 안 광고판과 전광판에 광고를 실을 수 있어요.</p><ul><li>이메일: <a href="mailto:attack6035@naver.com">attack6035@naver.com</a></li><li>카카오톡 채널: 웨일스다이빙 채널로 문의해 주세요.</li></ul>');
+   else if(a==='partner')sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><p>이메일: <b>attack6035@naver.com</b></p>');
+   else if(a==='chatrule')sub('<div class="q">단체 채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul><p>단체 채팅방은 서버 준비 후 열려요.</p>');

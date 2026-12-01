@@ -1,0 +1,218 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b3c84"><title>해양생물 사천성 · Marine Connect</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#061a3d;overscroll-behavior:none}
+body{color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+/* themes (stage chapters): 산호초 · 열대바다 · 대양 · 심해 */
+main{--bg1:#2a9be0;--bg2:#1260b0;--bg3:#0a2f6b;max-width:480px;margin:auto;height:100vh;height:var(--app-h,100dvh);display:flex;flex-direction:column;background:linear-gradient(var(--bg1),var(--bg2) 45%,var(--bg3));position:relative;overflow:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);transition:background .4s}
+main.t-tropic{--bg1:#38c4e0;--bg2:#1786c2;--bg3:#0b4483}main.t-ocean{--bg1:#1d6fc2;--bg2:#0d3f8c;--bg3:#061f4f}main.t-deep{--bg1:#3a2d8a;--bg2:#1b1257;--bg3:#07051f}
+main::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:repeating-linear-gradient(105deg,#ffffff10 0 28px,transparent 28px 90px);-webkit-mask-image:linear-gradient(#000,transparent 55%);mask-image:linear-gradient(#000,transparent 55%)}
+.bubbles{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
+.bubbles i{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;border:2px solid #ffffff70;background:#ffffff18;animation:rise 9s linear infinite}
+@keyframes rise{to{transform:translateY(calc(-1 * var(--app-h,100vh) - 40px))}}
+button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,p{margin:0}small{color:#cfe6ff}
+.screen{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;z-index:1}
+/* round icon buttons and pills */
+.circle{width:46px;height:46px;border-radius:50%;background:linear-gradient(#4aa8ff,#1d5fd0);border:3px solid #fff;box-shadow:0 3px #0b2f6e;font-size:20px;display:grid;place-items:center;padding:0;flex:none}
+.pearl{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffe3f1 35%,#e7b6d8 70%,#b98ab8);box-shadow:0 0 4px #fff8}
+.pearlbadge{display:flex;align-items:center;gap:6px;background:#0a2a63cc;border:2px solid #8cc4ff;border-radius:22px;padding:6px 12px;font-weight:800}
+.pearlbadge small{font-size:10px;color:#9fc6ff;font-weight:600}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;flex:none}
+/* title screen */
+#title{align-items:center;justify-content:space-between;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.logo{text-align:center;margin-top:4px;line-height:1}
+.logo .l1{font-size:40px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0b3b8c,2px 0 0 #0b3b8c,-2px 0 0 #0b3b8c,0 -2px 0 #0b3b8c,0 6px 8px #0006}
+.logo .l2{font-size:76px;font-weight:900;color:#ffd83d;letter-spacing:2px;text-shadow:0 4px 0 #b3540d,3px 0 0 #7a2f08,-3px 0 0 #7a2f08,0 -3px 0 #7a2f08,0 7px 0 #7a2f08,0 12px 14px #0007}
+.logo .l3{display:inline-block;margin-top:10px;background:#0c3a86;border:2px solid #8cc4ff;border-radius:16px;padding:5px 14px;font-weight:800;font-size:15px}
+.hero{font-size:110px;line-height:1;filter:drop-shadow(0 10px 10px #0005);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-3deg)}}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(82%,320px)}
+.big{border-radius:30px;padding:14px 18px;font-size:20px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;border:3px solid #fff}
+.yellow{background:linear-gradient(#ffe25a,#ffb81f);color:#3b2400;box-shadow:0 5px #b06d00,0 8px 12px #0005}
+.blue{background:linear-gradient(#4aa8ff,#1d5fd0);color:#fff;box-shadow:0 5px #0b2f6e,0 8px 12px #0004}
+.big.blue{font-size:17px;min-height:50px}
+.big:active,.circle:active,.tool:active{transform:translateY(3px);box-shadow:0 2px #0b2f6e}
+.soon{font-size:11px;background:#0008;border-radius:8px;padding:2px 6px;font-weight:700}
+/* stage map */
+.maphead{text-align:center;flex:1}.maphead h2{font-size:19px}
+#mapScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.map{position:relative;height:640px}
+.map svg{position:absolute;width:100%;height:100%}
+.chapter{position:absolute;left:50%;transform:translateX(-50%);background:#0a2a63cc;border:2px solid #8cc4ff;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#5f7ea6;border:3px solid #c8dcf5;box-shadow:0 5px #1b3866;font-size:20px;padding:0}
+.node.open{background:linear-gradient(#ffe25a,#ffb81f);border-color:#fff;color:#5a3500;box-shadow:0 5px #b06d00;animation:bob 1.6s ease-in-out infinite}
+.node.done{background:linear-gradient(#5fd7b0,#22a37c);border-color:#d6fff0;box-shadow:0 5px #0f6a4f}
+@keyframes bob{50%{transform:translate(-50%,-58%)}}
+.stars{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:#ffe066;text-shadow:0 1px #0008}
+.deco{position:absolute;font-size:40px;pointer-events:none;filter:drop-shadow(0 5px 0 #0003)}
+nav{display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));flex:none}
+nav button{flex:1}
+/* play screen: everything fits one phone screen, the board takes the rest */
+#play{padding:calc(6px + env(safe-area-inset-top)) 10px calc(4px + env(safe-area-inset-bottom))}
+#play .circle{width:40px;height:40px;font-size:17px}
+.playtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.stagebox{text-align:center;flex:1;min-width:0}
+.stagebox b{display:inline-block;background:#0a2a63d9;border:2px solid #8cc4ff;border-radius:16px;padding:4px 14px;font-size:15px;white-space:nowrap}
+.livestars{font-size:14px;letter-spacing:2px;margin-top:1px;line-height:1}.livestars span{color:#ffd83d;text-shadow:0 2px #9a5a00}.livestars span.off{color:#ffffff40;text-shadow:none}
+.timerow{display:flex;align-items:center;gap:8px;margin:6px 2px 2px;flex:none;background:#0a2a63b3;border-radius:20px;padding:4px 10px 4px 4px}
+.clockicon{width:24px;height:24px;border-radius:50%;background:#fff;color:#1d5fd0;display:grid;place-items:center;font-size:16px;flex:none}
+.meter{flex:1;height:12px;border-radius:8px;background:#06173a;overflow:hidden;border:1px solid #ffffff30}
+.meter div{height:100%;width:100%;background:linear-gradient(#b6ff6a,#4fcf2e);transform-origin:left;transition:transform .25s linear}
+.meter div.low{background:linear-gradient(#ffb36b,#ff5a4a)}
+#clock{font-variant-numeric:tabular-nums;min-width:46px;text-align:right;font-size:17px}
+.info{display:flex;justify-content:space-between;margin:2px 4px;flex:none;font-size:12px}
+.boardWrap{position:relative;flex:1;min-height:0;margin:4px 0 10px;padding:6px;background:#0a2a6399;border:2px solid #8cc4ff66;border-radius:18px;display:flex;align-items:center;justify-content:center}
+.board{display:grid;gap:var(--g,4px);position:relative;touch-action:none}
+.tile{width:var(--t,48px);height:calc(var(--t,48px)*1.06);background:linear-gradient(#fffaf0,#f3dfb8);border-radius:10px;box-shadow:0 3px #c49a62,inset 0 0 0 1px #fff;display:grid;place-items:center;font-size:calc(var(--t,48px)*.62);line-height:1;transition:transform 70ms ease-out;cursor:pointer;will-change:transform}
+.tile.sel{transform:scale(.92);box-shadow:0 0 0 3px #ffd23f,0 0 14px #ffd23f,0 3px #c49a62;background:linear-gradient(#fffbe0,#ffe9a6)}
+.tile.hint{box-shadow:0 0 0 3px #7ff2ff,0 0 12px #7ff2ff;animation:pulse .5s infinite alternate}
+.tile.bad{animation:shake .16s}
+.tile.empty{visibility:hidden;pointer-events:none}
+.tile.boom{pointer-events:none;animation:boom .15s ease-out forwards}
+.tile.shuf{animation:shuf .22s ease-out}
+.fx{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fx path{stroke:#ffe14d;stroke-width:5;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px #ffd000);animation:link 90ms linear forwards}
+.spark{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#ffe8a1;pointer-events:none;animation:burst .3s ease-out forwards;will-change:transform,opacity}
+.combo{position:absolute;left:0;right:0;top:-4px;text-align:center;font-size:26px;font-weight:900;color:#ffdf3d;text-shadow:0 2px #a55a00,0 0 8px #000a;pointer-events:none;z-index:3;opacity:0}
+.combo.on{animation:comboPop .45s ease-out forwards}
+.tools{display:flex;gap:14px;justify-content:center;flex:none;padding-top:4px}
+.tool{position:relative;width:76px;height:54px;border-radius:22px;background:linear-gradient(#4aa8ff,#1d5fd0);border:3px solid #fff;box-shadow:0 4px #0b2f6e;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.tool b{font-size:19px;line-height:1.05}
+.tool .badge{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:#ff3b3b;border:2px solid #fff;font-size:13px;display:grid;place-items:center;padding:0 4px}
+.notice{text-align:center;color:#d6e9ff;font-size:12px;padding:3px 4px 0;min-height:18px;flex:none}
+/* dialogs */
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:#021033c4;display:grid;place-items:center;z-index:20;padding:20px}
+.dialog{position:relative;width:min(100%,360px);background:linear-gradient(#1f6fd0,#0d3f8c);border:3px solid #9fd0ff;border-radius:26px;padding:26px 20px 20px;text-align:center;box-shadow:0 10px 50px #000a}
+.dialog h2{font-size:22px}
+.dialog p{margin:12px 0;line-height:1.6}
+.dialog .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.dialog .row button{flex:1;border-radius:22px;padding:12px 8px;min-height:50px;border:3px solid #fff;font-size:16px}
+.ribbon{position:relative;margin:-50px auto 8px;width:88%;background:linear-gradient(#ffcf6e,#e0952e);color:#4a2500;border-radius:10px;padding:10px 0;font-size:24px;font-weight:900;box-shadow:0 4px #8a4f0a;text-shadow:0 1px #fff8}
+.ribbon.fail{background:linear-gradient(#a9c3e0,#6d8db3);color:#14274a;box-shadow:0 4px #34507a}
+.bigstars{font-size:48px;letter-spacing:4px;margin:4px 0}.bigstars span{color:#ffd83d;text-shadow:0 3px #9a5a00;display:inline-block;animation:starIn .35s backwards}.bigstars span.off{color:#ffffff30;text-shadow:none}
+@keyframes starIn{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}}
+.table{background:#eaf4ff;color:#0d2b5e;border-radius:16px;padding:6px 14px;text-align:left;margin-top:8px}
+.table div{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #c7dcf5;font-weight:700}
+.table div:last-child{border-bottom:0}
+.table b{font-size:18px}
+.fine{font-size:11px;color:#bcd8ff;margin-top:8px;line-height:1.5}
+.hidden{display:none!important}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+@keyframes pulse{to{filter:brightness(1.25)}}
+@keyframes boom{0%{transform:scale(1.15);filter:brightness(1.6)}100%{transform:scale(.2);opacity:0}}
+@keyframes link{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes shuf{0%{transform:scale(.6) rotate(-12deg);opacity:.3}}
+@keyframes comboPop{0%{opacity:1;transform:scale(1.5)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.bubbles,.hero,.node.open{animation:none!important}.bubbles{display:none}}
+</style></head><body><main id="app"><div class="bubbles" id="bubbles"></div>
+<section class="screen" id="title"><div class="topbar" style="width:100%"><div class="pearlbadge"><span class="pearl"></span><span class="pearlCount">0</span><small>시연용</small></div><button class="circle" id="settings" aria-label="설정">⚙️</button></div>
+<div class="logo"><div class="l1">해양생물</div><div class="l2">사천성</div><div class="l3">Marine Connect</div></div>
+<div class="hero">🐋</div>
+<div class="menu"><button class="big yellow" id="startBtn">▶ 게임 시작</button><button class="big blue" id="dexBtn">📖 해양생물 도감 <span class="soon">준비중</span></button><button class="big blue" id="aquaBtn">🐟 내 아쿠아리움 <span class="soon">준비중</span></button></div></section>
+<section class="screen hidden" id="menu"><div class="topbar"><button class="circle" id="toTitle" aria-label="처음 화면">←</button><div class="maphead"><h2>스테이지 선택</h2></div><div class="pearlbadge"><span class="pearl"></span><span class="pearlCount">0</span></div></div>
+<div id="mapScroll"><div class="map" id="map"><svg viewBox="0 0 400 640" preserveAspectRatio="none"><path d="M200 630 Q45 600 100 535 T280 470 T225 370 T95 300 T170 210 T300 130 T200 0" fill="none" stroke="#0b3c84" stroke-width="58" opacity=".6"/><path d="M200 630 Q45 600 100 535 T280 470 T225 370 T95 300 T170 210 T300 130 T200 0" fill="none" stroke="#f6e2b0" stroke-width="42" stroke-linecap="round"/></svg></div></div>
+<nav><button class="big blue" id="about">📖 규칙</button><button class="big blue" id="battle">⚔️ 대전 <span class="soon">준비중</span></button></nav></section>
+<section class="screen hidden" id="play"><div class="playtop"><button class="circle" id="exit" aria-label="나가기">←</button><div class="stagebox"><b id="stage"></b><div class="livestars" id="livestars"></div></div><button class="circle" id="pauseBtn" aria-label="일시정지">⏸</button></div>
+<div class="timerow"><span class="clockicon">⏱</span><div class="meter"><div id="timebar"></div></div><b id="clock">03:00</b></div>
+<div class="info"><small id="progress"></small><small id="score"></small></div>
+<div class="boardWrap" id="wrap"><div id="combo" class="combo"></div><div id="board" class="board"></div><svg id="fx" class="fx"></svg></div>
+<div class="tools"><button class="tool" id="hint"><b>💡</b>힌트<span class="badge"></span></button><button class="tool" id="shuffle"><b>🔀</b>섞기<span class="badge"></span></button><button class="tool" id="pair"><b>💣</b>한쌍제거<span class="badge"></span></button></div>
+<p class="notice" id="msg">같은 해양생물을 두 번 터치하세요.</p></section></main>
+<div id="modal" class="overlay hidden"><div class="dialog" id="dialog"></div></div><script>
+// Temporary emoji creatures until the drawn tiles arrive. Avoid very new emoji (🪼 iOS 16.4+, 🪸 iOS 15.4+):
+// on older phones they render as identical boxes.
+var $=function(s){return document.getElementById(s)},icons=['🐋','🐬','🦈','🐢','🐙','🦑','🐧','🦀','🐠','🐡','🦞','⭐','🐚','🦐','🐟','🐳','🦭','🐊','🦦','🦪'];
+// Stage chapters (theme sample): 산호초 1-3, 열대바다 4-5, 대양 6-8, 심해 9-10
+var THEMES=[{name:'산호초',cls:'',from:1},{name:'열대바다',cls:'t-tropic',from:4},{name:'대양',cls:'t-ocean',from:6},{name:'심해',cls:'t-deep',from:9}];
+// Economy (decided 2026-12-01): no purchases in the game. Pearls are only received, first clears only, daily cap.
+// Numbers are proposals. Demo pearls stay on this device and are NOT linked to the metaverse pearls.
+var PEARL_CLEAR=3,PEARL_THREE=2,PEARL_DAY_CAP=5,ITEMS={hint:3,shuffle:3,pair:3},COMBO_BONUS=5,NO_ITEM_BONUS=500;
+var save={pearls:0,day:'',today:0,paid:{},unlocked:1,stars:{},mute:false};try{var saved=JSON.parse(localStorage.getItem('marine-demo')||'{}');if(saved&&typeof saved==='object')Object.assign(save,saved)}catch(e){}
+delete save.coins;delete save.hearts;delete save.stamp;if(!save.paid||typeof save.paid!=='object')save.paid={};if(typeof save.pearls!=='number')save.pearls=0;
+var active=false,paused=false,left=0,level=1,R=8,C=6,b=[],sel=-1,remaining=0,total=0,time=180,end=0,combo=0,last=0,score=0,links=0,used=0,items={},hinted=[],ctx=null,mute=!!save.mute,epoch=0,cells=[],dying={},touched=false;
+function persist(){try{localStorage.setItem('marine-demo',JSON.stringify(save))}catch(e){}}
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function rollDay(){var k=dayKey();if(save.day!==k){save.day=k;save.today=0;persist()}}
+function refresh(){rollDay();document.querySelectorAll('.pearlCount').forEach(function(e){e.textContent=save.pearls})}
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function themeOf(n){var t=THEMES[0];THEMES.forEach(function(x){if(n>=x.from)t=x});return t}
+function setTheme(n){var app=$('app');THEMES.forEach(function(x){if(x.cls)app.classList.remove(x.cls)});var t=themeOf(n);if(t.cls)app.classList.add(t.cls)}
+function modal(html){$('dialog').innerHTML=html;$('modal').classList.remove('hidden')}function closeModal(){$('modal').classList.add('hidden')}
+function show(id){['title','menu','play'].forEach(function(s){$(s).classList.toggle('hidden',s!==id)})}
+function bubbles(){var w=$('bubbles');for(var i=0;i<10;i++){var e=document.createElement('i'),s=6+Math.random()*14;e.style.left=Math.random()*100+'%';e.style.width=e.style.height=s+'px';e.style.animationDuration=7+Math.random()*8+'s';e.style.animationDelay=-Math.random()*12+'s';w.append(e)}}
+function map(){var m=$('map');m.querySelectorAll('.node,.deco,.chapter').forEach(function(x){x.remove()});var pts=[[43,93],[24,84],[40,76],[69,70],[65,59],[42,52],[24,45],[37,34],[69,22],[59,9]];
+[[97.5,'산호초'],[73.5,'열대바다'],[49,'대양'],[17,'심해']].forEach(function(c){var d=document.createElement('span');d.className='chapter';d.style.top=c[0]+'%';d.textContent=c[1];if(c[0]>90)d.style.top='97%';m.append(d)});
+pts.forEach(function(p,i){var n=document.createElement('button'),k=i+1,open=k<=save.unlocked;n.className='node '+(save.stars[k]?'done':open?'open':'');n.style.left=p[0]+'%';n.style.top=p[1]+'%';n.innerHTML=(open?k:'🔒')+(save.stars[k]?'<span class="stars">'+'★'.repeat(save.stars[k])+'</span>':'');n.disabled=!open;n.setAttribute('aria-label','스테이지 '+k);n.onclick=function(){start(k)};m.append(n)});
+[[8,88,'🐠'],[82,80,'🐢'],[85,63,'🐡'],[8,62,'🐚'],[80,42,'🐬'],[8,36,'🦈'],[82,14,'🐙'],[10,10,'🐳']].forEach(function(p){var d=document.createElement('span');d.className='deco';d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.textContent=p[2];m.append(d)});refresh()}
+function openMap(){active=false;paused=false;epoch++;closeModal();setTheme(1);show('menu');map();var o=$('mapScroll');requestAnimationFrame(function(){var nodes=$('map').querySelectorAll('.node.open');var t=nodes.length?nodes[nodes.length-1]:null;o.scrollTop=t?t.offsetTop-o.clientHeight/2:o.scrollHeight})}
+function goTitle(){active=false;paused=false;epoch++;closeModal();setTheme(1);show('title');refresh()}
+// ---- sound: one AudioContext, unlocked on the first touch (iOS needs a user gesture) ----
+function unlockAudio(){touched=true;try{if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();var buf=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start(0)}if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+['touchend','pointerdown','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,true)});
+function tone(f,dur,type,vol,to,delay){if(mute||!ctx)return;try{var t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function sound(n){var f=523*Math.pow(2,Math.min(Math.max(n,1)-1,12)/12);tone(f,.13,'triangle',.18,f*.55);tone(f*2,.07,'sine',.06,0,.02)}// pitch rises a semitone per combo step
+function blip(){tone(900,.04,'sine',.07)}function buzz(){tone(170,.09,'square',.035)}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){tone(f,.18,'triangle',.14,0,i*.09)})}
+function setMute(m){mute=m;save.mute=m;persist()}
+function random(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+// Search on a grid padded by one empty ring, at most two direction changes.
+// With z: returns the path [ [x,y],... ] to z or null. Without z: returns every occupied cell reachable from a.
+function walk(a,z,grid){grid=grid||b;var W=C+2,H=R+2,A=[a%C+1,Math.floor(a/C)+1],dirs=[[1,0],[-1,0],[0,1],[0,-1]],q=[{x:A[0],y:A[1],d:-1,k:0,p:[A]}],seen={},hits=[],got={};for(var h=0;h<q.length;h++){var s=q[h];for(var d=0;d<4;d++){var x=s.x+dirs[d][0],y=s.y+dirs[d][1],k=s.k+(s.d>=0&&s.d!==d?1:0);if(k>2||x<0||y<0||x>=W||y>=H)continue;var inside=x>0&&x<=C&&y>0&&y<=R,idx=inside?(y-1)*C+x-1:-1;if(inside&&grid[idx]!==-1){if(z===undefined){if(idx!==a&&!got[idx]){got[idx]=1;hits.push(idx)}}else if(idx===z)return s.p.concat([[x,y]]);continue}var key=x+','+y+','+d;if(seen[key]!==undefined&&seen[key]<=k)continue;seen[key]=k;q.push({x:x,y:y,d:d,k:k,p:s.p.concat([[x,y]])})}}return z===undefined?hits:null}
+function path(a,z){if(a===z||b[a]<0||b[z]<0)return null;return walk(a,z)}
+function find(){for(var a=0;a<b.length;a++)if(b[a]>=0)for(var z=a+1;z<b.length;z++)if(b[a]===b[z]&&path(a,z))return[a,z];return null}
+// Build a solvable board by simulating the removals forward: on the filled board pick any pair that can
+// connect right now, remove it, repeat. Each removed pair gets the same creature, so that order always clears.
+function build(values,positions){for(var tries=0;tries<80;tries++){var g=[],i;for(i=0;i<R*C;i++)g.push(-1);positions.forEach(function(p){g[p]=0});var vals=random(values.slice()),rest=positions.slice(),out={},ok=true;while(rest.length){random(rest);var pair=null;for(i=0;i<rest.length&&!pair;i++){var hits=walk(rest[i],undefined,g);if(hits.length)pair=[rest[i],hits[Math.floor(Math.random()*hits.length)]]}if(!pair){ok=false;break}var v=vals.pop();out[pair[0]]=out[pair[1]]=v;g[pair[0]]=g[pair[1]]=-1;rest=rest.filter(function(p){return p!==pair[0]&&p!==pair[1]})}if(ok){var nb=[];for(i=0;i<R*C;i++)nb.push(-1);for(var key in out)nb[+key]=out[key];b=nb;return true}}return false}
+function layout(){var positions=[],values=[],i;for(i=0;i<R*C;i++)positions.push(i);for(i=0;i<R*C/2;i++)values.push(i%Math.min(20,6+level));if(!build(values,positions)){b=[];values.forEach(function(v){b.push(v,v)})}}
+function reshuffle(){var pos=[],vals=[];b.forEach(function(v,i){if(v>=0)pos.push(i)});var counts={};pos.forEach(function(i){counts[b[i]]=(counts[b[i]]||0)+1});for(var v in counts)for(var j=0;j<counts[v]/2;j++)vals.push(+v);var old=b.slice();if(!pos.length||!build(vals,pos)){b=old;return false}sel=-1;hinted=[];pos.forEach(function(i){if(cells[i]){cells[i].classList.remove('shuf');void cells[i].offsetWidth}});paint();pos.forEach(function(i){if(cells[i])cells[i].classList.add('shuf')});return true}
+function start(n){refresh();level=n;R=n===1?6:n<5?8:10;C=6;total=R*C;remaining=total;layout();sel=-1;hinted=[];combo=score=last=links=used=0;items={hint:ITEMS.hint,shuffle:ITEMS.shuffle,pair:ITEMS.pair};time=n===1?180:160;end=Date.now()+time*1000;active=true;paused=false;epoch++;setTheme(n);show('play');var th=themeOf(n);$('stage').textContent=th.name+' 스테이지 '+n;$('msg').textContent='같은 해양생물을 연결하세요.';$('combo').className='combo';closeModal();buildBoard();tick()}
+// ---- board drawing: tiles are created once per stage, later only their class/text changes ----
+function buildBoard(){var board=$('board');board.innerHTML='';$('fx').innerHTML='';$('wrap').querySelectorAll('.spark').forEach(function(s){s.remove()});dying={};cells=b.map(function(v,i){var el=document.createElement('div');el.className='tile';el.setAttribute('role','button');el.dataset.i=i;board.append(el);return el});board.style.gridTemplateColumns='repeat('+C+',auto)';fit();paint()}
+function fit(){var w=$('wrap');if(!cells.length||w.offsetParent===null)return;var gap=w.clientWidth<360?3:4,aw=w.clientWidth-16-gap*(C-1),ah=w.clientHeight-16-gap*(R-1);var t=Math.floor(Math.min(aw/C,ah/R/1.06,64));w.style.setProperty('--t',Math.max(t,20)+'px');w.style.setProperty('--g',gap+'px')}
+function paintCell(i){var el=cells[i];if(!el||dying[i])return;var v=b[i],c='tile'+(v<0?' empty':i===sel?' sel':hinted.indexOf(i)>=0?' hint':''),t=v<0?'':icons[v];if(el.className!==c)el.className=c;if(el.textContent!==t){el.textContent=t;el.setAttribute('aria-label',t||'빈 칸')}}
+function paint(){for(var i=0;i<cells.length;i++)paintCell(i);hud()}
+function starsFor(t){return t>time*.4?3:t>time*.15?2:1}
+function starHTML(n){var h='';for(var i=1;i<=3;i++)h+='<span'+(i>n?' class="off"':'')+' style="animation-delay:'+(i*.15)+'s">★</span>';return h}
+function hud(){$('progress').textContent='남은 타일 '+remaining+'/'+total;$('score').textContent='점수 '+score;for(var k in items){$(k).querySelector('.badge').textContent=items[k];$(k).disabled=!items[k]||!active}}
+function setSel(i){var old=sel,oh=hinted;sel=i;hinted=[];if(old>=0)paintCell(old);oh.forEach(paintCell);if(i>=0)paintCell(i)}
+function choose(i){if(!active||paused||!(b[i]>=0))return;if(sel===i){setSel(-1);return}if(sel<0){setSel(i);blip();return}var a=sel,p=b[a]===b[i]?path(a,i):null;if(p){links++;remove(a,i,p)}else{setSel(i);var el=cells[i];el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');buzz();$('msg').textContent=b[a]===b[i]?'길이 막혀 있어요 (꺾임은 최대 2번).':'같은 생물끼리만 연결돼요.'}}
+function onPress(e){var t=e.target.closest?e.target.closest('.tile'):null;if(!t)return;if(e.cancelable)e.preventDefault();choose(+t.dataset.i)}
+if(window.PointerEvent)$('board').addEventListener('pointerdown',function(e){if(e.button>0)return;onPress(e)});else{$('board').addEventListener('touchstart',onPress,{passive:false});$('board').addEventListener('mousedown',onPress)}
+// ---- hit effects: link line 90ms, tile pop 150ms, particles 300ms (logic is already updated, so input never waits) ----
+function effect(p,a,z){var wrap=$('wrap'),c0=cells[0],pitchX=cells[1].offsetLeft-c0.offsetLeft,pitchY=cells[C].offsetTop-c0.offsetTop,bx=$('board').offsetLeft+c0.offsetLeft+c0.offsetWidth/2,by=$('board').offsetTop+c0.offsetTop+c0.offsetHeight/2;function point(q){return[bx+(q[0]-1)*pitchX,by+(q[1]-1)*pitchY]}var line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',p.map(function(v,i){return(i?'L':'M')+point(v).join(' ')}).join(' '));$('fx').append(line);setTimeout(function(){line.remove()},100);var e=epoch;[a,z].forEach(function(index){var el=cells[index];dying[index]=1;el.className='tile boom';setTimeout(function(){if(e!==epoch)return;delete dying[index];paintCell(index)},160);var xy=point([index%C+1,Math.floor(index/C)+1]),frag=document.createDocumentFragment(),sp=[];for(var j=0;j<8;j++){var s=document.createElement('i'),ang=j*.785+Math.random()*.5,r=26+Math.random()*22;s.className='spark';s.style.transform='translate('+xy[0]+'px,'+xy[1]+'px)';s.style.setProperty('--x',xy[0]+Math.cos(ang)*r+'px');s.style.setProperty('--y',xy[1]+Math.sin(ang)*r+'px');if(j%2)s.style.background='#9ff';frag.append(s);sp.push(s)}wrap.append(frag);setTimeout(function(){sp.forEach(function(s){s.remove()})},320)})}
+function remove(a,z,p,auto){if(!active||!(b[a]>=0)||b[a]!==b[z]||a===z)return false;b[a]=b[z]=-1;remaining-=2;var oldSel=sel,oh=hinted;sel=-1;hinted=[];effect(p,a,z);var now=Date.now();combo=now-last<=2000?combo+1:1;last=now;score+=100+Math.min(combo-1,10)*20;sound(combo);if(touched&&navigator.vibrate&&!(navigator.userActivation&&!navigator.userActivation.hasBeenActive))try{navigator.vibrate(12)}catch(e){}if(oldSel>=0)paintCell(oldSel);oh.forEach(paintCell);var text=combo>1?'연속 매칭! 2초 안에 이어 가세요.':'좋아요!';
+if(combo>1){var ce=$('combo');ce.textContent=combo+' COMBO!';ce.className='combo';void ce.offsetWidth;ce.className='combo on'}
+if(combo>=COMBO_BONUS&&combo%COMBO_BONUS===0&&items.hint<9){items.hint++;text=combo+'콤보! 힌트 +1';tone(1175,.12,'sine',.1,0,.05)}
+$('msg').textContent=text;hud();if(!remaining){finish(true);return true}if(!auto&&!find())autoShuffle();return true}
+function autoShuffle(){if(reshuffle())$('msg').textContent='연결 가능한 짝이 없어 무료로 섞었어요.';else finish(false)}
+function tick(){if(!active||paused)return;var t=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=fmt(t);var bar=$('timebar');bar.style.transform='scaleX('+(t/time)+')';bar.classList.toggle('low',t<=20);$('livestars').innerHTML=starHTML(starsFor(t)).replace(/ style="[^"]*"/g,'');if(!t)finish(false)}setInterval(tick,250);
+function pause(){if(active&&!paused){paused=true;left=end-Date.now()}}function resume(){if(active&&paused){paused=false;end=Date.now()+left;tick()}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)pause();else if($('modal').classList.contains('hidden'))resume()});
+// Pearls: first clear of a stage and first 3 stars, each paid whole and only if it fits today's cap.
+function payPearls(stars){rollDay();var got=0,p=save.paid[level]||{},room=PEARL_DAY_CAP-save.today,missed=false;
+if(!p.clear){if(PEARL_CLEAR<=room){p.clear=1;got+=PEARL_CLEAR;room-=PEARL_CLEAR}else missed=true}
+if(stars===3&&!p.three){if(PEARL_THREE<=room){p.three=1;got+=PEARL_THREE;room-=PEARL_THREE}else missed=true}
+save.paid[level]=p;save.today+=got;save.pearls+=got;return{got:got,missed:missed}}
+function finish(win){if(!active)return;active=false;paused=false;epoch++;hud();var t=Math.max(0,Math.ceil((end-Date.now())/1000)),stars=0,pay={got:0,missed:false},bonus=0;
+if(win){stars=starsFor(t);if(!used){bonus=NO_ITEM_BONUS;score+=bonus}save.stars[level]=Math.max(save.stars[level]||0,stars);save.unlocked=Math.min(10,Math.max(save.unlocked,level+1));pay=payPearls(stars)}persist();refresh();
+var e=epoch;setTimeout(function(){if(e!==epoch)return;if(win){fanfare();var note=pay.got?'':pay.missed?'오늘 받을 수 있는 진주를 다 받았어요 ('+save.today+'/'+PEARL_DAY_CAP+'). 내일 다시 클리어하면 받아요.':'진주는 스테이지 첫 클리어·첫 별 3개 때만 받아요.';
+modal('<div class="ribbon">스테이지 클리어!</div><div class="bigstars">'+starHTML(stars)+'</div><div class="table"><div><span>⏱ 클리어 시간</span><b>'+fmt(time-t)+'</b></div><div><span>🔗 연결 횟수</span><b>'+links+'</b></div><div><span>🏆 점수</span><b>'+score+'</b></div><div><span><span class="pearl"></span> 획득 진주</span><b>+'+pay.got+'</b></div></div>'+(bonus?'<p class="fine" style="color:#ffe066">아이템 없이 클리어! 점수 +'+bonus+'</p>':'')+'<p class="fine">'+(note?note+'<br>':'')+'진주는 시연용이며 메타버스와 아직 연결되지 않습니다. (오늘 '+save.today+'/'+PEARL_DAY_CAP+')</p><div class="row"><button class="blue" onclick="start(level)">↻ 다시하기</button>'+(level<10?'<button class="yellow" onclick="start(level+1)">▶ 다음 스테이지</button>':'<button class="yellow" onclick="openMap()">스테이지 선택</button>')+'</div>')}
+else modal('<div class="ribbon fail">시간 종료</div><p style="font-size:52px;margin:6px 0">🐢</p><div class="table"><div><span>남은 타일</span><b>'+remaining+'</b></div><div><span>🏆 점수</span><b>'+score+'</b></div></div><p class="fine">바로 다시 도전할 수 있어요.</p><div class="row"><button class="blue" onclick="openMap()">스테이지 선택</button><button class="yellow" onclick="start(level)">↻ 다시하기</button></div>')},win?380:150)}
+function leave(){if(!active){openMap();return}pause();modal('<h2>게임을 나갈까요?</h2><p>지금 판의 진행은 저장되지 않습니다.</p><div class="row"><button class="blue" onclick="openMap()">나가기</button><button class="yellow" onclick="closeModal();resume()">계속하기</button></div>')}
+function pauseMenu(){if(!active)return;pause();modal('<h2>일시정지</h2><p>시간이 멈췄어요.</p><div class="row"><button class="blue" onclick="setMute(!mute);pauseMenu()">'+(mute?'🔇 소리 켜기':'🔊 소리 끄기')+'</button></div><div class="row"><button class="blue" onclick="openMap()">나가기</button><button class="yellow" onclick="closeModal();resume()">▶ 계속하기</button></div>')}
+function settings(){modal('<h2>설정</h2><div class="row"><button class="blue" onclick="setMute(!mute);settings()">'+(mute?'🔇 소리 꺼짐':'🔊 소리 켜짐')+'</button></div><p class="fine">진주 <span class="pearl"></span> '+save.pearls+'개 · 오늘 '+save.today+'/'+PEARL_DAY_CAP+'<br>스테이지 첫 클리어 +'+PEARL_CLEAR+', 첫 별 3개 +'+PEARL_THREE+', 하루 최대 '+PEARL_DAY_CAP+'개.<br>진주는 시연용이며 이 기기에만 저장됩니다.</p><div class="row"><button class="yellow" onclick="closeModal()">닫기</button></div>')}
+function soon(name){modal('<h2>'+name+'</h2><p>준비중입니다. 클리어하며 만난 해양생물을 모아 보는 기능으로 이어질 예정이에요.</p><div class="row"><button class="yellow" onclick="closeModal()">확인</button></div>')}
+$('hint').onclick=function(){if(!active||paused||!items.hint)return;var p=find();if(!p){autoShuffle();p=find()}if(p){items.hint--;used++;setSel(-1);hinted=p;p.forEach(paintCell);hud();blip()}};
+$('shuffle').onclick=function(){if(active&&!paused&&items.shuffle&&reshuffle()){items.shuffle--;used++;hud();tone(330,.18,'sine',.12,660);$('msg').textContent='섞었어요.'}};
+// 한쌍제거: removes one connectable pair (theme sample), counts as an item use, not as a link.
+$('pair').onclick=function(){if(!active||paused||!items.pair)return;var p=find();if(!p){if(!reshuffle())return;p=find()}if(!p)return;items.pair--;used++;remove(p[0],p[1],path(p[0],p[1]))};
+$('exit').onclick=leave;$('pauseBtn').onclick=pauseMenu;$('toTitle').onclick=goTitle;$('startBtn').onclick=openMap;$('settings').onclick=settings;
+$('dexBtn').onclick=function(){soon('해양생물 도감')};$('aquaBtn').onclick=function(){soon('내 아쿠아리움')};
+$('about').onclick=function(){modal('<h2>게임 방법</h2><p>같은 해양생물 두 개를 연결하세요. 연결선은 다른 타일을 통과할 수 없고 최대 두 번 꺾일 수 있어요. 판 바깥 한 칸도 길로 쓸 수 있어요.<br>2초 안에 이어 맞추면 콤보, '+COMBO_BONUS+'콤보마다 힌트 +1.<br>아이템은 스테이지마다 무료로 주어지고, 막히면 자동으로 무료 섞기를 해요.</p><div class="row"><button class="yellow" onclick="closeModal()">확인</button></div>')};
+$('battle').onclick=function(){modal('<h2>실시간 대전</h2><p>이번 데모는 싱글플레이 전용입니다. 1:1·팀전은 서버 연동 단계에서 만듭니다.</p><div class="row"><button class="yellow" onclick="closeModal()">확인</button></div>')};
+function setAppH(){document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');fit()}
+window.addEventListener('resize',setAppH);window.addEventListener('orientationchange',function(){setTimeout(setAppH,200)});
+setAppH();bubbles();persist();refresh();
+</script></body></html>
