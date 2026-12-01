@@ -229,6 +229,8 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="map"><i>🗺️</i>리조트 지도</button>
  <button class="di" type="button" data-dact="shot"><i>📷</i>스크린샷</button><hr>
  <button class="di" type="button" data-dact="rename"><i>✎</i>닉네임 바꾸기</button>
+ <button class="di" type="button" data-dact="wish"><i>💬</i>바라는 점</button>
+ <button class="di" type="button" data-dact="ad"><i>📣</i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i>📢</i>공지사항</button><button class="di" type="button" data-dact="bug"><i>🐞</i>버그 신고하기</button></div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
@@ -251,10 +253,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
-<div class="rs" id="rs" hidden role="dialog" aria-label="장비 렌탈샵">
+<div class="rs" id="rs" hidden role="dialog" aria-label="스토어">
  <div class="rs-col">
   <div class="rs-scene" id="rsScene">
-   <div class="rs-bar"><button class="bk" id="rsBack" type="button" aria-label="나가기">←</button><span class="tt" id="rsTt">장비 렌탈</span><span class="pill" id="rsPearl">진주 0</span><span class="pill" id="rsXp">XP 0</span></div>
+   <div class="rs-bar"><button class="bk" id="rsBack" type="button" aria-label="나가기">←</button><span class="tt" id="rsTt">스토어</span><span class="pill" id="rsPearl">진주 0</span><span class="pill" id="rsXp">XP 0</span></div>
    <canvas id="rsNpc"></canvas><div class="rs-wall" id="rsWall" hidden></div><div class="rs-say" id="rsSay">어서 오세요! 기본 장비는 무료예요.</div>
    <canvas id="rsMe"></canvas>
    <button class="rs-rot" id="rsL" type="button" aria-label="왼쪽으로 돌리기" style="left:30%">‹</button><button class="rs-rot" id="rsR" type="button" aria-label="오른쪽으로 돌리기" style="right:24%">›</button>
@@ -276,8 +278,8 @@ const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.oner
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['walk.json?v=1126w','objects.json?v=1126f','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
-  [ground,atlas]=await Promise.all([IMG('ground.jpg?v=1126i'),IMG('atlas.png?v=1125m')]);
+  [W,O,CH,AM,PETS]=await Promise.all(['walk.json?v=1201m','objects.json?v=1201m','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  [ground,atlas]=await Promise.all([IMG('ground.jpg?v=1201m'),IMG('atlas.png?v=1125m')]);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','kit_food1','kit_food2','kit_rtable','kit_rtable2','npc_coach','npc_local','kit_yfloor','win_bld10','win_bld66','win_bld95','kit_bld10','kit_bld66','kit_bld95','kit_info','kit_rental','kit_restaurant','kit_yoga_roof','props','kit_cot0','kit_cot1','kit_cot2','kit_cot3'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS=await J('props.json?v=1125m');
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
@@ -323,7 +325,7 @@ const CC={white:[245,245,240],grey:[160,160,160],black:[60,60,66],navy:[45,62,10
 const SCC={black:[52,54,60],navy:[38,52,96],grey:[140,144,152],sky:[96,170,222],teal:[34,138,146],green:[64,140,96],yellow:[240,196,70],orange:[232,122,40],pink:[236,140,170],purple:[132,88,196],red:[196,58,62]};const SCN={black:'검정',navy:'네이비',grey:'회색',sky:'하늘',teal:'청록',green:'초록',yellow:'노랑',orange:'주황',pink:'분홍',purple:'보라',red:'빨강'};const isSuit=o=>o==='suit'||o==='suitg'||o==='camo';/* camo: 카모 슈트 (2026-11-28, hair3/body_camo.png) */const wk=w=>w.ot==='suitg'?'s:'+w.sc:w.cc;
 const CCN={white:'흰색',grey:'회색',black:'검정',navy:'네이비',sky:'하늘',green:'초록',yellow:'노랑',orange:'주황',pink:'분홍',purple:'보라',red:'빨강'};
 const SUIT_FEE=10,SUIT_MS=24*3600*1000;
-const suitOk=()=>!!(G.suit&&G.suit.exp>Date.now());
+const suitOk=()=>true;/* 2026-12-01 렌탈 없앰: 슈트는 기본 제공 */
 function hkBody(w){const k='b|'+w.ot+'|'+w.sk+'|'+wk(w);if(!HK.out[k])HK.out[k]=hkLoad(w.ot==='camo'?'hair3/body_camo.png?v=1128':'hair3/body_'+w.ot+'.webp?v=1125M').then(b=>{const W=b.width/5,H=b.height,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
   const c=mk(),x=c.getContext('2d');x.drawImage(b,0,0,W,H,0,0,W,H);x.drawImage(hkTint(b,W,0,W,H,SKT[w.sk]),0,0);
   if(w.ot==='basic'||w.ot==='suitg'){x.drawImage(hkTint(b,2*W,0,W,H,w.ot==='suitg'?SCC[w.sc]:CC[w.cc]),0,0);x.drawImage(b,3*W,0,W,H,0,0,W,H)}
@@ -411,21 +413,21 @@ const P={x:SPAWN.x,y:SPAWN.y,dir:'down',path:[],ph:0,v:6.8,anim:14,sit:null,last
 let posT=0;const savePos=()=>store('wr_pos',JSON.stringify({x:+P.x.toFixed(2),y:+P.y.toFixed(2),dir:P.dir}));
 addEventListener('pagehide',savePos);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 /* 로컬다이버: 바다 입장(55,19)·사진 스팟(55,27)과 겹치지 않게 해변 오른쪽 물가(x 62~92, y 19.6~23.5)에서만 거닒. 이 구역엔 쓰레기도 안 생김 (2026-11-28) */
-const LOCAL_HOME=[67,19.8];
+const LOCAL_HOME=[67,-4.2];/* 2026-12-01 모래사장 2배: 물가 y 17 → -7 */
 const NPCS=CH.npcs.filter(n=>['sea'].includes(n.id)).map(n=>n.id==='sea'?{...n,x:LOCAL_HOME[0],y:LOCAL_HOME[1]}:n).map(n=>({...n,hx:n.x,hy:n.y,dir:'down',path:[],ph:0,v:.8,t:rnd(1,4)}));NPCS.push({id:'classroom',x:20.42,y:59.98,hx:20.42,hy:59.98,dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_coach',fw:60,seq:[1,2,3]});NPCS.push({id:'pool_50',x:44.2,y:86.9,hx:44.2,hy:86.9,dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_judge',fw:60,seq:[1,2,3]});NPCS.push({id:'mfg',x:85,y:38.9,hx:85,hy:38.9,dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0});NPCS.push({id:'pools',x:40.6,y:101.2,hx:40.6,hy:101.2,dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,hkw:1,w:{g:'f',nh:'f01',nhc:'red',sk:1,ot:'suitg',sc:'red',cc:'white',pv:1}});
 const LINES={lobby:'어서 오세요! 출석 체크는 로비에서 해요.',classroom:'오늘의 퀴즈 풀고 경험치 받아 가세요!',rental:'기본 장비는 무료! 장비를 갖고 싶으면 옆 상점으로 가세요.',
   restaurant:'식당 앞 테이블에서 이야기 나눠요.',shop:'진주로 장비를 사면 영구로 가질 수 있어요.',shop2:'파트너 샵은 곧 문을 열어요.',
   pool_50:'레인풀장은 레인 방향대로 수영해 주세요.',pool_sta:'STA는 꼭 버디와 함께해요.',sea:'다음 보트는 09:00 출발이에요.'};
 // ---------- buildings (same menus as the current game)
-const DECKZ=.68;const MATS=[];for(let r=0;r<4;r++)for(let c=0;c<7;c++)MATS.push([43.75+1.5+c*2.95+.95,50+1.8+r*2.6+.35]);
+const DECKZ=.68,YOGA_DY=-4;/* 2026-12-01 요가장을 바다 쪽으로 4m */const MATS=[];for(let r=0;r<4;r++)for(let c=0;c<7;c++)MATS.push([43.75+1.5+c*2.95+.95,50+YOGA_DY+1.8+r*2.6+.35]);
 const YOGI=[15,26].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f01',nhc:'dbrown',sk:1,ot:'basic',cc:'sky',sc:'black'},{g:'m',nh:'m05',nhc:'black',sk:2,ot:'basic',cc:'navy',sc:'black'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  lobby:{en:'INFORMATION',name:'안내',bg:'#DFF1FB',d:'웨일스 리조트에 오신 것을 환영해요. 건물 이용 방법과 조작법을 알려 드려요.',a:[['오늘 출석 체크','checkin'],'|',['리조트 건물 이용 안내','guide'],['조작법','controls'],'|',['닉네임 바꾸기','rename'],['바라는 점','wish']],foot:['광고 문의','ad']},
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz']],top:1},
- rental:{en:'RENTAL',name:'장비 렌탈',bg:'#E3F2FF',d:'슈트·마스크·스노클·핀을 빌리는 곳.',a:[['렌탈 장비 받기','rent']]},
+ rental:{en:'STORE',name:'스토어',bg:'#E3F2FF',d:'슈트 입어 보기와 장비 구매.',a:[['슈트 입어 보기','rent']]},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'다이빙 전후 식사와 휴식. 레스토랑 안에 있는 사람끼리만 대화할 수 있는 채팅방이 열려요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>레스토랑 안에 있는 사람끼리만 대화할 수 있어요.</li><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null]},
- shop:{en:'STORE',name:'상점',bg:'#EAF6DF',d:'',a:[['장비 구매','buy'],['내 보유 장비','owned'],['렌탈하기(렌탈샵으로 이동)','gorental']]},
+ shop:{en:'STORE',name:'상점',bg:'#EAF6DF',d:'',a:[['장비 구매','buy'],['내 보유 장비','owned'],['슈트 입어 보기(스토어로 이동)','gorental']]},
  shop2:{en:'PARTNER SHOP',name:'파트너 샵',bg:'#EFE8FF',d:'함께할 파트너를 구합니다. (입점 전)',a:[['입점 문의','partner']]},
  yoga:{en:'OPEN YOGA PAVILION',name:'요가장',bg:'#FFF4DC',d:'바다를 보며 하는 요가. 스테이지 1~4로 단계별로 연습해요.',a:[],yoga:1},
  pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'숨 참기(스태틱) 연습 도구예요. 최고 기록을 넣으면 추천값을 계산해요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['STATIC 스톱워치','sw'],['CO2 테이블','co2'],['O2 테이블','o2']],tri:1,top:1},/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
@@ -459,7 +461,7 @@ function nface(k){const f=NFACE[k];if(!f)return '';let st='';
     if(o&&o.hk)st=paint();else if(o&&window.HKMETA){if(!o.hkP)o.hkP=hkBuild(hkFix(o.w)).then(h=>{o.hk=h}).catch(()=>{o.hkP=null});o.hkP&&o.hkP.then(()=>{const el=document.querySelector('#room .npf');if(el&&o.hk&&roomOpen===k)el.style.cssText=paint()})}}
   return `<div class="nfc"><span class="npf" role="img" aria-label="${f[0]}" style="${st}"></span><div><b>${f[0]}</b><small>${f[3]}</small></div></div>`}
 function head(k){const r=ROOMS[k];return `<div class="rsub">${r.en}</div>`+nface(k)}
-function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는 슈트를 입어야 들어갈 수 있어요. 렌탈샵에서 빌려 보세요');return}
+function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는 슈트를 입어야 들어갈 수 있어요. 스토어에서 슈트로 갈아입어 보세요');return}
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())});const bt=document.getElementById('aidaDl'),msg=document.getElementById('aidaMsg');if(bt)bt.onclick=async()=>{msg.textContent='준비 중…';try{const dl=window.claude&&await window.claude.use('downloads');const r=await fetch('aida_rules_v17.4.pdf');const blob=await r.blob();if(dl){await dl.save({filename:'AIDA_대회규칙과규정_V17.4.pdf',data:blob});msg.textContent='저장했어요'}else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='AIDA_대회규칙과규정_V17.4.pdf';a.click();msg.textContent=''}}catch(e){msg.textContent=e&&e.code==='declined'?'':'다운로드할 수 없어요. 잠시 후 다시 시도해 주세요'}}},0);roomEl.innerHTML=head(k)+`<p>국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.</p><div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.29 ~ 03.01</b> · 성남 <span class="tg">풀</span><i>›</i></a><small>눌러서 대회 정보로 이동 (링크 준비중)</small></div><div class="aida"><h4>아이다 대회규정 <small>V17.4 (2022.01) · 영문·한글 대역</small></h4><button type="button" class="cmp" id="aidaDl">PDF 다운로드<i>⬇</i></button><small id="aidaMsg"></small><small class="src">출처: AIDA International · AIDA KOREA · 최신판은 공식 홈페이지 확인</small></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1127" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1128" title="최우수 강사 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="ldFrame" src="local.html?v=1127" title="로컬다이버 바다 날씨" scrolling="no"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;
@@ -498,7 +500,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   if(a==='exit'){closeRoom();if(roomDoor){P.x=roomDoor[0];P.y=roomDoor[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}return}
   if(a==='home'){openRoom(roomOpen);return}
   if(a==='checkin'){if(store('wr_checkin')!==today()){store('wr_checkin',today());reward(5,10,'오늘 출석 완료')}openRoom('lobby')}
-  else if(a==='guide')sub('<ul><li><b>안내</b> 이용 설명, 조작법, 출석 체크, 광고 문의</li><li><b>강의실</b> O·X 퀴즈와 이론 강좌</li><li><b>장비 렌탈</b> 장비 빌리기</li><li><b>레스토랑</b> 단체 채팅방 (준비중)</li><li><b>상점</b> 장비 사기, 보유 아이템, 캐릭터 꾸미기</li><li><b>파트너 샵</b> 입점 파트너 모집</li><li><b>요가장</b> 스테이지 1~4</li><li><b>레인풀장</b> STA 스톱워치, CO2·O2 테이블</li><li><b>레인풀장 · 바다</b> 미니게임 (준비중)</li><li><b>단체사진 스팟</b> 화면 캡처</li><li><b>개인 홈피</b> 아쿠아리움 (준비중)</li></ul><p>건물 앞 노란 세모를 밟으면 들어갈지 물어봐요.</p>');
+  else if(a==='guide')sub('<ul><li><b>메뉴(☰)</b> 이용 설명, 조작법, 출석 체크, 바라는 점, 광고 문의</li><li><b>강의실</b> O·X 퀴즈와 이론 강좌</li><li><b>스토어</b> 슈트 입어 보기, 장비 사기, 보유 아이템</li><li><b>레스토랑</b> 단체 채팅방 (준비중)</li><li><b>파트너 샵</b> 입점 파트너 모집</li><li><b>요가장</b> 스테이지 1~4</li><li><b>레인풀장</b> STA 스톱워치, CO2·O2 테이블</li><li><b>레인풀장 · 바다</b> 미니게임 (준비중)</li><li><b>단체사진 스팟</b> 화면 캡처</li><li><b>개인 홈피</b> 아쿠아리움 (준비중)</li></ul><p>건물 앞 노란 세모를 밟으면 들어갈지 물어봐요.</p>');
   else if(a==='rename'&&RB&&profLock('nick')){sub(profLockMsg('nick'))}
   else if(a==='rename'&&RB&&PROF().nick){sub(`<p>머리 위에 보이는 닉네임이에요. 바꾸면 진주 ${NICK_FEE}개를 써요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt go" data-act="saveId">진주 ${NICK_FEE}개로 바꾸기</button></div>`)}
   else if(a==='rename')sub(`<p>머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt" data-act="saveId">저장</button></div>`);
@@ -509,7 +511,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='ad')sub('<div class="q">광고 문의</div><p>리조트 안 광고판과 전광판에 광고를 실을 수 있어요.</p><ul><li>이메일: <a href="mailto:attack6035@naver.com">attack6035@naver.com</a></li><li>카카오톡 채널: 웨일스다이빙 채널로 문의해 주세요.</li></ul>');
   else if(a==='partner')sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><p>이메일: <b>attack6035@naver.com</b></p>');
   else if(a==='chatrule')sub('<div class="q">단체 채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul><p>단체 채팅방은 서버 준비 후 열려요.</p>');
-  else if(a==='owned'){const mine=ITEMS.filter(it=>G.own.includes(it.id));sub('<div class="q">내 보유 아이템</div>'+(mine.length?'<ul>'+mine.map(it=>`<li>${it.name}</li>`).join('')+'</ul>':'<p>아직 산 아이템이 없어요.</p>')+'<p>꾸미기는 장비 렌탈샵에서 할 수 있어요.</p>')}
+  else if(a==='owned'){const mine=ITEMS.filter(it=>G.own.includes(it.id));sub('<div class="q">내 보유 아이템</div>'+(mine.length?'<ul>'+mine.map(it=>`<li>${it.name}</li>`).join('')+'</ul>':'<p>아직 산 아이템이 없어요.</p>')+'<p>꾸미기는 옷장에서 할 수 있어요.</p>')}
   else if(a==='ystages')showYoga();
   else if(a==='ystage')showYStage(+b.dataset.i);
   else if(a==='sw')showStopwatch();
@@ -537,7 +539,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='buy')showBuy();
   else if(a==='_buy_unused'){const list=ITEMS.filter(it=>!it.base&&fitsMe(it));sub(`<p>가진 진주: <b>${G.gem}</b>개 · 내 캐릭터(${G.wear.g==='m'?'남':'여'})에게 맞는 장비만 보여요.</p><div class="ra">`+list.map(it=>{const st=status(it);
       return `<button type="button" data-act="pay" data-id="${it.id}" ${st==='owned'||st==='soon'?'disabled':''}>${it.name}<em>${st==='soon'?'준비중':st==='owned'?'보유 중':'진주 '+it.buy}</em></button>`}).join('')+'</div>')}
-  else if(a==='pay'){const it=itemById(b.dataset.id);if(G.gem<it.buy){toast(`진주가 ${it.buy-G.gem}개 모자라요. 출석·퀴즈·요가로 모아 보세요`);return}G.gem-=it.buy;G.own.push(it.id);delete G.rent[it.id];save();drawStats();toast(`${it.name}을(를) 샀어요. 렌탈샵 꾸미기에서 입을 수 있어요`);showBuy()}
+  else if(a==='pay'){const it=itemById(b.dataset.id);if(G.gem<it.buy){toast(`진주가 ${it.buy-G.gem}개 모자라요. 출석·퀴즈·요가로 모아 보세요`);return}G.gem-=it.buy;G.own.push(it.id);delete G.rent[it.id];save();drawStats();toast(`${it.name}을(를) 샀어요. 옷장에서 입을 수 있어요`);showBuy()}
   else if(a==='gorental'){closeRoom();const d=W.portals.find(q=>q.id==='rental');const p=astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}}
   else if(a==='mat'){closeRoom();const fm=freeMats(),m=fm[Math.floor(Math.random()*fm.length)];const p=astar(P.x,P.y,m[0],m[1]);if(p){P.path=p;P.onArrive=()=>{P.dir='down';P.x=m[0];P.y=m[1];P.sit={z:DECKZ,kind:'mat'};toast(`요가 매트에 앉았어요 · ${G.yoga} 수업을 기다려요`)}}}
   else if(a==='level')sub('<p>오늘 따라 할 난이도를 골라요.</p><div class="seg">'+['초급','중급','고급'].map(t=>`<button type="button" class="opt" data-act="setLv" data-v="${t}" aria-pressed="${G.yoga===t}">${t}</button>`).join('')+'</div>');
@@ -575,15 +577,15 @@ function rsPaint(){if(RB&&RS.el.classList.contains('rs2')){rsPaint2();return}con
   const ry=858*k-22;document.getElementById('rsL').style.cssText=`left:${445*k-125*k-18}px;top:${ry}px`;document.getElementById('rsR').style.cssText=`left:${445*k+125*k-18}px;top:${ry}px`;
   document.getElementById('rsSay').style.top=Math.max(52,(702*k-ch*.62*ns)-46)+'px'}
 window.__rsStats=()=>{document.getElementById('rsPearl').textContent='진주 '+G.gem;document.getElementById('rsXp').textContent='XP '+G.exp};
-function tagOf(it){const st=status(it);return st==='soon'?'준비중':st==='free'?'무료':st==='owned'?'보유 중':st==='rented'?'오늘 렌탈 중':'렌탈 진주 '+it.rent}
+function tagOf(it){const st=status(it);return st==='soon'?'준비중':st==='free'?'무료':st==='owned'?'보유 중':st==='rented'?'보유 중':'진주 '+(it.buy||it.rent)}
 function rsItems(){const box=document.getElementById('rsItems');let html='';const w=RS.try;
   if(RB&&RS.mode==='closet'&&RS.tab==='cloth'){hkFix(w);const left=G.suit.exp-Date.now(),hh=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000);
     html+=`<p class="rs-h">옷</p><button class="rs-it" type="button" data-ot="basic" aria-pressed="${w.ot==='basic'}"><b>기본 옷</b><em>반팔·반바지</em></button>`;
-    html+=[['suitg','기본 렌탈 슈트'],['suit','무늬 렌탈 슈트'],['camo','카모 렌탈 슈트']].map(([o,n])=>`<button class="rs-it" type="button" data-ot="${o}" ${suitOk()?'':'disabled'} aria-pressed="${w.ot===o}"><b>${n}</b><em>${suitOk()?`반납까지 ${hh}시간 ${mi}분`:'렌탈샵에서 빌려요'}</em></button>`).join('');
+    html+=[['suitg','기본 슈트'],['suit','무늬 슈트'],['camo','카모 슈트']].map(([o,n])=>`<button class="rs-it" type="button" data-ot="${o}" ${suitOk()?'':'disabled'} aria-pressed="${w.ot===o}"><b>${n}</b><em>기본 제공</em></button>`).join('');
     if(w.ot==='suitg')html+=`<p class="rs-h">슈트 색</p>`+Object.keys(SCC).map(c=>`<button class="rs-it" type="button" data-sc="${c}" aria-pressed="${w.sc===c}"><span class="sw" style="background:rgb(${SCC[c]})"></span><b>${SCN[c]}</b><em>무료</em></button>`).join('');
     if(w.ot==='basic')html+=`<p class="rs-h">옷 색</p>`+Object.keys(CC).map(c=>`<button class="rs-it" type="button" data-cc="${c}" aria-pressed="${w.cc===c}"><span class="sw" style="background:rgb(${CC[c]})"></span><b>${CCN[c]}</b><em>무료</em></button>`).join('')}
   else if(RB&&RS.mode!=='closet'){if(RS.tab==='suit'){const ok=suitOk(),first=!G.suit.n;
-      html+=`<button class="rs-it" type="button" data-rentsuit="1" aria-pressed="${ok}"><span class="sw" style="background:linear-gradient(90deg,#222 0 60%,#2F6FD0 60%)"></span><b>렌탈 슈트</b><em>${ok?'렌탈 중':(first?'첫 렌탈 무료':'진주 '+SUIT_FEE+'개')+' · 24시간'}</em></button>`}
+      html+=`<button class="rs-it" type="button" data-rentsuit="1" aria-pressed="${ok}"><span class="sw" style="background:linear-gradient(90deg,#222 0 60%,#2F6FD0 60%)"></span><b>슈트</b><em>기본 제공</em></button>`}
     else html+=`<p class="rs-h">준비중이에요. 곧 들어와요!</p>`}
   else if(RS.tab==='hair'&&RB&&window.HKMETA){hkFix(w);
     html+=`<p class="rs-h">성별</p>`+['f','m'].map(g=>`<button class="rs-it" type="button" data-g="${g}" aria-pressed="${w.g===g}"><b>${g==='m'?'남자':'여자'} 캐릭터</b><em>성별</em></button>`).join('');
@@ -601,10 +603,10 @@ function rsActs(){const a=document.getElementById('rsAct');document.getElementBy
   if(RB){if(RS.mode!=='closet'){const ok=suitOk(),first=!G.suit.n,left=G.suit.exp-Date.now();
       const gear=`<div class="rgear">`+[['suit','슈트'],['mask','마스크'],['fin','핀']].map(([k,n])=>`<button type="button" data-gear="${k}" aria-pressed="${k==='suit'}">${n}</button>`).join('')+`</div>`;
       const tw=RS.try,pick=`<div class="rstyle">`+[['suitg','기본 슈트'],['suit','무늬 슈트'],['camo','카모 슈트']].map(([o,n])=>`<button type="button" data-rso="${o}" aria-pressed="${tw.ot===o}">${n}</button>`).join('')+`</div>`+(tw.ot==='suitg'?`<div class="rsc">`+Object.keys(SCC).map(c=>`<button type="button" data-rsc="${c}" aria-pressed="${tw.sc===c}" aria-label="${SCN[c]}" style="background:rgb(${SCC[c]})"></button>`).join('')+`</div>`:`<div class="rsc" aria-hidden="true" style="visibility:hidden;pointer-events:none">`+Object.keys(SCC).map(()=>`<button type="button" tabindex="-1"></button>`).join('')+`</div>`);/* 색 없는 슈트도 색 줄 자리를 비워 둬서 그림이 움직이지 않게 */
-      const wl=document.getElementById('rsWall');wl.hidden=!ok;if(ok)wl.textContent=`렌탈 중 · 반납까지 ${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분`;
+      const wl=document.getElementById('rsWall');wl.hidden=true;
       a.innerHTML=gear+pick+`<div class="rrow"><button type="button" class="rexit" data-rexit="1">나가기</button>`+(ok?`<button type="button" class="rmid rico" data-rreset="1" aria-label="원래대로 되돌리기" title="원래대로">↺</button>`:'')+`<button type="button" class="rshop" data-rshop="1">상점</button>`+(ok?`<button type="button" class="rgo" data-rsave="1">저장</button>`:`<button type="button" class="rgo" data-rentsuit="1">${first?'무료로 빌리기':'진주 '+SUIT_FEE+'개로 빌리기'} (24시간)</button>`)+`</div>`}else a.innerHTML='';return}const it=RS.sel&&itemById(RS.sel);
   if(!it||canWear(it)){a.innerHTML=it&&!canWear(it)?'':'';return}
-  a.innerHTML=`<button type="button" data-rent="${it.id}" style="background:#FFD84D">진주 ${it.rent}개로 빌리기 (오늘 자정까지)</button><button type="button" data-goshop="1" style="background:#fff">갖고 싶다면 상점으로 →</button>`}
+  a.innerHTML=`<button type="button" data-goshop="1" style="background:#fff">갖고 싶다면 상점으로 →</button>`}
 function rsTabs(){return !RB?TABS:RS.mode==='closet'?[['cloth','옷','#FFD6E5'],['hair','헤어','#C9F2E3']]:[['suit','웻수트','#E3D6FF'],['mask','마스크','#C9ECFF'],['fin','롱핀','#FFE8A3'],['acc','액세서리','#E8DDFF']]}
 function rsTiles(){document.getElementById('rsTiles').innerHTML=rsTabs().map(([k,t,c])=>`<button class="rs-tile" type="button" data-tab="${k}" style="background:${c}" aria-pressed="${RS.tab===k}">${ICON[k]||ICON.tee}${t}</button>`).join('')}
 function newItems(){return ITEMS.filter(it=>!it.base&&!it.soon&&fitsMe(it)&&!G.seen.includes(it.id))}
@@ -615,7 +617,7 @@ function rentSuit(){if(suitOk()){toast('이미 렌탈 슈트를 빌렸어요');r
   if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈로 모아 보세요`);return}
   G.gem-=fee;G.suit={exp:Date.now()+SUIT_MS,n:(G.suit.n||0)+1};G.wear.ot=isSuit(RS.try.ot)?RS.try.ot:'suitg';G.wear.sc=RS.try.sc||'black';RS.try.ot=G.wear.ot;save();drawStats();applyWear();window.__rsStats();
   toast(fee?`진주 ${fee}개로 렌탈 슈트를 24시간 빌렸어요`:'렌탈 슈트를 무료로 24시간 빌렸어요');document.getElementById('rsSay').textContent='잘 어울려요! 24시간 뒤 자동으로 반납돼요.';rsItems();rsPaint()}
-function rsMode(m){RS.mode=m;const c=m==='closet'&&RB,rent=RB&&!c;RS.el.classList.toggle('rs2',rent);document.getElementById('rsTiles').hidden=rent;document.getElementById('rsItems').hidden=rent;document.getElementById('rsTt').textContent=c?'옷장':'장비 렌탈';RS.npc.style.visibility=RB?'hidden':'';
+function rsMode(m){RS.mode=m;const c=m==='closet'&&RB,rent=RB&&!c;RS.el.classList.toggle('rs2',rent);document.getElementById('rsTiles').hidden=rent;document.getElementById('rsItems').hidden=rent;document.getElementById('rsTt').textContent=c?'옷장':'스토어';RS.npc.style.visibility=RB?'hidden':'';
   const ft=document.querySelector('.rs-foot');ft.hidden=RB&&!c;document.getElementById('rsNew').hidden=c;document.getElementById('rsMine').hidden=c;
   const tabs=rsTabs().map(t=>t[0]);if(!tabs.includes(RS.tab))RS.tab=tabs[0]}
 
@@ -677,8 +679,8 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   else if(AV.tab==='skin'){h=`<p class="tip">아래에서 피부색을 골라요.</p>`;sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){const ok=suitOk(),left=G.suit.exp-Date.now();
     h=`<div class="grid"><button class="tile" type="button" data-ot="basic" aria-label="기본 옷" aria-pressed="${w.ot==='basic'}"><i style="${thumbStyle(AV.ot,0)}"></i></button>`+
-      `<button class="tile" type="button" data-ot="suitg" aria-label="기본 렌탈 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suitg'}"><i style="${thumbStyle(AV.ot,2)}"></i></button>`+`<button class="tile" type="button" data-ot="suit" aria-label="무늬 렌탈 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suit'}"><i style="${thumbStyle(AV.ot,1)}"></i></button>`+`<button class="tile" type="button" data-ot="camo" aria-label="카모 렌탈 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='camo'}"><i style="background:url(hair3/camo_thumb.png?v=1128) center/contain no-repeat"></i></button></div>`+
-      `<p class="tip">${ok?`렌탈 슈트 · 반납까지 ${Math.floor(left/3600000)}시간 ${Math.floor(left%3600000/60000)}분`:'렌탈 슈트는 렌탈샵에서 빌릴 수 있어요.'}${w.ot==='basic'?'<br>기본 옷은 아래에서 색을 바꿀 수 있어요.':w.ot==='suitg'?'<br>기본 슈트는 아래에서 색을 바꿀 수 있어요.':''}</p>`;
+      `<button class="tile" type="button" data-ot="suitg" aria-label="기본 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suitg'}"><i style="${thumbStyle(AV.ot,2)}"></i></button>`+`<button class="tile" type="button" data-ot="suit" aria-label="무늬 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suit'}"><i style="${thumbStyle(AV.ot,1)}"></i></button>`+`<button class="tile" type="button" data-ot="camo" aria-label="카모 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='camo'}"><i style="background:url(hair3/camo_thumb.png?v=1128) center/contain no-repeat"></i></button></div>`+
+      `<p class="tip">슈트는 기본으로 입을 수 있어요.${w.ot==='basic'?'<br>기본 옷은 아래에서 색을 바꿀 수 있어요.':w.ot==='suitg'?'<br>기본 슈트는 아래에서 색을 바꿀 수 있어요.':''}</p>`;
     if(w.ot==='suitg')sh=Object.keys(SCC).map(c=>sw2('sc',c,SCC[c],w.sc===c,SCN[c])).join('');
     if(w.ot==='basic')sh=Object.keys(CC).map(c=>sw2('cc',c,CC[c],w.cc===c,CCN[c])).join('')}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
@@ -702,7 +704,7 @@ document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON
 function openCloset(){if(!RB)return;rsMode('closet');RS.door=null;RS.try=JSON.parse(JSON.stringify(hkFix(G.wear)));RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
   document.getElementById('rsSay').textContent='가진 옷과 헤어로 갈아입어요.';rsTiles();rsItems();window.__rsStats();requestAnimationFrame(rsPaint)}
 function openRental(door){rsMode('rental');if(RB){rsCycle(true);rsHold=Date.now()+3000}RS.door=door;RS.try=JSON.parse(JSON.stringify(G.wear));if(RB){if(!isSuit(RS.try.ot))RS.try.ot='suitg';if(!RS.try.sc)RS.try.sc='black';RS.try.pv=1}RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
-  document.getElementById('rsSay').textContent=RB?'기본 슈트는 색을 고를 수 있어요. 바다에 들어가려면 꼭 필요해요. 빌리면 24시간 동안 입을 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
+  document.getElementById('rsSay').textContent=RB?'슈트는 기본으로 드려요. 색과 무늬를 골라 입어 보세요. 장비는 상점 버튼에서 살 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
   rsTiles();rsItems();window.__rsStats();rsNewDot();requestAnimationFrame(rsPaint)}
 function closeRental(){RS.el.hidden=true;if(RS.door){P.x=RS.door[0];P.y=RS.door[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}}
 addEventListener('resize',()=>{if(!RS.el.hidden)rsPaint()});
@@ -723,19 +725,19 @@ function sanitizeTry(){const w=RS.try;for(const k of ['suit','mask','fin']){if(w
 document.getElementById('rsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rso||b.dataset.rsc){const w=RS.try;if(b.dataset.rso)w.ot=b.dataset.rso;else w.sc=b.dataset.rsc;rsActs();rsPaint();return}if(b.dataset.rreset){RS.try.ot=isSuit(G.wear.ot)?G.wear.ot:'suitg';RS.try.sc=G.wear.sc||'black';rsActs();rsPaint();rsSay('지금 입은 슈트로 되돌렸어요.',2500);return}if(b.dataset.rsave){G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;save();applyWear();toast('슈트를 저장했어요');rsSay('잘 어울려요!',2500);b.textContent='✓ 저장됨';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);return}if(b.dataset.rexit){closeRental();return}if(b.dataset.rshop){closeRental();openShop();return}if(b.dataset.gear){if(b.dataset.gear!=='suit')rsSay((b.dataset.gear==='mask'?'마스크':'핀')+'는 곧 들어와요! 조금만 기다려 주세요.',3000);return}if(b.dataset.rentsuit){rentSuit();return}
   if(b.dataset.rent){const it=itemById(b.dataset.rent);if(G.gem<it.rent){toast(`진주가 ${it.rent-G.gem}개 모자라요. 출석·퀴즈·요가로 모아 보세요`);return}
     G.gem-=it.rent;G.rent[it.id]=today();save();drawStats();toast(`${it.name}을(를) 오늘 자정까지 빌렸어요`);rsItems()}
-  else if(b.dataset.goshop){closeRental();const d=W.portals.find(q=>q.id==='shop');const p=astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}toast('상점으로 걸어가요. 상점에서 사면 영구로 가질 수 있어요')}};
+  else if(b.dataset.goshop){closeRental();openShop()}/* 2026-12-01 상점 건물 없앰: 스토어 안 상점 화면으로 */};
 document.getElementById('rsApply').onclick=()=>{const w=RS.try,bad=[];
   for(const k of ['suit','mask','fin','tee']){if(!w[k])continue;const it=itemById(k+'_'+w[k]);if(it&&!canWear(it)){bad.push(it.name);w[k]=k==='tee'?'white':null}}
   G.wear=JSON.parse(JSON.stringify(w));G.wear.g=w.g;if(RB){G.ch=w.g;store('wr_char',G.ch);if(window.__chLabel)__chLabel()}applyWear();RS.try=JSON.parse(JSON.stringify(G.wear));rsItems();rsPaint();
   toast(bad.length?`빌리지 않은 장비(${bad.join(', ')})는 빼고 갈아입었어요`:'코디를 바꿨어요');document.getElementById('rsSay').textContent='멋져요! 바다에서도 그대로 입고 다녀요.'};
 document.getElementById('rsNew').onclick=()=>{const n=newItems();document.getElementById('rsSay').textContent=n.length?`새로 들어온 장비: ${n.map(i=>i.name).join(', ')}`:'새로 들어온 장비를 모두 봤어요.';n.forEach(i=>G.seen.push(i.id));save();rsNewDot()};
 document.getElementById('rsMine').onclick=()=>{const own=ITEMS.filter(i=>G.own.includes(i.id)).map(i=>i.name),rent=ITEMS.filter(i=>rentedToday(i.id)).map(i=>i.name);
-  document.getElementById('rsSay').textContent=`구매: ${own.join(', ')||'없음'} · 오늘 렌탈: ${rent.join(', ')||'없음'} · 실제 레벨: 미등록`};
+  document.getElementById('rsSay').textContent=`구매: ${own.join(', ')||'없음'} · 실제 레벨: 미등록`};
 document.getElementById('chatbar').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;P.say=t;P.sayT=5;i.value=''});
 // ===================== 2026-11-24 반영 묶음 =====================
 // ---- 소품·장비·쓰레기 (props.png, 2배 크기로 그려 둠)
 const DECO=[['construction',24.6,125.2],['windbanner',53.4,182],['windbanner',58.6,182],['windbanner',46,34.5,2],['windbanner',64,34.5,2],
- ...[[-0.5,46.4],[-0.5,77],[-0.5,113.3],[102.5,47],[102.5,73.6]].flatMap(([x,y])=>[['construction',x,y],['cone',x+.2,y-1.2],['cone',x+.2,y+1.2]])].map(([k,x,y,s])=>({k,x,y,s:s||1}));
+ ...[[-20,50],[-20,77],[-20,113],[112,47],[163,74]].flatMap(/* 2026-12-01 새 길의 NEW 맵 쪽 공사 표지 */([x,y])=>[['construction',x,y],['cone',x+.2,y-1.2],['cone',x+.2,y+1.2]])].map(([k,x,y,s])=>({k,x,y,s:s||1}));
 function drawProp(k,sx,sy,sc){const m=PROPS[k],r=m.r,s=cam.s/2*(sc||1);cx.drawImage(img.props,r[0],r[1],r[2],r[3],sx-m.ax*s,sy-m.ay*s,r[2]*s,r[3]*s)}
 // 해변 쓰레기: 하루 10개, 날짜로 위치 고정, 1개 = 진주 1
 const TRASH_KINDS=['t_net','t_snack','t_beer','t_pet','t_can','t_bag','t_foam'];
@@ -743,8 +745,8 @@ const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;
   const got=jget('wr_trash_'+today(),[]),out=[];let n=0;while(out.length<10&&n++<400){const x=3+r()*104,y=20.5+r()*11;if(!canWalk(x,y))continue;/* 바다 입장·사진 스팟·로컬다이버 자리에는 쓰레기 없음 */if(Math.hypot(x-55,y-19)<3.5||Math.hypot(x-55.04,y-27.2)<3.5||(x>60&&x<94&&y<24.5))continue;out.push({i:out.length,k:TRASH_KINDS[Math.floor(r()*TRASH_KINDS.length)],x,y,got:got.includes(out.length)})}return out})();
 function checkTrash(){for(const t of TRASH){if(t.got)continue;if(Math.hypot(t.x-P.x,t.y-P.y)<1.1){t.got=true;const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash_'+today(),JSON.stringify(got));G.gem+=1;save();drawStats();P.pickT=.9;toast(`해변 쓰레기를 주웠어요\n진주 +1 (오늘 ${got.length}/10)`)}}}
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기
-const TRI=[['lobby',56,139.7,'안내'],['classroom',20.35,54.89,'강의실'],['rental',20.6,68.3,'장비 렌탈'],['restaurant',20.9,86.5,'레스토랑'],['shop',21.04,101.76,'상점'],['shop2',22.74,122.77,'파트너 샵'],
- ['yoga',55.8,65.25,'요가장'],['pool50',82.9,79.5,'레인풀장'],['sea',55,19,'바다'],['home',132.42,93.13,'숙소(개인 홈피)']].map(([id,x,y,name])=>({id,x,y,name,blue:['sta','pool50','sea'].includes(id),grey:['home'].includes(id)}));
+const TRI=[['classroom',20.35,54.89,'강의실'],['rental',20.6,68.3,'스토어'],['restaurant',20.9,86.5,'레스토랑'],['shop2',22.74,122.77,'파트너 샵'],
+ ['yoga',55.8,65.25+YOGA_DY,'요가장'],['pool50',82.9,79.5,'레인풀장'],['sea',55,-5.4,'바다'],['home',-3.0,50.0,'숙소(개인 홈피)']].map(([id,x,y,name])=>({id,x,y,name,blue:['sta','pool50','sea'].includes(id),grey:['home'].includes(id)}));
 function drawTri(t,sx,sy,now){const s=cam.s,bob=Math.sin(now/380+t.x)*2.2*s,c=t.blue?['#7FD3F5','#39A9D9','#1E7FB0']:t.grey?['#E3E8EC','#C2CAD1','#9AA4AC']:['#FFE27A','#F5C33B','#D9A21E'];
   cx.fillStyle='#55595E';cx.beginPath();cx.ellipse(sx,sy,6.5*s,2.8*s,0,0,6.28);cx.fill();cx.strokeStyle='#3A3D41';cx.lineWidth=1*s;cx.stroke();
   const tip=sy-24*s+bob,top=sy-42*s+bob,w=11*s,d=4*s;cx.lineJoin='round';cx.lineWidth=1.6*s;cx.strokeStyle='#26262E';
@@ -753,13 +755,13 @@ function drawTri(t,sx,sy,now){const s=cam.s,bob=Math.sin(now/380+t.x)*2.2*s,c=t.
   cx.fillStyle=c[0];cx.beginPath();cx.moveTo(sx-w,top);cx.lineTo(sx,top-d);cx.lineTo(sx+w,top);cx.lineTo(sx,top+d);cx.closePath();cx.fill();cx.stroke()}
 const askEl=document.getElementById('ask');let askTri=null,onTri=null;
 function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.getElementById('askYes'),noSuit=RB&&t.id==='sea'&&!isSuit(G.wear.ot);t.toRental=noSuit;
-  q.textContent=noSuit?'바다는 슈트가 필요해요':(t.name||'');q.hidden=!q.textContent;y.textContent=noSuit?'렌탈샵 가기':'입장';askEl.hidden=false}
+  q.textContent=noSuit?'바다는 슈트가 필요해요':(t.name||'');q.hidden=!q.textContent;y.textContent=noSuit?'스토어 가기':'입장';askEl.hidden=false}
 // 팝업 기준점에서 멀어지면(지나치면) 자동으로 닫기
 function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,2.4]:t.id==='photo'?[PHOTO.x,PHOTO.y,PHOTO.r+.3]:[t.x,t.y,1.8]}
 function hideAsk(){askEl.hidden=true;askTri=null}
 document.getElementById('askNo').onclick=()=>{hideAsk()};
 document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t)return;
-  if(t.toRental){const d=W.portals.find(q=>q.id==='rental'),p=d&&astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}toast('렌탈샵으로 걸어가요. 슈트를 빌리면 바다에 들어갈 수 있어요');return}
+  if(t.toRental){const d=W.portals.find(q=>q.id==='rental'),p=d&&astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}toast('스토어로 걸어가요. 슈트로 갈아입으면 바다에 들어갈 수 있어요');return}
   const door=t.keep?[t.x,t.y]:[t.x+(t.id==='lobby'?0:1.6),t.y+(t.id==='lobby'?1.8:0)];
   if(t.id==='rental')openRental(door);else if(t.id==='shop'&&RB)openShop();else openRoom(t.id,door)};
 const PHOTO={x:55.04,y:27.2,r:1.3};let inPhoto=false;
@@ -952,7 +954,7 @@ function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
   if(drag&&drag.id===e.pointerId){if(!drag.on&&e.type==='pointerup'&&performance.now()-drag.t<450){
       const hitN=npcAt(e.clientX,e.clientY);if(hitN){if(Math.hypot(hitN.x-P.x,hitN.y-P.y)<1.9){onNpc=hitN;askNpc(hitN)}else{const p=astar(P.x,P.y,hitN.x,hitN.y+1.1);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;onNpc=null}}drag=null;return}
-      let [wx,wy]=S2W(cam.x+e.clientX/cam.s,cam.y+e.clientY/cam.s);{/* 빈백: 화면에 그려진 빈백 위치 기준으로 판정 (손가락 탭은 마우스보다 덜 정확해서 넉넉히) */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,hitR=Math.max(26,22*cam.s)/cam.s;let bn=null;{let bd0=hitR;for(const q of W.beanbags){if(q.stool)continue;const [qx,qy]=W2S(q.x,q.y,.25),d=Math.hypot(qx-tx,qy-ty);if(d<bd0){bd0=d;bn=q}}}if(!bn){/* 의자·원형 테이블: 의자 그림 중심(살짝 아래) 기준으로 넉넉히, 테이블을 눌러도 가까운 의자에 앉기 */let bd=1.0;for(const q of W.beanbags)if(q.stool){const d=Math.hypot(q.x+.25-wx,q.y+.25-wy);if(d<bd){bd=d;bn=q}}if(!bn){const tb=RTABLES.find(t=>Math.hypot(t[0]-wx,t[1]-wy)<1.3);if(tb){let bd2=99;for(const q of W.beanbags)if(q.stool&&Math.hypot(q.x-tb[0],q.y-tb[1])<1.5){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd2){bd2=d;bn=q}}}}}if(bn){const p=astar(P.x,P.y,bn.x,bn.y+(bn.stool?0:.9));if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.onArrive=()=>sitBean(bn);tapMark={x:bn.x,y:bn.y,t:.8}}else sitBean(bn);drag=null;return}}{const t=triAt(wx,wy);if(t){const p=astar(P.x,P.y,t.x,t.y);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.onArrive=()=>showAsk(t);tapMark={x:t.x,y:t.y,t:.8}}else showAsk(t);drag=null;return}}if(cell(W.grid,wx,wy)===1){const d=nearestPortal(wx,wy,q=>q.type==='scene'&&ROOMS[q.id]);if(d&&Math.hypot(d.x-wx,d.y-wy)<13){wx=d.x;wy=d.y}}let mat=null;if(wx>42.5&&wx<66.25&&wy>48.5&&wy<63){/* 요가 매트: 데크 높이만큼 올라가 그려진 매트 위치 기준으로 판정 */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s;let bd=Math.max(30,26*cam.s)/cam.s;freeMats().forEach(m=>{const [mx,my]=W2S(m[0],m[1],DECKZ),d=Math.hypot(mx-tx,my-ty);if(d<bd){bd=d;mat=m}})}
+      let [wx,wy]=S2W(cam.x+e.clientX/cam.s,cam.y+e.clientY/cam.s);{/* 빈백: 화면에 그려진 빈백 위치 기준으로 판정 (손가락 탭은 마우스보다 덜 정확해서 넉넉히) */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,hitR=Math.max(26,22*cam.s)/cam.s;let bn=null;{let bd0=hitR;for(const q of W.beanbags){if(q.stool)continue;const [qx,qy]=W2S(q.x,q.y,.25),d=Math.hypot(qx-tx,qy-ty);if(d<bd0){bd0=d;bn=q}}}if(!bn){/* 의자·원형 테이블: 의자 그림 중심(살짝 아래) 기준으로 넉넉히, 테이블을 눌러도 가까운 의자에 앉기 */let bd=1.0;for(const q of W.beanbags)if(q.stool){const d=Math.hypot(q.x+.25-wx,q.y+.25-wy);if(d<bd){bd=d;bn=q}}if(!bn){const tb=RTABLES.find(t=>Math.hypot(t[0]-wx,t[1]-wy)<1.3);if(tb){let bd2=99;for(const q of W.beanbags)if(q.stool&&Math.hypot(q.x-tb[0],q.y-tb[1])<1.5){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd2){bd2=d;bn=q}}}}}if(bn){const p=astar(P.x,P.y,bn.x,bn.y+(bn.stool?0:.9));if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.onArrive=()=>sitBean(bn);tapMark={x:bn.x,y:bn.y,t:.8}}else sitBean(bn);drag=null;return}}{const t=triAt(wx,wy);if(t){const p=astar(P.x,P.y,t.x,t.y);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.onArrive=()=>showAsk(t);tapMark={x:t.x,y:t.y,t:.8}}else showAsk(t);drag=null;return}}if(cell(W.grid,wx,wy)===1){const d=nearestPortal(wx,wy,q=>q.type==='scene'&&ROOMS[q.id]);if(d&&Math.hypot(d.x-wx,d.y-wy)<13){wx=d.x;wy=d.y}}let mat=null;if(wx>42.5&&wx<66.25&&wy>48.5+YOGA_DY&&wy<63+YOGA_DY){/* 요가 매트: 데크 높이만큼 올라가 그려진 매트 위치 기준으로 판정 */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s;let bd=Math.max(30,26*cam.s)/cam.s;freeMats().forEach(m=>{const [mx,my]=W2S(m[0],m[1],DECKZ),d=Math.hypot(mx-tx,my-ty);if(d<bd){bd=d;mat=m}})}
       if(mat){wx=mat[0];wy=mat[1]}
       const nowT=performance.now(),dbl=lastTap&&nowT-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<48;lastTap={t:nowT,x:e.clientX,y:e.clientY};
       const p=astar(P.x,P.y,wx,wy);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=dbl||(P.run&&P.path.length>0&&dbl);if(dbl)toast('빠르게 걸어가요');P.onArrive=mat?()=>{P.x=mat[0];P.y=mat[1];P.dir='down';P.sit={z:DECKZ,kind:'mat'};toast(`요가 매트에 앉았어요 · ${G.yoga} 수업을 기다려요`)}:null;tapMark={x:wx,y:wy,t:.8}}}
@@ -970,15 +972,15 @@ function spawnPet(kind,sk){for(let i=0;i<500;i++){const x=rnd(18,96),y=rnd(44,13
 spawnPet('dog',PETS.dog[0]);spawnPet('dog',PETS.dog[1]);spawnPet('cat',PETS.cat[0]);spawnPet('cat',PETS.cat[1]);
 function spawnBird(edge){const L=Math.random()<.5;A.push({kind:'gull',sx:edge===false?rnd(0,ground.width):(L?-60:ground.width+60),sy:rnd(60,ground.height*.8),vx:(L?1:-1)*rnd(80,130),bob:rnd(0,6),alt:rnd(70,130),ph:rnd(0,4)})}
 for(let i=0;i<4;i++)spawnBird(false);
-function spawnTurtle(){if(A.filter(o=>o.kind==='turtle').length>=2)return;A.push({kind:'turtle',x:rnd(12,100),y:rnd(4,9),mode:'in',ty:rnd(23,31),t:0,ph:0,a:0,fade:0})}
+function spawnTurtle(){if(A.filter(o=>o.kind==='turtle').length>=2)return;A.push({kind:'turtle',x:rnd(12,100),y:rnd(-12,-8),mode:'in',ty:rnd(-2,12),t:0,ph:0,a:0,fade:0})}
 spawnTurtle();let nextTur=rnd(20,40),nextBird=rnd(1.5,3);
 function stepPet(o,dt){o.t-=dt;if(o.mode!=='walk'){if(o.t<=0){o.mode='walk';o.t=rnd(2,6);o.a=rnd(0,6.28)}return}
   o.ph+=dt*(o.kind==='dog'?9:7);const nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(okLand(nx,ny)){o.x=nx;o.y=ny}else o.a=rnd(0,6.28);
   if(o.t<=0){if(Math.random()<.4){o.mode='idle';o.t=rnd(2,5)}else{o.a+=rnd(-1.2,1.2);o.t=rnd(2,5)}}}
 function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.45/1.5;
   if(o.mode==='in'){o.y+=sp*dt;if(o.y>=o.ty){o.mode='wander';o.t=rnd(5,9);o.a=rnd(0,6.28)}}
-  else if(o.mode==='wander'){const nx=o.x+Math.cos(o.a)*.25/1.5*dt,ny=o.y+Math.sin(o.a)*.25/1.5*dt;if(ny>19.5&&ny<34&&LAND.has(cell(W.animal,nx,ny))){o.x=nx;o.y=ny}else o.a+=Math.PI*.6;if(Math.random()<dt*.3)o.a+=rnd(-1,1);if(o.t<=0)o.mode='out'}
-  else{o.y-=sp*dt;if(o.y<8){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
+  else if(o.mode==='wander'){const nx=o.x+Math.cos(o.a)*.25/1.5*dt,ny=o.y+Math.sin(o.a)*.25/1.5*dt;if(ny>-4.5&&ny<34&&LAND.has(cell(W.animal,nx,ny))){o.x=nx;o.y=ny}else o.a+=Math.PI*.6;if(Math.random()<dt*.3)o.a+=rnd(-1,1);if(o.t<=0)o.mode='out'}
+  else{o.y-=sp*dt;if(o.y<-9){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
 O.objects=O.objects.filter(o=>![102,107,19].includes(o.i));/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
@@ -1000,10 +1002,10 @@ function drawSit(sheet,o,sx,sy,z,breathe){const key='sit_'+sheet.replace(/^look_
 function drawMfg(o,sx,sy){const im=img[o.sheet||'npc_mfg'];if(!im)return;const fw=o.fw||52,fh=96,h=46*cam.s,w=fw*h/fh;let f=0;if(o.walk)f=o.moving?Math.floor(o.at*4)%2:(o.near?3:2);else if(o.near){const k=Math.floor(o.at/1.1)%3;f=(o.seq||[1,2,2])[k]}else if(o.at%6>5.6)f=1;
   cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();cx.drawImage(im,f*fw,0,fw,fh,sx-w/2,sy-h+1*cam.s,w,h)}
 // 부이 아래로 내려간 다이빙 로프 (물속으로 흐려지며 살짝 흔들림)
-const BUOYS=[[2915,457.5],[3171,523],[3427,628],[3587,733]];
+const BUOYS=[[2915,375.26],[3171,440.76],[3427,545.76],[3587,650.76]];/* 2026-12-01 맵 위로 600 + 부이 먼 바다로 */
 // 버디 매칭 자리: 입장 세모 아래 점과 같은 색. 지금은 숨김 — 서버 작업(썬베드 버디 모집) 때 BUDDY_ON=true로 다시 씀
 const BUDDY_ON=false;
-const BUDDY=[[1261.7,1085],[1365.6,1127],[1470,1169.8],[1566.4,1209],[1670.3,1251.7]];
+const BUDDY=[[1261.7,1685],[1365.6,1727],[1470,1769.8],[1566.4,1809],[1670.3,1851.7]];
 function drawBuddy(){if(!BUDDY_ON)return;const s=cam.s;for(const [bx,by] of BUDDY){const x=(bx-cam.x)*s,y=(by-cam.y)*s;if(x<-20||x>vw+20||y<-20||y>vh+20)continue;cx.fillStyle='#55595E';cx.strokeStyle='#3A3D41';cx.lineWidth=1*s;cx.beginPath();cx.ellipse(x,y,8.5*s,3.6*s,0,0,6.28);cx.fill();cx.stroke()}}
 // 수영장 사다리: 데크에서 올라와 난간 너머 물속으로. 수면 아래는 물빛에 흐려지고, 수면에 잔물결
 const LADDERS=[[32.68,84.9,83.4],[76.34,84.9,83.4],[32.01,110.5,109],[36.98,110.4,108.9]];
@@ -1058,7 +1060,7 @@ if(RB){const cb=document.getElementById('chBtn');const chLabel=()=>cb.textConten
   document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>startEmo(b.dataset.emo));document.getElementById('sitBtn').onclick=toggleSit}
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
 const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv'),open:false,k:1};
-const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}out.push({t:'요가장',x:55,y:56.5,yoga:true});return out})();
+const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}out.push({t:'요가장',x:55,y:56.5+YOGA_DY,yoga:true});return out})();
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(ground.height*k<innerHeight*.45)k=Math.min(.5,innerHeight*.62/ground.height);MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
 function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground,0,0,ground.width*k,ground.height*k);
   for(const o of objs){if(o.src){g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k);continue}const r=O.atlas[o.i];g.drawImage(atlas,r[0],r[1],r[2],r[3],o.x*k,o.y*k,o.w*k,o.h*k)}
@@ -1107,7 +1109,7 @@ let last=performance.now();
 // ---------- 시연: 광고판(샘플 광고, 5초마다 교체)
 const ADS=[
  {bg:'#0E5E8C',fg:'#FFFFFF',ac:'#FFD84D',tag:'웨일스투어',t1:'팡라오 프리다이빙 투어',t2:'1월 출발 · 소수 정예 모집'},
- {bg:'#FFD84D',fg:'#1A1A1A',ac:'#0E5E8C',tag:'광고 예시',t1:'OCEAN FIN 카본 롱핀',t2:'신제품 출시 · 렌탈샵에서 체험'},
+ {bg:'#FFD84D',fg:'#1A1A1A',ac:'#0E5E8C',tag:'광고 예시',t1:'OCEAN FIN 카본 롱핀',t2:'신제품 출시 · 스토어에서 체험'},
  {bg:'#1A1A1A',fg:'#FFFFFF',ac:'#5EE6D0',tag:'웨일스다이빙',t1:'GO24 레벨2 이후 과정',t2:'부산 북항마리나 · 수강생 모집'},
  {bg:'#E8F7F4',fg:'#0E3B4A',ac:'#E2574C',tag:'리조트 소식',t1:'해변 쓰레기 줍기',t2:'하루 10개 · 1개당 진주 1개'}];
 // 기존 '광고 모집' 광고판(아틀라스 9·76번) 흰 면 위에 광고를 기울여 덮어 그림
@@ -1176,7 +1178,7 @@ function drawHKN(o,nm,row,f,sx,sy){if(!window.HKMETA)return null;if(!o.hk){if(!o
   const [cw,ch]=HKMETA.cell,sc=NCS(),im=hkCell(o.hk,nm,row,f);cx.drawImage(im,0,0,cw,ch,sx-cw*sc/2,sy-NC.feet*sc,cw*sc,ch*sc);return sy-((HKMETA.tops[o.hk.id][nm][row]||[])[f]||245)*sc}
 
 /* ---- 공지사항 · 버그 신고 · 바라는 점 (예시: 이 기기에만 저장) ---- */
-const NOTICES=[
+const NOTICES=[  ['2026.12.01','리조트 배치 변경','렌탈샵이 스토어가 되었어요. 슈트는 기본으로 입을 수 있어요. 안내(로비)는 왼쪽 위 메뉴로 옮겼고, 숙소는 강의실 위쪽 해변 가까이로 옮겼어요.'],
  ['2026.11.26','렌탈 슈트 2종 추가','색을 고를 수 있는 기본 슈트와 무늬 슈트를 렌탈샵에서 빌릴 수 있어요.'],
  ['2026.11.26','MY HOME 아쿠아리움·방명록','닉네임으로 다른 프리다이버의 아쿠아리움을 구경하고 방명록을 남길 수 있어요.'],
  ['2026.11.26','STA 풀 · 수영장 새 소식','CO2·O2 테이블 라운드 표시, 스톱워치 바로 시작, 수영장 다이버들이 들어왔어요.'],
@@ -1263,14 +1265,14 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     if(canWalk(nx,ny)){P.x=nx;P.y=ny}else if(canWalk(nx,P.y))P.x=nx;else if(canWalk(P.x,ny))P.y=ny;P.dir=faceOf(wx,wy);P.ph+=dt*P.anim*mag;moving=true;P.sit=null;P.emo=null;P.run=false}
   else if(!(roomOpen&&roomOpen!=='restaurant-chat'))moving=walkAlong(P,dt);
   const code=cell(W.grid,P.x,P.y);P.cool-=dt;if(code!==P.last){if([5,8,9,10,11,12].includes(code)&&P.cool<=0){trigger(code);P.cool=1.2}P.last=code}
-  const yIn=P.x>43.75&&P.x<66.25&&P.y>50&&P.y<63;inYoga=yIn;checkTri();checkTrash();btTick(dt,moving);{const wasPool=poolNow;poolNow=inPool(P.x,P.y);if(RB&&poolNow&&!wasPool&&!G.poolTip){G.poolTip=1;toast('수영장은 그냥 들어갈 수 있어요. 바다는 슈트를 입어야 들어가요')}}
+  const yIn=P.x>43.75&&P.x<66.25&&P.y>50+YOGA_DY&&P.y<63+YOGA_DY;inYoga=yIn;checkTri();checkTrash();btTick(dt,moving);{const wasPool=poolNow;poolNow=inPool(P.x,P.y);if(RB&&poolNow&&!wasPool&&!G.poolTip){G.poolTip=1;toast('수영장은 그냥 들어갈 수 있어요. 바다는 슈트를 입어야 들어가요')}}
   if(RB&&isSuit(G.wear.ot)&&!suitOk()&&!poolNow&&roomOpen!=='sea'){G.wear.ot='basic';applyWear();toast('렌탈 슈트 24시간이 지나 반납했어요')}
   if(roomOpen==='restaurant-chat'){const rd=W.portals.find(p=>p.id==='restaurant');if(Math.hypot(P.x-rd.x,P.y-rd.y)>14){document.getElementById('chatbar').hidden=true;roomOpen=null}}
   if(P.sayT>0)P.sayT-=dt;
   for(const n of NPCS){if(n.fixed){n.at+=dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.6;continue}n.t-=dt;const mv=walkAlong(n,dt);n.moving=mv;
     if(!mv&&n.t<=0&&n.id==='classroom'){let k=0;while(k++<20){const tx=rnd(19.5,26.5),ty=rnd(50.5,60.5);if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(2,5)}
     if(n.id==='classroom'){n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2;continue}
-    if(!mv&&n.t<=0&&n.id==='sea'){let k=0;while(k++<20){const tx=rnd(62,92),ty=rnd(19.6,23.5);/* 해변 오른쪽 물가만: 바다 입장·사진 스팟·쓰레기 구역과 안 겹침 */if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(1,3)}
+    if(!mv&&n.t<=0&&n.id==='sea'){let k=0;while(k++<20){const tx=rnd(62,92),ty=rnd(-4.4,-.5);/* 해변 오른쪽 물가만: 바다 입장·사진 스팟·쓰레기 구역과 안 겹침 */if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(1,3)}
     if(n.id==='sea'){n.sheet='npc_local';n.fw=64;n.walk=true;n.at=(n.at||0)+dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2;if(n.near){n.path=[];n.moving=false}continue}
     if(!mv&&n.t<=0){if(Math.random()<.55){const a=rnd(0,6.28),r=rnd(.4,1.5),tx=n.hx+Math.cos(a)*r,ty=n.hy+Math.sin(a)*r;if(cell(W.grid,tx,ty)===0)n.path=[[tx,ty]]}else n.dir='down';n.t=rnd(2,5)}
     n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2}

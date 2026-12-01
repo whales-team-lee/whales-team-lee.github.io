@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script>
+/* 메인 맵 바닥 그림 만들기 — build_map.py 가 만든 out/layout.json 을 읽어 그린다.
+   잔디·모래·바다(얕은 모래 → 산호밭 → 깊은 바다)·직선 인도(둥근 모서리)·예비 부지. 수영장·데크는 원래 그림을 살림.
+   make_ground.sh 가 헤드리스 크롬으로 이 페이지를 찍어 ground.jpg 를 만든다. */
+(async()=>{
+const L=await fetch('out/layout.json?'+Date.now()).then(r=>r.json());
+const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const [old,tg,ts,tw,tc]=await Promise.all(['src/ground.jpg','tex/grass.webp','tex/sand.webp','tex/sea.webp','tex/coral.webp'].map(IMG));
+const W=L.W,H=L.H,K=L.K,R=L.R,OX=L.OX,OY=L.OY,T=L.T;
+const W2S=(x,y)=>[(x-y)*K+OX,(x+y)*K*R+OY];
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+const px=c=>c.getContext('2d').getImageData(0,0,W,H).data;
+const tile=(im,S)=>{const c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.drawImage(im,0,0,S,S);return{S,d:x.getImageData(0,0,S,S).data}};
+const TG=tile(tg,260),TS=tile(ts,300),TW=tile(tw,520),TC=tile(tc,560);
+const smp=(t,X,Y)=>{const i=((((Y%t.S)+t.S)%t.S)*t.S+(((X%t.S)+t.S)%t.S))*4;return t.d.subarray(i,i+3)};
+// 원래 그림 (T만큼 아래로)
+const oc=mk();oc.getContext('2d').drawImage(old,0,T);const od=px(oc);
+// 직사각형(월드) → 화면 다각형 마스크
+function poly(ctx,[x0,x1,y0,y1]){const p=[W2S(x0,y0),W2S(x1,y0),W2S(x1,y1),W2S(x0,y1)];ctx.beginPath();ctx.moveTo(...p[0]);for(const q of p.slice(1))ctx.lineTo(...q);ctx.closePath();ctx.fill()}
+function mask(rects,blur){const c=mk(),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);x.filter=blur?`blur(${blur}px)`:'none';x.fillStyle='#fff';for(const r of rects)poly(x,r);return px(c)}
+const PM=mask(L.paths,7),KM=mask(L.keep,0),RM=mask([L.reserve],6),YG=mask([L.yogaGrass],10);
+// 값 잡음
+const hash=(x,y)=>{let h=x*374761393+y*668265263;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296};
+const vnoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+const shoreY=x=>L.shore+.6*Math.sin(x*.31)+.35*Math.sin(x*.83+1.3);
+const sandY=x=>L.sandEdge+.5*Math.sin(x*.27+.7);
+const isGreen=(r,gg,b)=>gg-Math.max(r,b)>15;
+const out=g.createImageData(W,H),o=out.data;const NAVY=[16,64,112];
+for(let Y=0;Y<H;Y++){for(let X=0;X<W;X++){const i=(Y*W+X)*4;
+  const a=(X-OX)/K,b=(Y-OY)/(K*R),wx=(a+b)/2,wy=(b-a)/2;
+  let r,gg,bb;
+  // 바탕: 잔디/모래/바다
+  const dW=shoreY(wx)-wy;            // 물가에서 바다 쪽으로 (m)
+  const dS=sandY(wx)-wy;             // 모래 경계에서 바다 쪽으로
+  const grassForce=YG[i]/255;
+  const G0=smp(TG,X,Y),S0=smp(TS,X,Y);
+  // 잔디는 덜 진하게(원래 맵 잔디색과 섞음), 모래는 조금 밝게
+  const G=[G0[0]*.5+122*.5,G0[1]*.5+196*.5,G0[2]*.5+92*.5],S=[S0[0]*.7+250*.3,S0[1]*.7+234*.3,S0[2]*.7+200*.3];
+  // 잔디 ↔ 모래 (0.8m 부드럽게)
+  let sandK=ss(-.4,.4,dS)*(1-grassForce);
+  r=G[0]*(1-sandK)+S[0]*sandK;gg=G[1]*(1-sandK)+S[1]*sandK;bb=G[2]*(1-sandK)+S[2]*sandK;
+  if(dW>-.6){const Wt=smp(TW,X,Y),C=smp(TC,X,Y),d=Math.max(0,dW);
+    // 얕은 곳: 모래가 비침 + 아주 적은 산호
+    const sandShow=.55*(1-ss(0,9,d));
+    let wr=Wt[0]*(1-sandShow)+S[0]*sandShow,wg=Wt[1]*(1-sandShow)+S[1]*sandShow,wb=Wt[2]*(1-sandShow)+S[2]*sandShow;
+    const patch=ss(.64,.74,vnoise(wx/5,wy/5))*ss(2,8,d)*(1-ss(8,11,d))*.75;
+    const coral=Math.max(patch,ss(7,11,d)*(1-ss(24,31,d))*.88);
+    wr=wr*(1-coral)+C[0]*coral;wg=wg*(1-coral)+C[1]*coral;wb=wb*(1-coral)+C[2]*coral;
+    const dk=ss(22,46,d)*.82;wr=wr*(1-dk)+NAVY[0]*dk;wg=wg*(1-dk)+NAVY[1]*dk;wb=wb*(1-dk)+NAVY[2]*dk;
+    // 물가 거품 2줄
+    const f1=Math.max(0,1-Math.abs(dW-.15)/.5),f2=Math.max(0,1-Math.abs(dW-2.3-.35*Math.sin(wx*.5))/.3)*.45;
+    const fo=Math.min(1,f1*.95+f2);wr=wr*(1-fo)+255*fo;wg=wg*(1-fo)+255*fo;wb=wb*(1-fo)+255*fo;
+    const wk=ss(-.6,.05,dW);r=r*(1-wk)+wr*wk;gg=gg*(1-wk)+wg*wk;bb=bb*(1-wk)+wb*wk}
+  // 예비 부지
+  const rv=RM[i]/255;if(rv>.35){const k=ss(.35,.55,rv),n=(vnoise(X/9,Y/9)-.5)*14,edge=rv<.62?.75:1;r=r*(1-k)+(205+n)*edge*k;gg=gg*(1-k)+(188+n)*edge*k;bb=bb*(1-k)+(150+n)*edge*k}
+  // 인도 (둥근 모서리 + 가장자리 선)
+  const pv=PM[i]/255;if(pv>.42){const k=ss(.42,.5,pv),n=(vnoise(X/7,Y/7)-.5)*10+(hash(X,Y)-.5)*6;let pr=236+n,pg=226+n,pb=204+n;if(pv<.62){pr-=34;pg-=36;pb-=38}r=r*(1-k)+pr*k;gg=gg*(1-k)+pg*k;bb=bb*(1-k)+pb*k}
+  // 수영장·데크: 원래 그림
+  if(KM[i]>128&&!isGreen(od[i],od[i+1],od[i+2])){r=od[i];gg=od[i+1];bb=od[i+2]}
+  o[i]=r;o[i+1]=gg;o[i+2]=bb;o[i+3]=255}}
+g.putImageData(out,0,0);
+// 예비 부지 글씨
+{const [x0,x1,y0,y1]=L.reserve,[cx,cy]=W2S((x0+x1)/2,(y0+y1)/2);g.save();g.translate(cx,cy);g.font="900 46px 'Apple SD Gothic Neo','Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='rgba(60,45,25,.55)';g.strokeText('준비중',0,0);g.fillStyle='#FFF8E8';g.fillText('준비중',0,0);g.restore()}
+document.title='done';
+})().catch(e=>{document.title='error '+e});
+</script></body></html>

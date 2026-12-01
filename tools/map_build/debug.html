@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c"></canvas><script>
+(async()=>{const q=new URLSearchParams(location.search),S=+(q.get('s')||0.5),mode=q.get('m')||'obj';
+const W=await fetch('../../walk.json').then(r=>r.json()),O=await fetch('../../objects.json').then(r=>r.json());
+const IMG=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+const g=await IMG('../../ground.jpg'),atlas=await IMG('../../atlas.png');const P=W.proj,K=16,R=.41,W2S=(x,y)=>[(x-y)*K+P.OX,(x+y)*K*R+P.OY];
+const c=document.getElementById('c');c.width=g.width*S;c.height=g.height*S;const x=c.getContext('2d');x.scale(S,S);x.drawImage(g,0,0);
+if(mode!=='ground')for(const o of O.objects){if(o.src){const im=await IMG('../../'+o.src+'.png');if(im)x.drawImage(im,o.x,o.y);continue}if(mode==='bld'&&o.k==='tree')continue;const r=O.atlas[o.i];x.drawImage(atlas,r[0],r[1],r[2],r[3],o.x,o.y,r[2],r[3])}
+if(q.get('walk')){const col={0:'#0f0',1:'#f00',2:'#ff0',3:'#00f',4:'#f0f',5:'#0ff',6:'#fa0',7:null,8:'#fff',9:'#888',10:'#a0f',11:'#0a0',12:'#060'};x.globalAlpha=.35;for(let r=0;r<W.rows;r+=1)for(let cc=0;cc<W.cols;cc+=1){const v=W.grid[r].charCodeAt(cc)-48,cl=col[v];if(!cl)continue;const wx=W.origin[0]+cc*W.cell,wy=W.origin[1]+r*W.cell,[a,b]=W2S(wx,wy);x.fillStyle=cl;x.fillRect(a-3,b-1.5,6,3)}x.globalAlpha=1}
+x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.font='bold 26px sans-serif';x.fillStyle='#fff';
+for(let v=-60;v<=180;v+=10){let [a,b]=W2S(v,-10),[c2,d]=W2S(v,190);x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke();[a,b]=W2S(-60,v);[c2,d]=W2S(180,v);x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke()}
+for(let gx=-60;gx<=180;gx+=20)for(let gy=-10;gy<=190;gy+=20){const [a,b]=W2S(gx,gy);if(a>0&&a<g.width&&b>0&&b<g.height){x.strokeStyle='#000';x.lineWidth=5;x.strokeText(gx+','+gy,a+4,b-4);x.fillText(gx+','+gy,a+4,b-4)}}
+x.font='bold 30px sans-serif';x.fillStyle='#ff0';for(const p of W.portals){const [a,b]=W2S(p.x,p.y);x.strokeText('◆'+(p.label||p.id),a,b);x.fillText('◆'+(p.label||p.id),a,b)}
+document.title='done';})();</script>
