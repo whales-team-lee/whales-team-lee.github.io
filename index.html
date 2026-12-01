@@ -22,7 +22,20 @@
 .room.tt .ttot b{color:var(--tad)}
 .room.tt .rtt{background:var(--ta);color:#fff;border:3px solid var(--tk);border-radius:10px;box-shadow:0 3px 0 var(--tk)}
 .room.tt .laps li b{color:var(--tad)}
-.room.tt .sr,.room.tt .sr.g1,.room.tt .sr.g2,.room.tt .sr.g3{background:transparent!important;border-radius:0}.room.tt .sr b{color:var(--tk)!important}.room.tt .sr.g3 b{color:var(--tad)!important}
+.room.tt .sr{border-radius:10px;border:2px solid var(--tk)!important;margin:6px 0;padding:6px 10px}.room.tt .sr.tot{border:0!important}
+/* 같은 종류끼리 연한 색으로 구분 (예전처럼): 준비·라운드 = 노랑, BREATHE = 하늘, HOLD = 분홍 */
+.room.tt .sr.g1{background:#FFF9E8!important}.room.tt .sr.g2{background:#EEF7FD!important}.room.tt .sr.g3{background:#FDF0EE!important}
+.room.tt .sr b{color:var(--tk)!important}.room.tt .sr.g2 b{color:#1A7FB0!important}.room.tt .sr.g3 b{color:#C8443A!important}
+.room.tt .tbl.th2 td.c1{background:#FFF9E8!important}.room.tt .tbl.th2 td.c2{background:#EEF7FD!important;color:#1A7FB0!important}.room.tt .tbl.th2 td.c3{background:#FDF0EE!important;color:#C8443A!important}
+.room.tt .tbl.th2 th.c1{background:#FFF0C2!important}.room.tt .tbl.th2 th.c2{background:#D6ECFA!important}.room.tt .tbl.th2 th.c3{background:#FADAD6!important}
+.room.tt .tbl th+th,.room.tt .tbl td+td{border-left:1.5px solid #dbe8ec}
+/* 진행 중 라운드 목록: 테두리 확실히 */
+.room.tt .rrnd li{background:#fff;border:2.5px solid var(--tk);color:var(--tk)}.room.tt .rrnd li.cur{background:var(--tl);border-color:var(--tk);box-shadow:0 3px 0 var(--tk)}
+.room.tt .rnx{color:#5f7682;font-weight:700}
+/* 원은 가운데, 소리 버튼은 상자 오른쪽 위로 */
+.room.tt .dwrap{display:flex;justify-content:center}.room.tt .dial{margin:8px auto 10px}
+.room.tt .spk{top:auto;bottom:auto;right:12px;margin-top:-56px;border:2.5px solid var(--tk);border-radius:10px;background:#fff;box-shadow:2px 2px 0 var(--tk);color:var(--tk)}
+.room.tt .swbox{padding-top:14px}.room.tt .dwrap+.spk,.room.tt .swbox>.spk{position:relative;display:grid;margin:-52px 0 12px auto;right:0}
 .room.tt .tall{color:var(--tk)!important}.room.tt .tsub{color:#5f7682}
 </style></head><body>
 <title>프리다이빙리조트 메타버스 시연</title>
