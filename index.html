@@ -276,13 +276,25 @@ const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
+/* 2026-12-01 고화질판(.hd=4) 그림: 원본 좌표(프레임 자르기)를 그대로 쓰도록 drawImage가 알아서 배율을 곱함 */
+{const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
+const NIGHT=(()=>{const q=new URLSearchParams(location.search).get('night');if(q!==null)return q==='1';const h=new Date().getHours();return h>=19||h<6})();/* 2026-12-01 낮·밤: 저녁 7시~아침 6시는 밤 (기기 시간) */
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['walk.json?v=1201m','objects.json?v=1201m','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
-  [ground,atlas]=await Promise.all([IMG('ground.jpg?v=1201m'),IMG('atlas.png?v=1125m')]);
+  [W,O,CH,AM,PETS]=await Promise.all(['walk.json?v=1201m','objects.json?v=1201n','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  [ground,atlas]=await Promise.all([IMG((NIGHT?'ground_night.jpg':'ground.jpg')+'?v=1201p'),IMG('atlas.png?v=1125m')]);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','kit_food1','kit_food2','kit_rtable','kit_rtable2','npc_coach','npc_local','kit_yfloor','win_bld10','win_bld66','win_bld95','kit_bld10','kit_bld66','kit_bld95','kit_info','kit_rental','kit_restaurant','kit_yoga_roof','props','kit_cot0','kit_cot1','kit_cot2','kit_cot3'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS=await J('props.json?v=1125m');
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
+  /* 2026-12-01 새 건물 그림(GPT, 4배 크기): 옛 그림 자리에 맞춰 넣고 선명하게 그림. 창문 그림(win_)은 새 그림에 들어 있어 뺌 */
+  /* 2026-12-01 원래 건물 그림을 AI 업스케일러(Real-ESRGAN anime, 4배)로 키운 고화질판 hd/*.webp. 크기는 원래대로 그리고 선명하게 */
+  await Promise.all(['kit_bld10','kit_rental','kit_restaurant','kit_bld95','kit_cot0','kit_cot1','kit_yfloor','kit_yoga_roof','kit_food1','kit_food2','win_bld10','win_bld95','gull','turtle','npc_local','npc_mfg','npc_judge','npc_coach'].map(n=>IMG('hd/'+n+'.webp?v=1201q').then(im=>{if(img[n]&&im.width===img[n].width*4){im.hd=4;img[n]=im}}).catch(()=>{})));
+  /* 소품(아틀라스 물건·props.png)도 4배 고화질판: hd/atl_번호.webp, hd/props.webp */
+  await Promise.all([...new Set(O.objects.filter(o=>!o.src).map(o=>o.i))].map(i=>IMG('hd/atl_'+i+'.webp?v=1201q').then(im=>{img['atl_'+i]=im}).catch(()=>{})).concat(IMG('hd/props.webp?v=1201q').then(im=>{if(img.props&&im.width===img.props.width*4){im.hd=4;img.props=im}}).catch(()=>{})));
+  const HDB={};/* 2026-12-01 새 건물 그림 시험 후 원래 건물로 되돌림. 쓰려면 kit_이름:'bld_파일' 로 넣는다 (예: kit_bld10:'bld_classroom') *//* 낮 그림 / 밤은 _night (조명 켜진 그림, 없으면 낮 그림을 코드로 어둡게) */
+  const IMG2=async f=>{if(NIGHT){try{const i=await IMG(f+'_night.webp?v=1201p');i._night=1;return i}catch(e){}}return IMG(f+'.webp?v=1201p')};
+  const bbox=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}return[x0,y0,x1-x0+1,y1-y0+1]};
+  for(const [k,f] of Object.entries(HDB)){try{const nim=await IMG2(f),old=img[k],[ox,oy,ow,oh]=bbox(old),[nx,ny,nw,nh]=bbox(nim),F=4,c=document.createElement('canvas');c.width=old.width*F;c.height=old.height*F;const s=ow/nw,dh=nh*s;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(nim,nx,ny,nw,nh,ox*F,(oy+oh-dh)*F,ow*F,dh*F);if(NIGHT&&!nim._night){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(18,28,78,.42)';g.fillRect(0,0,c.width,c.height)}c.hd=F;img[k]=c;img['win_'+k.slice(4)]=null}catch(e){}}
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
@@ -984,7 +996,7 @@ function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.4
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
 O.objects=O.objects.filter(o=>![102,107,19].includes(o.i));/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
-const objs=O.objects.map((o,i)=>({...o,idx:i,w:o.src?img[o.src].width:O.atlas[o.i][2],h:o.src?img[o.src].height:O.atlas[o.i][3]}));
+const objs=O.objects.map((o,i)=>({...o,idx:i,w:o.src?img[o.src].width/(img[o.src].hd||1):O.atlas[o.i][2],h:o.src?img[o.src].height/(img[o.src].hd||1):O.atlas[o.i][3]}));
 function objBehind(o,x,y){const [x0,x1,y0,y1]=o.box,inside=x>x0&&x<x1&&y>y0&&y<y1;
   if(o.k==='floor')return inside||x>=x1||y>=y1||!(x<=x0||y<=y0);
   if(o.k==='roof'&&inside)return false;
@@ -1063,7 +1075,7 @@ const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv
 const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}out.push({t:'요가장',x:55,y:56.5+YOGA_DY,yoga:true});return out})();
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(ground.height*k<innerHeight*.45)k=Math.min(.5,innerHeight*.62/ground.height);MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
 function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground,0,0,ground.width*k,ground.height*k);
-  for(const o of objs){if(o.src){g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k);continue}const r=O.atlas[o.i];g.drawImage(atlas,r[0],r[1],r[2],r[3],o.x*k,o.y*k,o.w*k,o.h*k)}
+  for(const o of objs){if(o.src){g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k);continue}const r=O.atlas[o.i];if(img['atl_'+o.i])g.drawImage(img['atl_'+o.i],o.x*k,o.y*k,o.w*k,o.h*k);else g.drawImage(atlas,r[0],r[1],r[2],r[3],o.x*k,o.y*k,o.w*k,o.h*k)}
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L of MAP_LABELS){const [mx,my]=W2S(L.x,L.y);const x=mx*k,y=my*k-10,w=g.measureText(L.t).width+12;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle='#1B2A33';g.fillText(L.t,x,y+.5)}
   const [px,py]=W2S(P.x,P.y),r=5+Math.sin(now/220)*1.5;g.fillStyle='rgba(229,72,77,.3)';g.beginPath();g.arc(px*k,py*k,r+5,0,6.28);g.fill();g.fillStyle='#E5484D';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px*k,py*k,r,0,6.28);g.fill();g.stroke();g.textAlign='start'}
@@ -1296,8 +1308,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
   for(const it of items){
-    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&inYoga)cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s)}else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;drawAdFace(o.i,a,b,now);continue}
-    const onDeck=it.x>44.2&&it.x<65.8&&it.y>50.4&&it.y<63.0&&!(it.o&&it.o.sit);const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
+    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&inYoga)cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s)}else if(img['atl_'+o.i])cx.drawImage(img['atl_'+o.i],a,b,o.w*cam.s,o.h*cam.s);else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;drawAdFace(o.i,a,b,now);continue}
+    const onDeck=it.x>44.2&&it.x<65.8&&it.y>50.4+YOGA_DY&&it.y<63.0+YOGA_DY&&!(it.o&&it.o.sit);const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
     if(it.t==='p'){if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',1,1,sx,sy,false)}else if(P.clean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',1,f,sx,sy,false)}else{if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}
       else{const z=P.sit?P.sit.z:0,lift=P.sit?CH.feet*.14*CH.draw_scale*cam.s-z*16*cam.s:0;
@@ -1319,6 +1331,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(hx,hy,9*cam.s,2.8*cam.s,0,0,6.28);cx.fill();
     cx.save();cx.translate(sx,sy);if(o.vx<0)cx.scale(-1,1);cx.drawImage(img.gull,(Math.floor(o.ph)%4)*m.fw,0,m.fw,m.fh,-m.fw*s/2,-m.ground_y*s,m.fw*s,m.fh*s);cx.restore()}
   // name + speech always on top, so the ID stays visible when the body is behind a building
+  /* 2026-12-01 야간: 바닥은 밤 그림, 캐릭터·물건에도 밤빛을 살짝 */if(NIGHT){cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle='rgb(206,212,240)';cx.fillRect(0,0,vw,vh);cx.restore()}
   for(const [k,t,sx,sy] of over){if(k==='id'||k==='npc')nameTag(t,sx,sy-4*cam.s,k==='npc'?'#FFD84D':0);else bubble(t,sx,sy);if(k==='id'&&toastT>0&&onMap())sayBubble(toastEl.textContent,sx,sy-4*cam.s-14*Math.max(.9,Math.min(1.25,cam.s)))}
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();

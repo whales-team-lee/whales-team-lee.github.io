@@ -197,6 +197,12 @@ json.dump(W2, open(os.path.join(ROOT, 'walk.json'), 'w'), ensure_ascii=False, se
 # ---------------- layout.json (바닥 그림용) ----------------
 lay = dict(T=T, OX=OX, OY=OY + T, K=K, R=R, W=W['proj']['W'], H=W['proj']['H'] + T,
            shore=SHORE, sandEdge=SAND_EDGE, paths=PATHS, keep=KEEP, reserve=RESERVE,
-           yogaGrass=YOGA_GRASS, cots=[[x, y, COT_W, COT_H] for x, y in COTS])
+           decks=[(25, 84.5, 71, 95.5), (24.5, 43, 99, 113)],                 # 수영장 둘레 콩자갈
+           pools=[(28.4, 79.6, 73.9, 85.1), (27.4, 40.1, 101.4, 110.6)],      # 수영장 그림 자리 (물 + 테두리)
+           yogaGrass=YOGA_GRASS, cots=[[x, y, COT_W, COT_H] for x, y in COTS],
+           # 건물 그림자(바닥에 그림): 새 자리 기준 상자
+           shadows=[o['box'] for o in objs if o.get('src', '').startswith('kit_') and o['src'] not in ('kit_yoga_roof', 'kit_rtable', 'kit_rtable2')],
+           # 밤: 건물 입구 쪽 따뜻한 불빛
+           night=True, lights=[[20.35, 54.89], [20.6, 68.3], [20.9, 86.5], [22.74, 122.77], [-3.0, 50.0], [55.8, 61.25], [73, 112], [56, 141]])
 json.dump(lay, open(os.path.join(HERE, 'out', 'layout.json'), 'w'), ensure_ascii=False)
 print('objects', len(O['objects']), '->', len(objs), '| walk rows', W['rows'], '->', rows, '| OY', OY, '->', OY + T)
