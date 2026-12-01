@@ -14,7 +14,7 @@
 .room.tt #swStop.danger,.room.tt #rStop.danger{background:var(--tw);color:#fff}
 .room.tt .dial{background:conic-gradient(var(--ta) var(--p,0%),var(--tl) 0);border:3px solid var(--tk);padding:14px}
 .room.tt .dial.hold{background:conic-gradient(var(--tad) var(--p,0%),var(--tl) 0)}
-.room.tt .face{background:#fff;border:3px solid var(--tk)}.room.tt .face b{color:var(--tk)}.room.tt .face span{color:#5f7682}
+.room.tt .face{background:#fff;border:3px solid var(--tk);box-sizing:border-box;width:100%;height:100%}/* 테두리 두께까지 넣어 정원 유지 */.room.tt .dial{aspect-ratio:1/1;height:var(--d)!important;width:var(--d)!important}.room.tt .face b{color:var(--tk)}.room.tt .face span{color:#5f7682}
 .room.tt .tbl{border-collapse:separate;border-spacing:0;border:3px solid var(--tk);border-radius:12px;overflow:hidden;background:#fff}
 .room.tt .tbl th{background:var(--tl)!important;color:var(--tk)!important;border-bottom:2.5px solid var(--tk)}
 .room.tt .tbl td{background:#fff!important;color:var(--tk)!important;border-bottom:1.5px solid #dbe8ec}
@@ -32,6 +32,9 @@
 /* 진행 중 라운드 목록: 테두리 확실히 */
 .room.tt .rrnd li{background:#fff;border:2.5px solid var(--tk);color:var(--tk)}.room.tt .rrnd li.cur{background:var(--tl);border-color:var(--tk);box-shadow:0 3px 0 var(--tk)}
 .room.tt .rnx{color:#5f7682;font-weight:700}
+/* 테두리는 모두 검정 하나로 (다른 규칙이 border:0 으로 지운 버튼까지) */
+.room.tt .opt,.room.tt #swStart,.room.tt #swStop,.room.tt #swMark,.room.tt #swSave,.room.tt #swDel,.room.tt #rStop,.room.tt #rUrge,.room.tt #rPause,.room.tt #tGo,.room.tt .opt.go,.room.tt .opt.danger,.room.tt .opt.big{border:3px solid var(--tk)!important;box-shadow:0 4px 0 var(--tk)!important}
+.room.tt .sb,.room.tt .spk,.room.tt .rtt{border-color:var(--tk)!important}.room.tt .rrnd li,.room.tt .rrnd li.cur{border-color:var(--tk)!important}
 /* 원은 가운데, 소리 버튼은 상자 오른쪽 위로 */
 .room.tt .dwrap{display:flex;justify-content:center}.room.tt .dial{margin:8px auto 10px}
 .room.tt .spk{top:auto;bottom:auto;right:12px;margin-top:-56px;border:2.5px solid var(--tk);border-radius:10px;background:#fff;box-shadow:2px 2px 0 var(--tk);color:var(--tk)}
