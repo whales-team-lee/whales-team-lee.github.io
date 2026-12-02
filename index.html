@@ -1185,7 +1185,7 @@ function adCanvas(i){if(adCache[i])return adCache[i];const a=ADS[i],c=document.c
   g.font='700 21px sans-serif';g.globalAlpha=.85;g.fillText(a.t2,20,130,320);g.globalAlpha=1;
   g.font='700 13px sans-serif';g.fillStyle=a.fg;g.globalAlpha=.55;g.fillText('AD',328,156);g.globalAlpha=1;return adCache[i]=c}
 // 대형 전광판(아틀라스 174번): 사진 광고만 표시
-const BIG_FACE={tl:[34.5,42],tr:[385.5,185.5],bl:[34.5,136.5]},bigPhoto=new Image();let bigCv=null;bigPhoto.onload=()=>{bigCv=null};bigPhoto.src='ad_big.webp?v=1126';
+const BIG_FACE={tl:[34.5,42],tr:[385.5,185.5],bl:[34.5,136.5]},bigPhoto=new Image();let bigCv=null;bigPhoto.onload=()=>{bigCv=null};/* 2026-12-02 전광판 사진(ad_big.webp) 삭제: 사진 없이 표시. 광고 사진이 생기면 bigPhoto.src='파일' 로 다시 넣는다 */
 const BW=1680,BH=400;
 function bigCanvas(){if(bigCv)return bigCv;if(!bigPhoto.naturalWidth)return null;const c=document.createElement('canvas');c.width=BW;c.height=BH;const g=c.getContext('2d');
   /* 화면 비율(가로 1680=379px, 세로 400=94.5px)에 맞춰 상하좌우 여백이 눈으로 같게 */const F=BIG_FACE,lx=Math.hypot(F.tr[0]-F.tl[0],F.tr[1]-F.tl[1])/BW,ly=(F.bl[1]-F.tl[1])/BH,m=7,mx=Math.round(m/lx),my=Math.round(m/ly);
