@@ -77,7 +77,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .chip{background:var(--chip);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(10,30,40,.18);font-variant-numeric:tabular-nums}
 .chip b{font-weight:900}
 .lvchip{background:#0E5E8C;color:#fff}.lvchip b{color:#FFD84D}
-.mapbtn{pointer-events:auto;border:0;cursor:pointer;font:800 12px var(--font);color:var(--ink)}
+.mapbtn{pointer-events:auto;border:0;cursor:pointer;font:800 12px var(--font);color:var(--ink)}#mapBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 104px);z-index:6;width:40px;height:40px;padding:0;border-radius:12px;border:2px solid #fff;background:#FFF1C9;box-shadow:0 2px 8px rgba(10,30,40,.25);display:grid;place-items:center}#mapBtn[hidden]{display:none}/* 2026-12-02 확성기 왼쪽 */
 #mapv{position:fixed;inset:0;z-index:15;background:rgba(10,30,40,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px calc(env(safe-area-inset-bottom,0px) + 12px)}
 #mapv .mapwrap{max-width:100%;max-height:calc(100% - 90px);overflow:auto;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #mapv canvas{display:block}
@@ -281,7 +281,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
 <div id="load"><div class="ld"><b>리조트에 입장 중…</b></div></div>
-<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="chip lvchip" id="stats"><b>Lv 1</b> · XP 0 · 진주 0</span><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기">지도</button><button class="chip mapbtn" id="chBtn" type="button" aria-label="캐릭터 바꾸기" hidden>여자 ⇄ 남자</button></div>
+<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="chip lvchip" id="stats"><b>Lv 1</b> · XP 0 · 진주 0</span><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2Z" fill="#FFF1C9"/><path d="M9 4.5v13M15 6.5v13"/><circle cx="12" cy="11" r="1.6" fill="#E9504F" stroke="none"/></svg></button><button class="chip mapbtn" id="chBtn" type="button" aria-label="캐릭터 바꾸기" hidden>여자 ⇄ 남자</button></div>
 <button class="shoutbtn" id="shoutBtn" type="button" aria-label="외치기" hidden><img src="icon_shout.png?v=1127b" alt="" width="40" height="40" draggable="false"></button><button class="facebtn" id="faceBtn" type="button" aria-label="프리다이버 꾸미기" hidden><canvas id="faceCv" width="96" height="96"></canvas></button>
 <div class="drawer" id="drawer" hidden role="dialog" aria-label="메뉴"><div class="dbg" data-dact="close"></div><div class="dpan">
  <div class="dh"><b>프리다이빙 메타버스 리조트</b><button class="dx" type="button" data-dact="close" aria-label="닫기">×</button></div>
@@ -377,7 +377,7 @@ function drawTire13(){drawFX13();const t=TRASH.find(q=>!q.got&&q.p>0&&!q.left&&M
   cx.fillStyle='rgba(20,30,40,.78)';cx.beginPath();cx.roundRect(sx-bw/2-3*s,sy-3*s,bw+6*s,11*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(sx-bw/2,sy,Math.max(2*s,bw*t.p/TT[0]),5*s,2.5*s);cx.fill();
   const left=Math.max(0,Math.ceil(TT[0]-t.p));cx.font=`bold ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=3;const tx=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;/* 남은 시간만 (큰 쓰레기와 같게) */cx.strokeText(tx,sx,sy+20*s);cx.fillText(tx,sx,sy+20*s)}
 function peb13Drop(x,y,msg){if(!PEBC)return;const nm=pebName(PEBC);PEBC.x=x;PEBC.y=y;PEBC=null;peb13Save();toast(msg?nm+msg:nm+'을 내려놓았어요')}
-function peb13Tick(){if(!PEBC)return;if(inPoly13(W.trash.poly,P.x,P.y)&&canWalk(P.x,P.y))PEBLAST=[P.x,P.y];
+let PEBTIP=false;function peb13Tick(){if(!PEBC){if(!PEBTIP&&PEB13&&!P.path.length){for(const p of PEB13)if(Math.abs(p.x-P.x)<3&&Math.abs(p.y-P.y)<3){PEBTIP=true;toast(pebName(p)+'을 누르면 주워요\n해변 안 원하는 곳을 누르면 그 자리에 내려놓아요');break}}return}if(inPoly13(W.trash.poly,P.x,P.y)&&canWalk(P.x,P.y))PEBLAST=[P.x,P.y];
   else{const [x,y]=PEBLAST||[PEBC.x-.5,PEBC.y-.5];peb13Drop(x,y,'은 해변에서만 옮길 수 있어요\n마지막 해변 자리에 내려놓았어요')}}
 /* 길 끝 'NEW 맵' 차단대 2m 앞에 오면 준비중 안내 (멀어졌다 다시 오면 또 안내) */
 let EXIT13=null;function exit13Tick(){let near=null;for(const e of W.exitSpots)if(e.kind==='new'&&Math.hypot(e.x-P.x,e.y-P.y)<3.5){near=e;break}
@@ -397,7 +397,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
   [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=10','m13/objects.json?v=3','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
-  atlas=await IMG('atlas.png?v=1125m');W.animal=W.grid;CH.draw_scale=.69;/* 새 맵 규격: 캐릭터 키 64px (92*.69) */ground=await G13(W.proj);
+  atlas=await IMG('atlas.png?v=1125m');W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','kit_food1','kit_food2','kit_rtable','kit_rtable2','npc_coach','npc_local','kit_yfloor','win_bld10','win_bld66','win_bld95','kit_bld10','kit_bld66','kit_bld95','kit_info','kit_rental','kit_restaurant','kit_yoga_roof','props','kit_cot0','kit_cot1','kit_cot2','kit_cot3'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS=await J('props.json?v=1125m');
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
@@ -434,7 +434,7 @@ function hkFix(w){const g=w.g==='m'?'m':'f',L=hkList(g);if(!L.some(h=>h[0]===w.n
 function hkTint(src,sx,sy,w,h,rgb){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,sx,sy,w,h,0,0,w,h);
   x.globalCompositeOperation='multiply';x.fillStyle='rgb('+rgb+')';x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(src,sx,sy,w,h,0,0,w,h);return c}
 // 파도 소리 (빈백·요가 매트에 앉으면) — 파일 없이 코드로 생성
-const WAVE={ctx:null,g:null,on:false,muted:store('wr_wave2')!=='0'};
+const WAVE={ctx:null,g:null,on:false,muted:store('wr_wave3')!=='0'}/* 2026-12-02 기본 무음 */;
 function waveInit(){if(WAVE.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),g=c.createGain();g.gain.value=0;g.connect(c.destination);WAVE.ctx=c;WAVE.g=g;
   fetch('wave.m4a?v=1127').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(buf=>{const src=c.createBufferSource();src.buffer=buf;src.loop=true;/* 직접 만든 파도 소리(끝·처음 2초 겹침). 압축 때 붙은 앞뒤 빈 소리는 반복 구간에서 뺀다 */{const d=buf.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;src.loopStart=i/buf.sampleRate;src.loopEnd=(j+1)/buf.sampleRate}src.connect(g);src.start()}).catch(()=>{})}
 document.addEventListener('pointerdown',()=>{waveInit();if(WAVE.ctx&&WAVE.ctx.state!=='running')WAVE.ctx.resume()},{passive:true});
@@ -526,8 +526,8 @@ function astar(sx,sy,tx,ty){
 const DIRROW={down:0,left:1,right:2,up:3};
 const faceOf=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)*R;return Math.abs(sx)>Math.abs(sy)?(sx<0?'left':'right'):(sy>0?'down':'up')};
 const scr2world=(sx,sy)=>{let wx=(sx/K+sy/(K*R))/2,wy=(sy/(K*R)-sx/K)/2;const n=Math.hypot(wx,wy)||1;return[wx/n,wy/n]};
-const SPAWN=W.spawn;/* 시작: 안내 건물 앞 */
-const P={x:SPAWN.x,y:SPAWN.y,dir:'down',path:[],ph:0,v:6.8,anim:14,sit:null,last:-1,cool:0,say:null,sayT:0,onArrive:null};
+const SPAWN={x:294,y:326};/* 2026-12-02 처음 시작은 광장 가운데(147,163m). 다시 들어오면 저장된 나간 자리(wr_pos13) *//* 시작: 안내 건물 앞 */
+const P={x:SPAWN.x,y:SPAWN.y,dir:'down',path:[],ph:0,v:10.2,/* 2026-12-02 기본 걷기 1.5배 */anim:14,sit:null,last:-1,cool:0,say:null,sayT:0,onArrive:null};
 // 재접속: 마지막으로 있던 자리에서 다시 시작 (이 기기에 저장)
 {const sp=jget('wr_pos13',null);if(sp&&isFinite(sp.x)&&isFinite(sp.y)&&canWalk(sp.x,sp.y)){P.x=sp.x;P.y=sp.y;P.dir=sp.dir||'down'}}
 let posT=0;const savePos=()=>store('wr_pos13',JSON.stringify({x:+P.x.toFixed(2),y:+P.y.toFixed(2),dir:P.dir}));
@@ -588,7 +588,7 @@ function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())});const bt=document.getElementById('aidaDl'),msg=document.getElementById('aidaMsg');if(bt)bt.onclick=async()=>{msg.textContent='준비 중…';try{const dl=window.claude&&await window.claude.use('downloads');const r=await fetch('aida_rules_v17.4.pdf');const blob=await r.blob();if(dl){await dl.save({filename:'AIDA_대회규칙과규정_V17.4.pdf',data:blob});msg.textContent='저장했어요'}else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='AIDA_대회규칙과규정_V17.4.pdf';a.click();msg.textContent=''}}catch(e){msg.textContent=e&&e.code==='declined'?'':'다운로드할 수 없어요. 잠시 후 다시 시도해 주세요'}}},0);roomEl.innerHTML=head(k)+`<p>국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.</p><div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.29 ~ 03.01</b> · 성남 <span class="tg">풀</span><i>›</i></a><small>눌러서 대회 정보로 이동 (링크 준비중)</small></div><div class="aida"><h4>아이다 대회규정 <small>V17.4 (2022.01) · 영문·한글 대역</small></h4><button type="button" class="cmp" id="aidaDl">PDF 다운로드<i>⬇</i></button><small id="aidaMsg"></small><small class="src">출처: AIDA International · AIDA KOREA · 최신판은 공식 홈페이지 확인</small></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1127" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1202" title="최우수 강사 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="ldFrame" src="local.html?v=1127" title="로컬다이버 바다 날씨" scrolling="no"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;
-  const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><p class="warn">계산 결과는 참고용이에요. 실제 다이빙에서는 개인의 폐 용적·유연성·컨디션에 따라 결과가 다를 수 있어요. 반드시 강사와 함께 확인하고 무리하지 마세요.</p><iframe class="mf" src="mf.html?v=1126b" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
+  const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1126b" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage']),'|',['빈 매트로 가서 앉기','mat']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today())||(act==='rent'&&G.own.includes('m_rental'));
     const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +5 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
@@ -748,7 +748,7 @@ function rsMode(m){RS.mode=m;const c=m==='closet'&&RB,rent=RB&&!c;RS.el.classLis
 // ---- 메뉴 · 얼굴 버튼 · 프리다이버 꾸미기
 const AV={el:document.getElementById('av'),tab:'hair',dir:0,try:null,orig:null,thumbs:null,ids:null,ot:null};
 function initHud(){if(!RB)return;setTimeout(()=>initShout(),0);setTimeout(showJoin,50);const mb=document.getElementById('muteBtn');const SPON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/></svg>',SPOFF='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';const ml=()=>{mb.innerHTML=WAVE.muted?SPOFF:SPON;mb.setAttribute('aria-label',WAVE.muted?'소리 켜기':'소리 끄기')};ml();
-  mb.onclick=()=>{WAVE.muted=!WAVE.muted;store('wr_wave2',WAVE.muted?'1':'0');ml();if(WAVE.muted){WAVE.on=true;waveSet(false)}else{WAVE.on=false}};document.getElementById('mapBtn').hidden=true;document.getElementById('chBtn').hidden=true;
+  mb.onclick=()=>{WAVE.muted=!WAVE.muted;store('wr_wave3',WAVE.muted?'1':'0');ml();if(WAVE.muted){WAVE.on=true;waveSet(false)}else{WAVE.on=false}};document.getElementById('chBtn').hidden=true;
   document.getElementById('menuBtn').hidden=false;document.getElementById('faceBtn').hidden=false;
   document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').hidden=false};
   document.getElementById('faceBtn').onclick=openAvatar;
@@ -870,7 +870,7 @@ const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;
 function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near){if(t.p>0&&!t.left){t.left=1;toast(TT[2]+'에서 멀어지면 멈춰요. 다시 오면 이어서 치워요')}continue}t.left=0;if(!P.path.length&&!P.sit){if(!t.p){t.p=0.01;const m=TT[0]>=60?(TT[0]/60)+'분':TT[0]+'초';toast(TT[2]+'는 '+m+' 동안 치워요. 옆에 있으면 계속 진행돼요')}t.p+=dt;P.dir='up';if(t.p<TT[0])continue}else continue}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const gem=TT?TT[1]:1;G.gem+=gem;save();drawStats();P.pickT=.9;toast(TT?`${TT[2]}를 치웠어요\n진주 +${gem} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\n진주 +1 (오늘 ${got.length}/10)`)}}
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기
 const TRI=W.tri.map(([id,x,y,name,blue])=>({id,x,y,name,blue,grey:id==='home'}));
-function drawTri(t,sx,sy,now){const s=cam.s,bob=Math.sin(now/380+t.x)*2.2*s,c=t.blue?['#7FD3F5','#39A9D9','#1E7FB0']:t.grey?['#E3E8EC','#C2CAD1','#9AA4AC']:['#FFE27A','#F5C33B','#D9A21E'];
+function drawTri(t,sx,sy,now){const s=cam.s*1.5,/* 2026-12-02 입장 스팟 1.5배 */bob=Math.sin(now/380+t.x)*2.2*s,c=t.blue?['#7FD3F5','#39A9D9','#1E7FB0']:t.grey?['#E3E8EC','#C2CAD1','#9AA4AC']:['#FFE27A','#F5C33B','#D9A21E'];
   cx.fillStyle='#55595E';cx.beginPath();cx.ellipse(sx,sy,6.5*s,2.8*s,0,0,6.28);cx.fill();cx.strokeStyle='#3A3D41';cx.lineWidth=1*s;cx.stroke();
   const tip=sy-24*s+bob,top=sy-42*s+bob,w=11*s,d=4*s;cx.lineJoin='round';cx.lineWidth=1.6*s;cx.strokeStyle='#26262E';
   cx.fillStyle=c[1];cx.beginPath();cx.moveTo(sx-w,top);cx.lineTo(sx,top+d);cx.lineTo(sx,tip);cx.closePath();cx.fill();cx.stroke();
@@ -903,7 +903,7 @@ let poolNow=false;const inPool=(x,y)=>cell(W.grid,x,y)===2;
 // ---- NPC 4명 (기존 캐릭터로 임시)
 const NPCROLE={pools:['다이빙풀 안내','npc_pools'],mfg:['마필고수','npc_mf'],classroom:['최우수강사','npc_coach'],pool_50:['프다져지','npc_judge'],sea:['로컬다이버','npc_local']};
 Object.assign(LINES,{pools:'전국 다이빙풀, 어디로 가 볼까요?',mfg:'수심이 잘 늘지 않으세요?',classroom:'단체별 자격증 과정, 알려줄까요?',pool_50:'대회 정보 알려줄까?',sea:'오늘 바다는 좋을까??'});
-function npcAt(clientX,clientY){for(const n of NPCS){if(!NPCROLE[n.id])continue;const [mx,my]=W2S(n.x,n.y),sx=(mx-cam.x)*cam.s,sy=(my-cam.y)*cam.s;if(Math.abs(clientX-sx)<22*cam.s&&clientY<sy+4*cam.s&&clientY>sy-66*cam.s)return n}return null}
+function npcAt(clientX,clientY){for(const n of NPCS){if(!NPCROLE[n.id])continue;const [mx,my]=W2S(n.x,n.y),sx=(mx-cam.x)*cam.s,sy=(my-cam.y)*cam.s;if(Math.abs(clientX-sx)<33*cam.s&&clientY<sy+4*cam.s&&clientY>sy-99*cam.s)return n}return null}
 // ---- 화면 전환형 건물 화면: 타이머·테이블 실행기
 let RUN=null;function stopRun(){if(RUN){clearInterval(RUN.iv);RUN=null}if(typeof swSilence==='function')swSilence()}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1052,7 +1052,7 @@ let inYoga=false;
 const SOFF=.3;const RTABLES=[];for(const [tx,ty] of RTABLES)for(const [dx,dy] of [[-.8,.8],[.8,-.8]])W.beanbags.push({id:'stool',x:tx+dx,y:ty+dy,sx:tx+dx+SOFF,sy:ty+dy+SOFF,stool:true,face:faceOf(-dx,-dy)});/* 원형 테이블: 양쪽 의자 2개 */
 function sitBean(t){let b=t||null,bd=9;if(!b)for(const q of W.beanbags){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;b=q}}if(!b)return;
   P.path=[];P.onArrive=null;P.x=b.x;P.y=b.y;P.dir=b.face||'down';P.sit={z:b.stool?-.45:.32,kind:'bean',stool:!!b.stool,ox:(b.sx??b.x)-b.x+.12,oy:(b.sy??b.y)-b.y+.12};toast(b.stool?'의자에 앉았어요. 움직이면 일어나요':'오른쪽 스피커 버튼으로 파도 소리를 켜고 꺼요')}
-function walkAlong(o,dt){if(!o.path.length){o.run=false;return false}const rk=o.run?3:1,[tx,ty]=o.path[0],dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy),st=o.v*rk*dt;
+function walkAlong(o,dt){if(!o.path.length){o.run=false;return false}const rk=o.run?(o===P?2:3):1,/* 내 캐릭터 빠른 걸음 = 10.2×2 (예전과 같은 속도) */[tx,ty]=o.path[0],dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy),st=o.v*rk*dt;
   if(d>0.001)o.dir=faceOf(dx,dy);if(d<=st){o.x=tx;o.y=ty;o.path.shift();if(!o.path.length&&o.onArrive){const f=o.onArrive;o.onArrive=null;f()}}else{o.x+=dx/d*st;o.y+=dy/d*st}o.ph+=dt*(o.anim||8)*(o.run?1.5:1);return true}
 // ---------- input: tap walks, press-and-drag = floating joystick, fixed joystick bottom-left, two fingers zoom
 const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let joy=null;
@@ -1375,7 +1375,7 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 function btLeft(t){const n=(P.clean===t?1:0)+t.helpers.length,sec=Math.ceil((BT_TIME-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
 function btTable(type){roomDoor=null;openRoom('pool50');setTimeout(()=>{const b=document.querySelector(`#room [data-act="${type}"]`);if(b)b.click()},30)}
-function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=125*s*CH.draw_scale/.5*1.5,h=91*s*CH.draw_scale/.5*1.5;cx.drawImage(im,sx-w*.5,sy-h*.84,w,h);
+function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=125*s*1.38*1.5,h=91*s*1.38*1.5;cx.drawImage(im,sx-w*.5,sy-h*.84,w,h);
   if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.84-12*s,r=t.p/BT_TIME;cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.helpers.length?` · ${t.helpers.length+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
   else if(t.tip>0)over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.84-6*s])}

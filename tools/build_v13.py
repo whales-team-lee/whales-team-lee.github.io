@@ -294,7 +294,7 @@ lob = [p for p in portals if p['id'] == 'lobby'][0]
 out = {'cell': CELL, 'origin': [X0, Y0], 'cols': NC, 'rows': NR, 'grid': grid,
        'proj': {'OX': 2052, 'OY': 4, 'K': 16, 'R': 0.5, 'W': W, 'H': H, 'tile': T, 'tscale': SC, 'tcols': cols, 'trows': rows},
        'portals': portals, 'tri': tri, 'photo': photo, 'exits': exits, 'exitSpots': exitSpots, 'beanbags': bean, 'mats': mats, 'yoga': yoga, 'npc': npc, 'trash': trash, 'bigTrash': bt, 'pebbles': peb, 'roofs': roofs, 'npcs': [],
-       'spawn': {'x': lob['x'] + 3, 'y': lob['y']}, 'unitsPerM': U, 'source': 'WHALES Resort V1.3'}
+       'spawn': {'x': 294, 'y': 326}, 'unitsPerM': U, 'source': 'WHALES Resort V1.3'}
 json.dump(out, open(os.path.join(OUT, 'walk.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('GRID_CHECK'): g.point(lambda v: {0: 200, 1: 60, 2: 140, 3: 100, 4: 30, 7: 0}.get(v, 255)).save(os.environ['GRID_CHECK'])
 print('tiles', cols, 'x', rows, '| grid', NC, 'x', NR, '| portals', len(portals), '| beanbags', len(bean), '| mats', len(mats))
