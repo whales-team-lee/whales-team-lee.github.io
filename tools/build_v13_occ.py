@@ -6,8 +6,11 @@
           → 그릴 SVG 요소 id, 종류(k), 바닥 상자
 2) 그림 : tools/v13_occ_render.html 을 clean.svg·occ_spec.json 과 같은 로컬 서버에 두고 열면
           요소마다 2배로 그려 occ_<번호>.webp 와 occ_boxes.json(맵 px 위치) 을 저장 (서버의 /_save/ 로 보냄)
-3) build: python3 -I tools/build_v13_occ.py build <occ_spec.json> <occ_boxes.json> <그림 폴더>
-          → m13/objects.json, m13/occ/*.webp
+3) build: python3 tools/build_v13_occ.py build <occ_spec.json> <occ_boxes.json> <그림 폴더> <맵 2배 PNG>
+          → m13/objects.json, m13/occ/*.webp  (Pillow 필요)
+          가림 그림은 물체만 따로 그린 그림의 '모양(알파)'에 맵 2배 그림의 '색'을 입혀 만든다.
+          그래서 물체 앞에 있는 화분·나무가 맵 그대로 보이고, 겹쳐 그려도 맵과 똑같다 (요가장 유리 지붕만 물체 그림 그대로).
+화분(flowerpot)은 가리지 않는다 (2026-12-02 사용자 요청).
 
 종류(k): bld 건물(바닥 상자 기준 앞뒤), front 요가장 앞기둥·난간(상자 앞쪽 밖에 있을 때만 캐릭터가 앞),
          roof 요가장 지붕(안에 들어가면 반투명), tree 작은 물체(바닥 한 점 기준)
@@ -56,7 +59,7 @@ def spec(src, out):
     for b in M['billboards']:
         L.append({'el': b['id'], 'k': 'bld', 'box': box_of(b['footprintM'][0]['outer'])})
     # 작은 물체: 나무·풀, 화분·바위, 가로등·입간판, 깃발 배너, 파라솔, 샤워기, 공사 입간판
-    for n in M['naturePlants'] + M['landscaping'] + M['windbanners']:
+    for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
         L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(n['worldCenterM'])})
     for n in M['streetFurniture']:
         if n['type'] == 'beanbag':
@@ -77,7 +80,10 @@ def spec(src, out):
     print('spec', len(L))
 
 
-def build(spec_p, boxes_p, imgdir):
+def build(spec_p, boxes_p, imgdir, mapimg):
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    MAPI = Image.open(mapimg).convert('RGB')
     L = json.load(open(spec_p))
     B = json.load(open(boxes_p))      # el -> [x, y, w, h] 맵 px (2배 그림 기준 아님)
     OX, OY = 2052, 4
@@ -97,10 +103,17 @@ def build(spec_p, boxes_p, imgdir):
             cx, cy = (a + b) / 2, (b - a) / 2
             box = [round(cx - .6, 3), round(cx + .6, 3), round(cy - .6, 3), round(cy + .6, 3)]
         name = f'o{i:03d}.webp'
-        shutil.copy(os.path.join(imgdir, f'occ_{i:03d}.webp'), os.path.join(outdir, name))
+        src = Image.open(os.path.join(imgdir, f'occ_{i:03d}.webp')).convert('RGBA')
+        if o['k'] == 'roof':
+            src.save(os.path.join(outdir, name), quality=88, method=6)
+        else:   # 모양은 물체 그림, 색은 맵 그림
+            crop = MAPI.crop((x * 2, y * 2, x * 2 + src.width, y * 2 + src.height)).convert('RGBA')
+            crop.putalpha(src.getchannel('A'))
+            crop.save(os.path.join(outdir, name), quality=88, method=6)
         objs.append({'el': o['el'], 'k': o['k'], 'x': round(x, 2), 'y': round(y, 2), 'w': round(w, 2), 'h': round(h, 2), 'box': box, 'src': 'm13/occ/' + name})
     # 그리는 순서: 바닥 상자의 앞쪽 끝(x1+y1)이 작은 것부터 (뒤 → 앞)
-    objs.sort(key=lambda o: (o['box'][1] + o['box'][3], o['box'][0] + o['box'][2]))
+    # 요가장 지붕은 같은 상자의 앞기둥·간판보다 먼저 (간판이 유리에 덮여 흐려지지 않게)
+    objs.sort(key=lambda o: (o['box'][1] + o['box'][3], 0 if o['k'] == 'roof' else 1, o['box'][0] + o['box'][2]))
     for j, o in enumerate(objs):
         o['i'] = 10000 + j          # 옛 광고판 번호(AD_SPR)와 겹치지 않게
     json.dump({'objects': objs, 'atlas': [], 'images': {}}, open(os.path.join(ROOT, 'm13', 'objects.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
@@ -111,4 +124,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'spec':
         spec(sys.argv[2], sys.argv[3])
     else:
-        build(sys.argv[2], sys.argv[3], sys.argv[4])
+        build(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])

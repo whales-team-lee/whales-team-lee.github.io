@@ -76,7 +76,40 @@ fill(d, [q for p in sw['pools'] for q in p['polygonM']], 2)
 co = J(os.path.join(I, 'collision_areas.json'))
 for o in co['obstacles']:
     fill(d, o['polygonM'], 1 if o['kind'] == 'building' else 4)
-grid = [''.join(chr(48 + v) for v in g.crop((0, r, NC, r + 1)).getdata()) for r in range(NR)]
+# 수영장 물 칸은 맵 그림의 물 색으로 다시 정함 (V1.3 수영 구역은 네모라 둥근 모서리·테두리까지 물로 잡힘)
+# 칸 안 9점 중 4점 이상이 물 색(파랑)이면 물. 물 높이는 데크(0.2m) 기준
+def water_px(xm, ym):
+    sx, sy = 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym) - 40 * 0.2
+    r, gg, b = im.getpixel((int(sx * SC), int(sy * SC)))
+    return b > 185 and b - r > 60 and r < 175
+
+
+pool_n = [0, 0]
+for p in [q for pp in sw['pools'] for q in pp['polygonM']]:
+    xs = [q[0] for q in p['outer']]; ys = [q[1] for q in p['outer']]
+    for yu in range(int((min(ys) - 1) * U), int((max(ys) + 1) * U) + 1):
+        for xu in range(int((min(xs) - 1) * U), int((max(xs) + 1) * U) + 1):
+            c, r = int((xu - X0) / CELL), int((yu - Y0) / CELL)
+            v = g.getpixel((c, r))
+            if v not in (0, 2):
+                continue
+            hit = sum(water_px((xu + (i + .5) / 3) / U, (yu + (j + .5) / 3) / U) for i in range(3) for j in range(3))
+            nv = 2 if hit >= 4 else 0
+            if nv != v:
+                g.putpixel((c, r), nv)
+                pool_n[nv == 2] += 1
+# 물 칸인데 이웃 물 칸이 1개 이하(레인 줄 끝 등 삐죽 나온 칸)면 땅으로
+for _ in range(2):
+    for p in [q for pp in sw['pools'] for q in pp['polygonM']]:
+        xs = [q[0] for q in p['outer']]; ys = [q[1] for q in p['outer']]
+        for yu in range(int((min(ys) - 1) * U), int((max(ys) + 1) * U) + 1):
+            for xu in range(int((min(xs) - 1) * U), int((max(xs) + 1) * U) + 1):
+                c, r = int((xu - X0) / CELL), int((yu - Y0) / CELL)
+                if g.getpixel((c, r)) == 2 and sum(g.getpixel((c + a, r + b)) == 2 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) <= 1:
+                    g.putpixel((c, r), 0)
+                    pool_n[0] += 1
+print('수영장 칸 고침: 물→땅', pool_n[0], '땅→물', pool_n[1])
+grid =[''.join(chr(48 + v) for v in g.crop((0, r, NC, r + 1)).getdata()) for r in range(NR)]
 
 # 입구: V1.3 입장 스팟 → 게임 방 이름
 ROOM = {'lodging_portal': ('lobby', '안내'), 'classroom': ('classroom', '강의실'), 'shop_gear': ('rental', '스토어'),
@@ -92,7 +125,9 @@ for e in ent:
     if f not in ROOM:
         continue
     rid, name = ROOM[f]
-    at = mk[f]['worldCenterM'] if f in mk else e['approachM']
+    at = list(mk[f]['worldCenterM'] if f in mk else e['approachM'])
+    if f.startswith('club_cottage'):     # 동호회 입구는 테라스 계단에 붙어 있어 1m 앞(x+)으로
+        at[0] += 1.0
     x, y = round(at[0] * U, 2), round(at[1] * U, 2)
     portals.append({'id': rid, 'type': 'scene', 'label': name, 'x': x, 'y': y, 'marker': f in mk})
     if f in mk:
@@ -100,10 +135,10 @@ for e in ent:
 # 상점: 스토어와 같은 곳 (스토어 안 '상점' 버튼, 길찾기용)
 st = [p for p in portals if p['id'] == 'rental'][0]
 portals.append({**st, 'id': 'shop', 'label': '상점', 'marker': False})
-# 파트너샵: 스토어 옆 2층 공사 중 건물(shop_2) 앞. V1.3의 approachM은 건물 벽 위라 0.8m 앞, '공사중' 입간판 옆으로
+# 파트너샵: 스토어 옆 2층 공사 중 건물(shop_2)의 '공사중' 입간판 바로 앞(y+ 1.2m)
 fac = {f['id']: f for f in MAP['facilities']}
-ax, ay = fac['shop_2']['approachM']
-px2, py2 = round((ax - 1.2) * U, 2), round((ay + 0.8) * U, 2)
+sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'][0]['worldCenterM']
+px2, py2 = round(sg[0] * U, 2), round((sg[1] + 1.2) * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px2, 'y': py2, 'marker': True})
 tri.append(['shop2', px2, py2, '파트너 샵', False])
 flag = MAP['beachActivityFlag']
@@ -126,6 +161,22 @@ seats = J(os.path.join(I, 'seating_points.json'))['seats']
 FACE = {'y+': 'down', 'y-': 'up', 'x+': 'right', 'x-': 'left'}
 bean = [{'id': s['id'], 'x': s['groundAnchorM'][0] * U, 'y': s['groundAnchorM'][1] * U, 'face': FACE.get(s.get('facing'), 'down')} for s in seats if s['kind'] == 'beanbag']
 mats = [{'id': s['id'], 'x': s['positionM'][0] * U, 'y': s['positionM'][1] * U, 'z': s['positionM'][2] * U, 'face': FACE.get(s.get('facing'), 'down'), 'coach': s['kind'] == 'yoga_instructor'} for s in seats if s['kind'] != 'beanbag']
+# 양옆 빈 줄에 더한 매트 6개 (tools/build_v13_clean.py 와 같은 자리: x 157.5m·170.5m × y 130.55·132.95·135.35m)
+for k, (mx_, my_) in enumerate([(157.5, 130.55), (157.5, 132.95), (157.5, 135.35), (170.5, 130.55), (170.5, 132.95), (170.5, 135.35)]):
+    mats.append({'id': f'mat_{13 + k}', 'x': mx_ * U, 'y': my_ * U, 'z': 0.258 * U, 'face': 'up', 'coach': False})
+# 푸드코트 의자 8개: 앉기 (원형 테이블 의자처럼). 의자 바닥 중심, 테이블 쪽을 봄
+fc = {p['id']: p['outer'] for p in fac['snack_bar']['collisionFootprintM']}
+cen = lambda o: (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o))
+stools = []
+for t in range(1, 5):
+    tx, ty = cen(fc[f'{t}-table'])
+    for s_ in (1, 2):
+        sx_, sy_ = cen(fc[f'{t}-stool{s_}'])
+        dx_, dy_ = tx - sx_, ty - sy_
+        sxs, sys_ = dx_ - dy_, (dx_ + dy_) * .5    # 화면 방향으로 바꿔 얼굴 방향 정함
+        face = ('right' if sxs > 0 else 'left') if abs(sxs) > abs(sys_) else ('down' if sys_ > 0 else 'up')
+        stools.append({'id': f'stool-{t}-{s_}', 'x': round(sx_ * U, 3), 'y': round(sy_ * U, 3), 'face': face, 'stool': True})
+bean += stools
 
 yp = fac['yoga']['pavingRectM']        # 요가장 데크 [x, y, w, h] m → [x0, x1, y0, y1] u
 yoga = [yp[0] * U, (yp[0] + yp[2]) * U, yp[1] * U, (yp[1] + yp[3]) * U]
@@ -174,8 +225,8 @@ def in_poly(p, x, y):
     return c
 
 
-far = trash['avoid'] + [[t[1], t[2], 5] for t in tri] + [[a['parasol']['worldCenterM'][0] * U, a['parasol']['worldCenterM'][1] * U, 4] for a in MAP['beachAmenities']] \
-    + [[w['worldCenterM'][0] * U, w['worldCenterM'][1] * U, 3] for w in MAP['windbanners']]
+far = trash['avoid'] + [[t[1], t[2], 5] for t in tri] + [[a['parasol']['worldCenterM'][0] * U, a['parasol']['worldCenterM'][1] * U, 6] for a in MAP['beachAmenities']] \
+    + [[w['worldCenterM'][0] * U, w['worldCenterM'][1] * U, 6] for w in MAP['windbanners']]
 bt = [[], []]
 for yu in range(int(trash['box'][2]), int(trash['box'][3]) + 1, 2):
     for xu in range(int(trash['box'][0]), int(trash['box'][1]) + 1, 2):
@@ -183,7 +234,7 @@ for yu in range(int(trash['box'][2]), int(trash['box'][3]) + 1, 2):
         side = 0 if 260 < sx < 1000 else 1 if 3100 < sx < 3840 else -1
         if side < 0 or not in_poly(bp, xu, yu):
             continue
-        if any(gcell(xu + dx, yu + dy) != 0 for dx in (-4, 0, 4) for dy in (-4, 0, 4)):
+        if any(gcell(xu + dx, yu + dy) != 0 for dx in (-6, -3, 0, 3, 6) for dy in (-6, -3, 0, 3, 6)):   # 1.5배 큰 쓰레기: 주변 3m
             continue
         if any((xu - a[0]) ** 2 + (yu - a[1]) ** 2 < a[2] ** 2 for a in far):
             continue

@@ -46,6 +46,8 @@ h1,h2,p{margin:0}small{color:#cfe6ff}
 @keyframes bob{50%{transform:translate(-50%,-58%)}}
 .stars{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:#ffe066;text-shadow:0 1px #0008}
 .deco{position:absolute;font-size:40px;pointer-events:none;filter:drop-shadow(0 5px 0 #0003)}
+.deco img{width:48px;height:48px;display:block}.hero img{width:140px;height:140px;display:block}
+.tile img{width:88%;height:88%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
 nav{display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));flex:none}
 nav button{flex:1}
 /* play screen: everything fits one phone screen, the board takes the rest */
@@ -109,7 +111,7 @@ nav button{flex:1}
 </style></head><body><main id="app"><div class="bubbles" id="bubbles"></div>
 <section class="screen" id="title"><div class="topbar" style="width:100%"><div class="pearlbadge"><span class="pearl"></span><span class="pearlCount">0</span><small>시연용</small></div><button class="circle" id="settings" aria-label="설정">⚙️</button></div>
 <div class="logo"><div class="l1">해양생물</div><div class="l2">사천성</div><div class="l3">Marine Connect</div></div>
-<div class="hero">🐋</div>
+<div class="hero"><img src="icons/humpback_whale.webp" alt=""></div>
 <div class="menu"><button class="big yellow" id="startBtn">▶ 게임 시작</button><button class="big blue" id="dexBtn">📖 해양생물 도감 <span class="soon">준비중</span></button><button class="big blue" id="aquaBtn">🐟 내 아쿠아리움 <span class="soon">준비중</span></button></div></section>
 <section class="screen hidden" id="menu"><div class="topbar"><button class="circle" id="toTitle" aria-label="처음 화면">←</button><div class="maphead"><h2>스테이지 선택</h2></div><div class="pearlbadge"><span class="pearl"></span><span class="pearlCount">0</span></div></div>
 <div id="mapScroll"><div class="map" id="map"><svg viewBox="0 0 400 640" preserveAspectRatio="none"><path d="M200 630 Q45 600 100 535 T280 470 T225 370 T95 300 T170 210 T300 130 T200 0" fill="none" stroke="#0b3c84" stroke-width="58" opacity=".6"/><path d="M200 630 Q45 600 100 535 T280 470 T225 370 T95 300 T170 210 T300 130 T200 0" fill="none" stroke="#f6e2b0" stroke-width="42" stroke-linecap="round"/></svg></div></div>
@@ -121,9 +123,10 @@ nav button{flex:1}
 <div class="tools"><button class="tool" id="hint"><b>💡</b>힌트<span class="badge"></span></button><button class="tool" id="shuffle"><b>🔀</b>섞기<span class="badge"></span></button><button class="tool" id="pair"><b>💣</b>한쌍제거<span class="badge"></span></button></div>
 <p class="notice" id="msg">같은 해양생물을 두 번 터치하세요.</p></section></main>
 <div id="modal" class="overlay hidden"><div class="dialog" id="dialog"></div></div><script>
-// Temporary emoji creatures until the drawn tiles arrive. Avoid very new emoji (🪼 iOS 16.4+, 🪸 iOS 15.4+):
-// on older phones they render as identical boxes.
-var $=function(s){return document.getElementById(s)},icons=['🐋','🐬','🦈','🐢','🐙','🦑','🐧','🦀','🐠','🐡','🦞','⭐','🐚','🦐','🐟','🐳','🦭','🐊','🦦','🦪'];
+// 해양생물 타일: 그린 아이콘 그림 (아래 ICN)
+var $=function(s){return document.getElementById(s)},ICN=[['humpback_whale','혹등고래'],['dolphin','돌고래'],['shark','상어'],['sea_turtle','바다거북'],['octopus','문어'],['squid','오징어'],['penguin','펭귄'],['crab','게'],['clownfish','흰동가리'],['pufferfish','복어'],['lobster','바닷가재'],['starfish','불가사리'],['scallop','가리비'],['seahorse','해마'],['blue_tang','블루탱'],['manta_ray','쥐가오리'],['harbor_seal','물범'],['lionfish','쏠배감펭'],['sea_otter','해달'],['sea_urchin','성게']],icons=ICN.map(function(x){return x[1]});
+// 2026-12-02 이모지 대신 그린 아이콘(icons/*.webp, 원본 marine_icons 39종 중 서로 잘 구별되는 20종). 미리 불러 둠
+ICN.forEach(function(x){var im=new Image();im.src='icons/'+x[0]+'.webp'});
 // Stage chapters (theme sample): 산호초 1-3, 열대바다 4-5, 대양 6-8, 심해 9-10
 var THEMES=[{name:'산호초',cls:'',from:1},{name:'열대바다',cls:'t-tropic',from:4},{name:'대양',cls:'t-ocean',from:6},{name:'심해',cls:'t-deep',from:9}];
 // Economy (decided 2026-12-01): no purchases in the game. Pearls are only received, first clears only, daily cap.
@@ -145,7 +148,7 @@ function bubbles(){var w=$('bubbles');for(var i=0;i<10;i++){var e=document.creat
 function map(){var m=$('map');m.querySelectorAll('.node,.deco,.chapter').forEach(function(x){x.remove()});var pts=[[43,93],[24,84],[40,76],[69,70],[65,59],[42,52],[24,45],[37,34],[69,22],[59,9]];
 [[97.5,'산호초'],[73.5,'열대바다'],[49,'대양'],[17,'심해']].forEach(function(c){var d=document.createElement('span');d.className='chapter';d.style.top=c[0]+'%';d.textContent=c[1];if(c[0]>90)d.style.top='97%';m.append(d)});
 pts.forEach(function(p,i){var n=document.createElement('button'),k=i+1,open=k<=save.unlocked;n.className='node '+(save.stars[k]?'done':open?'open':'');n.style.left=p[0]+'%';n.style.top=p[1]+'%';n.innerHTML=(open?k:'🔒')+(save.stars[k]?'<span class="stars">'+'★'.repeat(save.stars[k])+'</span>':'');n.disabled=!open;n.setAttribute('aria-label','스테이지 '+k);n.onclick=function(){start(k)};m.append(n)});
-[[8,88,'🐠'],[82,80,'🐢'],[85,63,'🐡'],[8,62,'🐚'],[80,42,'🐬'],[8,36,'🦈'],[82,14,'🐙'],[10,10,'🐳']].forEach(function(p){var d=document.createElement('span');d.className='deco';d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.textContent=p[2];m.append(d)});refresh()}
+[[8,88,'clownfish'],[82,80,'sea_turtle'],[85,63,'pufferfish'],[8,62,'scallop'],[80,42,'dolphin'],[8,36,'shark'],[82,14,'octopus'],[10,10,'sperm_whale']].forEach(function(p){var d=document.createElement('span');d.className='deco';d.style.left=p[0]+'%';d.style.top=p[1]+'%';d.innerHTML='<img src="icons/'+p[2]+'.webp" alt="">';m.append(d)});refresh()}
 function openMap(){active=false;paused=false;epoch++;closeModal();setTheme(1);show('menu');map();var o=$('mapScroll');requestAnimationFrame(function(){var nodes=$('map').querySelectorAll('.node.open');var t=nodes.length?nodes[nodes.length-1]:null;o.scrollTop=t?t.offsetTop-o.clientHeight/2:o.scrollHeight})}
 function goTitle(){active=false;paused=false;epoch++;closeModal();setTheme(1);show('title');refresh()}
 // ---- sound: one AudioContext, unlocked on the first touch (iOS needs a user gesture) ----
@@ -171,7 +174,7 @@ function start(n){refresh();level=n;R=n===1?6:n<5?8:10;C=6;total=R*C;remaining=t
 // ---- board drawing: tiles are created once per stage, later only their class/text changes ----
 function buildBoard(){var board=$('board');board.innerHTML='';$('fx').innerHTML='';$('wrap').querySelectorAll('.spark').forEach(function(s){s.remove()});dying={};cells=b.map(function(v,i){var el=document.createElement('div');el.className='tile';el.setAttribute('role','button');el.dataset.i=i;board.append(el);return el});board.style.gridTemplateColumns='repeat('+C+',auto)';fit();paint()}
 function fit(){var w=$('wrap');if(!cells.length||w.offsetParent===null)return;var gap=w.clientWidth<360?3:4,aw=w.clientWidth-16-gap*(C-1),ah=w.clientHeight-16-gap*(R-1);var t=Math.floor(Math.min(aw/C,ah/R/1.06,64));w.style.setProperty('--t',Math.max(t,20)+'px');w.style.setProperty('--g',gap+'px')}
-function paintCell(i){var el=cells[i];if(!el||dying[i])return;var v=b[i],c='tile'+(v<0?' empty':i===sel?' sel':hinted.indexOf(i)>=0?' hint':''),t=v<0?'':icons[v];if(el.className!==c)el.className=c;if(el.textContent!==t){el.textContent=t;el.setAttribute('aria-label',t||'빈 칸')}}
+function paintCell(i){var el=cells[i];if(!el||dying[i])return;var v=b[i],c='tile'+(v<0?' empty':i===sel?' sel':hinted.indexOf(i)>=0?' hint':''),t=v<0?'':icons[v];if(el.className!==c)el.className=c;if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=v<0?'':'<img src="icons/'+ICN[v][0]+'.webp" alt="" draggable="false">';el.setAttribute('aria-label',t||'빈 칸')}}
 function paint(){for(var i=0;i<cells.length;i++)paintCell(i);hud()}
 function starsFor(t){return t>time*.4?3:t>time*.15?2:1}
 function starHTML(n){var h='';for(var i=1;i<=3;i++)h+='<span'+(i>n?' class="off"':'')+' style="animation-delay:'+(i*.15)+'s">★</span>';return h}
@@ -199,7 +202,7 @@ function finish(win){if(!active)return;active=false;paused=false;epoch++;hud();v
 if(win){stars=starsFor(t);if(!used){bonus=NO_ITEM_BONUS;score+=bonus}save.stars[level]=Math.max(save.stars[level]||0,stars);save.unlocked=Math.min(10,Math.max(save.unlocked,level+1));pay=payPearls(stars)}persist();refresh();
 var e=epoch;setTimeout(function(){if(e!==epoch)return;if(win){fanfare();var note=pay.got?'':pay.missed?'오늘 받을 수 있는 진주를 다 받았어요 ('+save.today+'/'+PEARL_DAY_CAP+'). 내일 다시 클리어하면 받아요.':'진주는 스테이지 첫 클리어·첫 별 3개 때만 받아요.';
 modal('<div class="ribbon">스테이지 클리어!</div><div class="bigstars">'+starHTML(stars)+'</div><div class="table"><div><span>⏱ 클리어 시간</span><b>'+fmt(time-t)+'</b></div><div><span>🔗 연결 횟수</span><b>'+links+'</b></div><div><span>🏆 점수</span><b>'+score+'</b></div><div><span><span class="pearl"></span> 획득 진주</span><b>+'+pay.got+'</b></div></div>'+(bonus?'<p class="fine" style="color:#ffe066">아이템 없이 클리어! 점수 +'+bonus+'</p>':'')+'<p class="fine">'+(note?note+'<br>':'')+'진주는 시연용이며 메타버스와 아직 연결되지 않습니다. (오늘 '+save.today+'/'+PEARL_DAY_CAP+')</p><div class="row"><button class="blue" onclick="start(level)">↻ 다시하기</button>'+(level<10?'<button class="yellow" onclick="start(level+1)">▶ 다음 스테이지</button>':'<button class="yellow" onclick="openMap()">스테이지 선택</button>')+'</div>')}
-else modal('<div class="ribbon fail">시간 종료</div><p style="font-size:52px;margin:6px 0">🐢</p><div class="table"><div><span>남은 타일</span><b>'+remaining+'</b></div><div><span>🏆 점수</span><b>'+score+'</b></div></div><p class="fine">바로 다시 도전할 수 있어요.</p><div class="row"><button class="blue" onclick="openMap()">스테이지 선택</button><button class="yellow" onclick="start(level)">↻ 다시하기</button></div>')},win?380:150)}
+else modal('<div class="ribbon fail">시간 종료</div><p style="margin:6px 0"><img src="icons/sea_turtle.webp" alt="" style="width:72px;height:72px"></p><div class="table"><div><span>남은 타일</span><b>'+remaining+'</b></div><div><span>🏆 점수</span><b>'+score+'</b></div></div><p class="fine">바로 다시 도전할 수 있어요.</p><div class="row"><button class="blue" onclick="openMap()">스테이지 선택</button><button class="yellow" onclick="start(level)">↻ 다시하기</button></div>')},win?380:150)}
 function leave(){if(!active){openMap();return}pause();modal('<h2>게임을 나갈까요?</h2><p>지금 판의 진행은 저장되지 않습니다.</p><div class="row"><button class="blue" onclick="openMap()">나가기</button><button class="yellow" onclick="closeModal();resume()">계속하기</button></div>')}
 function pauseMenu(){if(!active)return;pause();modal('<h2>일시정지</h2><p>시간이 멈췄어요.</p><div class="row"><button class="blue" onclick="setMute(!mute);pauseMenu()">'+(mute?'🔇 소리 켜기':'🔊 소리 끄기')+'</button></div><div class="row"><button class="blue" onclick="openMap()">나가기</button><button class="yellow" onclick="closeModal();resume()">▶ 계속하기</button></div>')}
 function settings(){modal('<h2>설정</h2><div class="row"><button class="blue" onclick="setMute(!mute);settings()">'+(mute?'🔇 소리 꺼짐':'🔊 소리 켜짐')+'</button></div><p class="fine">진주 <span class="pearl"></span> '+save.pearls+'개 · 오늘 '+save.today+'/'+PEARL_DAY_CAP+'<br>스테이지 첫 클리어 +'+PEARL_CLEAR+', 첫 별 3개 +'+PEARL_THREE+', 하루 최대 '+PEARL_DAY_CAP+'개.<br>진주는 시연용이며 이 기기에만 저장됩니다.</p><div class="row"><button class="yellow" onclick="closeModal()">닫기</button></div>')}
