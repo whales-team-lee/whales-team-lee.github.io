@@ -1,0 +1,124 @@
+기준 몸 (프리다이빙 2피스 슈트, 마젠타) GPT 요청서  — 2026-11-28 수정본
+================================================
+
+목표
+- 머리 없는 기준 몸 10시트를 4배 크기로 새로 받는다.
+- 슈트 형태: 전형적인 프리다이빙 2피스 (몸에 딱 붙는 재킷 + 하이웨이스트 바지)
+  형태 참고: 마필고수 금색 슈트 그림 (슈트형태 참고 그림)
+- 색: 마젠타(#FF00FF) 단색, 무늬·광택·음영 없음, 로고·글씨 없음
+- 선(검정): 목 칼라, 손목·발목 커프(닫힌 선), 래글런 재봉선, 옆 패널 재봉선, 재킷 밑단/비버테일
+- 이후 직접: 배경과 마젠타 영역을 투명으로 지우고 외곽선·재봉선·손발만 남긴다.
+
+규격
+- 2x2 시트 1760 x 2560 (칸 880 x 1280), 브이·하트만 1x2 시트 1760 x 1280
+- 배경 흰색 또는 투명 (마젠타 배경 금지: 슈트와 구분이 안 됨)
+
+
+순서와 첨부 파일
+------------------------------------------------
+[1단계] 01 걷기 앞 — 프롬프트 A
+  첨부: 자세참고/자세참고_01_걷기_앞.png
+        모눈가이드_2x2_1760x2560.png
+        슈트형태 참고 그림 (마필고수 금색 슈트)
+  → 결과가 마음에 들 때까지 새로 생성 (고쳐 달라고 하지 말 것)
+  → 합격한 결과를 "기준결과_01_걷기_앞.png"로 저장
+
+[2단계] 02 ~ 09 — 프롬프트 B ([MOTION]만 바꿔 넣기)
+  첨부: 자세참고/자세참고_0X_동작.png   (그 동작)
+        모눈가이드_2x2_1760x2560.png
+        기준결과_01_걷기_앞.png          (1단계 합격본)
+        슈트형태 참고 그림 (마필고수 금색 슈트)
+  ※ 뒷모습 2장(04 걷기 뒤, 06 앉기 뒤)은 하나 더 첨부:
+        뒷모습 참고 사진 (실제 2피스 슈트 뒷면 사진) — 엉덩이 라인 참고용
+
+[3단계] 10 브이·하트 — 프롬프트 C
+  첨부: 자세참고/자세참고_10_브이_하트.png
+        모눈가이드_1x2_1760x1280.png
+        기준결과_01_걷기_앞.png
+        슈트형태 참고 그림 (마필고수 금색 슈트)
+
+
+공통 슈트 문단 (A·B·C에 이미 들어 있음, 참고용)
+------------------------------------------------
+Outfit: a typical skin-tight two-piece freediving wetsuit, shaped like the suit in the suit-shape reference: a fitted long-sleeve jacket and high-waisted long pants, both made of smooth thick neoprene that hugs the body and follows its contours (chest, waist, thighs), with no loose fabric and no wrinkles. The jacket ends at the hips and has a beavertail flap that passes between the legs and closes at the front, like the V shape at the crotch in the reference. Copy only the cut and seam layout from the suit-shape reference — not its gold and black colors, not its logo or text, not its head, face or pose.
+Color: the whole suit is one solid flat magenta #FF00FF — no pattern, no gloss, no highlights, no shading, no contrast panels.
+Lines: a snug collar band around the neck opening; raglan seams from the neck to the underarms; a side panel seam from each underarm down the side of the body and leg to the ankle; the jacket hem and beavertail edge. Draw these seams as black lines slightly thinner than the outline. Sleeves and legs end in snug cuffs at the wrists and ankles, drawn as closed black lines the same weight as the outline.
+Skin: hands and feet are bare skin in a natural light skin tone.
+
+
+프롬프트 A (01 걷기 앞)
+------------------------------------------------
+Attachments: (1) a small headless body reference sheet for the pose, (2) a light-blue grid placement guide, (3) a suit-shape reference showing the wetsuit cut and seams.
+
+Draw a new, clean, high-resolution headless base body for a cute 2D chibi mobile game, as a 2x2 sprite sheet, 1760x2560 pixels, each frame 880x1280.
+
+Copy from reference (1): body proportions, the pose of every frame and the frame order (top-left, top-right, bottom-left, bottom-right), hand and foot shapes. Ignore its suit colors and stripes.
+
+Outfit: a typical skin-tight two-piece freediving wetsuit, shaped like the suit in reference (3): a fitted long-sleeve jacket and high-waisted long pants, both made of smooth thick neoprene that hugs the body and follows its contours (chest, waist, thighs), with no loose fabric and no wrinkles. The jacket ends at the hips and has a beavertail flap that passes between the legs and closes at the front, like the V shape at the crotch in reference (3). Copy only the cut and seam layout from reference (3) — not its gold and black colors, not its logo or text, not its head, face or pose.
+Color: the whole suit is one solid flat magenta #FF00FF — no pattern, no gloss, no highlights, no shading, no contrast panels.
+Lines: a snug collar band around the neck opening; raglan seams from the neck to the underarms; a side panel seam from each underarm down the side of the body and leg to the ankle; the jacket hem and beavertail edge. Draw these seams as black lines slightly thinner than the outline. Sleeves and legs end in snug cuffs at the wrists and ankles, drawn as closed black lines the same weight as the outline.
+Skin: hands and feet are bare skin in a natural light skin tone.
+
+Style: thick uniform black #1A1A1A outline, all lines fully closed with no gaps, flat colors, no gradients, no pixel art. Do not draw a head or neck — the neck opening stays empty.
+
+Placement: use guide (2) only for position — stand the feet on the thick bottom line, center the body on the vertical line, put the neck opening at the blue dot, same size and same foot position in every frame. Do not draw the grid or any blue lines in the output.
+
+Motion: walking toward the viewer (front view), 4-frame walk cycle.
+
+Background: plain white (or transparent). Never use a magenta background.
+
+
+프롬프트 B (02 ~ 09)
+------------------------------------------------
+Attachments: (1) a small headless body reference sheet for the pose, (2) a light-blue grid placement guide, (3) an approved base body sheet that sets the style, (4) a suit-shape reference showing the wetsuit cut and seams.
+
+Draw a new headless base body as a 2x2 sprite sheet, 1760x2560 pixels, each frame 880x1280, in exactly the same style as sheet (3): same outline weight, same skin-tight magenta two-piece neoprene wetsuit (fitted jacket ending at the hips with a beavertail flap + high-waisted pants), same seam lines (collar band, raglan seams, side panel seams, jacket hem and beavertail edge, wrist and ankle cuffs), same skin color, same body size and proportions. Use reference (4) only to understand how the cut and seams look from this angle — not its colors, logo, head or pose.
+
+Copy from reference (1) only: the pose of every frame and the frame order (top-left, top-right, bottom-left, bottom-right). Ignore its suit colors and stripes. Do not copy the pose from sheet (3).
+
+Rules: the whole suit is one solid flat magenta #FF00FF — no pattern, no gloss, no shading, no contrast panels, no logos, no text. No loose fabric, no wrinkles. Thick uniform black #1A1A1A outline, all lines fully closed with no gaps; seams slightly thinner than the outline. Bare skin hands and feet. No head or neck — the neck opening stays empty. Flat colors, no gradients, no pixel art.
+
+Placement: use guide (2) only for position — feet on the thick bottom line, body centered on the vertical line, neck opening near the blue dot, same foot position in every frame. Do not draw the grid or any blue lines in the output.
+
+Motion: [MOTION]
+
+Background: plain white (or transparent). Never use a magenta background.
+
+
+[MOTION]에 넣을 문장
+------------------------------------------------
+02 걷기 왼쪽 : walking to the left (side view), 4-frame walk cycle. Show the side panel seam along the side of the body and leg.
+03 걷기 오른쪽: walking to the right (side view), 4-frame walk cycle. Show the side panel seam along the side of the body and leg.
+04 걷기 뒤   : walking away from the viewer (back view), 4-frame walk cycle. Back view: an extra attachment (5) is a real photo of a two-piece wetsuit seen from behind — use it ONLY for the hip line. From each hip, the jacket hem curves down and inward across the buttocks and narrows into the beavertail strip that runs down between the legs, exactly like the line in photo (5). The buttocks below that line are the pants. Draw this hip line as a black seam line, slightly thinner than the outline. Ignore the shoulder color block and every other seam in photo (5): no shoulder lines, no raglan seams, no side panel seams on the back. Keep only the collar band, the hip line and the wrist and ankle cuffs. Ignore the person, skin, colors and lighting in photo (5). No fingers or toes visible.
+05 앉기 앞   : front view: standing, squatting down, sitting cross-legged, settled cross-legged.
+06 앉기 뒤   : back view: standing, squatting down, sitting cross-legged, settled cross-legged. Back view: an extra attachment (5) is a real photo of a two-piece wetsuit seen from behind — use it ONLY for the hip line. From each hip, the jacket hem curves down and inward across the buttocks and narrows into the beavertail strip that runs down between the legs, exactly like the line in photo (5). The buttocks below that line are the pants. Draw this hip line as a black seam line, slightly thinner than the outline. Ignore the shoulder color block and every other seam in photo (5): no shoulder lines, no raglan seams, no side panel seams on the back. Keep only the collar band, the hip line and the wrist and ankle cuffs. Ignore the person, skin, colors and lighting in photo (5). No fingers or toes visible. When sitting, the hip line follows the curve of the seated buttocks.
+07 인사      : front view: standing, then waving hello with the right hand (3 waving frames).
+08 OK        : front view: standing, raising the right hand, then OK hand sign (2 frames).
+09 점프      : front view jump: crouch, arms spread, arms up high, crouch.
+
+
+프롬프트 C (10 브이·하트)
+------------------------------------------------
+Attachments: (1) a small headless body reference sheet with 2 poses, (2) a light-blue grid placement guide, (3) an approved base body sheet that sets the style, (4) a suit-shape reference showing the wetsuit cut and seams.
+
+Draw a new headless base body as a 1x2 sprite sheet (two frames side by side), 1760x1280 pixels, each frame 880x1280, in exactly the same style as sheet (3): same outline weight, same skin-tight magenta two-piece neoprene wetsuit (fitted jacket ending at the hips with a beavertail flap + high-waisted pants), same seam lines, same skin color, same body size and proportions. Use reference (4) only for the cut and seams — not its colors, logo, head or pose.
+
+Poses (copy from reference (1)): left = front view, double V sign with both hands; right = front view, finger heart with both hands at the chest. Ignore the reference suit colors and stripes. Do not copy the pose from sheet (3).
+
+Rules: the whole suit is one solid flat magenta #FF00FF — no pattern, no gloss, no shading, no contrast panels, no logos, no text. No loose fabric, no wrinkles. Thick uniform black #1A1A1A outline, all lines fully closed with no gaps; seams slightly thinner than the outline. Bare skin hands. No head or neck — the neck opening stays empty. Flat colors, no gradients, no pixel art.
+
+Placement: use guide (2) only for position — feet on the thick bottom line, body centered on the vertical line, same foot position in both frames. Do not draw the grid or any blue lines in the output.
+
+Background: plain white (or transparent). Never use a magenta background.
+
+
+확인할 것 (합격 기준)
+------------------------------------------------
+- 몸에 딱 붙는 슈트 느낌 (헐렁함·주름 없음)
+- 2피스 구조: 재킷 밑단 + 비버테일(가랑이 V), 하이웨이스트 바지
+- 재봉선: 목 칼라, 래글런, 옆 패널, 손목·발목 커프 (손목·발목은 닫힌 선)
+- 마젠타 한 가지 색, 무늬·광택·음영·로고·글씨 없음
+- 머리 없음, 목 입구 비어 있음
+- 발이 모든 칸에서 같은 높이
+- 파란 모눈이 그림에 남지 않음
+- 뒷모습: 엉덩이 라인(재킷 밑단이 엉덩이를 가로질러 비버테일로 좁아짐)이 사진처럼 들어감, 어깨선·래글런·옆 패널 선 없음, 손가락·발가락 없음

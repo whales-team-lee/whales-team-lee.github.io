@@ -1,5 +1,0 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#bbb"><canvas id="c"></canvas><script>
-(async()=>{const O=await fetch('../../objects.json').then(r=>r.json());const a=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.src='../../atlas.png'});
-const cnt={},kind={};for(const o of O.objects){if(o.src)continue;cnt[o.i]=(cnt[o.i]||0)+1;kind[o.i]=o.k}
-const ids=Object.keys(cnt).map(Number).sort((x,y)=>x-y);const C=16,S=120;const c=document.getElementById('c');c.width=C*S;c.height=Math.ceil(ids.length/C)*S;const x=c.getContext('2d');x.font='bold 14px sans-serif';
-ids.forEach((id,n)=>{const r=O.atlas[id],X=(n%C)*S,Y=Math.floor(n/C)*S,k=Math.min((S-20)/r[2],(S-20)/r[3],1.5);x.drawImage(a,r[0],r[1],r[2],r[3],X+(S-r[2]*k)/2,Y+18,r[2]*k,r[3]*k);x.fillStyle=kind[id]==='tree'?'#000':'#c00';x.fillText(id+' ×'+cnt[id]+(kind[id]!=='tree'?' '+kind[id]:''),X+3,Y+14)});})();</script>
