@@ -1,0 +1,114 @@
+"""새 맵 V1.3 가림(앞뒤) 처리용 물체 목록
+캐릭터가 건물·나무·가로등 등의 '뒤'에 있을 때 그 물체를 캐릭터 위에 다시 그려 가린다.
+맵 그림에 이미 그려진 물체를 따로 잘라 둔 그림(m13/occ/*.webp)과 바닥 상자(box, 게임 칸 u)를 쓴다.
+
+1) spec : python3 -I tools/build_v13_occ.py spec <WHALES_Resort_Final> <출력 occ_spec.json>
+          → 그릴 SVG 요소 id, 종류(k), 바닥 상자
+2) 그림 : tools/v13_occ_render.html 을 clean.svg·occ_spec.json 과 같은 로컬 서버에 두고 열면
+          요소마다 2배로 그려 occ_<번호>.webp 와 occ_boxes.json(맵 px 위치) 을 저장 (서버의 /_save/ 로 보냄)
+3) build: python3 -I tools/build_v13_occ.py build <occ_spec.json> <occ_boxes.json> <그림 폴더>
+          → m13/objects.json, m13/occ/*.webp
+
+종류(k): bld 건물(바닥 상자 기준 앞뒤), front 요가장 앞기둥·난간(상자 앞쪽 밖에 있을 때만 캐릭터가 앞),
+         roof 요가장 지붕(안에 들어가면 반투명), tree 작은 물체(바닥 한 점 기준)
+"""
+import sys, os, json, shutil
+
+U = 2.0
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def box_of(poly, pad=0.0):
+    xs = [p[0] for p in poly]
+    ys = [p[1] for p in poly]
+    return [round((min(xs) - pad) * U, 3), round((max(xs) + pad) * U, 3), round((min(ys) - pad) * U, 3), round((max(ys) + pad) * U, 3)]
+
+
+def pt_box(c, r=0.3):
+    return [round((c[0] - r) * U, 3), round((c[0] + r) * U, 3), round((c[1] - r) * U, 3), round((c[1] + r) * U, 3)]
+
+
+def spec(src, out):
+    J = lambda p: json.load(open(os.path.join(src, p)))
+    M = J('01_Final_Map/WHALES_Resort_V1.3.json')
+    co = {o['id']: o for o in J('03_Props/04_Metadata/Interactions/collision_areas.json')['obstacles']}
+    L = []
+    # 건물: 벽 바닥 + 기단(0.25m)
+    BLD = {'placed-classroom': 'classroom', 'placed-restaurant': 'restaurant', 'placed-shop_gear': 'shop_gear',
+           'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2', 'placed-construction_yoga': 'construction_yoga',
+           'placed-club_cottage_01': 'club_cottage_01', 'placed-club_cottage_02': 'club_cottage_02'}
+    for el, oid in BLD.items():
+        L.append({'el': el, 'k': 'bld', 'box': box_of(co[oid]['polygonM'][0]['outer'], 0.25)})
+    fac = {f['id']: f for f in M['facilities']}
+    for p in fac['snack_bar']['collisionFootprintM']:
+        if p['id'] in ('burger', 'coffee'):
+            L.append({'el': p['id'] + '-container', 'k': 'bld', 'box': box_of(p['outer'], 0.1)})
+    # 요가장: 바닥(데크)은 땅 그림 그대로, 앞기둥·앞난간·간판은 front, 지붕은 roof
+    deck = fac['yoga']['pavingRectM']   # [x, y, w, h]
+    db = [deck[0] * U, (deck[0] + deck[2]) * U, deck[1] * U, (deck[1] + deck[3]) * U]
+    for el in ('yoga-columns_front', 'yoga-rail_front', 'yoga-sign'):
+        L.append({'el': el, 'k': 'front', 'box': db})
+    L.append({'el': 'yoga-roof', 'k': 'roof', 'box': db})
+    # 보트
+    for b in fac['dive_boat']['boats']:
+        L.append({'el': 'boat-' + b['id'].split('_')[-1], 'k': 'bld', 'box': box_of(b['footprintM'])})
+    # 광고판
+    for b in M['billboards']:
+        L.append({'el': b['id'], 'k': 'bld', 'box': box_of(b['footprintM'][0]['outer'])})
+    # 작은 물체: 나무·풀, 화분·바위, 가로등·입간판, 깃발 배너, 파라솔, 샤워기, 공사 입간판
+    for n in M['naturePlants'] + M['landscaping'] + M['windbanners']:
+        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(n['worldCenterM'])})
+    for n in M['streetFurniture']:
+        if n['type'] == 'beanbag':
+            continue
+        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(n['worldCenterM'])})
+    for a in M['beachAmenities']:
+        L.append({'el': a['parasol']['id'], 'k': 'tree', 'box': pt_box(a['parasol']['worldCenterM'])})
+    for s in M['outdoorShowers']:
+        L.append({'el': s['id'], 'k': 'tree', 'box': pt_box(s['worldCenterM'], 0.2)})
+    for s in M['constructionEntranceSigns']:
+        L.append({'el': s['svgElementId'], 'k': 'tree', 'box': pt_box(s['worldCenterM'])})
+    # 바닥 위치 자료가 없는 것: 그림 아래쪽 가운데를 바닥으로 (그릴 때 계산)
+    for el in ('store-windbanner',):
+        L.append({'el': el, 'k': 'tree', 'box': None})
+    seen = set()
+    L = [o for o in L if not (o['el'] in seen or seen.add(o['el']))]
+    json.dump(L, open(out, 'w'), ensure_ascii=False)
+    print('spec', len(L))
+
+
+def build(spec_p, boxes_p, imgdir):
+    L = json.load(open(spec_p))
+    B = json.load(open(boxes_p))      # el -> [x, y, w, h] 맵 px (2배 그림 기준 아님)
+    OX, OY = 2052, 4
+    outdir = os.path.join(ROOT, 'm13', 'occ')
+    if os.path.isdir(outdir):
+        shutil.rmtree(outdir)
+    os.makedirs(outdir)
+    objs = []
+    for i, o in enumerate(L):
+        if o['el'] not in B:
+            print('그림 없음', o['el'])
+            continue
+        x, y, w, h = B[o['el']]
+        box = o['box']
+        if box is None:     # 그림 아래 가운데 → 땅 좌표(u)
+            a, b = (x + w / 2 - OX) / 16, (y + h - 4 - OY) / 8
+            cx, cy = (a + b) / 2, (b - a) / 2
+            box = [round(cx - .6, 3), round(cx + .6, 3), round(cy - .6, 3), round(cy + .6, 3)]
+        name = f'o{i:03d}.webp'
+        shutil.copy(os.path.join(imgdir, f'occ_{i:03d}.webp'), os.path.join(outdir, name))
+        objs.append({'el': o['el'], 'k': o['k'], 'x': round(x, 2), 'y': round(y, 2), 'w': round(w, 2), 'h': round(h, 2), 'box': box, 'src': 'm13/occ/' + name})
+    # 그리는 순서: 바닥 상자의 앞쪽 끝(x1+y1)이 작은 것부터 (뒤 → 앞)
+    objs.sort(key=lambda o: (o['box'][1] + o['box'][3], o['box'][0] + o['box'][2]))
+    for j, o in enumerate(objs):
+        o['i'] = 10000 + j          # 옛 광고판 번호(AD_SPR)와 겹치지 않게
+    json.dump({'objects': objs, 'atlas': [], 'images': {}}, open(os.path.join(ROOT, 'm13', 'objects.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('objects', len(objs))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'spec':
+        spec(sys.argv[2], sys.argv[3])
+    else:
+        build(sys.argv[2], sys.argv[3], sys.argv[4])

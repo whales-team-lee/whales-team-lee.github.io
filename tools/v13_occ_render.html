@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>V1.3 가림 물체 그리기</title>
+<!-- tools/build_v13_occ.py 2단계. clean.svg(=_clean.svg)·occ_spec.json 과 같은 로컬 서버에서 연다.
+     서버는 POST /_save/<이름> 을 받아 저장해야 한다(작업용 serve.py). 결과: occ_###.webp, occ_boxes.json -->
+<body style="font:14px sans-serif">
+<p id="st">준비 중…</p>
+<div id="host" style="position:absolute;left:0;top:0;visibility:hidden"></div>
+<script>
+(async()=>{
+const st=document.getElementById('st'),S=2,PAD=6;
+const svgText=await (await fetch('/_clean.svg')).text();
+const spec=await (await fetch('/occ_spec.json')).json();
+const doc=new DOMParser().parseFromString(svgText,'image/svg+xml');
+const root=document.importNode(doc.documentElement,true);
+root.setAttribute('width','4104');root.setAttribute('height','6408');
+document.getElementById('host').appendChild(root);
+const rr=root.getBoundingClientRect();
+const head=[...root.querySelectorAll('defs,style')].filter(e=>e.parentNode===root||e.tagName==='defs').map(e=>e.outerHTML).join('');
+const attrs=['transform','opacity','fill','stroke','stroke-width','stroke-linejoin','stroke-linecap','style','clip-path','filter'];
+const save=(n,b)=>fetch('/_save/'+n,{method:'POST',body:b});
+const boxes={};let done=0;
+for(let i=0;i<spec.length;i++){const el=root.getElementById?root.getElementById(spec[i].el):root.querySelector('#'+CSS.escape(spec[i].el));
+  if(!el){console.warn('없음',spec[i].el);continue}
+  const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  const x=Math.floor(r.left-rr.left-PAD),y=Math.floor(r.top-rr.top-PAD),w=Math.ceil(r.width+PAD*2),h=Math.ceil(r.height+PAD*2);
+  let inner=el.outerHTML;for(let p=el.parentNode;p&&p!==root;p=p.parentNode){const a=attrs.filter(k=>p.getAttribute&&p.getAttribute(k)).map(k=>`${k}="${p.getAttribute(k).replace(/"/g,'&quot;')}"`).join(' ');inner=`<g ${a}>${inner}</g>`}
+  const sub=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x} ${y} ${w} ${h}" width="${w*S}" height="${h*S}" stroke-linecap="round" stroke-linejoin="round">${head}${inner}</svg>`;
+  const url=URL.createObjectURL(new Blob([sub],{type:'image/svg+xml'}));
+  const im=new Image();im.src=url;try{await im.decode()}catch(e){console.warn('그림 실패',spec[i].el);continue}
+  const c=document.createElement('canvas');c.width=w*S;c.height=h*S;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(url);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/webp',.9));await save('occ_'+String(i).padStart(3,'0')+'.webp',b);
+  boxes[spec[i].el]=[x,y,w,h];done++;if(done%20===0)st.textContent=done+' / '+spec.length}
+await save('occ_boxes.json',new Blob([JSON.stringify(boxes)]));
+st.textContent='끝: '+done+' / '+spec.length;window.__done={done,total:spec.length};
+})();
+</script>
