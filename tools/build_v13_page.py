@@ -1,4 +1,5 @@
-"""index.html → v13.html (새 맵 WHALES Resort V1.3 시험판)
+"""[기록용 · 2026-12-02 이후 실행 금지] 옛 index.html → v13.html (새 맵 WHALES Resort V1.3 시험판)
+2026-12-02 새 맵이 첫 화면(index.html)으로 교체되어, 이제 index.html 을 직접 고친다. 이 파일은 어떤 부분을 바꿨는지 보여주는 기록으로만 남긴다.
 index.html 은 그대로 두고, 맵에 묶인 부분만 바꿔 새 파일을 만든다. index.html 을 고친 뒤에도 다시 돌리면 된다.
 먼저 tools/build_v13.py 로 m13/ (맵 조각·걷기 칸)을 만든다.
 사용: python3 -I tools/build_v13_page.py
@@ -6,6 +7,8 @@ index.html 은 그대로 두고, 맵에 묶인 부분만 바꿔 새 파일을 �
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.environ.get('V13_PAGE_FORCE') != '1':
+    raise SystemExit('기록용 도구입니다: 2026-12-02부터 index.html 이 새 맵입니다. index.html 을 직접 고치세요.')
 s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 
