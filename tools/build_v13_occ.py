@@ -37,12 +37,19 @@ def spec(src, out):
     co = {o['id']: o for o in J('03_Props/04_Metadata/Interactions/collision_areas.json')['obstacles']}
     L = []
     # 건물: 벽 바닥 + 기단(0.25m)
-    BLD = {'placed-classroom': 'classroom', 'placed-restaurant': 'restaurant', 'placed-shop_gear': 'shop_gear',
+    BLD = {'placed-classroom': 'classroom', 'placed-shop_gear': 'shop_gear',
            'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2', 'placed-construction_yoga': 'construction_yoga',
            'placed-club_cottage_01': 'club_cottage_01', 'placed-club_cottage_02': 'club_cottage_02'}
     for el, oid in BLD.items():
         L.append({'el': el, 'k': 'bld', 'box': box_of(co[oid]['polygonM'][0]['outer'], 0.25)})
     fac = {f['id']: f for f in M['facilities']}
+    # 레스토랑: 안으로 걸어 들어갈 수 있어 요가장처럼 나눔 (앞기둥·간판 = front, 유리 지붕 = roof, 탁자·의자·주방·뒤기둥 = 작은 물체)
+    rb = box_of(co['restaurant']['polygonM'][0]['outer'], 0.25)
+    for el in ('restaurant-front_posts', 'restaurant-sign'):
+        L.append({'el': el, 'k': 'front', 'box': rb})
+    L.append({'el': 'restaurant-roof', 'k': 'roof', 'box': rb})
+    for el in ['restaurant-kitchen', 'restaurant-rear_posts'] + [f'restaurant-table_{t}' for t in range(1, 5)] + [f'restaurant-stool_{t}_{k}' for t in range(1, 5) for k in range(1, 5)]:
+        L.append({'el': el, 'k': 'tree', 'box': None})
     for p in fac['snack_bar']['collisionFootprintM']:
         if p['id'] in ('burger', 'coffee'):
             L.append({'el': p['id'] + '-container', 'k': 'bld', 'box': box_of(p['outer'], 0.1)})

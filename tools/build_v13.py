@@ -75,7 +75,11 @@ sw = J(os.path.join(I, 'swimming_areas.json'))
 fill(d, [q for p in sw['pools'] for q in p['polygonM']], 2)
 co = J(os.path.join(I, 'collision_areas.json'))
 for o in co['obstacles']:
+    if o['id'] == 'restaurant':      # 레스토랑은 안까지 걸어 들어갈 수 있음 (2026-12-02 사용자 요청)
+        continue
     fill(d, o['polygonM'], 1 if o['kind'] == 'building' else 4)
+rest_ = [o for o in co['obstacles'] if o['id'] == 'restaurant'][0]
+fill(d, rest_['polygonM'], 0)
 # 수영장 물 칸은 맵 그림의 물 색으로 다시 정함 (V1.3 수영 구역은 네모라 둥근 모서리·테두리까지 물로 잡힘)
 # 칸 안 9점 중 4점 이상이 물 색(파랑)이면 물. 물 높이는 데크(0.2m) 기준
 def water_px(xm, ym):
@@ -141,6 +145,11 @@ sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'
 px2, py2 = round(sg[0] * U, 2), round((sg[1] + 1.2) * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px2, 'y': py2, 'marker': True})
 tri.append(['shop2', px2, py2, '파트너 샵', False])
+# 요가장 옆 1층 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-02). '공사중' 입간판(186, 142.5) 왼쪽 앞, 겹치지 않게
+sg2 = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'construction_yoga'][0]['worldCenterM']
+px3, py3 = round((sg2[0] - 2.2) * U, 2), round((sg2[1] - 0.9) * U, 2)
+portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px3, 'y': py3, 'marker': True})
+tri.append(['shop2', px3, py3, '파트너 샵', False])
 flag = MAP['beachActivityFlag']
 photo = {'x': flag['worldCenterM'][0] * U, 'y': flag['worldCenterM'][1] * U, 'r': flag['circleDiameterM'] / 2 * U}
 # 길 끝 안내 (숙소·NEW 맵): 바닥 글씨 자리
@@ -248,15 +257,43 @@ peb = []
 for st in MAP['commemorativeStones']:
     a = os.path.basename(st['asset'])[7:-4]          # pebble_4_4.svg → 4_4
     peb.append([st['id'][-3:], a, round(st['worldCenterM'][0] * U, 3), round(st['worldCenterM'][1] * U, 3), round(st.get('rotationDegrees', 0), 1)])
+# 조개껍질 24개: 조약돌처럼 들고 옮김 (2026-12-02 사용자 요청). 그림은 사천성 아이콘 가리비를 3색으로(shell_1~3, PEB_DIR 의 peb_shell_*.webp)
+import random
+rnd_ = random.Random(20261202)
+shells = []
+pc = [(q[2], q[3]) for q in peb]
+far_s = trash['avoid'] + [[t[1], t[2], 5] for t in tri]
+tries = 0
+while len(shells) < 24 and tries < 20000:
+    tries += 1
+    xu = rnd_.uniform(trash['box'][0], trash['box'][1]); yu = rnd_.uniform(trash['box'][2], trash['box'][3])
+    if not in_poly(bp, xu, yu) or gcell(xu, yu) != 0:
+        continue
+    if any((xu - a[0]) ** 2 + (yu - a[1]) ** 2 < a[2] ** 2 for a in far_s) or any(a[0] < xu < a[1] and a[2] < yu < a[3] for a in trash['avoidRect']):
+        continue
+    if any((xu - x) ** 2 + (yu - y) ** 2 < 36 for x, y in pc + [(s_[2], s_[3]) for s_ in shells]):
+        continue
+    shells.append([f's{len(shells) + 1:02d}', f'shell_{rnd_.randint(1, 3)}', round(xu, 2), round(yu, 2), round(rnd_.uniform(-25, 25), 1)])
+peb += shells
+print('조개껍질', len(shells))
 if os.environ.get('PEB_DIR'):
     os.makedirs(os.path.join(OUT, 'peb'), exist_ok=True)
     for f in os.listdir(os.environ['PEB_DIR']):
         if f.startswith('peb_') and f.endswith('.webp'):
             shutil.copy(os.path.join(os.environ['PEB_DIR'], f), os.path.join(OUT, 'peb', f[4:]))
+# 고양이가 올라가는 지붕 (2026-12-02): [지붕 가운데 x, y (u), 높이 z (게임 z 단위: 1m = 40px = 2.5), 바닥에서 뛰어오르는 자리 x, y (u)]
+# 높이는 V1.3 건물 높이(worldSizeM 등). 뛰어오르는 자리는 건물 앞(y+) 1.2m
+cof = {o['id']: o for o in co['obstacles']}
+roofs = []
+for fid, hm in [('club_cottage_01', 3.44), ('club_cottage_02', 3.44), ('lodging_portal', 3.1), ('restaurant', 3.4), ('shop_gear', 6.78), ('construction_yoga', 4.08), ('classroom', 4.6)]:
+    pts = cof[fid]['polygonM'][0]['outer']
+    x0_, x1_ = min(q[0] for q in pts), max(q[0] for q in pts); y0_, y1_ = min(q[1] for q in pts), max(q[1] for q in pts)
+    cxm, cym = (x0_ + x1_) / 2, (y0_ + y1_) / 2
+    roofs.append([round(cxm * U, 2), round(cym * U, 2), round(hm * 2.5, 2), round(cxm * U, 2), round((y1_ + 1.2) * U, 2)])
 lob = [p for p in portals if p['id'] == 'lobby'][0]
 out = {'cell': CELL, 'origin': [X0, Y0], 'cols': NC, 'rows': NR, 'grid': grid,
        'proj': {'OX': 2052, 'OY': 4, 'K': 16, 'R': 0.5, 'W': W, 'H': H, 'tile': T, 'tscale': SC, 'tcols': cols, 'trows': rows},
-       'portals': portals, 'tri': tri, 'photo': photo, 'exits': exits, 'exitSpots': exitSpots, 'beanbags': bean, 'mats': mats, 'yoga': yoga, 'npc': npc, 'trash': trash, 'bigTrash': bt, 'pebbles': peb, 'npcs': [],
+       'portals': portals, 'tri': tri, 'photo': photo, 'exits': exits, 'exitSpots': exitSpots, 'beanbags': bean, 'mats': mats, 'yoga': yoga, 'npc': npc, 'trash': trash, 'bigTrash': bt, 'pebbles': peb, 'roofs': roofs, 'npcs': [],
        'spawn': {'x': lob['x'] + 3, 'y': lob['y']}, 'unitsPerM': U, 'source': 'WHALES Resort V1.3'}
 json.dump(out, open(os.path.join(OUT, 'walk.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('GRID_CHECK'): g.point(lambda v: {0: 200, 1: 60, 2: 140, 3: 100, 4: 30, 7: 0}.get(v, 255)).save(os.environ['GRID_CHECK'])

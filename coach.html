@@ -93,7 +93,7 @@ function report(subject){
 /* 게임 안 iframe 높이를 내용에 맞추고, 화면 전환 때 맨 위로 */
 function show(html){view.innerHTML=html;try{const f=frameElement;if(f){f.style.height=(view.offsetHeight+8)+"px";const r=parent.document.getElementById("room");if(r)r.scrollTop=0}}catch(e){}window.scrollTo(0,0)}
 function home(){show(`
- <div class="who"><div class="pf" id="pf" role="img" aria-label="최우수 강사"></div><div><b>최우수 강사</b><small>단체별 레벨 이수과정 안내</small></div></div>
+ <!-- 얼굴·이름은 게임 화면 위쪽 띠에 표시 (2026-12-02) -->
  <div class="say">어서 와요! 어느 단체 과정이 궁금한가요?<br>단계별로 무엇을 배우고 어떤 기준을 통과해야 하는지 알려줄게요.</div>
  <div class="grid">${AGENCIES.map(a=>`<button type="button" class="btn" data-ag="${a.id}">${a.status==="준비중"?'<span class="tag">준비중</span>':''}${esc(a.name)}<small>${esc(a.desc)}</small></button>`).join("")}</div>
  ${report("단체 추가 요청")}`)}

@@ -26,8 +26,8 @@ def rex(pat, new):
 
 
 # 1) 데이터: 새 걷기 칸, 옛 오브젝트(건물·소품 그림)는 쓰지 않음
-rep("'walk.json?v=1126w'", "'m13/walk.json?v=9'")
-rep("'objects.json?v=1126f'", "'m13/objects.json?v=2'")
+rep("'walk.json?v=1126w'", "'m13/walk.json?v=10'")
+rep("'objects.json?v=1126f'", "'m13/objects.json?v=3'")
 rep("[ground,atlas]=await Promise.all([IMG('ground.jpg?v=1126i'),IMG('atlas.png?v=1125m')]);",
     "atlas=await IMG('atlas.png?v=1125m');W.animal=W.grid;CH.draw_scale=.69;/* 새 맵 규격: 캐릭터 키 64px (92*.69) */ground=await G13(W.proj);")
 # 가림 물체(m13/occ): 화면에 처음 보일 때 그림을 불러옴
@@ -35,7 +35,7 @@ rep("O.objects=O.objects.filter(o=>![102,107,19].includes(o.i));", "for(const o 
 rep("const objs=O.objects.map((o,i)=>({...o,idx:i,w:o.src?img[o.src].width/(img[o.src].hd||1):O.atlas[o.i][2],h:o.src?img[o.src].height/(img[o.src].hd||1):O.atlas[o.i][3]}));",
     "const objs=O.objects.map((o,i)=>({...o,idx:i}));")
 rep("const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);",
-    "const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=2'}")
+    "const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=3'}")
 # 요가장 앞기둥·앞난간: 캐릭터가 데크 앞쪽 밖에 있을 때만 캐릭터가 앞
 rep("function objBehind(o,x,y){const [x0,x1,y0,y1]=o.box,inside=x>x0&&x<x1&&y>y0&&y<y1;",
     "function objBehind(o,x,y){const [x0,x1,y0,y1]=o.box,inside=x>x0&&x<x1&&y>y0&&y<y1;if(o.k==='front')return x>=x1||y>=y1;")
@@ -47,40 +47,48 @@ G13 = r"""
 async function G13(p){const ov=await IMG('m13/overview.webp?v=1');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=5'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=6'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
-const TIRE_T=300,TIRE_GEM=5;/* 폐타이어: 옆에 서 있으면 5분 동안 치우고 진주 5 (2026-12-02 사용자 요청) */
+/* 시간이 걸리는 쓰레기: [초, 진주, 이름] — 옆에 서 있으면 진행 (2026-12-02 사용자 요청: 타이어 5분·검은 봉지 1분·플라스틱 상자 30초·양동이 10초, 진주는 Claude가 정함) */
+const TT13={discarded_tire:[300,5,'폐타이어'],black_plastic_bag:[60,3,'검은 봉지'],plastic_crate:[30,2,'플라스틱 상자'],discarded_bucket:[10,1,'양동이']};
+/* 반짝임: 쓰레기를 주운 순간·조약돌을 든 순간 테두리가 빛남. 시간이 걸리는 쓰레기는 치우는 동안 깜빡깜빡 */
+const FX13=[];const blink13=()=>Math.floor(performance.now()/320)%2===0;
+function glow13(f,on,s){if(!on){f();return}cx.save();cx.shadowColor='rgba(255,238,110,1)';cx.shadowBlur=10*s;f();f();cx.restore();f()}
+function drawFX13(){const n=performance.now(),s=cam.s;for(let i=FX13.length-1;i>=0;i--){const e=FX13[i],a=1-(n-e.t0)/650;if(a<=0){FX13.splice(i,1);continue}const [mx,my]=W2S(e.x,e.y),sx=(mx-cam.x)*s,sy=(my-cam.y)*s;
+  cx.save();cx.globalAlpha=a;if(e.k){const m=W.trash.kinds[e.k],im=TIM13[e.k];if(m&&im&&im.complete){const [w,h,ax,ay]=m;glow13(()=>cx.drawImage(im,sx-ax*s,sy-ay*s-(1-a)*10*s,w*s,h*s),true,s)}}
+  cx.strokeStyle='rgba(255,240,140,'+a+')';cx.lineWidth=2*s;for(let j=0;j<6;j++){const g=j*1.047+(1-a)*.6,r1=(8+(1-a)*14)*s,r2=r1+5*s;cx.beginPath();cx.moveTo(sx+Math.cos(g)*r1,sy-8*s+Math.sin(g)*r1*.6);cx.lineTo(sx+Math.cos(g)*r2,sy-8*s+Math.sin(g)*r2*.6);cx.stroke()}cx.restore()}}
 const TIM13={};function drawTrash13(k,sx,sy,o){const m=W.trash.kinds[k];if(!m)return;
 let im=TIM13[k];if(!im){im=TIM13[k]=new Image();im.src='m13/trash/'+k+'.webp?v=1'}
   const s=cam.s,[w,h,ax,ay]=m;cx.fillStyle='rgba(41,64,45,.17)';cx.beginPath();cx.ellipse(sx,sy,w*.4*s,w*.15*s,0,0,6.28);cx.fill();
-  if(im.complete&&im.naturalWidth)cx.drawImage(im,sx-ax*s,sy-ay*s,w*s,h*s)}
+  const on=o&&o.p>0&&!o.left&&Math.hypot(o.x-P.x,o.y-P.y)<1.6&&blink13();if(im.complete&&im.naturalWidth)glow13(()=>cx.drawImage(im,sx-ax*s,sy-ay*s,w*s,h*s),on,s)}
 
 /* 조약돌 (V1.3): 눌러서 하나씩 들기 → 해변 안 원하는 곳을 누르면 걸어가 내려놓기. 해변 밖으로 나가면 마지막 해변 자리에 내려놓음.
    옮긴 자리는 이 기기에 저장(wr_peb13). 서버 작업 때 모두가 같은 자리를 보도록 옮김 */
 let PEB13=null,PEBC=null,PEBLAST=null;const PIM13={};
 function peb13Init(){if(PEB13)return;const sv=jget('wr_peb13',{});PEB13=W.pebbles.map(([id,a,x,y,r])=>{const q=sv[id];return{id,a,x:q?q[0]:x,y:q?q[1]:y,r:r*Math.PI/180}})}
 function peb13Save(){const o={};for(const q of W.pebbles)o[q[0]]=q;const sv={};for(const p of PEB13){const q=o[p.id];if(Math.abs(q[2]-p.x)>.01||Math.abs(q[3]-p.y)>.01)sv[p.id]=[+p.x.toFixed(2),+p.y.toFixed(2)]}store('wr_peb13',JSON.stringify(sv))}
-function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=1'}return im}
+function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=2'}return im}
 function drawPebbles13(){peb13Init();const s=cam.s,x0=cam.x-20,y0=cam.y-20,x1=cam.x+vw/s+20,y1=cam.y+vh/s+20;
   for(const p of PEB13){if(p===PEBC)continue;const [mx,my]=W2S(p.x,p.y);if(mx<x0||mx>x1||my<y0||my>y1)continue;const im=pebImg(p.a);if(!im.complete||!im.naturalWidth)continue;
-    cx.save();cx.translate((mx-cam.x)*s,(my-cam.y)*s);cx.rotate(p.r);cx.drawImage(im,-5*s,-5*s,10*s,10*s);cx.restore()}}
+    const z=p.a.startsWith('shell')?6.5:5;cx.save();cx.translate((mx-cam.x)*s,(my-cam.y)*s);cx.rotate(p.r);cx.drawImage(im,-z*s,-z*s,2*z*s,2*z*s);cx.restore()}}
+const pebName=p=>p&&p.a.startsWith('shell')?'조개껍질':'조약돌';
 function drawCarry13(){if(!PEBC)return;const im=pebImg(PEBC.a);if(!im.complete||!im.naturalWidth)return;const [mx,my]=W2S(P.x,P.y),s=cam.s,k=CH.draw_scale/.5;
-  const r=P.dir==='left'?-1:1;cx.drawImage(im,(mx-cam.x)*s+r*11*k*s-7*s,(my-cam.y)*s-13*k*s-7*s,14*s,14*s)}/* 한 손에 (보는 쪽 손) */
-/* 타이어 치우는 중: 캐릭터 발 아래에 진행 막대와 남은 시간 */
-function drawTire13(){const t=TRASH.find(q=>!q.got&&q.p>0&&!q.left&&Math.hypot(q.x-P.x,q.y-P.y)<1.6);if(!t)return;const [mx,my]=W2S(P.x,P.y),s=cam.s,k=CH.draw_scale/.5,sx=(mx-cam.x)*s,sy=(my-cam.y)*s+22*s,bw=60*s;/* 발 아래 (머리 위는 안내 말풍선 자리) */
-  cx.fillStyle='rgba(20,30,40,.78)';cx.beginPath();cx.roundRect(sx-bw/2-3*s,sy-3*s,bw+6*s,11*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(sx-bw/2,sy,Math.max(2*s,bw*t.p/TIRE_T),5*s,2.5*s);cx.fill();
-  const left=Math.max(0,Math.ceil(TIRE_T-t.p));cx.font=`bold ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=3;const tx=`타이어 치우는 중 · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;cx.strokeText(tx,sx,sy+20*s);cx.fillText(tx,sx,sy+20*s)}
-function peb13Drop(x,y,msg){if(!PEBC)return;PEBC.x=x;PEBC.y=y;PEBC=null;peb13Save();toast(msg||'조약돌을 내려놓았어요')}
+  const r=P.dir==='left'?-1:1,z=PEBC.a.startsWith('shell')?8:7,fl=performance.now()-(PEBC.t0||0)<700;glow13(()=>cx.drawImage(im,(mx-cam.x)*s+r*11*k*s-z*s,(my-cam.y)*s-13*k*s-z*s,2*z*s,2*z*s),fl,s)}/* 한 손에 (보는 쪽 손), 든 순간 0.7초 반짝 */
+/* 시간이 걸리는 쓰레기 치우는 중: 캐릭터 발 아래에 진행 막대와 남은 시간. 반짝임 효과도 여기서 그림 */
+function drawTire13(){drawFX13();const t=TRASH.find(q=>!q.got&&q.p>0&&!q.left&&Math.hypot(q.x-P.x,q.y-P.y)<1.6);if(!t)return;const TT=TT13[t.k.slice(4)];const [mx,my]=W2S(P.x,P.y),s=cam.s,k=CH.draw_scale/.5,sx=(mx-cam.x)*s,sy=(my-cam.y)*s+22*s,bw=60*s;/* 발 아래 (머리 위는 안내 말풍선 자리) */
+  cx.fillStyle='rgba(20,30,40,.78)';cx.beginPath();cx.roundRect(sx-bw/2-3*s,sy-3*s,bw+6*s,11*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(sx-bw/2,sy,Math.max(2*s,bw*t.p/TT[0]),5*s,2.5*s);cx.fill();
+  const left=Math.max(0,Math.ceil(TT[0]-t.p));cx.font=`bold ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.fillStyle='#fff';cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=3;const tx=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;/* 남은 시간만 (큰 쓰레기와 같게) */cx.strokeText(tx,sx,sy+20*s);cx.fillText(tx,sx,sy+20*s)}
+function peb13Drop(x,y,msg){if(!PEBC)return;const nm=pebName(PEBC);PEBC.x=x;PEBC.y=y;PEBC=null;peb13Save();toast(msg?nm+msg:nm+'을 내려놓았어요')}
 function peb13Tick(){if(!PEBC)return;if(inPoly13(W.trash.poly,P.x,P.y)&&canWalk(P.x,P.y))PEBLAST=[P.x,P.y];
-  else{const [x,y]=PEBLAST||[PEBC.x-.5,PEBC.y-.5];peb13Drop(x,y,'조약돌은 해변에서만 옮길 수 있어요\n마지막 해변 자리에 내려놓았어요')}}
+  else{const [x,y]=PEBLAST||[PEBC.x-.5,PEBC.y-.5];peb13Drop(x,y,'은 해변에서만 옮길 수 있어요\n마지막 해변 자리에 내려놓았어요')}}
 /* 길 끝 'NEW 맵' 차단대 2m 앞에 오면 준비중 안내 (멀어졌다 다시 오면 또 안내) */
 let EXIT13=null;function exit13Tick(){let near=null;for(const e of W.exitSpots)if(e.kind==='new'&&Math.hypot(e.x-P.x,e.y-P.y)<3.5){near=e;break}
   if(near&&near!==EXIT13)toast('NEW 맵은 준비중입니다');EXIT13=near}
 function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/cam.s;
   if(!PEBC){let best=null,bd=Math.max(18,16*cam.s)/cam.s;for(const p of PEB13){const [mx,my]=W2S(p.x,p.y),d=Math.hypot(mx-tx,my-ty);if(d<bd){bd=d;best=p}}
-    if(!best)return false;const take=()=>{PEBC=best;PEBLAST=[P.x,P.y];toast('조약돌을 들었어요\n해변 안 원하는 곳을 누르면 내려놓아요')};
+    if(!best)return false;const take=()=>{PEBC=best;best.t0=performance.now();PEBLAST=[P.x,P.y];toast(pebName(best)+'을 들었어요\n해변 안 원하는 곳을 누르면 내려놓아요')};
     if(Math.hypot(best.x-P.x,best.y-P.y)<1.6){P.path=[];take();return true}
     const pa=astar(P.x,P.y,best.x,best.y);if(!pa||!pa.length)return false;P.path=pa;P.sit=null;P.emo=null;P.onArrive=take;tapMark={x:best.x,y:best.y,t:.8};return true}
   if(!inPoly13(W.trash.poly,wx,wy)||!canWalk(wx,wy))return false;
@@ -133,9 +141,9 @@ rex(r"const x=3\+r\(\)\*104,y=20\.5\+r\(\)\*11;if\(!canWalk\(x,y\)\)continue;.*?
 rep("function drawProp(k,sx,sy,sc){", "function drawProp(k,sx,sy,sc,o){if(k.startsWith('v13_')){drawTrash13(k.slice(4),sx,sy,o);return}")
 rep("else if(it.t==='d')drawProp(it.o.k,sx,sy,it.o.s);", "else if(it.t==='d')drawProp(it.o.k,sx,sy,it.o.s,it.o);")
 rep("function checkTrash(){for(const t of TRASH){if(t.got)continue;if(Math.hypot(t.x-P.x,t.y-P.y)<1.1){t.got=true;const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash_'+today(),JSON.stringify(got));G.gem+=1;save();drawStats();P.pickT=.9;toast(`해변 쓰레기를 주웠어요\\n진주 +1 (오늘 ${got.length}/10)`)}}}",
-    "function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,tire=t.k==='v13_discarded_tire';"
-    "if(tire){if(!near){if(t.p>0&&!t.left){t.left=1;toast('타이어에서 멀어지면 멈춰요. 다시 오면 이어서 치워요')}continue}t.left=0;if(!P.path.length&&!P.sit){if(!t.p){t.p=0.01;toast('폐타이어는 5분 동안 치워요. 옆에 있으면 계속 진행돼요')}t.p+=dt;P.dir='up';if(t.p<TIRE_T)continue}else continue}"
-    "else if(!near)continue;t.got=true;const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const gem=tire?TIRE_GEM:1;G.gem+=gem;save();drawStats();P.pickT=.9;toast(tire?`폐타이어를 치웠어요\\n진주 +${gem} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\\n진주 +1 (오늘 ${got.length}/10)`)}}")
+    "function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];"
+    "if(TT){if(!near){if(t.p>0&&!t.left){t.left=1;toast(TT[2]+'에서 멀어지면 멈춰요. 다시 오면 이어서 치워요')}continue}t.left=0;if(!P.path.length&&!P.sit){if(!t.p){t.p=0.01;const m=TT[0]>=60?(TT[0]/60)+'분':TT[0]+'초';toast(TT[2]+'는 '+m+' 동안 치워요. 옆에 있으면 계속 진행돼요')}t.p+=dt;P.dir='up';if(t.p<TT[0])continue}else continue}"
+    "else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const gem=TT?TT[1]:1;G.gem+=gem;save();drawStats();P.pickT=.9;toast(TT?`${TT[2]}를 치웠어요\\n진주 +${gem} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\\n진주 +1 (오늘 ${got.length}/10)`)}}")
 # 주운 기록은 새 맵 따로 (같은 사이트의 지금 게임과 섞이지 않게)
 rep("jget('wr_trash_'+today(),[])", "jget('wr_trash13_'+today(),[])")
 
@@ -166,13 +174,33 @@ rep("if(t.id==='rental')openRental(door);else if(t.id==='shop'&&RB)openShop();",
 # 13) 푸드코트 의자: 누르는 범위 넓게 (새 맵은 칸이 작아서)
 rep("let bd=1.0;for(const q of W.beanbags)if(q.stool){const d=Math.hypot(q.x+.25-wx,q.y+.25-wy);", "let bd=1.8;for(const q of W.beanbags)if(q.stool){const d=Math.hypot(q.x-wx,q.y-wy);")
 
-# 14) 옛 맵 자리에 묶인 것은 잠시 끔 (새 자리로 옮길 때 하나씩 다시 켬):
+# 14) 개·고양이 3마리씩 (2026-12-02). 땅(걷는 칸) 어디서나, 고양이는 가끔 건물 지붕에 올라가 쉼. 새(갈매기)는 2배
+rep("const okLand=(x,y)=>x>1&&x<109&&y>19&&y<139&&LAND.has(cell(W.animal,x,y));", "const okLand=(x,y)=>cell(W.grid,x,y)===0;")
+rex(r"function spawnPet\(kind,sk\)\{for\(let i=0;i<500;i\+\+\)\{const x=rnd\(18,96\),y=rnd\(44,136\);",
+    "function spawnPet(kind,sk){for(let i=0;i<2000;i++){const x=rnd(W.origin[0],W.origin[0]+W.cols*W.cell),y=rnd(W.origin[1],W.origin[1]+W.rows*W.cell);")
+rep("spawnPet('dog',PETS.dog[0]);spawnPet('dog',PETS.dog[1]);spawnPet('cat',PETS.cat[0]);spawnPet('cat',PETS.cat[1]);",
+    "spawnPet('dog',PETS.dog[0]);spawnPet('dog',PETS.dog[1]);spawnPet('dog',PETS.dog[0]);spawnPet('cat',PETS.cat[0]);spawnPet('cat',PETS.cat[1]);spawnPet('cat',PETS.cat[0]);")
+rep("const m=PETS.sheets[o.sk],im=img[o.sk],s=(o.kind==='dog'?.24:.22)*.7*cam.s;", "const m=PETS.sheets[o.sk],im=img[o.sk],s=(o.kind==='dog'?.24:.22)*.7*cam.s*CH.draw_scale/.5;")
+rep("function stepPet(o,dt){o.t-=dt;if(o.mode!=='walk'){if(o.t<=0){o.mode='walk';o.t=rnd(2,6);o.a=rnd(0,6.28)}return}",
+    "function stepPet(o,dt){o.t-=dt;if(o.roof){if(o.t<=0){o.x=o.roof[3];o.y=o.roof[4];o.roof=null;o.mode='walk';o.t=rnd(3,6);o.a=rnd(0,6.28)}return}"
+    "if(o.kind==='cat'&&o.go){const dx=o.go[3]-o.x,dy=o.go[4]-o.y,d=Math.hypot(dx,dy);if(d<1.2){o.roof=o.go;o.go=null;o.t=rnd(12,30);return}o.a=Math.atan2(dy,dx)}"
+    "if(o.mode!=='walk'){if(o.t<=0){o.mode='walk';o.t=rnd(2,6);o.a=rnd(0,6.28);if(o.kind==='cat'&&Math.random()<.35){let b=null,bd=40;for(const r of W.roofs){const d=Math.hypot(r[3]-o.x,r[4]-o.y);if(d<bd){bd=d;b=r}}o.go=b}}return}")
+rep("if(okLand(nx,ny)){o.x=nx;o.y=ny}else o.a=rnd(0,6.28);\n  if(o.t<=0){if(Math.random()<.4)", "if(okLand(nx,ny)){o.x=nx;o.y=ny}else{o.a=rnd(0,6.28);o.go=null}\n  if(o.t<=0){if(Math.random()<.4)")
+rep("...A.filter(o=>o.kind!=='gull').map(o=>({t:'a',o,x:o.x,y:o.y}))", "...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y}))")
+rep("drawCarry13();drawTire13();for(const [k,t,sx,sy] of over){", "drawCarry13();drawTire13();for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}for(const [k,t,sx,sy] of over){")
+rep("for(let i=0;i<4;i++)spawnBird(false);", "for(let i=0;i<8;i++)spawnBird(false);")
+rep("if(A.filter(o=>o.kind==='gull').length<5)spawnBird();nextBird=rnd(1.5,3.5)}", "if(A.filter(o=>o.kind==='gull').length<10)spawnBird();nextBird=rnd(.75,1.75)}")
+# 15) 유리 지붕(요가장·레스토랑): 그 건물 안에 들어가면 반투명
+rep("if(o.k==='roof'&&inYoga)cx.globalAlpha=.35;", "if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;")
+# 16) 앉기 버튼: 요가장 데크 범위를 새 맵으로
+rep("const deck=P.x>44.2&&P.x<65.8&&P.y>50.4&&P.y<63.0;", "const deck=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];")
+
+# 17) 옛 맵 자리에 묶인 것은 잠시 끔 (새 자리로 옮길 때 하나씩 다시 켬):
 #    NPC, 장식, 쓰레기, 큰 쓰레기, 수영하는 사람, 동물, 거북, 레인 줄, 썬베드 버디
 rep("function spawnTurtle(){", "function spawnTurtle(){return;")
-rep("function spawnPet(kind,sk){", "function spawnPet(kind,sk){return;")
 rep("function drawRopes(now){", "function drawRopes(now){return;")
 rep("function drawBuddy(){", "function drawBuddy(){return;")
-rep("requestAnimationFrame(frame);\nsetTimeout(", "DECO.length=0;SW2.length=0;for(let i=A.length-1;i>=0;i--)if(A[i].kind!=='gull')A.splice(i,1);\nrequestAnimationFrame(frame);\nsetTimeout(")
+rep("requestAnimationFrame(frame);\nsetTimeout(", "DECO.length=0;SW2.length=0;for(let i=A.length-1;i>=0;i--)if(A[i].kind==='turtle')A.splice(i,1);\nrequestAnimationFrame(frame);\nsetTimeout(")
 
 rep("<title>", "<title>[V1.3 시험판] ", 1) if s.count("<title>") == 1 else None
 open(os.path.join(ROOT, 'v13.html'), 'w', encoding='utf-8').write(s)
