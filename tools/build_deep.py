@@ -392,6 +392,24 @@ old = "</style></head>"
 assert js.count(old) == 1
 js = js.replace(old, TT + old, 1)
 
+# 2-12) 툴 테마 C 미니멀 화이트 (2026-12-02 사용자 선택): 흰 바탕 · 가는 회색 선 · 파랑 강조 · 그림자 없음. 2-11 규칙을 덮어씀
+TC = """
+/* ---- 툴 테마 C 미니멀 화이트 ---- */
+:root{--mint:#1A6FD1;--accent-bg:#EAF2FB;--accent-ink:#1B2A33;--text:#1B2A33;--muted:#5B6B76;--edge:#D5DDE3}
+body{background:#fff}
+.panel{border:1px solid #D5DDE3;border-radius:16px;box-shadow:none}
+.mode{border:1px solid #D5DDE3;border-radius:12px}.mode:has(:checked){background:#EAF2FB;border-color:#1A6FD1}
+select,input[type=number],textarea{border:1px solid #D5DDE3}
+button{border:1px solid #D5DDE3!important;border-radius:12px;box-shadow:none!important;font-weight:700}
+button:active{transform:scale(.98);box-shadow:none!important}
+.primary{background:#1A6FD1;color:#fff;border-color:#1A6FD1!important}.secondary{background:#fff;color:#1B2A33}
+.modeseg button[aria-pressed="true"],.modeseg button.on{background:#1A6FD1;color:#fff;border-color:#1A6FD1!important}
+.viewport{border:1px solid #D5DDE3}
+.mast{border-bottom:1px solid #D5DDE3}
+.warnbox{background:#FFF5F5!important;color:#C8443A!important;border:1px solid #F3C2C2!important;border-radius:10px!important;font-weight:700}
+"""
+js = js.replace(old, TC + old, 1)
+
 # 3) 미리듣기 WAV → AAC
 pre = 'src="data:audio/wav;base64,'
 if pre in js:   # 2-7에서 미리듣기를 지웠으면 건너뜀
