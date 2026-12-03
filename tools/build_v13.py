@@ -113,6 +113,22 @@ for _ in range(2):
                     g.putpixel((c, r), 0)
                     pool_n[0] += 1
 print('수영장 칸 고침: 물→땅', pool_n[0], '땅→물', pool_n[1])
+# 얕은 바다 (칸 13): 물가에서 20m 안 바다는 걸어 들어갈 수 있음 — 산호 구간까지 (2026-12-03 사용자 요청, tools/build_v13_clean.py 산호 5~19m)
+shore = sorted([q for q in sea[0]['outer'] if q[1] > 55])
+def shore_y(x):
+    for (x0, y0), (x1, y1) in zip(shore, shore[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0 or 1)
+    return shore[0][1] if x < shore[0][0] else shore[-1][1]
+shallow = 0
+for r in range(NR):
+    for c in range(NC):
+        if g.getpixel((c, r)) == 3:
+            xm, ym = (X0 + (c + .5) * CELL) / U, (Y0 + (r + .5) * CELL) / U
+            if ym > shore_y(xm) - 20:
+                g.putpixel((c, r), 13)
+                shallow += 1
+print('얕은 바다 칸', shallow)
 grid =[''.join(chr(48 + v) for v in g.crop((0, r, NC, r + 1)).getdata()) for r in range(NR)]
 
 # 입구: V1.3 입장 스팟 → 게임 방 이름
@@ -145,9 +161,9 @@ sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'
 px2, py2 = round(sg[0] * U, 2), round((sg[1] + 1.2) * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px2, 'y': py2, 'marker': True})
 tri.append(['shop2', px2, py2, '파트너 샵', False])
-# 요가장 옆 1층 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-02). '공사중' 입간판(186, 142.5) 왼쪽 앞, 겹치지 않게
+# 요가장 옆 1층 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-02). '공사중' 입간판(186, 142.5) 앞 1.2m
 sg2 = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'construction_yoga'][0]['worldCenterM']
-px3, py3 = round((sg2[0] - 2.2) * U, 2), round((sg2[1] - 0.9) * U, 2)
+px3, py3 = round(sg2[0] * U, 2), round((sg2[1] + 1.2) * U, 2)   # 2026-12-03: 입간판 바로 앞 (스토어 옆과 같게)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px3, 'y': py3, 'marker': True})
 tri.append(['shop2', px3, py3, '파트너 샵', False])
 flag = MAP['beachActivityFlag']
@@ -170,8 +186,10 @@ seats = J(os.path.join(I, 'seating_points.json'))['seats']
 FACE = {'y+': 'down', 'y-': 'up', 'x+': 'right', 'x-': 'left'}
 bean = [{'id': s['id'], 'x': s['groundAnchorM'][0] * U, 'y': s['groundAnchorM'][1] * U, 'face': FACE.get(s.get('facing'), 'down')} for s in seats if s['kind'] == 'beanbag']
 mats = [{'id': s['id'], 'x': s['positionM'][0] * U, 'y': s['positionM'][1] * U, 'z': s['positionM'][2] * U, 'face': FACE.get(s.get('facing'), 'down'), 'coach': s['kind'] == 'yoga_instructor'} for s in seats if s['kind'] != 'beanbag']
-# 양옆 빈 줄에 더한 매트 6개 (tools/build_v13_clean.py 와 같은 자리: x 157.5m·170.5m × y 130.55·132.95·135.35m)
+# 양옆 빈 줄에 더한 매트 5개 (tools/build_v13_clean.py 와 같은 자리: x 157.5m·170.5m × y 130.55·132.95·135.35m, 왼쪽 맨 위는 12-03 뺌)
 for k, (mx_, my_) in enumerate([(157.5, 130.55), (157.5, 132.95), (157.5, 135.35), (170.5, 130.55), (170.5, 132.95), (170.5, 135.35)]):
+    if k == 0:
+        continue
     mats.append({'id': f'mat_{13 + k}', 'x': mx_ * U, 'y': my_ * U, 'z': 0.258 * U, 'face': 'up', 'coach': False})
 # 푸드코트 의자 8개: 앉기 (원형 테이블 의자처럼). 의자 바닥 중심, 테이블 쪽을 봄
 fc = {p['id']: p['outer'] for p in fac['snack_bar']['collisionFootprintM']}
@@ -189,9 +207,9 @@ bean += stools
 
 yp = fac['yoga']['pavingRectM']        # 요가장 데크 [x, y, w, h] m → [x0, x1, y0, y1] u
 yoga = [yp[0] * U, (yp[0] + yp[2]) * U, yp[1] * U, (yp[1] + yp[3]) * U]
-# NPC 자리 (m). CLAUDE.md 8장: 최우수강사 강의실 앞, 프다져지 레인풀장(25m) 남쪽 데크(선베드 140.5·144.3 사이), 다이빙풀 안내 STA 풀 근처,
+# NPC 자리 (m). CLAUDE.md 8장: 최우수강사 강의실 앞 잔디 앞쪽 길(2026-12-03), 프다져지 레인풀장(25m) 남쪽 데크(선베드 140.5·144.3 사이), 다이빙풀 안내 STA 풀 근처,
 # 마필고수 해변(보트 가는 길), 로컬다이버 해변 물가(보트·사진 스팟과 떨어진 오른쪽)를 거닒
-NPC_M = {'coach': (102.6, 139.4), 'judge': (142.4, 137.9), 'pools': (117.4, 139.6), 'mfg': (104.0, 84.0),
+NPC_M = {'coach': (106.7, 145.0), 'judge': (142.4, 137.9), 'pools': (117.4, 139.6), 'mfg': (104.0, 84.0),
          'local': (118.0, 71.5), 'localArea': (112.0, 135.0, 70.6, 73.4)}
 npc = {k: [round(v[0] * U, 2), round(v[1] * U, 2)] for k, v in NPC_M.items() if k != 'localArea'}
 la = NPC_M['localArea']
