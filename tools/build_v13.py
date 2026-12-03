@@ -81,9 +81,10 @@ for o in co['obstacles']:
 rest_ = [o for o in co['obstacles'] if o['id'] == 'restaurant'][0]
 fill(d, rest_['polygonM'], 0)
 # 수영장 물 칸은 맵 그림의 물 색으로 다시 정함 (V1.3 수영 구역은 네모라 둥근 모서리·테두리까지 물로 잡힘)
-# 칸 안 9점 중 4점 이상이 물 색(파랑)이면 물. 물 높이는 데크(0.2m) 기준
+# 칸 안 9점 중 6점 이상이 물 색(파랑)이면 물. 캐릭터 발은 바닥 높이(z=0)에 그려지므로 그림도 z=0 자리에서 봄
+# (2026-12-03: 데크 높이 0.2m 기준으로 보면 앞쪽 흰 테두리까지 물로 잡혀 테두리 위에서도 몸이 잠겨 보였음)
 def water_px(xm, ym):
-    sx, sy = 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym) - 40 * 0.2
+    sx, sy = 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym)
     r, gg, b = im.getpixel((int(sx * SC), int(sy * SC)))
     return b > 185 and b - r > 60 and r < 175
 
@@ -98,7 +99,7 @@ for p in [q for pp in sw['pools'] for q in pp['polygonM']]:
             if v not in (0, 2):
                 continue
             hit = sum(water_px((xu + (i + .5) / 3) / U, (yu + (j + .5) / 3) / U) for i in range(3) for j in range(3))
-            nv = 2 if hit >= 4 else 0
+            nv = 2 if hit >= 6 else 0
             if nv != v:
                 g.putpixel((c, r), nv)
                 pool_n[nv == 2] += 1
@@ -275,14 +276,14 @@ peb = []
 for st in MAP['commemorativeStones']:
     a = os.path.basename(st['asset'])[7:-4]          # pebble_4_4.svg → 4_4
     peb.append([st['id'][-3:], a, round(st['worldCenterM'][0] * U, 3), round(st['worldCenterM'][1] * U, 3), round(st.get('rotationDegrees', 0), 1)])
-# 조개껍질 24개: 조약돌처럼 들고 옮김 (2026-12-02 사용자 요청). 그림은 사천성 아이콘 가리비를 3색으로(shell_1~3, PEB_DIR 의 peb_shell_*.webp)
+# 조개껍질 48개(2026-12-03 2배): 조약돌처럼 들고 옮김 (2026-12-02 사용자 요청). 그림은 사천성 아이콘 가리비를 3색으로(shell_1~3, PEB_DIR 의 peb_shell_*.webp)
 import random
 rnd_ = random.Random(20261202)
 shells = []
 pc = [(q[2], q[3]) for q in peb]
 far_s = trash['avoid'] + [[t[1], t[2], 5] for t in tri]
 tries = 0
-while len(shells) < 24 and tries < 20000:
+while len(shells) < 48 and tries < 40000:   # 2026-12-03 24 → 48개
     tries += 1
     xu = rnd_.uniform(trash['box'][0], trash['box'][1]); yu = rnd_.uniform(trash['box'][2], trash['box'][3])
     if not in_poly(bp, xu, yu) or gcell(xu, yu) != 0:
@@ -298,7 +299,14 @@ if os.environ.get('PEB_DIR'):
     os.makedirs(os.path.join(OUT, 'peb'), exist_ok=True)
     for f in os.listdir(os.environ['PEB_DIR']):
         if f.startswith('peb_') and f.endswith('.webp'):
-            shutil.copy(os.path.join(os.environ['PEB_DIR'], f), os.path.join(OUT, 'peb', f[4:]))
+            src_, dst_ = os.path.join(os.environ['PEB_DIR'], f), os.path.join(OUT, 'peb', f[4:])
+            if f.startswith('peb_shell'):
+                shutil.copy(src_, dst_)
+            else:   # 조약돌은 조금 더 진하게 (2026-12-03): 색 × 0.78, 채도 조금 올림
+                from PIL import ImageEnhance
+                t_ = Image.open(src_).convert('RGBA'); a_ = t_.getchannel('A')
+                c_ = ImageEnhance.Color(t_.convert('RGB')).enhance(1.15).point(lambda v: int(v * .78))
+                c_.putalpha(a_); c_.save(dst_, quality=92, method=6)
 # 고양이가 올라가는 지붕 (2026-12-02): [지붕 가운데 x, y (u), 높이 z (게임 z 단위: 1m = 40px = 2.5), 바닥에서 뛰어오르는 자리 x, y (u)]
 # 높이는 V1.3 건물 높이(worldSizeM 등). 뛰어오르는 자리는 건물 앞(y+) 1.2m
 cof = {o['id']: o for o in co['obstacles']}

@@ -360,7 +360,7 @@ const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
-/* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13_page.py) ===== */
+/* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
 async function G13(p){const ov=await IMG('m13/overview.webp?v=2');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
@@ -372,10 +372,10 @@ function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
 const TT13={discarded_tire:[300,5,'폐타이어'],black_plastic_bag:[60,3,'검은 봉지'],plastic_crate:[30,2,'플라스틱 상자'],discarded_bucket:[10,1,'양동이']};
 /* 반짝임: 쓰레기를 주운 순간·조약돌을 든 순간 테두리가 빛남. 시간이 걸리는 쓰레기는 치우는 동안 깜빡깜빡 */
 const FX13=[];const blink13=()=>Math.floor(performance.now()/320)%2===0;
-function glow13(f,on,s){if(!on){f();return}cx.save();cx.shadowColor='rgba(255,238,110,1)';cx.shadowBlur=10*s;f();f();cx.restore();f()}
+function glow13(f,on,s){if(!on){f();return}cx.save();cx.shadowColor='rgba(255,40,40,1)';/* 2026-12-03 빨강 */cx.shadowBlur=10*s;f();f();cx.restore();f()}
 function drawFX13(){const n=performance.now(),s=cam.s;for(let i=FX13.length-1;i>=0;i--){const e=FX13[i],a=1-(n-e.t0)/650;if(a<=0){FX13.splice(i,1);continue}const [mx,my]=W2S(e.x,e.y),sx=(mx-cam.x)*s,sy=(my-cam.y)*s;
   cx.save();cx.globalAlpha=a;if(e.k){const m=W.trash.kinds[e.k],im=TIM13[e.k];if(m&&im&&im.complete){const [w,h,ax,ay]=m;glow13(()=>cx.drawImage(im,sx-ax*s,sy-ay*s-(1-a)*10*s,w*s,h*s),true,s)}}
-  cx.strokeStyle='rgba(255,240,140,'+a+')';cx.lineWidth=2*s;for(let j=0;j<6;j++){const g=j*1.047+(1-a)*.6,r1=(8+(1-a)*14)*s,r2=r1+5*s;cx.beginPath();cx.moveTo(sx+Math.cos(g)*r1,sy-8*s+Math.sin(g)*r1*.6);cx.lineTo(sx+Math.cos(g)*r2,sy-8*s+Math.sin(g)*r2*.6);cx.stroke()}cx.restore()}}
+  cx.strokeStyle='rgba(255,70,70,'+a+')';cx.lineWidth=2*s;for(let j=0;j<6;j++){const g=j*1.047+(1-a)*.6,r1=(8+(1-a)*14)*s,r2=r1+5*s;cx.beginPath();cx.moveTo(sx+Math.cos(g)*r1,sy-8*s+Math.sin(g)*r1*.6);cx.lineTo(sx+Math.cos(g)*r2,sy-8*s+Math.sin(g)*r2*.6);cx.stroke()}cx.restore()}}
 const TIM13={};function drawTrash13(k,sx,sy,o,over){const m=W.trash.kinds[k];if(!m)return;
 let im=TIM13[k];if(!im){im=TIM13[k]=new Image();im.src='m13/trash/'+k+'.webp?v=1'}
   const s=cam.s,[w,h,ax,ay]=m;cx.fillStyle='rgba(41,64,45,.17)';cx.beginPath();cx.ellipse(sx,sy,w*.4*s,w*.15*s,0,0,6.28);cx.fill();
@@ -390,13 +390,13 @@ let im=TIM13[k];if(!im){im=TIM13[k]=new Image();im.src='m13/trash/'+k+'.webp?v=1
 let PEB13=null,PEBC=null,PEBLAST=null;const PIM13={};
 function peb13Init(){if(PEB13)return;const sv=jget('wr_peb13',{});PEB13=W.pebbles.map(([id,a,x,y,r])=>{const q=sv[id];return{id,a,x:q?q[0]:x,y:q?q[1]:y,r:r*Math.PI/180}})}
 function peb13Save(){const o={};for(const q of W.pebbles)o[q[0]]=q;const sv={};for(const p of PEB13){const q=o[p.id];if(Math.abs(q[2]-p.x)>.01||Math.abs(q[3]-p.y)>.01)sv[p.id]=[+p.x.toFixed(2),+p.y.toFixed(2)]}store('wr_peb13',JSON.stringify(sv))}
-function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=2'}return im}
+function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=3'}return im}
 function drawPebbles13(){peb13Init();const s=cam.s,x0=cam.x-20,y0=cam.y-20,x1=cam.x+vw/s+20,y1=cam.y+vh/s+20;
   for(const p of PEB13){if(p===PEBC)continue;const [mx,my]=W2S(p.x,p.y);if(mx<x0||mx>x1||my<y0||my>y1)continue;const im=pebImg(p.a);if(!im.complete||!im.naturalWidth)continue;
-    const z=p.a.startsWith('shell')?6.5:5;cx.save();cx.translate((mx-cam.x)*s,(my-cam.y)*s);cx.rotate(p.r);cx.drawImage(im,-z*s,-z*s,2*z*s,2*z*s);cx.restore()}}
+    const z=p.a.startsWith('shell')?6.5:10;cx.save();cx.translate((mx-cam.x)*s,(my-cam.y)*s);cx.rotate(p.r);cx.drawImage(im,-z*s,-z*s,2*z*s,2*z*s);cx.restore()}}
 const pebName=p=>p&&p.a.startsWith('shell')?'조개껍질':'조약돌';
 function drawCarry13(){if(!PEBC)return;const im=pebImg(PEBC.a);if(!im.complete||!im.naturalWidth)return;const [mx,my]=W2S(P.x,P.y),s=cam.s,k=CH.draw_scale/.5;
-  const r=P.dir==='left'?-1:1,z=PEBC.a.startsWith('shell')?8:7,fl=performance.now()-(PEBC.t0||0)<700;glow13(()=>cx.drawImage(im,(mx-cam.x)*s+r*11*k*s-z*s,(my-cam.y)*s-13*k*s-z*s,2*z*s,2*z*s),fl,s)}/* 한 손에 (보는 쪽 손), 든 순간 0.7초 반짝 */
+  const r=P.dir==='left'?-1:1,z=PEBC.a.startsWith('shell')?8:12,fl=performance.now()-(PEBC.t0||0)<700;glow13(()=>cx.drawImage(im,(mx-cam.x)*s+r*11*k*s-z*s,(my-cam.y)*s-13*k*s-z*s,2*z*s,2*z*s),fl,s)}/* 한 손에 (보는 쪽 손), 든 순간 0.7초 반짝 */
 /* 반짝임 효과 (진행 막대는 쓰레기 위, drawTrash13) */
 const TB13=[];function drawTire13(){drawFX13();const s=cam.s;
   for(const [o,TT,sx,ty] of TB13){let by=ty-12*s;if(P.tclean===o){const [mx,my]=W2S(P.x,P.y);by=Math.min(by,(my-cam.y)*s-140*s)}/* 치우는 중이면 머리·닉네임 위 */
@@ -425,13 +425,11 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=11','m13/objects.json?v=4','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
-  atlas=await IMG('atlas.png?v=1125m');W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
-  const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','kit_food1','kit_food2','kit_rtable','kit_rtable2','npc_coach','npc_local','kit_yfloor','win_bld10','win_bld66','win_bld95','kit_bld10','kit_bld66','kit_bld95','kit_info','kit_rental','kit_restaurant','kit_yoga_roof','props','kit_cot0','kit_cot1','kit_cot2','kit_cot3'];
-  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS=await J('props.json?v=1125m');
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=13','m13/objects.json?v=4','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
+  const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local'];
+  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS={};
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
-  /* 2026-12-01 강의실: 코드로 새로 그린 그림(tools/map_build/classroom.html → hd/kit3_bld10.webp, 4배). 창문 덧그림은 끔 */
-  await IMG('hd/kit3_bld10.webp?v=1201a').then(im=>{if(img.kit_bld10&&im.width===img.kit_bld10.width*4){im.hd=4;img.kit_bld10=im;img.win_bld10=null}}).catch(()=>{});
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
@@ -1126,15 +1124,19 @@ function spawnPet(kind,sk){for(let i=0;i<2000;i++){const x=rnd(W.origin[0],W.ori
 spawnPet('dog',PETS.dog[0]);spawnPet('dog',PETS.dog[1]);spawnPet('dog',PETS.dog[0]);spawnPet('cat',PETS.cat[0]);spawnPet('cat',PETS.cat[1]);spawnPet('cat',PETS.cat[0]);
 function spawnBird(edge){const L=Math.random()<.5;A.push({kind:'gull',sx:edge===false?rnd(0,ground.width):(L?-60:ground.width+60),sy:rnd(60,ground.height*.8),vx:(L?1:-1)*rnd(80,130),bob:rnd(0,6),alt:rnd(70,130),ph:rnd(0,4)})}
 for(let i=0;i<8;i++)spawnBird(false);
-function spawnTurtle(){return;if(A.filter(o=>o.kind==='turtle').length>=2)return;A.push({kind:'turtle',x:rnd(12,100),y:rnd(4,9),mode:'in',ty:rnd(23,31),t:0,ph:0,a:0,fade:0})}
+/* 바다거북 (2026-12-03 새 맵): 바다에서 해변으로 올라와 모래밭을 거닐다 다시 바다로 들어감. 최대 2마리 */
+const SHORE13={};function shoreY(x){const k=Math.round(x);if(k in SHORE13)return SHORE13[k];let prev=7,r=null;for(let y=0;y<480;y+=.5){const c=cell(W.grid,k,y);if(c===0&&(prev===3||prev===13)){r=y;break}prev=c}return SHORE13[k]=r}
+const onBeach13=(x,y)=>cell(W.grid,x,y)===0&&inPoly13(W.trash.poly,x,y);const inSea13=(x,y)=>{const c=cell(W.grid,x,y);return c===3||c===13};
+function spawnTurtle(){if(A.filter(o=>o.kind==='turtle').length>=2)return;const [bx0,bx1]=W.trash.box;for(let n=0;n<20;n++){const x=rnd(bx0+8,bx1-8),sh=shoreY(x);if(sh===null)continue;const ty=sh+rnd(3,10);if(!onBeach13(x,ty))continue;
+  A.push({kind:'turtle',x,y:sh-rnd(10,16),mode:'in',ty,t:0,ph:0,a:0,fade:0});return}}
 spawnTurtle();let nextTur=rnd(20,40),nextBird=rnd(1.5,3);
 function stepPet(o,dt){o.t-=dt;if(o.roof){if(o.t<=0){o.x=o.roof[3];o.y=o.roof[4];o.roof=null;o.mode='walk';o.t=rnd(3,6);o.a=rnd(0,6.28)}return}if(o.kind==='cat'&&o.go){const dx=o.go[3]-o.x,dy=o.go[4]-o.y,d=Math.hypot(dx,dy);if(d<1.2){o.roof=o.go;o.go=null;o.t=rnd(12,30);return}o.a=Math.atan2(dy,dx)}if(o.mode!=='walk'){if(o.t<=0){o.mode='walk';o.t=rnd(2,6);o.a=rnd(0,6.28);if(o.kind==='cat'&&Math.random()<.35){let b=null,bd=40;for(const r of W.roofs){const d=Math.hypot(r[3]-o.x,r[4]-o.y);if(d<bd){bd=d;b=r}}o.go=b}}return}
   o.ph+=dt*(o.kind==='dog'?9:7);const nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(okLand(nx,ny)){o.x=nx;o.y=ny}else{o.a=rnd(0,6.28);o.go=null}
   if(o.t<=0){if(Math.random()<.4){o.mode='idle';o.t=rnd(2,5)}else{o.a+=rnd(-1.2,1.2);o.t=rnd(2,5)}}}
-function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.45/1.5;
-  if(o.mode==='in'){o.y+=sp*dt;if(o.y>=o.ty){o.mode='wander';o.t=rnd(5,9);o.a=rnd(0,6.28)}}
-  else if(o.mode==='wander'){const nx=o.x+Math.cos(o.a)*.25/1.5*dt,ny=o.y+Math.sin(o.a)*.25/1.5*dt;if(ny>19.5&&ny<34&&LAND.has(cell(W.animal,nx,ny))){o.x=nx;o.y=ny}else o.a+=Math.PI*.6;if(Math.random()<dt*.3)o.a+=rnd(-1,1);if(o.t<=0)o.mode='out'}
-  else{o.y-=sp*dt;if(o.y<8){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
+function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.9;
+  if(o.mode==='in'){o.y+=sp*dt;if(o.y>=o.ty){o.mode='wander';o.t=rnd(12,25);o.a=rnd(0,6.28)}}
+  else if(o.mode==='wander'){const nx=o.x+Math.cos(o.a)*.5*dt,ny=o.y+Math.sin(o.a)*.5*dt;if(onBeach13(nx,ny)){o.x=nx;o.y=ny}else o.a+=Math.PI*.6;if(Math.random()<dt*.3)o.a+=rnd(-1,1);if(o.t<=0)o.mode='out'}
+  else{o.y-=sp*dt;const sh=shoreY(o.x);if(sh===null||o.y<sh-14){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
 for(const o of O.objects)img[o.src]=new Image();/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
@@ -1238,10 +1240,10 @@ function drawPet(o,sx,sy){const m=PETS.sheets[o.sk],im=img[o.sk],s=(o.kind==='do
   const now=performance.now();if(Math.hypot(o.x-P.x,o.y-P.y)<2.6&&!(o.nx>now)){o.sayU=now+1800;o.nx=now+6000}
   if(o.sayU>now){const t=o.kind==='dog'?'멍!멍!':'야옹~',fs=Math.max(9,7*cam.s);cx.font=`800 ${fs}px sans-serif`;const tw=cx.measureText(t).width,bx=sx-tw/2-5,by=sy-m.ground_y*s-fs-8;
     cx.fillStyle='#fff';cx.strokeStyle='#1F2A33';cx.lineWidth=1.5;cx.beginPath();cx.roundRect(bx,by,tw+10,fs+6,6);cx.fill();cx.stroke();cx.fillStyle='#1F2A33';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,sx,by+(fs+6)/2+.5);cx.textAlign='left';cx.textBaseline='alphabetic'}}
-function drawTurtle(o,sx,sy){const m=AM.turtle,s=.34*.7*cam.s,w=m.fw*s,gy=m.ground_y*s,inSea=o.y<17.6,f=Math.floor(o.ph)%4;
+function drawTurtle(o,sx,sy){const m=AM.turtle,s=.34*.7*cam.s*CH.draw_scale/.5,w=m.fw*s,gy=m.ground_y*s,inSea=inSea13(o.x,o.y),f=Math.floor(o.ph)%4;
   cx.save();cx.globalAlpha=Math.max(0,1-o.fade)*(inSea?.85:1);cx.translate(sx,sy);if(o.flip)cx.scale(-1,1);if(inSea){cx.beginPath();cx.rect(-w/2,-gy,w,gy*.72);cx.clip()}
   cx.drawImage(img.turtle,f*m.fw,0,m.fw,m.fh,-w/2,-gy,w,m.fh*s);cx.restore();
-  if(inSea){cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.5*cam.s;cx.beginPath();cx.ellipse(sx,sy-4*cam.s,16*cam.s,5*cam.s,0,0,6.28);cx.stroke()}}
+}/* 물속 흰 타원은 없앰 (사람과 같게) */
 function bubble(text,sx,sy){cx.font=`700 ${Math.round(12*Math.min(1.3,Math.max(.9,cam.s)))}px 'Noto Sans KR',sans-serif`;const tw=Math.min(cx.measureText(text).width,220),p=8,h=26;
   const x=Math.max(6,Math.min(vw-tw-2*p-6,sx-tw/2-p)),y=sy-h-8;cx.fillStyle='#FFFFFF';cx.strokeStyle='#1B2A33';cx.lineWidth=1.5;
   cx.beginPath();cx.roundRect(x,y,tw+2*p,h,10);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(sx-5,y+h);cx.lineTo(sx,y+h+7);cx.lineTo(sx+5,y+h);cx.fill();
@@ -1316,7 +1318,6 @@ function openAqua(nick){const me=nick===myNick();let d=DIVERS.find(x=>x.n===nick
 
 /* ---- 수영장 NPC (대화 없음): 다이나믹(핀)·다이나믹 노핀 = 50m 레인, 스태틱 + 버디 = STA 풀 ---- */
 const SWN={dyn:{fw:240,fh:65,L:3.3},sta:{fw:240,fh:94,L:2.7},dnf:{fw:240,fh:158,L:2.6}},SWI={};
-for(const k of Object.keys(SWN))IMG('swim_'+k+'.webp?v=1126').then(i=>{SWI[k]=i}).catch(()=>{});
 const SW2=[{k:'dyn',x:44,y:78.25,d:1,v:1.15,ph:0},{k:'dnf',x:64,y:80.75,d:-1,v:.75,ph:1.5}];
 const SBUD={x:35.5,y:102.7,w:{g:'m',nh:'m03',nhc:'black',sk:2,ot:'suitg',sc:'navy',cc:'white',pv:1}};
 function drawSwim2(o,sx,sy){const m=SWN[o.k],im=SWI[o.k];if(!im)return;const a=W2S(0,0),b=W2S(1,0),c=W2S(0,1),s=cam.s,k=m.L/m.fw,f=o.st?Math.floor(o.ph)%4:Math.floor(o.ph)%4;
@@ -1478,7 +1479,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
   if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));const mb=document.getElementById('muteBtn');if(mb.hidden===sitWave){mb.hidden=!sitWave;if(sitWave&&WAVE.muted&&!(P.sit&&P.sit.kind==='bean'))toast('오른쪽 스피커 버튼으로 파도 소리를 켜고 꺼요')}waveSet(sitWave)}
   requestAnimationFrame(frame)}
-DECO.length=0;SW2.length=0;for(let i=A.length-1;i>=0;i--)if(A[i].kind==='turtle')A.splice(i,1);
+DECO.length=0;SW2.length=0;
 requestAnimationFrame(frame);
 setTimeout(()=>toast('화면을 누르면 걸어가요 · 두 번 누르면 빠르게 · 끌면 지도 이동, 아래쪽에서 끌면 조이스틱'),400);
 })();
