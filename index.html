@@ -361,10 +361,10 @@ const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){const ov=await IMG('m13/overview.webp?v=3');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
+async function G13(p){const ov=await IMG('m13/overview.webp?v=4');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=8'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=9'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -1402,13 +1402,14 @@ function tlogView(){const S=swSessions(),T=jget('wr_tlog',[]),best=S.reduce((m,x
    줍는 동안 다른 화면·CO2/O2 테이블을 해도 계속 진행, 진행도는 날짜가 바뀌어도 유지 ---- */
 const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={},BTK=['foam','plastic','net','drum'];/* 2026-12-03 새 큰 쓰레기 4종 (스티로폼 부표·플라스틱·그물·드럼통) */for(const k of BTK)IMG('trash_big_'+k+'.webp?v=1203').then(i=>{BTI[k]=i}).catch(()=>{});const btKind=()=>BTK[Math.floor(Math.random()*BTK.length)];
 const btRate=n=>n<=0?0:n*(1+.25*(n-1));/* 2명 24분 · 4명 약 8분 · 10명 약 2분 */
-function btSpot(side){const L=W.bigTrash[side?1:0];const q=L[Math.floor(Math.random()*L.length)];return [q[0],q[1]]}
-const BTS=jget('wr_bt13b',null)||{slots:[0,1].map(side=>{const [x,y]=btSpot(side);return{side,k:btKind(),x,y,p:0,done:false,next:0}})};
-const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,helpers:[],tip:0,meT:0},BTK.includes(o.k)?{}:{k:btKind()}));/* 옛 종류(a·b)로 저장돼 있으면 새 종류로 */
-function btSave(){store('wr_bt13b',JSON.stringify({slots:BT.map(t=>({side:t.side,k:t.k,x:t.x,y:t.y,p:Math.round(t.p),done:t.done,next:t.next}))}))}
+/* 2026-12-03: 큰 쓰레기 4종을 해변에 1개씩 (왼쪽 끝 2개·오른쪽 끝 2개, 종류 고정). 서로 7m 이상 떨어진 자리 */
+function btSpot(side,others){const L=W.bigTrash[side?1:0];let q=null;for(let n=0;n<60;n++){q=L[Math.floor(Math.random()*L.length)];if(!(others||[]).some(o=>!o.done&&Math.hypot(o.x-q[0],o.y-q[1])<14))break}return [q[0],q[1]]}
+const BTS=jget('wr_bt13c',null)||(()=>{const sl=[];BTK.forEach((k,i)=>{const side=i%2,[x,y]=btSpot(side,sl);sl.push({side,k,x,y,p:0,done:false,next:0})});return{slots:sl}})();
+const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,helpers:[],tip:0,meT:0}));
+function btSave(){store('wr_bt13c',JSON.stringify({slots:BT.map(t=>({side:t.side,k:t.k,x:t.x,y:t.y,p:Math.round(t.p),done:t.done,next:t.next}))}))}
 let btSaveT=0;
 function btTick(dt,moving){P.clean=null;const now=Date.now();
-  for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side);Object.assign(t,{x,y,p:0,done:false,k:btKind(),helpers:[],meT:0});btSave()}
+  for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side,BT.filter(o=>o!==t));Object.assign(t,{x,y,p:0,done:false,helpers:[],meT:0});btSave()}/* 다시 나올 때도 같은 종류 */
   let near=null,bd=4.6;for(const t of BT){if(t.done)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;near=t}}
   if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 */const fx=near.x+1.8,fy=near.y+1.8;if(canWalk(fx,fy)){P.x=fx;P.y=fy}}

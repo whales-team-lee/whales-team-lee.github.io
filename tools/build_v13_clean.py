@@ -5,6 +5,7 @@
 - 주울 수 있는 쓰레기 14개와 그 그림자(collectible-trash-land-beach, shadow-trash-###): 게임이 하루 10개를 해변에 무작위로 놓음
 - 조약돌 135개(commemorative-pebbles): 게임이 하나씩 그리고 들어서 옮김
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03)
+- 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03)
 더하는 것: 보트 물 그림자 진하게, 요가 매트 5개(양옆 빈 줄), 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
 사용: python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
@@ -40,6 +41,31 @@ s = strip_group(s, 'collectible-trash-land-beach')
 s = strip_group(s, 'commemorative-pebbles')
 s = strip_group(s, 'exit-south-east')
 s = strip_group(s, 'shadow-exit-south-east')
+# 다이빙 부이 (2026-12-03): 4개를 가깝게 한 줄로(6m 간격), 색은 노랑·주황만 (핑크·민트 없앰)
+BUOY_POS = [(31, 15), (37, 15), (43, 15), (49, 15)]
+def grab_group(s, gid):
+    i = s.index('<g id="%s"' % gid)
+    depth = 0
+    for m in re.finditer(r'<g\b[^>]*?(/?)>|</g>', s[i:]):
+        t = m.group(0)
+        if t.startswith('</g'):
+            depth -= 1
+        elif not t.endswith('/>'):
+            depth += 1
+        if depth == 0:
+            return s[i:i + m.end()]
+    raise ValueError(gid)
+bsrc = {c: grab_group(s, 'buoy-' + c) for c in ('yellow', 'red')}
+for c in ('mint', 'yellow', 'red', 'pink'):
+    s = strip_group(s, 'buoy-' + c)
+new_b = ''
+for n, (bx, by) in enumerate(BUOY_POS):
+    c = ('yellow', 'red')[n % 2]
+    g = re.sub(r'<g id="buoy-%s" transform="translate\([^)]*\)" data-world-center="[^"]*"' % c,
+               f'<g id="buoy-{n + 1}-{c}" transform="translate({2052 + 32 * (bx - by):.4f} {4 + 16 * (bx + by):.4f})" data-world-center="{bx},{by},0"', bsrc[c], 1)
+    new_b += g
+i = s.index('<g id="offshore-diving-buoys">') + len('<g id="offshore-diving-buoys">')
+s = s[:i] + new_b + s[i:]
 s, n = re.subn(r'<ellipse id="shadow-trash-\d+"[^>]*/>', '', s)
 assert n == 14, n
 a = s.index('<ellipse cx="1540" cy="4916"')
@@ -90,7 +116,7 @@ def shore_y(x):
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0 or 1)
     return shore[0][1] if x < shore[0][0] else shore[-1][1]
 boats = [b['centerM'] for f in M['facilities'] for b in f.get('boats', [])]
-buoys = [b['worldCenterM'][:2] for b in M['divingBuoys']]
+buoys = [list(b) for b in BUOY_POS]
 CORAL = {}
 for n in range(1, 6):
     t = open(os.path.join(root, '03_Props/01_Code_Vector/Corals', f'coral_{n}.svg'), encoding='utf-8').read()
