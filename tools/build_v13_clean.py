@@ -95,23 +95,42 @@ CORAL = {}
 for n in range(1, 6):
     t = open(os.path.join(root, '03_Props/01_Code_Vector/Corals', f'coral_{n}.svg'), encoding='utf-8').read()
     CORAL[n] = t[t.index('<g'):t.rindex('</svg>')]
+# 2026-12-03 '실제 바다처럼 풍부하게': 산호 무리(패치)를 여러 개 두고, 무리 안은 빽빽하게·무리 사이는 모래 길.
+# 물가 쪽(5~8m)은 작고 드문드문, 바깥(12~19m)으로 갈수록 크고 빽빽함. 깊을수록 조금 더 흐리게(물 색).
 rng = random.Random(261203)
+def ok_pt(px_, py_):
+    d = shore_y(px_) - py_                      # 물가에서 바다 쪽 거리(m)
+    if not (4.5 < d < 19.5):
+        return None
+    if any(math.hypot(px_ - bx, py_ - by) < 7 for bx, by in boats) or any(math.hypot(px_ - bx, py_ - by) < 3.5 for bx, by in buoys):
+        return None
+    return d
 items = []
-x = shore[0][0] + 3
-while x < shore[-1][0] - 3:
-    cy = shore_y(x) - rng.uniform(7, 16)
-    for _ in range(rng.randint(3, 6)):
-        px_, py_ = x + rng.uniform(-2.2, 2.2), cy + rng.uniform(-2, 2)
-        if not (shore_y(px_) - 19 < py_ < shore_y(px_) - 5):
-            continue
-        if any(math.hypot(px_ - bx, py_ - by) < 8 for bx, by in boats) or any(math.hypot(px_ - bx, py_ - by) < 4 for bx, by in buoys):
-            continue
-        items.append((px_, py_, rng.randint(1, 5), rng.uniform(.55, .85), rng.random() < .5))
-    x += rng.uniform(3.5, 5.5)
+x = shore[0][0] + 2
+while x < shore[-1][0] - 2:
+    for _ in range(rng.randint(1, 2)):          # 같은 x 근처에 무리 1~2개 (가깝게·멀게)
+        cxm = x + rng.uniform(-1.5, 1.5); dd = rng.uniform(6, 17); cym = shore_y(cxm) - dd
+        R = rng.uniform(2.2, 4.8) * (0.7 + dd / 30)
+        n = int(R * R * rng.uniform(1.6, 2.4))
+        for _ in range(n):
+            a_, r_ = rng.uniform(0, math.tau), R * math.sqrt(rng.random())
+            px_, py_ = cxm + r_ * math.cos(a_), cym + r_ * math.sin(a_) * .8
+            d = ok_pt(px_, py_)
+            if d is None:
+                continue
+            sc = rng.uniform(.38, .62) + (d - 5) / 14 * rng.uniform(.15, .4)   # 바깥일수록 큼
+            items.append((px_, py_, rng.choices([1, 2, 3, 4, 5], [3, 3, 3, 2, 2])[0], sc, rng.random() < .5, d))
+    x += rng.uniform(4, 7)
+for _ in range(220):                            # 무리 사이 홀로 있는 작은 산호
+    px_ = rng.uniform(shore[0][0] + 1, shore[-1][0] - 1); py_ = shore_y(px_) - rng.uniform(5, 19)
+    d = ok_pt(px_, py_)
+    if d is not None:
+        items.append((px_, py_, rng.randint(1, 5), rng.uniform(.3, .5), rng.random() < .5, d))
 items.sort(key=lambda q: q[0] + q[1])
-reef = '<g id="coral-reef-beds" opacity=".72">' + ''.join(
-    f'<g transform="translate({2052 + 32 * (cx_ - cy_):.1f} {4 + 16 * (cx_ + cy_):.1f}) scale({sc * (-1 if fl else 1):.3f} {sc:.3f})">{CORAL[k]}</g>'
-    for cx_, cy_, k, sc, fl in items) + '</g>'
+defs = '<defs>' + ''.join(f'<symbol id="coral-p{k}" overflow="visible">{v}</symbol>' for k, v in CORAL.items()) + '</defs>'
+reef = defs + '<g id="coral-reef-beds">' + ''.join(
+    f'<use href="#coral-p{k}" opacity="{.86 - (d - 5) / 14 * .3:.2f}" transform="translate({2052 + 32 * (cx_ - cy_):.1f} {4 + 16 * (cx_ + cy_):.1f}) scale({sc * (-1 if fl else 1):.3f} {sc:.3f})"/>'
+    for cx_, cy_, k, sc, fl, d in items) + '</g>'
 print('산호', len(items))
 i = s.index('<g id="beach"')
 s = s[:i] + reef + s[i:]

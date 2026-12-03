@@ -83,8 +83,8 @@ fill(d, rest_['polygonM'], 0)
 # 수영장 물 칸은 맵 그림의 물 색으로 다시 정함 (V1.3 수영 구역은 네모라 둥근 모서리·테두리까지 물로 잡힘)
 # 칸 안 9점 중 6점 이상이 물 색(파랑)이면 물. 캐릭터 발은 바닥 높이(z=0)에 그려지므로 그림도 z=0 자리에서 봄
 # (2026-12-03: 데크 높이 0.2m 기준으로 보면 앞쪽 흰 테두리까지 물로 잡혀 테두리 위에서도 몸이 잠겨 보였음)
-def water_px(xm, ym):
-    sx, sy = 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym)
+def water_px(xm, ym, dy=0):
+    sx, sy = 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym) + dy
     r, gg, b = im.getpixel((int(sx * SC), int(sy * SC)))
     return b > 185 and b - r > 60 and r < 175
 
@@ -98,7 +98,8 @@ for p in [q for pp in sw['pools'] for q in pp['polygonM']]:
             v = g.getpixel((c, r))
             if v not in (0, 2):
                 continue
-            hit = sum(water_px((xu + (i + .5) / 3) / U, (yu + (j + .5) / 3) / U) for i in range(3) for j in range(3))
+            # 게임은 물속 캐릭터를 몸 절반(맵 48.6px = 125 × 92 × 1.035 / 245)만큼 아래로 내려 그림 → 내려 그린 발 자리도 물이어야 물 칸 (2026-12-03)
+            hit = sum(water_px((xu + (i + .5) / 3) / U, (yu + (j + .5) / 3) / U) and water_px((xu + (i + .5) / 3) / U, (yu + (j + .5) / 3) / U, 48.6) for i in range(3) for j in range(3))
             nv = 2 if hit >= 6 else 0
             if nv != v:
                 g.putpixel((c, r), nv)
@@ -126,7 +127,9 @@ for r in range(NR):
     for c in range(NC):
         if g.getpixel((c, r)) == 3:
             xm, ym = (X0 + (c + .5) * CELL) / U, (Y0 + (r + .5) * CELL) / U
-            if ym > shore_y(xm) - 20:
+            if ym > shore_y(xm) - 1.6:      # 물가 1.6m: 잠기지 않고 서 있음 (물속은 몸을 48.6px 내려 그려 모래 위로 보이므로)
+                g.putpixel((c, r), 0)
+            elif ym > shore_y(xm) - 20:
                 g.putpixel((c, r), 13)
                 shallow += 1
 print('얕은 바다 칸', shallow)
@@ -216,9 +219,9 @@ npc = {k: [round(v[0] * U, 2), round(v[1] * U, 2)] for k, v in NPC_M.items() if 
 la = NPC_M['localArea']
 npc['localArea'] = [la[0] * U, la[1] * U, la[2] * U, la[3] * U]
 
-# 해변 쓰레기 (CLAUDE.md: 하루 10개 무작위, 1개당 진주 1). 그림은 V1.3 쓰레기, 콜라 캔은 브랜드 연상 무늬라 뺌
+# 해변 쓰레기 (CLAUDE.md: 하루 10개 무작위, 1개당 진주 1). 그림은 V1.3 쓰레기, 콜라 캔은 브랜드 연상 무늬라 뺌 · 과자 봉지는 2026-12-03 사용자 요청으로 뺌
 # 크기·기준점은 V1.3 맵에 놓인 그대로 (그림 512px × scale = 맵 px, 기준점 ax·ay 는 원본 px)
-TK = {'plastic_crate': (0.109335945, 256, 378), 'shrimp_snack_bag': (0.04702149, 256, 403), 'discarded_bucket': (0.065449215, 255, 403),
+TK = {'plastic_crate': (0.109335945, 256, 378), 'discarded_bucket': (0.065449215, 255, 403),
       'pet_bottle': (0.06395508, 256, 374), 'black_plastic_bag': (0.088476555, 256, 428), 'discarded_tire': (0.14182617, 256, 349)}
 os.makedirs(os.path.join(OUT, 'trash'), exist_ok=True)
 tk = {}
