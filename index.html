@@ -1397,15 +1397,15 @@ function tlogView(){const S=swSessions(),T=jget('wr_tlog',[]),best=S.reduce((m,x
 
 /* ---- 큰 쓰레기: 해변 양 끝에 하나씩(최대 2개). 옆에 멈춰 서면 뒷모습으로 줍기. 혼자 1시간, 여럿이면 협동 가속.
    줍는 동안 다른 화면·CO2/O2 테이블을 해도 계속 진행, 진행도는 날짜가 바뀌어도 유지 ---- */
-const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={};for(const k of ['a','b'])IMG('trash_big_'+k+'.webp?v=1126').then(i=>{BTI[k]=i}).catch(()=>{});
+const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={},BTK=['foam','plastic','net','drum'];/* 2026-12-03 새 큰 쓰레기 4종 (스티로폼 부표·플라스틱·그물·드럼통) */for(const k of BTK)IMG('trash_big_'+k+'.webp?v=1203').then(i=>{BTI[k]=i}).catch(()=>{});const btKind=()=>BTK[Math.floor(Math.random()*BTK.length)];
 const btRate=n=>n<=0?0:n*(1+.25*(n-1));/* 2명 24분 · 4명 약 8분 · 10명 약 2분 */
 function btSpot(side){const L=W.bigTrash[side?1:0];const q=L[Math.floor(Math.random()*L.length)];return [q[0],q[1]]}
-const BTS=jget('wr_bt13b',null)||{slots:[0,1].map(side=>{const [x,y]=btSpot(side);return{side,k:side?'b':'a',x,y,p:0,done:false,next:0}})};
-const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,helpers:[],tip:0,meT:0}));
+const BTS=jget('wr_bt13b',null)||{slots:[0,1].map(side=>{const [x,y]=btSpot(side);return{side,k:btKind(),x,y,p:0,done:false,next:0}})};
+const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,helpers:[],tip:0,meT:0},BTK.includes(o.k)?{}:{k:btKind()}));/* 옛 종류(a·b)로 저장돼 있으면 새 종류로 */
 function btSave(){store('wr_bt13b',JSON.stringify({slots:BT.map(t=>({side:t.side,k:t.k,x:t.x,y:t.y,p:Math.round(t.p),done:t.done,next:t.next}))}))}
 let btSaveT=0;
 function btTick(dt,moving){P.clean=null;const now=Date.now();
-  for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side);Object.assign(t,{x,y,p:0,done:false,k:Math.random()<.5?'a':'b',helpers:[],meT:0});btSave()}
+  for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side);Object.assign(t,{x,y,p:0,done:false,k:btKind(),helpers:[],meT:0});btSave()}
   let near=null,bd=4.6;for(const t of BT){if(t.done)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;near=t}}
   if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 */const fx=near.x+1.8,fy=near.y+1.8;if(canWalk(fx,fy)){P.x=fx;P.y=fy}}
@@ -1417,10 +1417,10 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 function btLeft(t){const n=(P.clean===t?1:0)+t.helpers.length,sec=Math.ceil((BT_TIME-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
 function btTable(type){roomDoor=null;openRoom('pool50');setTimeout(()=>{const b=document.querySelector(`#room [data-act="${type}"]`);if(b)b.click()},30)}
-function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=125*s*1.38*1.5,h=91*s*1.38*1.5;glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.84,w,h),(P.clean===t||t.helpers.length>0)&&blink13(),s);
-  if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.84-12*s,r=t.p/BT_TIME;cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
+function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=259*s,h=w*im.height/im.width;/* 그림 비율 그대로, 폭은 예전과 같게 */glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.9,w,h),(P.clean===t||t.helpers.length>0)&&blink13(),s);
+  if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.9-12*s,r=t.p/BT_TIME;cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.helpers.length?` · ${t.helpers.length+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
-  else if(t.tip>0)over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.84-6*s])}
+  else if(t.tip>0)over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s])}
 function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',1,f,sx,sy)}
 let lastSit=false;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!WALK.has(cell(W.grid,P.x,P.y)))unstick();if(RB&&!!P.sit!==lastSit){lastSit=!!P.sit;syncSitBtn()}posT+=dt;if(posT>1){posT=0;savePos()}if(MAPV.open)drawMap(now);
