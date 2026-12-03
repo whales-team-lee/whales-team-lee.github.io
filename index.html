@@ -280,7 +280,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .ap .tile .nb{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#7B7BF5;color:#fff;font:900 10px/18px var(--font);text-align:center}
 .ap .tip{font-size:12px;color:#6B7A86;margin:8px 2px 0;line-height:1.5}
 .ap .sws{flex:none;display:flex;gap:10px;overflow-x:auto;padding:12px 16px;border-top:1px solid #EEF1F4;background:#fff}
-.ap .sws:empty{display:none}
+.ap .sws:empty{visibility:hidden}.ap .sws{box-sizing:border-box;min-height:45px}/* 2026-12-03 색 고르기가 없어도 줄 높이 유지 (창 크기 안 바뀌게) */
 .ap .sw2{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,0,0,.08);cursor:pointer;padding:0}
 .ap .sw2[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px #5B5BEF}
 .ap .afoot{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid #EEF1F4}
@@ -909,12 +909,15 @@ const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;
 function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const gem=TT?TT[1]:1;G.gem+=gem;save();drawStats();P.pickT=.9;toast(TT?`${TT[2]}를 치웠어요\n진주 +${gem} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\n진주 +1 (오늘 ${got.length}/10)`)}}
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기
 const TRI=W.tri.map(([id,x,y,name,blue])=>({id,x,y,name,blue,grey:id==='home'}));
-function drawTri(t,sx,sy,now){const s=cam.s*1.5,/* 2026-12-02 입장 스팟 1.5배 */bob=Math.sin(now/380+t.x)*2.2*s,c=t.blue?['#7FD3F5','#39A9D9','#1E7FB0']:t.grey?['#E3E8EC','#C2CAD1','#9AA4AC']:['#FFE27A','#F5C33B','#D9A21E'];
-  cx.fillStyle='#55595E';cx.beginPath();cx.ellipse(sx,sy,6.5*s,2.8*s,0,0,6.28);cx.fill();cx.strokeStyle='#3A3D41';cx.lineWidth=1*s;cx.stroke();
-  const tip=sy-24*s+bob,top=sy-42*s+bob,w=11*s,d=4*s;cx.lineJoin='round';cx.lineWidth=1.6*s;cx.strokeStyle='#26262E';
-  cx.fillStyle=c[1];cx.beginPath();cx.moveTo(sx-w,top);cx.lineTo(sx,top+d);cx.lineTo(sx,tip);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=c[2];cx.beginPath();cx.moveTo(sx,top+d);cx.lineTo(sx+w,top);cx.lineTo(sx,tip);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle=c[0];cx.beginPath();cx.moveTo(sx-w,top);cx.lineTo(sx,top-d);cx.lineTo(sx+w,top);cx.lineTo(sx,top+d);cx.closePath();cx.fill();cx.stroke()}
+/* 입장 스팟: 뒤집힌 피라미드(다이아몬드)가 위아래로 떠오르며 세로축으로 빙글 돎 (2026-12-03). 그림자는 높이 뜰수록 작아짐 */
+const triMix=(a,b,k)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=(sh)=>Math.round(((A>>sh)&255)*(1-k)+((B>>sh)&255)*k);return `rgb(${m(16)},${m(8)},${m(0)})`};
+function drawTri(t,sx,sy,now){const s=cam.s*1.5,/* 2026-12-02 입장 스팟 1.5배 */ph=Math.sin(now/420+t.x),bob=ph*5*s,ang=now/700+t.x*.7,c=t.blue?['#7FD3F5','#39A9D9','#1E7FB0']:t.grey?['#E3E8EC','#C2CAD1','#9AA4AC']:['#FFE27A','#F5C33B','#D9A21E'];
+  const sk=1-ph*.18;cx.fillStyle='rgba(60,64,70,.55)';cx.beginPath();cx.ellipse(sx,sy,6.5*s*sk,2.8*s*sk,0,0,6.28);cx.fill();
+  const tip=sy-22*s+bob,top=sy-42*s+bob,w=11*s,ry=.42;cx.lineJoin='round';cx.lineWidth=1.6*s;cx.strokeStyle='#26262E';
+  const pts=[0,1,2,3].map(k=>{const a=ang+k*Math.PI/2;return [sx+Math.cos(a)*w,top+Math.sin(a)*w*ry]});
+  for(let k=0;k<4;k++){const am=ang+k*Math.PI/2+Math.PI/4;if(Math.sin(am)<=0)continue;/* 앞쪽 면만 */const p=pts[k],q=pts[(k+1)%4],lt=(1-Math.cos(am))/2;/* 왼쪽 위 빛 */
+    cx.fillStyle=triMix(c[2],c[1],lt);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.lineTo(sx,tip);cx.closePath();cx.fill();cx.stroke()}
+  cx.fillStyle=c[0];cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<4;k++)cx.lineTo(pts[k][0],pts[k][1]);cx.closePath();cx.fill();cx.stroke()}
 const askEl=document.getElementById('ask');let askTri=null,onTri=null;
 function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.getElementById('askYes'),noSuit=RB&&t.id==='sea'&&!isSuit(G.wear.ot);t.toRental=noSuit;
   q.textContent=noSuit?'바다는 슈트가 필요해요':(t.name||'');q.hidden=!q.textContent;y.textContent=noSuit?'스토어 가기':'입장';askEl.hidden=false}
@@ -1455,7 +1458,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);
   drawGround13();drawPebbles13();drawRopes(now);drawBuddy();
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
-  if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(255,255,255,${Math.max(0,tapMark.t)})`;cx.lineWidth=2;cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
+  if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
   const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=5'}
   const dyn=[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)},...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...SW.map(o=>({t:'s',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...DECO.map(o=>({t:'d',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...SW2.map(o=>({t:'s2',o,x:o.x,y:o.y})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y})),...BT.flatMap(t=>t.helpers).map(o=>({t:'bh',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
