@@ -815,6 +815,8 @@ function nickClip(el){let v=el.value;if(nickW(v)<=NICK_MAX)return;const a=[...v]
 ['input','compositionend'].forEach(t=>document.addEventListener(t,e=>{const el=e.target;if(el&&['jNick','newId','fsQ'].includes(el.id))nickClip(el)},true));
 // ---- 프로필: 닉네임·성별 1주일 고정, 이후 진주로 변경
 const NICK_FEE=30,GEN_FEE=50,WEEK=7*24*3600*1000;
+// 테스트 중: 성별(남·여) 자유 변경 (1주일 잠금·진주 없음). 실서비스 전에 false로
+const TEST_FREE_GENDER=true;
 const PROF=()=>jget('wr_prof',null)||{};const PROFSET=p=>store('wr_prof',JSON.stringify(p));
 function profLock(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date.now()-t<WEEK}
 function profLeft(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return Math.max(1,Math.ceil((WEEK-(Date.now()-t))/86400000))}
@@ -860,7 +862,7 @@ document.getElementById('avUndo').onclick=()=>{AV.try=JSON.parse(JSON.stringify(
 document.getElementById('avL').onclick=()=>{AV.dir=(AV.dir+3)%4;avDraw()};document.getElementById('avR').onclick=()=>{AV.dir=(AV.dir+1)%4;avDraw()};
 document.getElementById('avTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AV.tab=b.dataset.t;avTabs();avDraw()};
 AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!b.closest('#avBody,#avSw'))return;const w=AV.try;
-  if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}w.g=ng;w.nh='';hkFix(w)}}
+  if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}w.g=ng;w.nh='';hkFix(w)}}
   else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;G.wear.nh=w.nh;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
   else if(b.dataset.nh)w.nh=b.dataset.nh;else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
   else if(b.dataset.ot)w.ot=b.dataset.ot;else if(b.dataset.cc)w.cc=b.dataset.cc;else if(b.dataset.sc)w.sc=b.dataset.sc;avDraw()});
