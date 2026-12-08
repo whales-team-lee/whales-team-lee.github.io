@@ -4,10 +4,10 @@
 - 광장 가운데 크기 비교용 사람 그림 (원 + 몸통 + 다리 + 그림자, x=1540 근처)
 - 주울 수 있는 쓰레기 14개와 그 그림자(collectible-trash-land-beach, shadow-trash-###): 게임이 하루 10개를 해변에 무작위로 놓음
 - 조약돌 135개(commemorative-pebbles): 게임이 하나씩 그리고 들어서 옮김
-- 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03)
-- 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03)
+- 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
+- 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
 더하는 것: 보트 물 그림자 진하게, 요가 매트 5개(양옆 빈 줄), 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
-사용: python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
+사용: ARCADE_SVG=<whales_arcade_static_v007.svg> AQUA_SVG=<aqua_villa_v011.svg 가 있는 폴더> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
   clean.svg 를 로컬 서버에 두고 같은 주소의 페이지 콘솔에서
@@ -17,7 +17,7 @@ PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으�
     c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='clean_2x.png';a.click()},'image/png')
   → python3 tools/build_v13.py <WHALES_Resort_Final> clean_2x.png
 """
-import re, sys
+import re, sys, os
 
 s = open(sys.argv[1], encoding='utf-8').read()
 
@@ -41,8 +41,10 @@ s = strip_group(s, 'collectible-trash-land-beach')
 s = strip_group(s, 'commemorative-pebbles')
 s = strip_group(s, 'exit-south-east')
 s = strip_group(s, 'shadow-exit-south-east')
+s = strip_group(s, 'road-label-exit-south-east')
 # 다이빙 부이 (2026-12-03): 4개를 가깝게 한 줄로(6m 간격), 색은 노랑·주황만 (핑크·민트 없앰)
-BUOY_POS = [(31, 15), (37, 15), (43, 15), (49, 15)]
+# 2026-12-08: 해변 쪽으로 30% 당김 (y=15 → 31.5, 물가에서 약 55m → 약 38m). 걸을 수 있는 얕은 바다(20m)보다 바깥
+BUOY_POS = [(31, 31.5), (37, 31.5), (43, 31.5), (49, 31.5)]
 def grab_group(s, gid):
     i = s.index('<g id="%s"' % gid)
     depth = 0
@@ -101,6 +103,259 @@ for col in ('blue', 'orange'):
            'font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="25" letter-spacing="1.5" fill="#FFFFFF" '
            'stroke="#0B2A44" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FREEDIVE</text>')
     s = s[:j] + txt + s[j:]
+
+# 푸드 컨테이너 지붕 (2026-12-08): 회색 → 컨테이너 자기 색 (버거 빨강, 커피 브라운). 벽보다 조금 진하게
+ROOF_COL = {'burger': ('#C23B3B', '#A83232', '#8E2828'), 'coffee': ('#7A5435', '#62432D', '#4F3624')}   # 윗면, 왼쪽 옆, 오른쪽 옆
+for k, (top, left, right) in ROOF_COL.items():
+    g = grab_group(s, f'{k}-roof')
+    assert g.count('fill="#E5DED2"') == g.count('fill="#D4CBBD"') == g.count('fill="#C8BFB1"') == 1, k
+    s = s.replace(g, g.replace('fill="#E5DED2"', f'fill="{top}"').replace('fill="#D4CBBD"', f'fill="{left}"').replace('fill="#C8BFB1"', f'fill="{right}"'), 1)
+
+# 푸드코트 의자 (2026-12-08): 앉은 캐릭터가 탁자와 겹치지 않게 의자를 탁자에서 바깥으로 뗌
+# 화면 가로로 탁자 가운데에서 64px(탁자 반지름 31 + 캐릭터 몸 절반 약 31 + 여유) 이상 떨어지게. tools/build_v13.py 앉는 자리·걷기 막힘과 같은 규칙(STOOL_T)
+STOOL_T = 64
+for t in range(1, 5):
+    g = grab_group(s, f'table-{t}')
+    base = re.search(r'<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="16\.744', g)          # 탁자 받침 (바닥 높이 = cy + 3)
+    tcx, tgy = float(base.group(1)), float(base.group(2)) + 3
+    stools = re.findall(r'(<path d="M [-\d.]+ [-\d.]+ L [-\d.]+ [-\d.]+ A 14\.0289[^"]*"[^>]*/><ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="14\.0289[^>]*/>)', g)
+    assert len(stools) == 2, (t, len(stools))
+    ng = g
+    for el, cx, cy in stools:
+        vx, vy = float(cx) - tcx, float(cy) + 16 - tgy       # 의자 바닥 - 탁자 바닥 (화면 px)
+        k = max(1, STOOL_T / abs(vx))
+        ng = ng.replace(el, f'<g transform="translate({vx * (k - 1):.3f} {vy * (k - 1):.3f})">{el}</g>', 1)
+    s = s.replace(g, ng, 1)
+
+# 라바콘 크기 통일 (2026-12-08): 길 끝 라바콘 6개(그림 배율 0.0656)를 공사장 라바콘(1.44×0.0584 = 1.05×0.0801 ≈ 0.0841) 크기로
+# 바닥 점(그룹 원점)은 그대로 두고 키움. 그림자 타원도 공사장 것과 같게(rx 11 → 12)
+CONE_K = 0.0841 / 0.06558935
+s, n = re.subn(r'transform="translate\((-8\.6\d+) (-18\.31\d+)\) scale\(0\.06558935 0\.06558935\)"',
+               lambda m: f'transform="translate({float(m.group(1)) * CONE_K:.6f} {float(m.group(2)) * CONE_K:.6f}) scale(0.0841 0.0841)"', s)
+assert n == 6, n
+for ex in ('main-west', 'main-east', 'south-west'):
+    g = grab_group(s, f'shadow-exit-{ex}')
+    assert g.count('rx="11" ry="4"') == 2, ex
+    s = s.replace(g, g.replace('rx="11" ry="4"', 'rx="12" ry="4"'), 1)
+
+# 풀 정리 (2026-12-08 사용자 요청): 맵 전체에서 몬스테라(monstera_ground) 모두, 넓은잎 덤불(foliage_wide) 중 큰 것(그림 번호 0280 이상) 빼기
+# 작은 넓은잎 덤불(0147~0211)·가는 풀(grass_lush)은 남김. tools/build_v13.py 의 PLANT_GONE 과 같은 규칙
+def plant_gone(asset):
+    m = re.match(r'(monstera_ground|foliage_wide)_(\d{4})', asset)
+    return bool(m) and (m.group(1) == 'monstera_ground' or int(m.group(2)) >= 280)
+_pg = [m.group(1) for m in re.finditer(r'<g id="((?:nature|landscape)-[\w-]+)"[^>]*data-asset="([^"]+)"', s) if plant_gone(m.group(2))]
+for gid in _pg:
+    s = s.replace(grab_group(s, gid), '', 1)
+    if '<g id="shadow-%s"' % gid in s:
+        s = strip_group(s, 'shadow-' + gid)
+print('풀 정리', len(_pg), _pg)
+
+# 오락실 (2026-12-08): 요가장 옆 1층 공사 중 건물(construction_yoga, 땅 180~192 × 128~140 m)을 빼고 WHALES 오락실 V007 정지 그림을 넣음
+# 그림: WHALES_Arcade_V007.zip 의 whales_arcade_static_v007.svg (환경변수 ARCADE_SVG 로 경로). 원점(그림 310,340 px) = 건물 왼쪽 뒤 모서리
+# 원점 (181.8, 131.0) m: 문 가운데(로컬 x 4.2)가 기존 공사장 진입로(x 186)와 맞고, 계단 끝(로컬 y 7.92)이 138.9 m → 진입로(139.8~)와 이어짐
+# tools/build_v13.py(막힘·입구)·tools/build_v13_occ.py(가림)도 같은 원점(ARCADE_O)을 씀
+# 빼낸 공사 중 건물은 레스토랑 맞은편으로 옮길 예정(다음 단계)이라 CONSTR_YOGA 에 보관
+ARCADE_O = (181.8, 131.0)
+CONSTR_YOGA = {}
+for gid in ('placed-construction_yoga', 'shadow-construction_yoga', 'construction-a-frame-construction_yoga'):
+    CONSTR_YOGA[gid] = grab_group(s, gid)
+s = strip_group(s, 'shadow-construction_yoga')
+s = strip_group(s, 'construction-a-frame-construction_yoga')
+asv = open(os.environ['ARCADE_SVG'], encoding='utf-8').read()
+asv = asv[asv.index('>', asv.index('<svg')) + 1:asv.rindex('</svg>')]
+asv = re.sub(r'<title>.*?</title>|<desc>.*?</desc>', '', asv, flags=re.S)
+asv = re.sub(r'id="([^"]+)"', r'id="arcade-\1"', asv)
+asv = re.sub(r'url\(#([^)]+)\)', r'url(#arcade-\1)', asv)
+ax, ay = 2052 + 32 * (ARCADE_O[0] - ARCADE_O[1]), 4 + 16 * (ARCADE_O[0] + ARCADE_O[1])
+arcade = f'<g id="placed-arcade" transform="translate({ax - 310:.2f} {ay - 340:.2f})" data-world-origin="{ARCADE_O[0]},{ARCADE_O[1]},0">{asv}</g>'
+s = s.replace(CONSTR_YOGA['placed-construction_yoga'], arcade, 1)
+# 오락실 뒤(북쪽)에 있는데 나중에 그려져 지붕을 덮는 나무·덤불 → 오락실보다 먼저 그리게 옮김
+# (그림 둘레 안에 있고, 앞뒤 깊이 x+y 가 오락실 뒤 모서리보다 작은 것)
+pa = s.index('<g id="placed-arcade"')
+behind = []
+for m in re.finditer(r'<g id="((?:nature|landscape)-\d+)" transform="((?:translate\([^)]*\) ?)+)', s[pa:]):
+    tx = sum(float(v[0]) for v in re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2)))
+    ty = sum(float(v[1]) for v in re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2)))
+    if ax - 340 < tx < ax + 380 and ay - 420 < ty < ay + 260 and (ty - 4) / 16 < sum(ARCADE_O):
+        behind.append(m.group(1))
+for gid in behind:
+    g = grab_group(s, gid)
+    s = s.replace(g, '', 1)
+    s = s.replace('<g id="placed-arcade"', g + '<g id="placed-arcade"', 1)
+print('오락실 뒤 식물', len(behind))
+# 오락실 계단(앞끝 y 138.9 m)과 기존 진입로 돌길(y 139.8 m~) 사이 잔디 틈 → 같은 돌길로 이음
+def iso(xm, ym):
+    return f'{2052 + 32 * (xm - ym):.1f},{4 + 16 * (xm + ym):.1f}'
+pave = ('<path id="arcade-approach-bridge" d="M' + ' L'.join(iso(*p) for p in ((184.4, 138.4), (187.6, 138.4), (187.6, 140.6), (184.4, 140.6)))
+        + ' Z" fill="url(#natural_stone_warm_v001)" stroke="#C0B29D" stroke-width="1"/>')
+s = s.replace('<g id="placed-arcade"', pave + '<g id="placed-arcade"', 1)
+
+# 공사 중 1층 건물 → 파트너샵 (2026-12-08 사용자 요청): 70%로 줄여 레스토랑 입구(126,172) 맞은편 큰길(south_walk) 건너 정원으로,
+# 입구는 화면 오른쪽(x+)을 보게 좌우 뒤집음. 맵 왼쪽 끝(x - y ≥ -64)에 걸리지 않게 땅 129.5~137.9 × 183.5~191.9 m
+# 문(x+ 면 가운데 y 187.7)에서 오른쪽으로 나와 북쪽 큰길로 이어지는 ㄱ자 돌길. 그 자리 정원 나무·덤불은 뺌 (사용자 확인)
+# tools/build_v13.py(막힘·입구)·tools/build_v13_occ.py(가림)도 같은 값(PSHOP_O, PSHOP_K, PSHOP_PATH, PSHOP_SIGN)을 씀
+PSHOP_O, PSHOP_K = (129.5, 183.5), 0.7
+PSHOP_PATH = [(137.9, 186.1), (139.1, 186.1), (139.1, 181.6), (142.3, 181.6), (142.3, 189.3), (137.9, 189.3)]
+PSHOP_SIGN = (139.2, 187.7)
+PSHOP_CLEAR = [(128.7, 182.5, 138.7, 192.7), (137.5, 181.5, 143.1, 190.1)]   # 나무를 빼는 곳 (x0, y0, x1, y1)
+def _cxy(xm, ym):
+    return 2052 + 32 * (xm - ym), 4 + 16 * (xm + ym)
+_ox, _oy = _cxy(180, 128)
+_nx, _ny = _cxy(*PSHOP_O)
+_tf = f'translate({_nx:.2f} {_ny:.2f}) scale({-PSHOP_K} {PSHOP_K}) translate({-_ox} {-_oy})'
+_b = CONSTR_YOGA['placed-construction_yoga']
+_b = _b.replace('<g id="placed-construction_yoga" transform="translate(3716 4932)"',
+                f'<g id="placed-construction_yoga" transform="{_tf} translate(3716 4932)"', 1)
+assert _tf in _b
+s = s.replace(arcade, arcade + _b, 1)   # 같은 층(물체 층)에 다시 넣음
+_sh = CONSTR_YOGA['shadow-construction_yoga'].replace('<g id="shadow-construction_yoga"', f'<g id="shadow-construction_yoga" transform="{_tf}"', 1)
+_sg = CONSTR_YOGA['construction-a-frame-construction_yoga']
+_sx, _sy = _cxy(*PSHOP_SIGN)
+_sg = re.sub(r'<g id="construction-a-frame-construction_yoga" transform="translate\([^)]*\)"',
+             f'<g id="construction-a-frame-pshop" transform="translate({_sx:.3f} {_sy:.3f})"', _sg, 1)
+_sg = _sg.replace('id="construction-a-frame-construction_yoga-', 'id="construction-a-frame-pshop-')
+# 정원 나무·덤불·바위 빼기 (바닥 자리 = 그림의 translate 합, 맵 좌표로 되돌려 봄)
+def _w(tx, ty):
+    a, b = (tx - 2052) / 32, (ty - 4) / 16
+    return (a + b) / 2, (b - a) / 2
+PSHOP_GONE = []
+for m in re.finditer(r'<g id="((?:nature|landscape)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s):
+    tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
+    xm, ym = _w(sum(float(v[0]) for v in tr), sum(float(v[1]) for v in tr))
+    if any(x0 <= xm <= x1 and y0 <= ym <= y1 for x0, y0, x1, y1 in PSHOP_CLEAR):
+        PSHOP_GONE.append(m.group(1))
+for gid in PSHOP_GONE:
+    s = s.replace(grab_group(s, gid), '', 1)
+print('파트너샵 자리 나무 뺌', len(PSHOP_GONE), PSHOP_GONE)
+# 돌길: 채우기는 큰길 안까지, 테두리 선은 큰길에 닿는 윗변을 빼고 그림
+_pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in PSHOP_PATH)
+_edge = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in PSHOP_PATH[3:] + PSHOP_PATH[:3])
+_path = (f'<path id="pshop-approach" d="M{_pp} Z" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
+         f'<path id="pshop-approach-edge" d="M{_edge}" fill="none" stroke="#C0B29D" stroke-width="1"/>')
+_wi = s.index('<g id="walkways"')
+_we = s.index('/>', _wi) + 2
+s = s[:_we] + _path + _sh + s[_we:]
+s = s.replace(_b, _b + _sg, 1)
+# 건물 뒤(앞뒤 깊이 x+y 가 건물 뒤 모서리보다 작은) 나무가 나중에 그려져 지붕에 겹침 → 건물보다 먼저
+_pb = s.index('<g id="placed-construction_yoga"')
+_behind = []
+for m in re.finditer(r'<g id="((?:nature|landscape)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s[_pb:]):
+    tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
+    tx, ty = sum(float(v[0]) for v in tr), sum(float(v[1]) for v in tr)
+    if _nx - 300 < tx < _nx + 300 and _ny - 250 < ty < _ny + 300 and sum(_w(tx, ty)) < sum(PSHOP_O) + 1:
+        _behind.append(m.group(1))
+for gid in _behind:
+    g = grab_group(s, gid)
+    s = s.replace(g, '', 1)
+    s = s.replace('<g id="placed-construction_yoga"', g + '<g id="placed-construction_yoga"', 1)
+print('파트너샵 뒤 식물', _behind)
+
+# 레스토랑 앞 길 끝 'NEW 맵 (준비중)' 바닥 글씨 (2026-12-08 사용자 요청): 길 가장자리 쪽(y 178.9)에 있어 나무에 가려짐 → 길 가운데(y 179.85)로
+_dy = 179.85 - 178.9
+_sw = grab_group(s, 'road-label-exit-south-west')
+_m = re.match(r'<g id="road-label-exit-south-west" transform="matrix\(32 16 -32 16 ([-\d.]+) ([-\d.]+)\)"', _sw)
+_sw2 = _sw.replace(_m.group(0), f'<g id="road-label-exit-south-west" transform="matrix(32 16 -32 16 {float(_m.group(1)) - 32 * _dy:.5f} {float(_m.group(2)) + 16 * _dy:.5f})"', 1)
+s = s.replace(_sw, _sw2, 1)
+# 그 길 끝을 가리던 나무 한 쌍(nature-029, 125.5, 185.8 m)은 빈 잔디(147.0, 192.0 m: 파트너샵 길과 아래쪽 길 사이)로 옮김
+# tools/build_v13.py(막힘)·tools/build_v13_occ.py(가림)도 같은 값(TREE_MOVE)을 씀
+TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8)}
+for gid, (dxm, dym) in TREE_MOVE.items():
+    dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
+    for g_ in (gid, 'shadow-' + gid):
+        s = s.replace(f'<g id="{g_}" transform="', f'<g id="{g_}" transform="translate({dxp:.2f} {dyp:.2f}) ', 1)
+
+# 아쿠아빌라 (2026-12-08 사용자 요청): 푸드 컨테이너 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
+# 그림: WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_v011.svg·aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
+# 그림 원점 = SVG 좌표 (450, 345) (viewBox 가 y -110 부터라 PNG 로는 450, 455) = 땅 모서리 (0,0), 땅 기단은 -0.2 ~ 12.2 m
+# → 맵 187.8~200.2 × 164.4~176.8 m: 커피 컨테이너(x ~177)와 약 11 m 띄움, 앞(y+)은 숙소 길 윗가장자리(y ~177)
+# 문은 왼쪽(y+) 면 계단(로컬 x 4.95~6.95 → 맵 x 192.9~194.9)이 숙소 길로 바로 나옴. 길은 아쿠아빌라 오른쪽 끝(x 201)에서 마감(그 너머 길은 잔디로 덮음)
+# tools/build_v13.py(막힘·입구)·tools/build_v13_occ.py(가림)도 같은 값(AQUA_O)을 씀
+AQUA_O = (188.0, 164.6)
+AQUA_PATH = [(192.5, 176.5), (195.4, 176.5), (195.4, 177.9), (192.5, 177.9)]    # 문 앞 마당 끝 → 길 사이 틈 메움
+AQUA_CLEAR = [(187.3, 163.9, 200.7, 177.0)]
+ROAD_END_X = 201.0
+_ad = os.environ['AQUA_SVG']
+def _inner(fn, pre):
+    v = open(os.path.join(_ad, fn), encoding='utf-8').read()
+    v = v[v.index('>', v.index('<svg')) + 1:v.rindex('</svg>')]
+    v = re.sub(r'<title>.*?</title>|<desc>.*?</desc>', '', v, flags=re.S)
+    v = re.sub(r'id="([^"]+)"', r'id="%s\1"' % pre, v)
+    v = re.sub(r'url\(#([^)]+)\)', r'url(#%s\1)' % pre, v)
+    v = re.sub(r'href="#([^"]+)"', r'href="#%s\1"' % pre, v)
+    v = v.replace('xlink:href=', 'href=')   # 맵 SVG 에는 xlink 이름공간이 없음
+    return v
+_qx, _qy = 2052 + 32 * (AQUA_O[0] - AQUA_O[1]), 4 + 16 * (AQUA_O[0] + AQUA_O[1])
+# 왼쪽(y+) 문 앞 마당 앞줄의 산호·바위·등 장식이 문에서 길로 나가는 줄을 막아서 뺌 (로컬 x 4.6~7.4, y 8.4~12.4)
+def _clear_door(v):
+    i = v.index('<g id="aqua-foreground_reef_garden">') + len('<g id="aqua-foreground_reef_garden">')
+    out, j, n = [], i, 0
+    while True:
+        m = re.compile(r'<(/?)(\w+)([^>]*?)(/?)>').match(v, j)
+        if m.group(1):          # 묶음 끝
+            break
+        if m.group(4):          # 한 줄 요소
+            end = m.end()
+        else:
+            depth, k = 0, j
+            for mm in re.finditer(r'<(/?)\w+[^>]*?(/?)>', v[j:]):
+                if mm.group(1): depth -= 1
+                elif not mm.group(2): depth += 1
+                if depth == 0:
+                    end = j + mm.end(); break
+        el = v[j:end]
+        tm = re.search(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(3)) or re.search(r'cx="([-\d.]+)" cy="([-\d.]+)"', m.group(3))
+        keep = True
+        if tm:
+            a_, b_ = (float(tm.group(1)) - 450) / 32, (float(tm.group(2)) - 345 + 12) / 16
+            lx, ly = (a_ + b_) / 2, (b_ - a_) / 2
+            keep = not (4.6 <= lx <= 7.4 and 8.4 <= ly <= 12.4)
+        if keep:
+            out.append(el)
+        else:
+            n += 1
+        j = end
+    print('아쿠아빌라 문 앞 장식 뺌', n)
+    return v[:i] + ''.join(out) + v[j:]
+aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(_inner("aqua_villa_v011.svg", "aqua-"))}</g>'
+_s2 = grab_group(s, 'placed-shop_2')
+s = s.replace(_s2, _s2 + aqua, 1)     # 같은 물체 층
+_ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>'
+_wi = s.index('<g id="walkways"')
+_we = s.index('/>', _wi) + 2
+s = s[:_we] + _ash + s[_we:]
+# 아쿠아빌라 뒤(앞뒤 깊이가 땅 뒤 모서리보다 작은) 나무·화분이 나중에 그려져 겹치면 → 먼저 그림
+_pa = s.index('<g id="placed-aquavilla"')
+_ab = []
+for m in re.finditer(r'<g id="((?:nature|landscape|streetlamp)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s[_pa:]):
+    tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
+    tx, ty = sum(float(v[0]) for v in tr), sum(float(v[1]) for v in tr)
+    if _qx - 420 < tx < _qx + 420 and _qy - 450 < ty < _qy + 420 and sum(_w(tx, ty)) < sum(AQUA_O) + 1:
+        _ab.append(m.group(1))
+for gid in _ab:
+    g = grab_group(s, gid)
+    s = s.replace(g, '', 1)
+    s = s.replace('<g id="placed-aquavilla"', g + '<g id="placed-aquavilla"', 1)
+print('아쿠아빌라 뒤 식물', _ab)
+_gone = []
+for m in re.finditer(r'<g id="((?:nature|landscape|streetlamp)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s):
+    tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
+    xm, ym = _w(sum(float(v[0]) for v in tr), sum(float(v[1]) for v in tr))
+    if any(x0 <= xm <= x1 and y0 <= ym <= y1 for x0, y0, x1, y1 in AQUA_CLEAR):
+        _gone.append(m.group(1))
+for gid in _gone:
+    s = s.replace(grab_group(s, gid), '', 1)
+print('아쿠아빌라 자리 나무 뺌', _gone)
+_pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in AQUA_PATH)
+_edge = [' L'.join('%.1f,%.1f' % _cxy(*q) for q in seg) for seg in ((AQUA_PATH[0], AQUA_PATH[3]), (AQUA_PATH[1], AQUA_PATH[2]))]
+_path = (f'<path id="aqua-approach" d="M{_pp} Z" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
+         + ''.join(f'<path d="M{e}" fill="none" stroke="#C0B29D" stroke-width="1"/>' for e in _edge))
+_wi = s.index('<g id="walkways"')
+_we = s.index('/>', _wi) + 2
+# 숙소 길 마감: x 201 너머 길(동쪽 끝까지 이어지던 부분)을 잔디로 덮고, 끊긴 자리에 길 테두리 선
+_cover = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in ((ROAD_END_X, 176.2), (226, 176.2), (226, 183.4), (ROAD_END_X, 183.4)))
+_path += (f'<path id="aqua-road-end-grass" d="M{_cover} Z" fill="url(#terrain-grass)" stroke="none"/>'
+          f'<path id="aqua-road-end-edge" d="M{"%.1f,%.1f" % _cxy(ROAD_END_X, 177.0)} L{"%.1f,%.1f" % _cxy(ROAD_END_X, 182.6)}" fill="none" stroke="#C0B29D" stroke-width="1"/>')
+s = s[:_we] + _path + s[_we:]
 
 # 산호밭 (2026-12-02 텍스처 → 2026-12-03 V1.3 산호 소품 5종 03_Props/01_Code_Vector/Corals/coral_1~5.svg 로 바꿈)
 # 해변 앞 얕은 물속(물가에서 5~19m)에 무리 지어 놓음. 물속이라 반투명. 보트·부이 주변은 비움.

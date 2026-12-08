@@ -25,7 +25,7 @@ button{font-family:inherit;color:inherit}button:focus-visible,a:focus-visible{ou
 .report{margin-top:28px;padding:4px 8px;font-size:10.5px;line-height:1.6;color:#9a9a9a;text-align:center}
 .report b{color:#8a8a8a;font-weight:600}.report a{color:#9a9a9a;text-decoration:underline}
 .who{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px}.who b{font:900 16px/1.2 'Noto Sans KR',sans-serif}.who small{display:block;font-size:11px;color:#6A7B86;font-weight:700}
-.pf{width:88px;height:88px;border-radius:50%;border:3px solid #fff;background:#18B6C8 url(npc_coach.png?v=1127) no-repeat;background-size:312px auto;background-position:5px 6px;box-shadow:0 2px 8px rgba(10,30,40,.25);flex:none}
+.pf{width:88px;height:88px;border-radius:50%;border:3px solid #fff;background:#18B6C8 url(npc_coach.png?v=1208) no-repeat;background-size:208px auto;background-position:5px 6px;box-shadow:0 2px 8px rgba(10,30,40,.25);flex:none}
 </style></head><body><main id="view"></main>
 <script>
 /* 단체별 이수과정 데이터 — 자료가 바뀌면 이 객체만 고치면 된다.
@@ -117,5 +117,5 @@ view.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.di
  if(b.dataset.home)home();else if(b.dataset.n)card(b.dataset.ag,+b.dataset.n);else if(b.dataset.ag)agency(b.dataset.ag)});
 home();
 /* 얼굴 원: 첫 프레임만 잘라 옆 프레임이 비치지 않게 */
-(()=>{const im=new Image();im.onload=()=>{const el=document.getElementById('pf');if(!el)return;const c=document.createElement('canvas'),z=2.6,w=60*z;c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,60,96,(176-w)/2,12,w,96*z);el.style.background=`#18B6C8 url(${c.toDataURL()}) center/cover no-repeat`};im.src='npc_coach.png?v=1127'})();
+(()=>{const im=new Image();im.onload=()=>{const el=document.getElementById('pf');if(!el)return;const c=document.createElement('canvas'),z=2.6,w=40*z;c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,40*im.height/96,im.height,(176-w)/2,12,w,96*z);el.style.background=`#18B6C8 url(${c.toDataURL()}) center/cover no-repeat`};im.src='npc_coach.png?v=1208'})();
 </script></body></html>

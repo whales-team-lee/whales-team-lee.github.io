@@ -73,11 +73,76 @@ for p in wa['dryWalkableM']:
 g.paste(0, mask=m.point(lambda v: 255 if v == 1 else 0))
 sw = J(os.path.join(I, 'swimming_areas.json'))
 fill(d, [q for p in sw['pools'] for q in p['polygonM']], 2)
+# 푸드코트 의자 (2026-12-08): 앉은 캐릭터가 탁자와 겹치지 않게 탁자에서 바깥으로 뗌 (tools/build_v13_clean.py STOOL_T와 같은 규칙)
+# 화면 가로로 탁자 가운데에서 64px 이상: 화면 가로 = 32 × (dx - dy)
+STOOL_T = 64
+def stool_out(tx, ty, sx, sy):
+    dx, dy = sx - tx, sy - ty
+    k = max(1, STOOL_T / (32 * abs(dx - dy)))
+    return tx + dx * k, ty + dy * k
+_sb = {p['id']: p['outer'] for p in [f for f in MAP['facilities'] if f['id'] == 'snack_bar'][0]['collisionFootprintM']}
+_cen = lambda o: (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o))
+STOOL_MOVE = []     # (옛 의자 가운데, 옮길 거리)
+for t in range(1, 5):
+    tx, ty = _cen(_sb[f'{t}-table'])
+    for s_ in (1, 2):
+        sx, sy = _cen(_sb[f'{t}-stool{s_}'])
+        nx, ny = stool_out(tx, ty, sx, sy)
+        STOOL_MOVE.append(((sx, sy), (nx - sx, ny - sy)))
 co = J(os.path.join(I, 'collision_areas.json'))
+# 파트너샵 (2026-12-08): 공사 중 1층 건물을 70%로 줄여 레스토랑 맞은편 정원으로 옮김 (tools/build_v13_clean.py 와 같은 값)
+PSHOP_O, PSHOP_S = (129.5, 183.5), 8.4
+PSHOP_SIGN = (139.2, 187.7)
+PSHOP_CLEAR = [(128.7, 182.5, 138.7, 192.7), (137.5, 181.5, 143.1, 190.1)]
+PSHOP_GONE = {n['id'] for n in MAP['naturePlants'] + MAP['landscaping']
+              if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in PSHOP_CLEAR)}
+# 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆, 숙소 길 끝 앞 잔디밭. 땅 기단 187.8~200.2 × 164.4~176.8 m 전체를 막음 (tools/build_v13_clean.py AQUA_O)
+AQUA_O = (188.0, 164.6)
+AQUA_BOX = [[187.8, 164.4], [200.2, 164.4], [200.2, 176.8], [187.8, 176.8]]
+AQUA_CLEAR = [(187.3, 163.9, 200.7, 177.0)]
+PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] + MAP['landscaping'] + MAP['streetFurniture']
+               if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in AQUA_CLEAR)}
+# 풀 정리 (2026-12-08): 몬스테라 모두·큰 넓은잎 덤불(0280 이상) 뺌 (tools/build_v13_clean.py plant_gone 과 같은 규칙)
+import re as _re
+def _pg(a):
+    m = _re.search(r'(monstera_ground|foliage_wide)_(\d{4})', a or '')
+    return bool(m) and (m.group(1) == 'monstera_ground' or int(m.group(2)) >= 280)
+PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] if _pg(n.get('asset'))}
+TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8)}   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
+PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
 for o in co['obstacles']:
+    if o['id'] == 'exit-south-east':     # 숙소 길은 아쿠아빌라 앞에서 끝남 (2026-12-08), 길 끝 차단대 없음
+        continue
     if o['id'] == 'restaurant':      # 레스토랑은 안까지 걸어 들어갈 수 있음 (2026-12-02 사용자 요청)
         continue
-    fill(d, o['polygonM'], 1 if o['kind'] == 'building' else 4)
+    if o['id'] == 'construction_yoga':   # 오락실로 바뀜 (아래 ARCADE_O). 건물은 파트너샵 자리(PSHOP_O)로 옮김
+        continue
+    if o['id'] in PSHOP_GONE:            # 파트너샵 자리에서 뺀 나무
+        continue
+    if o['id'] in TREE_MOVE:             # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
+        dxm, dym = TREE_MOVE[o['id']]
+        o = {**o, 'polygonM': [{'outer': [[q[0] + dxm, q[1] + dym] for q in p_['outer']], 'holes': []} for p_ in o['polygonM']]}
+    polys = o['polygonM']
+    if o['id'] == 'snack_bar':       # 의자 막힘도 옮긴 자리로
+        polys = []
+        for p in o['polygonM']:
+            c = _cen(p['outer'])
+            mv = [m for (sc, m) in STOOL_MOVE if abs(sc[0] - c[0]) < .05 and abs(sc[1] - c[1]) < .05]
+            if mv:
+                p = {'outer': [[q[0] + mv[0][0], q[1] + mv[0][1]] for q in p['outer']], 'holes': []}
+            polys.append(p)
+        assert sum(1 for p in o['polygonM'] if any(abs(sc[0] - _cen(p['outer'])[0]) < .05 and abs(sc[1] - _cen(p['outer'])[1]) < .05 for sc, _ in STOOL_MOVE)) == 8
+    fill(d, polys, 1 if o['kind'] == 'building' else 4)
+# 오락실 (2026-12-08): 요가장 옆 공사 중 건물 자리. tools/build_v13_clean.py ARCADE_O 와 같은 원점, 건물 몸 8.4 × 6.5 m (계단은 걸을 수 있음)
+ARCADE_O = (181.8, 131.0)
+ARCADE_BOX = [[ARCADE_O[0], ARCADE_O[1]], [ARCADE_O[0] + 8.4, ARCADE_O[1]], [ARCADE_O[0] + 8.4, ARCADE_O[1] + 6.5], [ARCADE_O[0], ARCADE_O[1] + 6.5]]
+# 옛 공사장 땅(180~192 × 128~140 m)은 걷기 구역 밖이었음 → 걸을 수 있게 열고 오락실 몸만 막음 (계단·앞 돌길 포함)
+fill(d, [{'outer': [[180, 128], [192, 128], [192, 140.6], [180, 140.6]], 'holes': []}], 0)
+fill(d, [{'outer': ARCADE_BOX, 'holes': []}], 1)
+fill(d, [{'outer': PSHOP_BOX, 'holes': []}], 1)
+fill(d, [{'outer': AQUA_BOX, 'holes': []}], 1)
+# 숙소 길 끝(x 200~)은 잔디로 덮음 → 옛 차단 구역도 걸을 수 있게 (맵 경계 x + y ≤ 400 안쪽만)
+fill(d, [{'outer': [[200, 176.2], [223.6, 176.2], [216.4, 183.4], [200, 183.4]], 'holes': []}], 0)
 rest_ = [o for o in co['obstacles'] if o['id'] == 'restaurant'][0]
 fill(d, rest_['polygonM'], 0)
 # 수영장 물 칸은 맵 그림의 물 색으로 다시 정함 (V1.3 수영 구역은 네모라 둥근 모서리·테두리까지 물로 잡힘)
@@ -152,6 +217,11 @@ for e in ent:
     at = list(mk[f]['worldCenterM'] if f in mk else e['approachM'])
     if f.startswith('club_cottage'):     # 동호회 입구는 테라스 계단에 붙어 있어 1m 앞(x+)으로
         at[0] += 1.0
+    # 강의실·레인풀장·요가장 (2026-12-08 사용자 요청): 문 바로 앞 → 들어가는 통로(entry_*)의 가운데
+    # 통로는 문(y)에서 y+ 쪽 큰 길까지: 강의실 140~145.5, 레인풀장 139~147.5, 요가장 140~145.5 m
+    MID = {'classroom': 142.75, 'pool_25m': 143.25, 'yoga': 142.75}
+    if f in MID:
+        at[1] = MID[f]
     x, y = round(at[0] * U, 2), round(at[1] * U, 2)
     portals.append({'id': rid, 'type': 'scene', 'label': name, 'x': x, 'y': y, 'marker': f in mk})
     if f in mk:
@@ -165,22 +235,31 @@ sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'
 px2, py2 = round(sg[0] * U, 2), round((sg[1] + 1.2) * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px2, 'y': py2, 'marker': True})
 tri.append(['shop2', px2, py2, '파트너 샵', False])
-# 요가장 옆 1층 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-02). '공사중' 입간판(186, 142.5) 앞 1.2m
-sg2 = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'construction_yoga'][0]['worldCenterM']
-px3, py3 = round(sg2[0] * U, 2), round((sg2[1] + 1.2) * U, 2)   # 2026-12-03: 입간판 바로 앞 (스토어 옆과 같게)
-portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px3, 'y': py3, 'marker': True})
-tri.append(['shop2', px3, py3, '파트너 샵', False])
+# 레스토랑 맞은편으로 옮긴 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-08). 입구가 오른쪽(x+)이라 '공사중' 입간판 앞(x+ 1.4m)
+pxs, pys = round((PSHOP_SIGN[0] + 1.4) * U, 2), round(PSHOP_SIGN[1] * U, 2)
+portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': pxs, 'y': pys, 'marker': True})
+tri.append(['shop2', pxs, pys, '파트너 샵', False])
+# 아쿠아빌라 = 숙소(개인 홈피) 입구 (2026-12-08): 왼쪽(y+) 문(맵 x 193.95) 앞 숙소 길 위
+pxh, pyh = round(193.95 * U, 2), round(178.6 * U, 2)
+portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': pxh, 'y': pyh, 'marker': True})
+tri.append(['home', pxh, pyh, '숙소(개인 홈피)', False])
+# 오락실 입구 (2026-12-08): 문 가운데(x 186.0) 앞, 계단(~138.9 m)에서 큰 길(~144.9 m)까지 이어진 돌길 가운데
+pxa, pya = round((ARCADE_O[0] + 4.2) * U, 2), round(141.9 * U, 2)
+portals.append({'id': 'arcade', 'type': 'scene', 'label': '오락실', 'x': pxa, 'y': pya, 'marker': True})
+tri.append(['arcade', pxa, pya, '오락실', False])
 flag = MAP['beachActivityFlag']
 photo = {'x': flag['worldCenterM'][0] * U, 'y': flag['worldCenterM'][1] * U, 'r': flag['circleDiameterM'] / 2 * U}
 # 길 끝 안내 (숙소·NEW 맵): 바닥 글씨 자리
-exits = [{'id': r['exitId'], 'text': r['text'], 'x': r['worldCenterM'][0] * U, 'y': r['worldCenterM'][1] * U} for r in MAP['roadDirectionMarkings']]
+# 2026-12-08: 숙소가 아쿠아빌라로 옮겨 숙소 길 끝(exit-south-east)은 없앰 (길이 아쿠아빌라 앞에서 끝남)
+exits = [{'id': r['exitId'], 'text': r['text'], 'x': r['worldCenterM'][0] * U, 'y': (179.85 if r['exitId'] == 'exit-south-west' else r['worldCenterM'][1]) * U}
+         for r in MAP['roadDirectionMarkings'] if r['exitId'] != 'exit-south-east']   # 레스토랑 앞 글씨는 길 가운데로 옮김
 # 길 끝(공사 차단대) 2m 앞: 숙소 길은 회색 입장 스팟(개인 홈피), 나머지는 다가가면 'NEW 맵은 준비중' 안내
 lab = {r['exitId']: r for r in MAP['roadDirectionMarkings']}
 exitSpots = []
-for e in MAP['roadExitBarriers']:
+for e in [e for e in MAP['roadExitBarriers'] if e['id'] != 'exit-south-east']:
     d = lab[e['id']]['outwardDirectionM']
     ex, ey = round((e['worldCenterM'][0] - d[0] * 2) * U, 2), round((e['worldCenterM'][1] - d[1] * 2) * U, 2)
-    home = '숙소' in lab[e['id']]['text']
+    home = False     # 2026-12-08: 숙소(개인 홈피) 입구는 아쿠아빌라 앞 (아래 AQUA_*)
     exitSpots.append({'id': e['id'], 'kind': 'home' if home else 'new', 'x': ex, 'y': ey})
     if home:
         portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': ex, 'y': ey, 'marker': True})
@@ -203,6 +282,7 @@ for t in range(1, 5):
     tx, ty = cen(fc[f'{t}-table'])
     for s_ in (1, 2):
         sx_, sy_ = cen(fc[f'{t}-stool{s_}'])
+        sx_, sy_ = stool_out(tx, ty, sx_, sy_)
         dx_, dy_ = tx - sx_, ty - sy_
         sxs, sys_ = dx_ - dy_, (dx_ + dy_) * .5    # 화면 방향으로 바꿔 얼굴 방향 정함
         face = ('right' if sxs > 0 else 'left') if abs(sxs) > abs(sys_) else ('down' if sys_ > 0 else 'up')
@@ -314,8 +394,8 @@ if os.environ.get('PEB_DIR'):
 # 높이는 V1.3 건물 높이(worldSizeM 등). 뛰어오르는 자리는 건물 앞(y+) 1.2m
 cof = {o['id']: o for o in co['obstacles']}
 roofs = []
-for fid, hm in [('club_cottage_01', 3.44), ('club_cottage_02', 3.44), ('lodging_portal', 3.1), ('restaurant', 3.4), ('shop_gear', 6.78), ('construction_yoga', 4.08), ('classroom', 4.6)]:
-    pts = cof[fid]['polygonM'][0]['outer']
+for fid, hm in [('club_cottage_01', 3.44), ('club_cottage_02', 3.44), ('lodging_portal', 3.1), ('restaurant', 3.4), ('shop_gear', 6.78), ('arcade', 7.6), ('pshop', 4.08 * 0.7), ('classroom', 4.6)]:   # 아쿠아빌라 지붕은 물탱크라 고양이가 올라가지 않음
+    pts = {'arcade': ARCADE_BOX, 'pshop': PSHOP_BOX}[fid] if fid in ('arcade', 'pshop') else cof[fid]['polygonM'][0]['outer']
     x0_, x1_ = min(q[0] for q in pts), max(q[0] for q in pts); y0_, y1_ = min(q[1] for q in pts), max(q[1] for q in pts)
     cxm, cym = (x0_ + x1_) / 2, (y0_ + y1_) / 2
     roofs.append([round(cxm * U, 2), round(cym * U, 2), round(hm * 2.5, 2), round(cxm * U, 2), round((y1_ + 1.2) * U, 2)])

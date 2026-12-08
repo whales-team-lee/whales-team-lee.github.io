@@ -38,10 +38,17 @@ def spec(src, out):
     L = []
     # 건물: 벽 바닥 + 기단(0.25m)
     BLD = {'placed-classroom': 'classroom', 'placed-shop_gear': 'shop_gear',
-           'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2', 'placed-construction_yoga': 'construction_yoga',
+           'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2',
            'placed-club_cottage_01': 'club_cottage_01', 'placed-club_cottage_02': 'club_cottage_02'}
     for el, oid in BLD.items():
         L.append({'el': el, 'k': 'bld', 'box': box_of(co[oid]['polygonM'][0]['outer'], 0.25)})
+    # 오락실 (2026-12-08, 공사 중 건물 자리): tools/build_v13.py ARCADE_O, 몸 8.4 × 6.5 m
+    L.append({'el': 'placed-arcade', 'k': 'bld', 'box': box_of([[181.8, 131.0], [190.2, 137.5]], 0.25)})
+    # 파트너샵 (2026-12-08): 공사 중 1층 건물을 옮김 (tools/build_v13.py PSHOP_O, 8.4 m 네모), 입간판도 새 자리
+    L.append({'el': 'placed-construction_yoga', 'k': 'bld', 'box': box_of([[129.5, 183.5], [137.9, 191.9]], 0.25)})
+    L.append({'el': 'construction-a-frame-pshop', 'k': 'tree', 'box': pt_box((139.2, 187.7))})
+    # 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆 숙소 길 끝 앞, 땅 기단 187.8~200.2 × 164.4~176.8 m (tools/build_v13.py AQUA_BOX)
+    L.append({'el': 'placed-aquavilla', 'k': 'bld', 'box': box_of([[187.8, 164.4], [200.2, 176.8]])})
     fac = {f['id']: f for f in M['facilities']}
     # 레스토랑: 안으로 걸어 들어갈 수 있어 요가장처럼 나눔 (앞기둥·간판 = front, 유리 지붕 = roof, 탁자·의자·주방·뒤기둥 = 작은 물체)
     rb = box_of(co['restaurant']['polygonM'][0]['outer'], 0.25)
@@ -66,8 +73,12 @@ def spec(src, out):
     for b in M['billboards']:
         L.append({'el': b['id'], 'k': 'bld', 'box': box_of(b['footprintM'][0]['outer'])})
     # 작은 물체: 나무·풀, 화분·바위, 가로등·입간판, 깃발 배너, 파라솔, 샤워기, 공사 입간판
+    MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8)}   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
     for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
-        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(n['worldCenterM'])})
+        c = n['worldCenterM']
+        if n['id'] in MOVE:
+            c = (c[0] + MOVE[n['id']][0], c[1] + MOVE[n['id']][1])
+        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(c)})
     for n in M['streetFurniture']:
         if n['type'] == 'beanbag':
             continue
