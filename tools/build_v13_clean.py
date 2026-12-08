@@ -265,6 +265,8 @@ for m in re.finditer(r'<g id="((?:nature|landscape)-[\w-]+)" transform="((?:tran
         PSHOP_GONE.append(m.group(1))
 for gid in PSHOP_GONE:
     s = s.replace(grab_group(s, gid), '', 1)
+    if '<g id="shadow-%s"' % gid in s:     # 그림자도 같이 (2026-12-09)
+        s = strip_group(s, 'shadow-' + gid)
 print('파트너샵 자리 나무 뺌', len(PSHOP_GONE), PSHOP_GONE)
 # 돌길: 채우기는 큰길 안까지, 테두리 선은 큰길에 닿는 윗변을 빼고 그림
 _pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in PSHOP_PATH)
@@ -304,9 +306,10 @@ s = s.replace(_sw, _sw2, 1)
 # 2026-12-09 사용자 요청: 전광판(billboard_01, y 154.5) 줄 바로 앞까지 뒤로 옮김 → 땅 186.8~199.2 × 156.3~168.7 m
 # 문 계단(V022 맵 그림에서 잰 가운데 로컬 x 7.0 → 맵 x 194.0) 앞에서 숙소 길(y 176~)까지 돌길(AQUA_PATH)로 이음 (오락실 진입로처럼), 입구 스팟은 계단 가운데 앞
 AQUA_O = (187.0, 156.5)
-AQUA_PATH = [(192.6, 169.5), (195.4, 169.5), (195.4, 177.2), (192.6, 177.2)]    # 문 앞 돌바닥 → 숙소 길
+AQUA_PATH = [(192.6, 169.5), (195.4, 169.5), (195.4, 179.5), (192.6, 179.5)]    # 문 앞 돌바닥 → 숙소 길 (길 안까지 들어가 틈 없게)
 AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]   # 건물 자리, 진입로 자리
-ROAD_END_X = 196.0   # 숙소 길은 진입로 바로 지나서 끝
+ROAD_END_X = 195.4   # 숙소 길은 진입로 오른쪽 가장자리에서 끝 (한 줄로 이어지게, 2026-12-09)
+ROAD_TOP, ROAD_BOT, AQUA_R = 177.2, 182.3, 1.0   # 그 자리 숙소 길 위·아래 가장자리(맵 그림에서 잼), 둥글기 반지름
 _ad = os.environ['AQUA_SVG']
 def _inner(fn, pre):
     v = open(os.path.join(_ad, fn), encoding='utf-8').read()
@@ -377,6 +380,8 @@ for m in re.finditer(r'<g id="((?:nature|landscape|streetlamp)-[\w-]+)" transfor
         _gone.append(m.group(1))
 for gid in _gone:
     s = s.replace(grab_group(s, gid), '', 1)
+    if '<g id="shadow-%s"' % gid in s:     # 뺀 나무 그림자가 잔디에 남던 것 (2026-12-09)
+        s = strip_group(s, 'shadow-' + gid)
 print('아쿠아빌라 자리 나무 뺌', _gone)
 _pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in AQUA_PATH)
 _edge = [' L'.join('%.1f,%.1f' % _cxy(*q) for q in seg) for seg in ((AQUA_PATH[0], AQUA_PATH[3]), (AQUA_PATH[1], AQUA_PATH[2]))]
@@ -384,9 +389,26 @@ _path = ''   # (2026-12-08) 문 앞 틈은 아래 '건물 둘레 돌바닥' 안�
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
 # 숙소 길 마감: x 201 너머 길(동쪽 끝까지 이어지던 부분)을 잔디로 덮고, 끊긴 자리에 길 테두리 선
-_cover = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in ((ROAD_END_X, 176.2), (226, 176.2), (226, 183.4), (ROAD_END_X, 183.4)))
-_path += (f'<path id="aqua-road-end-grass" d="M{_cover} Z" fill="url(#terrain-grass)" stroke="none"/>'
-          f'<path id="aqua-road-end-edge" d="M{"%.1f,%.1f" % _cxy(ROAD_END_X, 177.0)} L{"%.1f,%.1f" % _cxy(ROAD_END_X, 182.6)}" fill="none" stroke="#C0B29D" stroke-width="1"/>')
+def _arc(cx, cy, a0, a1, r=None, n=8):
+    r = AQUA_R if r is None else r
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+def _d(pts, close=True):
+    return 'M' + ' L'.join('%.1f,%.1f' % _cxy(*q) for q in pts) + (' Z' if close else '')
+import math
+_r, _xe = AQUA_R, ROAD_END_X
+# 숙소 길 끝 잔디 덮개: 진입로 오른쪽 가장자리(x 195.4)부터 덮고, 아래 모서리는 둥글게 남김
+_cov = [(_xe, 176.2), (226, 176.2), (226, 183.4), (_xe - _r, 183.4)] + _arc(_xe - _r, ROAD_BOT - _r, 90, 0) + [(_xe, 176.2)]
+_path += f'<path id="aqua-road-end-grass" d="{_d(_cov)}" fill="url(#terrain-grass)" stroke="none"/>'
+# 안쪽 꺾인 곳 3군데(진입로↔숙소 길 왼쪽, 진입로↔건물 둘레 돌바닥 양쪽)는 돌로 둥글게 채움
+_ab_y = AQUA_O[1] + 12.2 + 1.5      # 건물 둘레 돌바닥 아래 가장자리
+_fil = [((192.6, ROAD_TOP), _arc(192.6 - _r, ROAD_TOP - _r, 0, 90)),
+        ((192.6, _ab_y), _arc(192.6 - _r, _ab_y + _r, -90, 0)),
+        ((195.4, _ab_y), _arc(195.4 + _r, _ab_y + _r, 180, 270))]
+for c_, a_ in _fil:
+    _path += f'<path d="{_d([c_] + a_)}" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
+_edges = [_arc(_xe - _r, ROAD_BOT - _r, 0, 90)] + [a_ for c_, a_ in _fil]
+_edges[0] = [(_xe, 176.6)] + _edges[0]
+_path += ''.join(f'<path d="{_d(e_, False)}" fill="none" stroke="#C0B29D" stroke-width="1.5" stroke-linecap="round"/>' for e_ in _edges)
 s = s[:_we] + _path + s[_we:]
 
 # 건물 둘레 돌바닥 (2026-12-08 사용자 요청): 강의실처럼 새 건물 세 채(오락실·파트너샵·아쿠아빌라) 둘레에 사방 1.5 m 돌바닥.
