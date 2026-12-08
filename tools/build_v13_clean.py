@@ -275,7 +275,7 @@ _sw2 = _sw.replace(_m.group(0), f'<g id="road-label-exit-south-west" transform="
 s = s.replace(_sw, _sw2, 1)
 
 # 아쿠아빌라 (2026-12-08 사용자 요청): 푸드 컨테이너 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
-# 그림: WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_v011.svg·aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
+# 그림: aqua_villa_v022.svg (2026-12-08 V011 → V022 교체, 같은 땅 크기·문 자리) + 그림자는 WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
 # 그림 원점 = SVG 좌표 (450, 345) (viewBox 가 y -110 부터라 PNG 로는 450, 455) = 땅 모서리 (0,0), 땅 기단은 -0.2 ~ 12.2 m
 # → 맵 187.8~200.2 × 164.4~176.8 m: 커피 컨테이너(x ~177)와 약 11 m 띄움, 앞(y+)은 숙소 길 윗가장자리(y ~177)
 # 문은 왼쪽(y+) 면 계단(로컬 x 4.95~6.95 → 맵 x 192.9~194.9)이 숙소 길로 바로 나옴. 길은 아쿠아빌라 오른쪽 끝(x 201)에서 마감(그 너머 길은 잔디로 덮음)
@@ -318,7 +318,7 @@ def _clear_door(v):
         if tm:
             a_, b_ = (float(tm.group(1)) - 450) / 32, (float(tm.group(2)) - 345 + 12) / 16
             lx, ly = (a_ + b_) / 2, (b_ - a_) / 2
-            keep = not (4.6 <= lx <= 7.4 and 8.4 <= ly <= 12.4)
+            keep = not (4.0 <= lx <= 7.4 and 8.4 <= ly <= 12.4)   # V022: 문 왼쪽 산호 무리가 반만 남지 않게 4.0 부터
         if keep:
             out.append(el)
         else:
@@ -326,7 +326,7 @@ def _clear_door(v):
         j = end
     print('아쿠아빌라 문 앞 장식 뺌', n)
     return v[:i] + ''.join(out) + v[j:]
-aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(_inner("aqua_villa_v011.svg", "aqua-"))}</g>'
+aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(_inner("aqua_villa_v022.svg", "aqua-"))}</g>'
 _s2 = grab_group(s, 'placed-shop_2')
 s = s.replace(_s2, _s2 + aqua, 1)     # 같은 물체 층
 _ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>'

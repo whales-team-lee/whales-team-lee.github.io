@@ -250,8 +250,8 @@ tri.append(['shop2', px2, py2, '파트너 샵', False])
 pxs, pys = round((PSHOP_SIGN[0] + 1.4) * U, 2), round(PSHOP_SIGN[1] * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': pxs, 'y': pys, 'marker': True})
 tri.append(['shop2', pxs, pys, '파트너 샵', False])
-# 아쿠아빌라 = 숙소(개인 홈피) 입구 (2026-12-08): 왼쪽(y+) 문(맵 x 193.95) 앞 숙소 길 위
-pxh, pyh = round(193.95 * U, 2), round(178.6 * U, 2)
+# 아쿠아빌라 = 숙소(개인 홈피) 입구 (2026-12-08): 왼쪽(y+) 문·계단(V022, 맵 x 194.9) 앞 숙소 길 위
+pxh, pyh = round(194.9 * U, 2), round(178.6 * U, 2)
 portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': pxh, 'y': pyh, 'marker': True})
 tri.append(['home', pxh, pyh, '숙소(개인 홈피)', False])
 # 오락실 입구 (2026-12-08): 문 가운데(x 186.0) 앞, 계단(~138.9 m)에서 큰 길(~144.9 m)까지 이어진 돌길 가운데
