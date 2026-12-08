@@ -48,7 +48,7 @@ def spec(src, out):
     L.append({'el': 'placed-construction_yoga', 'k': 'bld', 'box': box_of([[129.5, 183.5], [137.9, 191.9]], 0.25)})
     L.append({'el': 'construction-a-frame-pshop', 'k': 'tree', 'box': pt_box((139.2, 187.7))})
     # 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆 숙소 길 끝 앞, 땅 기단 187.8~200.2 × 164.4~176.8 m (tools/build_v13.py AQUA_BOX)
-    L.append({'el': 'placed-aquavilla', 'k': 'bld', 'box': box_of([[187.8, 164.4], [200.2, 176.8]])})
+    L.append({'el': 'placed-aquavilla', 'k': 'bld', 'box': box_of([[186.8, 156.3], [199.2, 168.7]])})   # 2026-12-09 뒤로 옮김
     fac = {f['id']: f for f in M['facilities']}
     # 레스토랑: 안으로 걸어 들어갈 수 있어 요가장처럼 나눔 (앞기둥·간판 = front, 유리 지붕 = roof, 탁자·의자·주방·뒤기둥 = 작은 물체)
     rb = box_of(co['restaurant']['polygonM'][0]['outer'], 0.25)
@@ -91,6 +91,7 @@ def spec(src, out):
     'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
     'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
     'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
+    'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
     for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
         c = n['worldCenterM']

@@ -100,9 +100,9 @@ PSHOP_CLEAR = [(128.7, 182.5, 138.7, 192.7), (137.5, 181.5, 143.1, 190.1)]
 PSHOP_GONE = {n['id'] for n in MAP['naturePlants'] + MAP['landscaping']
               if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in PSHOP_CLEAR)}
 # 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆, 숙소 길 끝 앞 잔디밭. 땅 기단 187.8~200.2 × 164.4~176.8 m 전체를 막음 (tools/build_v13_clean.py AQUA_O)
-AQUA_O = (188.0, 164.6)
-AQUA_BOX = [[187.8, 164.4], [200.2, 164.4], [200.2, 176.8], [187.8, 176.8]]
-AQUA_CLEAR = [(187.3, 163.9, 200.7, 177.0)]
+AQUA_O = (187.0, 156.5)   # 2026-12-09 뒤로 옮김 (tools/build_v13_clean.py AQUA_O)
+AQUA_BOX = [[AQUA_O[0] - 0.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] + 12.2], [AQUA_O[0] - 0.2, AQUA_O[1] + 12.2]]
+AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]
 PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] + MAP['landscaping'] + MAP['streetFurniture']
                if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in AQUA_CLEAR)}
 # 풀 정리 (2026-12-08): 몬스테라 모두·큰 넓은잎 덤불(0280 이상) 뺌 (tools/build_v13_clean.py plant_gone 과 같은 규칙)
@@ -127,6 +127,7 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
     'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
     'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
+    'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
 PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
 for o in co['obstacles']:
@@ -262,7 +263,7 @@ pxs, pys = round((PSHOP_SIGN[0] + 1.4) * U, 2), round(PSHOP_SIGN[1] * U, 2)
 portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': pxs, 'y': pys, 'marker': True})
 tri.append(['shop2', pxs, pys, '파트너 샵', False])
 # 아쿠아빌라 = 숙소(개인 홈피) 입구 (2026-12-08): 왼쪽(y+) 문·계단(V022, 맵 x 194.9) 앞 숙소 길 위
-pxh, pyh = round(194.9 * U, 2), round(178.6 * U, 2)
+pxh, pyh = round((AQUA_O[0] + 7.0) * U, 2), round((AQUA_O[1] + 12.2 + 2.6) * U, 2)   # 2026-12-09: 오락실처럼 문 가운데 앞 진입로 위
 portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': pxh, 'y': pyh, 'marker': True})
 tri.append(['home', pxh, pyh, '숙소(개인 홈피)', False])
 # 오락실 입구 (2026-12-08): 문 가운데(x 186.0) 앞, 계단(~138.9 m)에서 큰 길(~144.9 m)까지 이어진 돌길 가운데
@@ -380,7 +381,52 @@ print('큰 쓰레기 후보', len(bt[0]), len(bt[1]))
 peb = []
 for st in MAP['commemorativeStones']:
     a = os.path.basename(st['asset'])[7:-4]          # pebble_4_4.svg → 4_4
-    peb.append([st['id'][-3:], a, round(st['worldCenterM'][0] * U, 3), round(st['worldCenterM'][1] * U, 3), round(st.get('rotationDegrees', 0), 1)])
+    xg, yg = st['worldCenterM'][0] * U, st['worldCenterM'][1] * U
+    if 150 < xg < 165 and 174 < yg < 178.5:          # V1.3 날짜 글씨 돌(26.12.08)은 빼고 아래에서 새 날짜로 다시 놓음
+        continue
+    peb.append([st['id'][-3:], a, round(xg, 3), round(yg, 3), round(st.get('rotationDegrees', 0), 1)])
+# 해변 날짜 글씨 '12.25' (2026-12-09 사용자 요청): 사람이 하나씩 놓은 것처럼 듬성듬성·조금씩 어긋나게, 돌 2배 크기(6번째 값 = 크기 배율)
+# 글자는 옛 날짜처럼 화면에서 똑바로 서고, 줄은 화면 오른쪽 아래로 기울어짐(땅 x 방향). 크기는 화면 px(맵 1배, 게임 1칸 = 가로 16px)
+import random, math
+rnd_d = random.Random(20261225)
+DATE_TXT, DATE_C, DATE_H, DATE_W, DATE_GAP, DATE_STEP, DATE_J = '12.25', (157.7, 176.0), 150.0, 90.0, 46.0, 33.0, 4.5
+GLYPH = {   # 0~1 상자 안 획(위 0, 아래 1)
+    '1': [[(0.15, 0.22), (0.55, 0.0), (0.55, 1.0)]],
+    '2': [[(0.0, 0.25), (0.2, 0.04), (0.55, 0.0), (0.92, 0.12), (1.0, 0.35), (0.8, 0.58), (0.0, 1.0), (1.0, 1.0)]],
+    '5': [[(1.0, 0.0), (0.08, 0.0), (0.0, 0.46), (0.5, 0.38), (0.92, 0.5), (1.0, 0.75), (0.75, 0.97), (0.3, 1.0), (0.0, 0.85)]],
+}
+adv = [DATE_W + DATE_GAP if c != '.' else DATE_GAP for c in DATE_TXT]
+tot_w = sum(adv) - DATE_GAP
+c0x, c0y = (DATE_C[0] - DATE_C[1]) * 16, (DATE_C[0] + DATE_C[1]) * 8
+sx0, sy0 = c0x - tot_w / 2, c0y - tot_w / 4 - DATE_H / 2      # 줄 기울기 0.5 (땅 x 방향)
+def s2g(px, py):  # 화면 px → 게임 칸
+    return ((px / 16 + py / 8) / 2, (py / 8 - px / 16) / 2)
+date_sc = []
+u0 = 0.0
+for ch, ad in zip(DATE_TXT, adv):
+    if ch == '.':
+        date_sc.append((sx0 + u0 + 6, sy0 + (u0 + 6) * 0.5 + DATE_H - 4))
+    else:
+        for stroke in GLYPH[ch]:
+            pts = [(sx0 + u0 + px * DATE_W, sy0 + (u0 + px * DATE_W) * 0.5 + py * DATE_H) for px, py in stroke]
+            seg = [(pts[i], pts[i + 1], math.dist(pts[i], pts[i + 1])) for i in range(len(pts) - 1)]
+            tot = sum(q[2] for q in seg); n = max(2, round(tot / DATE_STEP))
+            for k in range(n + 1):
+                d = tot * k / n + (rnd_d.uniform(-5, 5) if 0 < k < n else 0)
+                for a_, b_, l_ in seg:
+                    if d <= l_ or (a_, b_, l_) == seg[-1]:
+                        t = min(1, d / l_); x_ = a_[0] + (b_[0] - a_[0]) * t; y_ = a_[1] + (b_[1] - a_[1]) * t; break
+                    d -= l_
+                if any(math.dist((x_, y_), q) < DATE_STEP * 0.7 for q in date_sc):   # 획이 만나는 곳은 겹쳐 놓지 않음
+                    continue
+                date_sc.append((x_ + rnd_d.uniform(-DATE_J, DATE_J), y_ + rnd_d.uniform(-DATE_J, DATE_J) * 0.7))
+    u0 += ad
+date_st = [s2g(*q) for q in date_sc]
+for i, (x_, y_) in enumerate(date_st):
+    peb.append([f'd{i + 1:02d}', f'{rnd_d.randint(1, 4)}_{rnd_d.randint(1, 6)}', round(x_, 2), round(y_, 2), round(rnd_d.uniform(-40, 40), 1), round(rnd_d.uniform(0.85, 1.15), 2)])
+print('날짜 돌', len(date_st))
+dbad = [(round(x_, 1), round(y_, 1)) for x_, y_ in date_st if gcell(x_, y_) != 0 or not in_poly(bp, x_, y_)]
+if dbad: print('!! 날짜 돌이 모래 밖', dbad)
 # 조개껍질 48개(2026-12-03 2배): 조약돌처럼 들고 옮김 (2026-12-02 사용자 요청). 그림은 사천성 아이콘 가리비를 3색으로(shell_1~3, PEB_DIR 의 peb_shell_*.webp)
 import random
 rnd_ = random.Random(20261202)

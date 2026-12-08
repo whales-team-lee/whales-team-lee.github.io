@@ -173,11 +173,22 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
     'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
     'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
+    'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }
 for gid, (dxm, dym) in TREE_MOVE.items():
     dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
     for g_ in (gid, 'shadow-' + gid):
-        s = s.replace(f'<g id="{g_}" transform="', f'<g id="{g_}" transform="translate({dxp:.2f} {dyp:.2f}) ', 1)
+        # 2026-12-09: 그림자 묶음은 transform 이 id 바로 뒤가 아니거나 없을 수 있음 → 그 묶음 머리 안에서 찾아 앞에 이동을 더함
+        i_ = s.find(f'<g id="{g_}"')
+        if i_ < 0:
+            continue
+        j_ = s.index('>', i_)
+        head_ = s[i_:j_]
+        if ' transform="' in head_:
+            head_ = head_.replace(' transform="', f' transform="translate({dxp:.2f} {dyp:.2f}) ', 1)
+        else:
+            head_ += f' transform="translate({dxp:.2f} {dyp:.2f})"'
+        s = s[:i_] + head_ + s[j_:]
 
 # 오락실 (2026-12-08): 요가장 옆 1층 공사 중 건물(construction_yoga, 땅 180~192 × 128~140 m)을 빼고 WHALES 오락실 V007 정지 그림을 넣음
 # 그림: WHALES_Arcade_V007.zip 의 whales_arcade_static_v007.svg (환경변수 ARCADE_SVG 로 경로). 원점(그림 310,340 px) = 건물 왼쪽 뒤 모서리
@@ -290,10 +301,12 @@ s = s.replace(_sw, _sw2, 1)
 # → 맵 187.8~200.2 × 164.4~176.8 m: 커피 컨테이너(x ~177)와 약 11 m 띄움, 앞(y+)은 숙소 길 윗가장자리(y ~177)
 # 문은 왼쪽(y+) 면 계단(로컬 x 4.95~6.95 → 맵 x 192.9~194.9)이 숙소 길로 바로 나옴. 길은 아쿠아빌라 오른쪽 끝(x 201)에서 마감(그 너머 길은 잔디로 덮음)
 # tools/build_v13.py(막힘·입구)·tools/build_v13_occ.py(가림)도 같은 값(AQUA_O)을 씀
-AQUA_O = (188.0, 164.6)
-AQUA_PATH = [(192.5, 176.5), (195.4, 176.5), (195.4, 177.9), (192.5, 177.9)]    # 문 앞 마당 끝 → 길 사이 틈 메움
-AQUA_CLEAR = [(187.3, 163.9, 200.7, 177.0)]
-ROAD_END_X = 201.7   # 2026-12-08: 건물 둘레 돌바닥 오른쪽 끝(200.2 + 1.5)과 맞춤
+# 2026-12-09 사용자 요청: 전광판(billboard_01, y 154.5) 줄 바로 앞까지 뒤로 옮김 → 땅 186.8~199.2 × 156.3~168.7 m
+# 문 계단(V022 맵 그림에서 잰 가운데 로컬 x 7.0 → 맵 x 194.0) 앞에서 숙소 길(y 176~)까지 돌길(AQUA_PATH)로 이음 (오락실 진입로처럼), 입구 스팟은 계단 가운데 앞
+AQUA_O = (187.0, 156.5)
+AQUA_PATH = [(192.6, 169.5), (195.4, 169.5), (195.4, 177.2), (192.6, 177.2)]    # 문 앞 돌바닥 → 숙소 길
+AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]   # 건물 자리, 진입로 자리
+ROAD_END_X = 196.0   # 숙소 길은 진입로 바로 지나서 끝
 _ad = os.environ['AQUA_SVG']
 def _inner(fn, pre):
     v = open(os.path.join(_ad, fn), encoding='utf-8').read()
@@ -382,7 +395,7 @@ s = s[:_we] + _path + s[_we:]
 APRON_M = 1.5
 APRON_BOX = {'arcade': (ARCADE_O[0], ARCADE_O[1], ARCADE_O[0] + 8.4, ARCADE_O[1] + 6.5),
              'pshop': (PSHOP_O[0], PSHOP_O[1], PSHOP_O[0] + 8.4, PSHOP_O[1] + 8.4),
-             'aqua': (187.8, 164.4, 200.2, 176.8)}
+             'aqua': (AQUA_O[0] - 0.2, AQUA_O[1] - 0.2, AQUA_O[0] + 12.2, AQUA_O[1] + 12.2)}
 def _rrect(x0, y0, x1, y1, r=0.65, n=6):
     pts = []
     for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
