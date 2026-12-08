@@ -73,7 +73,18 @@ def spec(src, out):
     for b in M['billboards']:
         L.append({'el': b['id'], 'k': 'bld', 'box': box_of(b['footprintM'][0]['outer'])})
     # 작은 물체: 나무·풀, 화분·바위, 가로등·입간판, 깃발 배너, 파라솔, 샤워기, 공사 입간판
-    MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8)}   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
+    MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
+    # 2026-12-08 겹친 나무·돌 정비: 야자 줄기에 걸친 돌, 줄기가 겹친 야자를 가까운 빈 잔디로 (tools/build_v13_clean.py 와 같은 값)
+    'landscape-045': (0.00, 2.00),   # 166.1,112.3 → 166.1,114.3
+    'nature-011': (-0.00, -2.00),   # 169.5,113.9 → 169.5,111.9
+    'landscape-035': (-0.57, 1.39),   # 171.0,116.0 → 170.4,117.4
+    'landscape-040': (-3.53, -3.53),   # 55.7,117.1 → 52.1,113.6
+    'landscape-022': (0.00, 1.50),   # 66.3,117.6 → 66.3,119.1
+    'landscape-057': (0.76, -1.85),   # 201.0,142.2 → 201.8,140.3
+    'nature-003': (-0.58, -1.39),   # 194.7,189.6 → 194.1,188.2
+    'landscape-036': (-1.77, 1.77),   # 197.4,190.8 → 195.6,192.6
+    'landscape-039': (-1.77, 1.77),   # 204.0,184.9 → 202.2,186.6
+}   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
     for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
         c = n['worldCenterM']
         if n['id'] in MOVE:

@@ -150,6 +150,25 @@ for gid in _pg:
         s = strip_group(s, 'shadow-' + gid)
 print('풀 정리', len(_pg), _pg)
 
+# 그 길 끝을 가리던 나무 한 쌍(nature-029, 125.5, 185.8 m)은 빈 잔디(147.0, 192.0 m: 파트너샵 길과 아래쪽 길 사이)로 옮김
+# tools/build_v13.py(막힘)·tools/build_v13_occ.py(가림)도 같은 값(TREE_MOVE)을 씀
+TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
+    # 2026-12-08 겹친 나무·돌 정비: 야자 줄기에 걸친 돌, 줄기가 겹친 야자를 가까운 빈 잔디로 (tools/build_v13_clean.py 와 같은 값)
+    'landscape-045': (0.00, 2.00),   # 166.1,112.3 → 166.1,114.3
+    'nature-011': (-0.00, -2.00),   # 169.5,113.9 → 169.5,111.9
+    'landscape-035': (-0.57, 1.39),   # 171.0,116.0 → 170.4,117.4
+    'landscape-040': (-3.53, -3.53),   # 55.7,117.1 → 52.1,113.6
+    'landscape-022': (0.00, 1.50),   # 66.3,117.6 → 66.3,119.1
+    'landscape-057': (0.76, -1.85),   # 201.0,142.2 → 201.8,140.3
+    'nature-003': (-0.58, -1.39),   # 194.7,189.6 → 194.1,188.2
+    'landscape-036': (-1.77, 1.77),   # 197.4,190.8 → 195.6,192.6
+    'landscape-039': (-1.77, 1.77),   # 204.0,184.9 → 202.2,186.6
+}
+for gid, (dxm, dym) in TREE_MOVE.items():
+    dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
+    for g_ in (gid, 'shadow-' + gid):
+        s = s.replace(f'<g id="{g_}" transform="', f'<g id="{g_}" transform="translate({dxp:.2f} {dyp:.2f}) ', 1)
+
 # 오락실 (2026-12-08): 요가장 옆 1층 공사 중 건물(construction_yoga, 땅 180~192 × 128~140 m)을 빼고 WHALES 오락실 V007 정지 그림을 넣음
 # 그림: WHALES_Arcade_V007.zip 의 whales_arcade_static_v007.svg (환경변수 ARCADE_SVG 로 경로). 원점(그림 310,340 px) = 건물 왼쪽 뒤 모서리
 # 원점 (181.8, 131.0) m: 문 가운데(로컬 x 4.2)가 기존 공사장 진입로(x 186)와 맞고, 계단 끝(로컬 y 7.92)이 138.9 m → 진입로(139.8~)와 이어짐
@@ -186,9 +205,8 @@ print('오락실 뒤 식물', len(behind))
 # 오락실 계단(앞끝 y 138.9 m)과 기존 진입로 돌길(y 139.8 m~) 사이 잔디 틈 → 같은 돌길로 이음
 def iso(xm, ym):
     return f'{2052 + 32 * (xm - ym):.1f},{4 + 16 * (xm + ym):.1f}'
-pave = ('<path id="arcade-approach-bridge" d="M' + ' L'.join(iso(*p) for p in ((184.4, 138.4), (187.6, 138.4), (187.6, 140.6), (184.4, 140.6)))
-        + ' Z" fill="url(#natural_stone_warm_v001)" stroke="#C0B29D" stroke-width="1"/>')
-s = s.replace('<g id="placed-arcade"', pave + '<g id="placed-arcade"', 1)
+# (2026-12-08) 이 다리는 아래 '건물 둘레 돌바닥'에서 길과 한 덩어리로 그림
+ARCADE_BRIDGE = [(184.4, 138.4), (187.6, 138.4), (187.6, 140.6), (184.4, 140.6)]
 
 # 공사 중 1층 건물 → 파트너샵 (2026-12-08 사용자 요청): 70%로 줄여 레스토랑 입구(126,172) 맞은편 큰길(south_walk) 건너 정원으로,
 # 입구는 화면 오른쪽(x+)을 보게 좌우 뒤집음. 맵 왼쪽 끝(x - y ≥ -64)에 걸리지 않게 땅 129.5~137.9 × 183.5~191.9 m
@@ -230,11 +248,10 @@ print('파트너샵 자리 나무 뺌', len(PSHOP_GONE), PSHOP_GONE)
 # 돌길: 채우기는 큰길 안까지, 테두리 선은 큰길에 닿는 윗변을 빼고 그림
 _pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in PSHOP_PATH)
 _edge = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in PSHOP_PATH[3:] + PSHOP_PATH[:3])
-_path = (f'<path id="pshop-approach" d="M{_pp} Z" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
-         f'<path id="pshop-approach-edge" d="M{_edge}" fill="none" stroke="#C0B29D" stroke-width="1"/>')
+# (2026-12-08) 돌길은 아래 '건물 둘레 돌바닥'에서 길과 한 덩어리로 그림. 여기서는 그림자만
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
-s = s[:_we] + _path + _sh + s[_we:]
+s = s[:_we] + _sh + s[_we:]
 s = s.replace(_b, _b + _sg, 1)
 # 건물 뒤(앞뒤 깊이 x+y 가 건물 뒤 모서리보다 작은) 나무가 나중에 그려져 지붕에 겹침 → 건물보다 먼저
 _pb = s.index('<g id="placed-construction_yoga"')
@@ -256,13 +273,6 @@ _sw = grab_group(s, 'road-label-exit-south-west')
 _m = re.match(r'<g id="road-label-exit-south-west" transform="matrix\(32 16 -32 16 ([-\d.]+) ([-\d.]+)\)"', _sw)
 _sw2 = _sw.replace(_m.group(0), f'<g id="road-label-exit-south-west" transform="matrix(32 16 -32 16 {float(_m.group(1)) - 32 * _dy:.5f} {float(_m.group(2)) + 16 * _dy:.5f})"', 1)
 s = s.replace(_sw, _sw2, 1)
-# 그 길 끝을 가리던 나무 한 쌍(nature-029, 125.5, 185.8 m)은 빈 잔디(147.0, 192.0 m: 파트너샵 길과 아래쪽 길 사이)로 옮김
-# tools/build_v13.py(막힘)·tools/build_v13_occ.py(가림)도 같은 값(TREE_MOVE)을 씀
-TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8)}
-for gid, (dxm, dym) in TREE_MOVE.items():
-    dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
-    for g_ in (gid, 'shadow-' + gid):
-        s = s.replace(f'<g id="{g_}" transform="', f'<g id="{g_}" transform="translate({dxp:.2f} {dyp:.2f}) ', 1)
 
 # 아쿠아빌라 (2026-12-08 사용자 요청): 푸드 컨테이너 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
 # 그림: WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_v011.svg·aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
@@ -273,7 +283,7 @@ for gid, (dxm, dym) in TREE_MOVE.items():
 AQUA_O = (188.0, 164.6)
 AQUA_PATH = [(192.5, 176.5), (195.4, 176.5), (195.4, 177.9), (192.5, 177.9)]    # 문 앞 마당 끝 → 길 사이 틈 메움
 AQUA_CLEAR = [(187.3, 163.9, 200.7, 177.0)]
-ROAD_END_X = 201.0
+ROAD_END_X = 201.7   # 2026-12-08: 건물 둘레 돌바닥 오른쪽 끝(200.2 + 1.5)과 맞춤
 _ad = os.environ['AQUA_SVG']
 def _inner(fn, pre):
     v = open(os.path.join(_ad, fn), encoding='utf-8').read()
@@ -347,8 +357,7 @@ for gid in _gone:
 print('아쿠아빌라 자리 나무 뺌', _gone)
 _pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in AQUA_PATH)
 _edge = [' L'.join('%.1f,%.1f' % _cxy(*q) for q in seg) for seg in ((AQUA_PATH[0], AQUA_PATH[3]), (AQUA_PATH[1], AQUA_PATH[2]))]
-_path = (f'<path id="aqua-approach" d="M{_pp} Z" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
-         + ''.join(f'<path d="M{e}" fill="none" stroke="#C0B29D" stroke-width="1"/>' for e in _edge))
+_path = ''   # (2026-12-08) 문 앞 틈은 아래 '건물 둘레 돌바닥' 안에 들어감
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
 # 숙소 길 마감: x 201 너머 길(동쪽 끝까지 이어지던 부분)을 잔디로 덮고, 끊긴 자리에 길 테두리 선
@@ -356,6 +365,118 @@ _cover = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in ((ROAD_END_X, 176.2), (226, 1
 _path += (f'<path id="aqua-road-end-grass" d="M{_cover} Z" fill="url(#terrain-grass)" stroke="none"/>'
           f'<path id="aqua-road-end-edge" d="M{"%.1f,%.1f" % _cxy(ROAD_END_X, 177.0)} L{"%.1f,%.1f" % _cxy(ROAD_END_X, 182.6)}" fill="none" stroke="#C0B29D" stroke-width="1"/>')
 s = s[:_we] + _path + s[_we:]
+
+# 건물 둘레 돌바닥 (2026-12-08 사용자 요청): 강의실처럼 새 건물 세 채(오락실·파트너샵·아쿠아빌라) 둘레에 사방 1.5 m 돌바닥.
+# 모서리는 길과 같은 둥글기(0.65 m). 길·진입로와 한 덩어리로 보이게: 모든 조각의 테두리(굵기 2)를 먼저 그리고
+# 그 위에 채우기만 다시 깔아 겹친 곳 안쪽 선은 덮이고 바깥 가장자리 선만 남게 함. 걷기 칸은 잔디·돌길 모두 걸을 수 있어 그대로
+APRON_M = 1.5
+APRON_BOX = {'arcade': (ARCADE_O[0], ARCADE_O[1], ARCADE_O[0] + 8.4, ARCADE_O[1] + 6.5),
+             'pshop': (PSHOP_O[0], PSHOP_O[1], PSHOP_O[0] + 8.4, PSHOP_O[1] + 8.4),
+             'aqua': (187.8, 164.4, 200.2, 176.8)}
+def _rrect(x0, y0, x1, y1, r=0.65, n=6):
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)):
+        for k in range(n + 1):
+            t = math.radians(a0 + 90 * k / n)
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    return pts
+import math
+_pieces = [_rrect(x0 - APRON_M, y0 - APRON_M, x1 + APRON_M, y1 + APRON_M) for x0, y0, x1, y1 in APRON_BOX.values()]
+_pieces += [ARCADE_BRIDGE, PSHOP_PATH, AQUA_PATH]
+_ad_ = ' '.join('M' + ' L'.join('%.1f,%.1f' % _cxy(*q) for q in pc) + ' Z' for pc in _pieces)
+_wi = s.index('<g id="walkways"')
+_ps = s.index('<path', _wi)
+_pe = s.index('/>', _ps) + 2
+_wd = re.search(r'\sd="([^"]+)"', s[_ps:_pe]).group(1)
+_st = 'fill="url(#natural_stone_warm_v001)"'
+_new = (f'<path d="{_wd}" fill="none" stroke="#C0B29D" stroke-width="2" stroke-linejoin="round"/>'
+        f'<path id="building-aprons-edge" d="{_ad_}" fill="none" stroke="#C0B29D" stroke-width="2" stroke-linejoin="round"/>'
+        f'<path d="{_wd}" {_st} stroke="none" fill-rule="evenodd"/>'
+        f'<path id="building-aprons" d="{_ad_}" {_st} stroke="none"/>')
+s = s[:_ps] + _new + s[_pe:]
+print('건물 둘레 돌바닥', list(APRON_BOX))
+
+# 나무·돌 그리는 순서 정리 (2026-12-08 사용자 요청 '겹쳐진 나무와 돌 정비'):
+# V1.3 식물 층(landscape-rocks-flowerpots-and-tropical-plants)은 앞뒤 깊이 순서가 아니라 뒤쪽 나무·돌이 앞 나무를 덮는 곳이 있었고,
+# 새 건물 뒤로 옮긴 식물(건물 층)보다 그 뒤에 있는 식물이 나중에 그려져 앞 나무를 덮었음.
+# → ① 건물 층으로 옮긴 식물과 화면에서 겹치면서 더 뒤에 있는 식물도 같이 그 앞으로 옮기고 ② 두 층 모두 땅 자리(화면 y) 순서로 그림
+def _kids(s, gid):
+    j = s.index(f'<g id="{gid}"')
+    k = s.index('>', j) + 1
+    out, d, st = [], 0, None
+    for m in re.finditer(r'<(/?)(\w+)([^>]*?)(/?)>', s[k:]):
+        if m.group(1):
+            if d == 0:
+                break
+            d -= 1
+            if d == 0:
+                out.append((st, k + m.end()))
+        else:
+            if d == 0:
+                st = k + m.start()
+                if m.group(4):
+                    out.append((st, k + m.end())); continue
+            if not m.group(4):
+                d += 1
+    return out
+def _info(g):
+    m = re.match(r'<g id="([^"]+)" transform="([^"]+)"', g)
+    if not m:
+        return None
+    tx = ty = 0.0
+    for a_, b_ in re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2)):
+        tx += float(a_); ty += float(b_)
+    ms = re.search(r'scale\(([-\d.]+)\)', m.group(2))
+    sc = float(ms.group(1)) if ms else 1.0
+    mu = re.search(r'<use[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)', g)
+    ox, oy = (float(mu.group(1)) * sc, float(mu.group(2)) * sc) if mu else (-100.0, -250.0)
+    return dict(id=m.group(1), x0=tx + ox, x1=tx - ox, y0=ty + oy, y1=ty, dep=ty)
+_SMALL = re.compile(r'(nature|landscape)-')
+def _ovl(a_, b_):
+    return min(a_['x1'], b_['x1']) > max(a_['x0'], b_['x0']) and min(a_['y1'], b_['y1']) > max(a_['y0'], b_['y0'])
+PL = 'landscape-rocks-flowerpots-and-tropical-plants'
+_moved_total = []
+while True:
+    dk = [(a_, b_, _info(s[a_:b_])) for a_, b_ in _kids(s, 'mobile-dummies')]
+    dk = [t for t in dk if t[2] and _SMALL.match(t[2]['id'])]
+    pk = [(a_, b_, _info(s[a_:b_])) for a_, b_ in _kids(s, PL)]
+    hit = None
+    for a_, b_, P in pk:
+        for _, _, Q in dk:
+            if P['dep'] < Q['dep'] and _ovl(P, Q):
+                hit = (a_, b_, P, Q); break
+        if hit:
+            break
+    if not hit:
+        break
+    a_, b_, P, Q = hit
+    g = s[a_:b_]
+    s = s[:a_] + s[b_:]
+    s = s.replace(f'<g id="{Q["id"]}"', g + f'<g id="{Q["id"]}"', 1)
+    _moved_total.append(P['id'])
+print('건물 층으로 같이 옮긴 식물', _moved_total)
+def _sort_runs(s, gid, whole):
+    kids = _kids(s, gid)
+    runs, cur = [], []
+    for a_, b_ in kids:
+        inf = _info(s[a_:b_])
+        if inf and (whole or _SMALL.match(inf['id'])):
+            cur.append((a_, b_, inf))
+        else:
+            if cur: runs.append(cur)
+            cur = []
+    if cur: runs.append(cur)
+    n = 0
+    for run in reversed(runs):
+        order = sorted(run, key=lambda t: (t[2]['dep'], t[2]['x0']))
+        if [t[0] for t in order] != [t[0] for t in run]:
+            n += 1
+        a0, b0 = run[0][0], run[-1][1]
+        s = s[:a0] + ''.join(s[t[0]:t[1]] for t in order) + s[b0:]
+    return s, n
+s, _n1 = _sort_runs(s, 'mobile-dummies', False)
+s, _n2 = _sort_runs(s, PL, True)
+print('식물 순서 정리', _n1, _n2)
 
 # 산호밭 (2026-12-02 텍스처 → 2026-12-03 V1.3 산호 소품 5종 03_Props/01_Code_Vector/Corals/coral_1~5.svg 로 바꿈)
 # 해변 앞 얕은 물속(물가에서 5~19m)에 무리 지어 놓음. 물속이라 반투명. 보트·부이 주변은 비움.
