@@ -1,0 +1,7 @@
+<!doctype html><body><script>
+(async()=>{const q=new URLSearchParams(location.search).get('j');const jobs=await (await fetch(q+'?'+Date.now())).json();let done=0,err=0;
+async function one(j){await new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=j.w;c.height=j.h;c.getContext('2d').drawImage(im,0,0,j.w,j.h);
+c.toBlob(b=>fetch('/_save/'+j.out,{method:'POST',body:b}).then(()=>{done++;document.title=done+'/'+jobs.length+' err'+err;res()}),'image/png')};im.onerror=()=>{err++;console.log('ERR',j.svg);res()};im.src=j.svg+'?'+Date.now()})}
+let i=0;async function worker(){while(i<jobs.length){const j=jobs[i++];await one(j)}}
+await Promise.all([worker(),worker(),worker(),worker()]);document.title='done '+done+' err'+err})();
+</script></body>

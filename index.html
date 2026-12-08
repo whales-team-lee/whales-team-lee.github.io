@@ -333,7 +333,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
 <div class="zooms"><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기" hidden></button><button class="zoom" id="zin" type="button" aria-label="확대">+</button><button class="zoom" id="zout" type="button" aria-label="축소">−</button></div>
 <div class="btbar" id="btBar" hidden><span>줍는 동안 훈련해요</span><button type="button" id="btCo2">CO2 테이블</button><button type="button" id="btO2">O2 테이블</button><button type="button" id="btX" class="btx" aria-label="닫기">✕</button></div>
-<div class="emotes" id="emotes" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false">앉기</button><button class="emo" type="button" data-emo="wave">인사</button><button class="emo" type="button" data-emo="ok">OK</button><button class="emo" type="button" data-emo="jump">점프</button><button class="emo" type="button" data-emo="v">브이</button><button class="emo" type="button" data-emo="heart">하트</button></div>
+<div class="emotes" id="emotes" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false">앉기</button><button class="emo" type="button" data-emo="wave">인사</button><button class="emo" type="button" data-emo="ok">OK</button><button class="emo" type="button" data-emo="v">브이</button><button class="emo" type="button" data-emo="heart">하트</button></div>
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
@@ -361,10 +361,10 @@ const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){const ov=await IMG('m13/overview.webp?v=7');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
+async function G13(p){const ov=await IMG('m13/overview.webp?v=10');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=12'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=15'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -425,10 +425,10 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=18','m13/objects.json?v=7','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=22','m13/objects.json?v=10','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
   atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools'];
-  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('hair3/hl.json?v=1125M')}PROPS={};
+  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1208')}PROPS={};
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
@@ -452,49 +452,106 @@ const COL={white:[245,245,245],black:[58,58,66],pink:[255,120,170],yellow:[255,2
 const HAIRS={m:['m01','m03','m05','m10'],f:['f03','f05','f09','f02']};
 const HCOLS=['dark','brown','blonde','red','ash'];
 // ---- 새 헤어 (2026-11-25): 헤어 18종 × 전 동작 시트, 머리색·피부색은 코드로 입힘
-const HC2={black:[40,36,36],dbrown:[92,60,40],lbrown:[180,130,82],blonde:[232,198,112],silver:[205,205,212],red:[190,48,44],orange:[232,122,40],pink:[238,132,172],purple:[142,92,204],blue:[58,100,204],mint:[84,190,168]};
+const HC2={black:[40,36,35],dbrown:[91,61,39],lbrown:[180,130,83],blonde:[231,198,111],silver:[205,206,212],red:[190,47,45],orange:[232,122,39],pink:[239,132,173],purple:[142,92,205],blue:[57,100,204],mint:[84,190,168]};/* 2026-12-08 새 헤어 11색(char2 colors.json) */
 const HC2N={black:'검정',dbrown:'진갈색',lbrown:'연갈색',blonde:'금발',silver:'은발',red:'빨강',orange:'주황',pink:'분홍',purple:'보라',blue:'파랑',mint:'민트'};
 const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],SKN=['밝은','기본','살짝 탄','구릿빛','진한'];
-const HK={src:{},out:{},cur:null};
-const hkList=g=>(window.HKMETA?HKMETA.hairs[g]:[]);
-function hkFix(w){const g=w.g==='m'?'m':'f',L=hkList(g);if(!L.some(h=>h[0]===w.nh))w.nh=(L.find(h=>h[0]===(g==='m'?'m01':'f05'))||L[0]||[''])[0];if(!HC2[w.nhc])w.nhc=w.nhc==='grey'?'silver':'dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;if(!CC[w.cc])w.cc='white';if(!SCC[w.sc])w.sc='black';if(!isSuit(w.ot)||(!suitOk()&&!w.pv))w.ot='basic';return w}
-function hkTint(src,sx,sy,w,h,rgb){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,sx,sy,w,h,0,0,w,h);
-  x.globalCompositeOperation='multiply';x.fillStyle='rgb('+rgb+')';x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(src,sx,sy,w,h,0,0,w,h);return c}
+/* ---- 새 캐릭터 (2026-12-08): 슈트 몸 + 두상(SVG) + 헤어 앞·뒤 + 귀를 겹쳐 칸(220×320, 발 305, 서 있는 키 245)을 만든다.
+   그림 char2/ (몸·슈트 재질 char2/body·suit, 헤어 char2/hair/성별/스타일/방향/색). 슈트 재질·색 공식은 WHALES_Suit_Material_Code_V01 */
+const HK={src:{},out:{},cur:null,head:{}};
+const C2V='?v=1208';
+const C2HAIR={f:[['f1','01_Half_Up_Half_Down','반묶음'],['f2','02_Long_Straight_Hair','긴 생머리'],['f3','03_Twin_Buns','양갈래 번'],['f4','04_Bob_Cut','단발'],['f5','05_High_Bun','하이 번']],
+  m:[['m1','01_Soft_Side_Part','사이드 파트'],['m2','02_Textured_Crop','텍스처드 크롭'],['m3','03_Wave_Curtain','웨이브 커튼'],['m4','04_Half_Up_Bun','반묶음 번'],['m5','05_Brush_Up','브러시 업']]};
+const C2EARF=['m1','m2','m4'];/* 앞에서 귀가 보이는 남자 헤어 */
+const C2HCI={mint:'00',black:'01',dbrown:'02',lbrown:'03',blonde:'04',silver:'05',red:'06',orange:'07',pink:'08',purple:'09',blue:'10'};
+const GLIDE={dgray:[56,56,58],purple:[96,81,103],blue:[75,88,114],khaki:[70,91,80],wine:[116,62,72]},GLIDEN={dgray:'진그레이',purple:'퍼플',blue:'블루',khaki:'카키',wine:'와인'};
+const C2CROP={front:[913,1368,279,260,116,140],back:[1643,1368,279,260,116,140],side:[1308,1385,242,266,135,140]};/* SVG 두상 자르기 [x,y,w,h, 헤어 512 칸 안 x,y] */
+const c2k=k=>/^wave/.test(k)?k+'_suit':k.replace(/(_\d)?$/,'_suit$1');/* 그림 이름: walkF_0 → walkF_suit_0, wave_0 → wave_0_suit */
+const C2KEYS=['standF','standB','standS','walkF_0','walkF_1','walkF_2','walkF_3','walkB_0','walkB_1','walkB_2','walkB_3','walkS_0','walkS_1','walkS_2','walkS_3','sitF_squat','sitF_cross','sitB_squat','sitB_cross','wave_0','wave_1','ok','vee','heart'].map(k=>c2k(k));
+const C2K=245/804;/* 앞 서기: 두상 위 ~ 발 804px → 서 있는 키 245 */
+const hkList=g=>C2HAIR[g==='m'?'m':'f'].map(h=>[h[0],h[2]]);
+const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc].join('|');
+const suitRGB=w=>w.ot==='glide'?GLIDE[w.sc]:HC2[w.sc];
+function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=g==='m'?'m1':'f4';if(!HC2[w.nhc])w.nhc=w.nhc==='grey'?'silver':'dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
+  if(w.ot!=='glide'&&w.ot!=='nylon'){w.ot='glide';w.sc='purple'}/* 옛 옷(반팔·기본·무늬·카모 슈트)은 기본 글라이드스킨 퍼플로 */if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint';return w}
+// 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
+function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
+  let h;if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;return h>=5&&h<=45}
+// 그림의 피부를 목표 색으로: 가장 많은 피부색을 기준으로 채널별 비율을 곱해 명암·외곽선 번짐을 그대로 둔다
+function c2Skin(im,tgt){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const D=x.getImageData(0,0,c.width,c.height),d=D.data,cnt=new Map();
+  for(let i=0;i<d.length;i+=4)if(d[i+3]===255&&c2IsSkin(d[i],d[i+1],d[i+2])){const k=(d[i]<<16)|(d[i+1]<<8)|d[i+2];cnt.set(k,(cnt.get(k)||0)+1)}
+  let best=0,bk=0;for(const [k,n] of cnt)if(n>best){best=n;bk=k}if(!best)return c;const base=[bk>>16,(bk>>8)&255,bk&255],r=[0,1,2].map(i=>tgt[i]/base[i]);
+  for(let i=0;i<d.length;i+=4)if(d[i+3]&&c2IsSkin(d[i],d[i+1],d[i+2]))for(let j=0;j<3;j++)d[i+j]=Math.min(255,Math.round(d[i+j]*r[j]));x.putImageData(D,0,0);return c}
 // 파도 소리 (빈백·요가 매트에 앉으면) — 파일 없이 코드로 생성
 const WAVE={ctx:null,g:null,on:false,muted:store('wr_wave3')!=='0'}/* 2026-12-02 기본 무음 */;
 function waveInit(){if(WAVE.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),g=c.createGain();g.gain.value=0;g.connect(c.destination);WAVE.ctx=c;WAVE.g=g;
   fetch('wave.m4a?v=1127').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(buf=>{const src=c.createBufferSource();src.buffer=buf;src.loop=true;/* 직접 만든 파도 소리(끝·처음 2초 겹침). 압축 때 붙은 앞뒤 빈 소리는 반복 구간에서 뺀다 */{const d=buf.getChannelData(0);let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;src.loopStart=i/buf.sampleRate;src.loopEnd=(j+1)/buf.sampleRate}src.connect(g);src.start()}).catch(()=>{})}
 document.addEventListener('pointerdown',()=>{waveInit();if(WAVE.ctx&&WAVE.ctx.state!=='running')WAVE.ctx.resume()},{passive:true});
 function waveSet(on){on=on&&!WAVE.muted;if(on===WAVE.on)return;WAVE.on=on;if(on){waveInit();if(!WAVE.ctx)return;WAVE.ctx.resume()}if(WAVE.ctx)WAVE.g.gain.setTargetAtTime(on?.055:0,WAVE.ctx.currentTime,.8)}
-function hkLoad(u){if(!HK.src[u])HK.src[u]=IMG(u);return HK.src[u]}
 // 옷: 기본 반팔·반바지(색 변경) · 렌탈 슈트
 const CC={white:[245,245,240],grey:[160,160,160],black:[60,60,66],navy:[45,62,105],sky:[120,182,228],green:[112,172,122],yellow:[246,206,92],orange:[240,146,70],pink:[240,162,182],purple:[160,120,210],red:[205,72,72]};
-const SCC={black:[52,54,60],navy:[38,52,96],grey:[140,144,152],sky:[96,170,222],teal:[34,138,146],green:[64,140,96],yellow:[240,196,70],orange:[232,122,40],pink:[236,140,170],purple:[132,88,196],red:[196,58,62]};const SCN={black:'검정',navy:'네이비',grey:'회색',sky:'하늘',teal:'청록',green:'초록',yellow:'노랑',orange:'주황',pink:'분홍',purple:'보라',red:'빨강'};const isSuit=o=>o==='suit'||o==='suitg'||o==='camo';/* camo: 카모 슈트 (2026-11-28, hair3/body_camo.png) */const wk=w=>w.ot==='suitg'?'s:'+w.sc:w.cc;
+const SCC={black:[52,54,60],navy:[38,52,96],grey:[140,144,152],sky:[96,170,222],teal:[34,138,146],green:[64,140,96],yellow:[240,196,70],orange:[232,122,40],pink:[236,140,170],purple:[132,88,196],red:[196,58,62]};const SCN={black:'검정',navy:'네이비',grey:'회색',sky:'하늘',teal:'청록',green:'초록',yellow:'노랑',orange:'주황',pink:'분홍',purple:'보라',red:'빨강'};const isSuit=o=>o==='glide'||o==='nylon';/* 2026-12-08 슈트는 글라이드스킨·나일론 두 재질 */
 const CCN={white:'흰색',grey:'회색',black:'검정',navy:'네이비',sky:'하늘',green:'초록',yellow:'노랑',orange:'주황',pink:'분홍',purple:'보라',red:'빨강'};
 const SUIT_FEE=10,SUIT_MS=24*3600*1000;
 const suitOk=()=>true;/* 2026-12-01 렌탈 없앰: 슈트는 기본 제공 */
-function hkBody(w){const k='b|'+w.ot+'|'+w.sk+'|'+wk(w);if(!HK.out[k])HK.out[k]=hkLoad(w.ot==='camo'?'hair3/body_camo.png?v=1128':'hair3/body_'+w.ot+'.webp?v=1125M').then(b=>{const W=b.width/5,H=b.height,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
-  const c=mk(),x=c.getContext('2d');x.drawImage(b,0,0,W,H,0,0,W,H);x.drawImage(hkTint(b,W,0,W,H,SKT[w.sk]),0,0);
-  if(w.ot==='basic'||w.ot==='suitg'){x.drawImage(hkTint(b,2*W,0,W,H,w.ot==='suitg'?SCC[w.sc]:CC[w.cc]),0,0);x.drawImage(b,3*W,0,W,H,0,0,W,H)}
-  const hd=mk(),hx=hd.getContext('2d');hx.drawImage(b,4*W,0,W,H,0,0,W,H);hx.globalCompositeOperation='source-in';hx.drawImage(c,0,0);return{body:c,hands:hd}});return HK.out[k]}
-function hkBuild(w){const key=w.nh+'|'+w.nhc+'|'+w.sk+'|'+w.ot+'|'+wk(w);if(HK.out[key])return HK.out[key];
-  const p=Promise.all([hkBody(w),...[0,1,2,3].map(i=>hkLoad('hair3/hl_'+w.nh+'_'+i+'.webp?v=1126b'))]).then(([bd,L,HL,S,O])=>{const R=HKMETA.rects[w.nh],W=R.w,Ha=R.ha,c=document.createElement('canvas');c.width=W;c.height=Ha;const x=c.getContext('2d');
-    x.drawImage(hkTint(S,0,0,W,Ha,SKT[w.sk]),0,0);x.drawImage(hkTint(L,0,0,W,Ha,HC2[w.nhc]),0,0);x.drawImage(HL,0,0);x.drawImage(O,0,0);
-    return{body:bd.body,hands:bd.hands,head:c,id:w.nh,R,cells:{}}});
-  const keys=Object.keys(HK.out).filter(k=>k[0]!=='b');if(keys.length>5)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
-function hkCell(o,nm,row,f){const k=nm+row+'_'+f;if(o.cells[k])return o.cells[k];const [cw,ch]=HKMETA.cell,c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),y0=HKMETA.off[nm]+row*ch,q=(o.R.fr[nm][row]||[])[f]||{};
-  const hd=t=>{if(t)x.drawImage(o.head,t[2],t[3],t[4],t[5],t[0],t[1],t[4],t[5])};
-  hd(q.b);x.drawImage(o.body,f*cw,y0,cw,ch,0,0,cw,ch);hd(q.f);x.drawImage(o.hands,f*cw,y0,cw,ch,0,0,cw,ch);return o.cells[k]=c}
-function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const kk=w=>w.nh+'|'+w.nhc+'|'+w.sk+'|'+w.ot+'|'+wk(w),k=kk(G.wear);hkBuild(G.wear).then(o=>{if(kk(G.wear)===k)HK.cur=o}).catch(()=>{})}
+function hkLoad(u){if(!HK.src[u])HK.src[u]=IMG(u);return HK.src[u]}
+// 두상: SVG 피부색을 바꿔 앞·뒤·옆으로 잘라 둠 (피부색마다 한 번)
+function c2Head(k){if(HK.head[k])return HK.head[k];const hex='#'+SKT[k].map(v=>v.toString(16).padStart(2,'0')).join('');
+  return HK.head[k]=(HK.svg||(HK.svg=fetch('char2/head.svg'+C2V).then(r=>r.text()))).then(t=>{const u=URL.createObjectURL(new Blob([t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
+    for(const v in C2CROP){const [sx,sy,w,h]=C2CROP[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
+      const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o})}
+function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
+  const mat=w.ot==='glide'?'glideskin':'nylon',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
+  const jobs=[c2Head(w.sk),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
+    ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V))];
+  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
+    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);return o});
+  const keys=Object.keys(HK.out);if(keys.length>8)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
+// 몸 한 장: 피부색을 입히고, 재질 그림(프레임 좌표로 옮긴 것)에 슈트 색을 입혀 슈트 칸에 덮음. 외곽선·피부는 몸 그림 그대로
+function c2Body(o,key){const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),b=B.data;
+  const lc=document.createElement('canvas');lc.width=W;lc.height=H;const lx=lc.getContext('2d');lx.drawImage(o.lay[key],0,0);const l=lx.getImageData(0,0,W,H).data;
+  const T=suitRGB(o.w),N=(T[0]+T[1]+T[2])/3,C=T.map(v=>v-N),med=(HKMETA.suit[key]||{}).med||100,glide=o.mat==='glideskin',ident=glide&&o.w.sc==='purple',lum=(r,g,bb)=>.2126*r+.7152*g+.0722*bb;
+  const cnt=new Map();for(let i=0;i<b.length;i+=4)if(l[i+3]>250&&b[i+3]===255&&!c2IsSkin(b[i],b[i+1],b[i+2])){const k=(b[i]<<16)|(b[i+1]<<8)|b[i+2];cnt.set(k,(cnt.get(k)||0)+1)}
+  let bk=0,bn=0;for(const [k,n] of cnt)if(n>bn){bn=n;bk=k}const lb=Math.max(20,lum(bk>>16,(bk>>8)&255,bk&255)),o3=[0,0,0];
+  for(let i=0;i<b.length;i+=4){const a=l[i+3];if(!a||!b[i+3]||c2IsSkin(b[i],b[i+1],b[i+2]))continue;
+    if(glide){if(ident){o3[0]=l[i];o3[1]=l[i+1];o3[2]=l[i+2]}else{const s=Math.min(2.2,Math.max(.2,lum(l[i],l[i+1],l[i+2])/med)),k=Math.min(1.2,Math.max(.55,1-(s-1)*.3));for(let j=0;j<3;j++)o3[j]=N*s+C[j]*k}}
+    else{const d=l[i]-128;for(let j=0;j<3;j++)o3[j]=d>=0?T[j]+(255-T[j])*d/180:T[j]*(1+d/115)}
+    const t=Math.min(1,lum(b[i],b[i+1],b[i+2])/(lb*.5)),f=a/255;for(let j=0;j<3;j++)b[i+j]=Math.round(Math.min(255,Math.max(0,b[i+j]*(1-f)+o3[j]*t*f)))}
+  x.putImageData(B,0,0);return c}
+// 게임 칸 → 그림: walk 줄 0앞·1왼·2오른·3뒤 (0칸 서기, 1~4칸 걷기) / sit 줄 0앞 양반·1뒤 양반·2앞 의자·3뒤 쪼그려(치우기) (0칸 서기)
+//   emote 줄 0인사·1OK (0칸 서기) / photo 0브이·1하트. 옆 그림은 오른쪽을 봄 → 왼쪽은 좌우 반전
+function c2Frame(nm,row,f){const fr=(k,view,face,foot)=>({k:c2k(k),view,face:face||'',foot:!!foot});
+  if(nm==='walk'){const v=['front','L','R','back'][row]||'front',side=v==='L'||v==='R';if(!f)return side?fr('standS','side',v):fr(v==='back'?'standB':'standF',v);
+    const i=(f-1)%4;return side?fr('walkS_'+i,'side',v):fr((v==='back'?'walkB_':'walkF_')+i,v)}
+  if(nm==='sit'){const bk=row===1||row===3,v=bk?'back':'front';if(!f)return fr(bk?'standB':'standF',v);if(row>=2||f===1)return fr(bk?'sitB_squat':'sitF_squat',v,'',1);return fr(bk?'sitB_cross':'sitF_cross',v,'',1)}
+  if(nm==='emote'){if(!f)return fr('standF','front');return row===0?fr(f===3?'wave_1':'wave_0','front'):fr('ok','front')}
+  if(nm==='photo')return fr(f?'heart':'vee','front');return fr('standF','front')}
+function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[ck];const F=c2Frame(nm,row,f),m=HKMETA[F.k],view=F.view,face=F.face;
+  const c=document.createElement('canvas');c.width=220;c.height=320;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  const sF=HKMETA.standF_suit,ny=305-(F.foot?m.foot-m.neck[1]:sF.foot-sF.neck[1])*C2K;x.setTransform(C2K,0,0,C2K,110,ny);/* 목 자리 고정 (앉기는 발 자리 고정) */
+  const hn=HKMETA._head[view],cx0=C2CROP[view][4],cy0=C2CROP[view][5],H=o.head[view],[hb,hf]=o.hair[view==='side'?(face==='R'?'right':'left'):view],body=c2Body(o,F.k);
+  const oy=hn[1]-(cy0+H.b.y0),mir=view==='side'&&face==='R',ox=mir?-hn[0]-512+cx0+H.b.x0:hn[0]-(cx0+H.b.x0);
+  x.drawImage(hb,ox,oy);
+  if(face==='L'){x.save();x.scale(-1,1);x.drawImage(body,-m.neck[0],-m.neck[1]);x.restore()}else x.drawImage(body,-m.neck[0],-m.neck[1]);
+  if(mir){x.save();x.translate(ox+512,0);x.scale(-1,1);x.drawImage(H.c,cx0,oy+cy0);x.restore();x.drawImage(o.ear.right,ox+cx0,oy+cy0)}
+  else{x.drawImage(H.c,ox+cx0,oy+cy0);if(view==='side')x.drawImage(o.ear.left,ox+cx0,oy+cy0);if(view==='front'&&C2EARF.includes(o.w.nh))x.drawImage(o.ear.front,ox+cx0,oy+cy0)}
+  x.drawImage(hf,ox,oy);x.setTransform(1,0,0,1,0,0);
+  const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
+const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
+const SUITMAT=[['glide','글라이드스킨'],['nylon','나일론']];
+const suitCols=ot=>ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(HC2).map(c=>[c,HC2[c],HC2N[c]]);
+// 꾸미기 그림 칸: 그 차림을 실제로 합쳐 그려 넣음 (kind: hair = 머리 부분, 그 밖 = 온몸)
+const THUMB={};
+function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].u)return `background-image:url(${THUMB[k].u});background-size:contain`;
+  if(!THUMB[k])THUMB[k]=hkBuild(w).then(o=>{const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+    if(kind==='hair')x.drawImage(cell,110-68,305-t-6,136,136,0,0,96,96);else{const S=t+12;x.drawImage(cell,110-S/2,305-t-6,S,S,0,0,96,96)}THUMB[k].u=c.toDataURL();
+    document.querySelectorAll(`[data-th="${k}"]`).forEach(el=>{el.style.cssText=`background-image:url(${THUMB[k].u});background-size:contain`})}).catch(()=>{delete THUMB[k]});
+  return ''}
+const avTh=(w,kind)=>`data-th="${hkKey(hkFix(w))+'|'+kind}" style="${avThumb(w,kind)}"`;
+function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const k=hkKey(G.wear);hkBuild(G.wear).then(o=>{if(hkKey(G.wear)===k)HK.cur=o}).catch(()=>{})}
 const CNAME={white:'화이트',black:'블랙',pink:'핑크',yellow:'옐로',blue:'블루',navy:'네이비',coral:'코랄',mint:'민트'};
 const ITEMS=[
- {id:'suit_black',cat:'suit',v:'black',name:'블랙 전신 슈트',g:'u',base:1},
- {id:'suit_bluegold',cat:'suit',v:'bluegold',name:'블루골드 전신 슈트',g:'u',rent:10,buy:50},
- {id:'suit_rainbow',cat:'suit',v:'rainbow',name:'레인보우 원피스 수영복',g:'f',rent:6,buy:30},
- {id:'suit_goldblack',cat:'suit',v:'goldblack',name:'골드블랙 스프링슈트',g:'f',rent:12,buy:70},
- {id:'suit_bikini',cat:'suit',v:'bikini',name:'비키니',g:'f',rent:8,buy:40},
- {id:'suit_shorts',cat:'suit',v:null,name:'남자 수영 바지',g:'m',soon:1},
- ...['white','black','pink','yellow'].map((c,i)=>({id:'mask_'+c,cat:'mask',v:c,name:CNAME[c]+' 마스크',g:'u',...(i?{rent:3,buy:15}:{base:1})})),
+  ...['white','black','pink','yellow'].map((c,i)=>({id:'mask_'+c,cat:'mask',v:c,name:CNAME[c]+' 마스크',g:'u',...(i?{rent:3,buy:15}:{base:1})})),
  ...['black','blue','pink','yellow'].map((c,i)=>({id:'fin_'+c,cat:'fin',v:c,name:CNAME[c]+' 롱핀',g:'u',...(i?{rent:5,buy:25}:{base:1})})),
  ...['white','navy','coral','mint'].map((c,i)=>({id:'tee_'+c,cat:'tee',v:c,name:CNAME[c]+' 티셔츠',g:'u',...(i?{rent:2,buy:10}:{base:1})})),
  {id:'acc_hat',cat:'acc',v:null,name:'밀짚모자',g:'u',soon:1},{id:'acc_sun',cat:'acc',v:null,name:'선글라스',g:'u',soon:1}];
@@ -567,7 +624,7 @@ const LINES={lobby:'어서 오세요! 출석 체크는 로비에서 해요.',cla
   pool_50:'레인풀장은 레인 방향대로 수영해 주세요.',pool_sta:'STA는 꼭 버디와 함께해요.',sea:'다음 보트는 09:00 출발이에요.'};
 // ---------- buildings (same menus as the current game)
 const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coach).map(m=>[m.x,m.y]);
-const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f01',nhc:'dbrown',sk:1,ot:'basic',cc:'sky',sc:'black'},{g:'m',nh:'m05',nhc:'black',sk:2,ot:'basic',cc:'navy',sc:'black'}][j]}));
+const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f2',nhc:'dbrown',sk:1,ot:'nylon',sc:'mint'},{g:'m',nh:'m3',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[]},
@@ -608,7 +665,7 @@ const NFACE={npc_judge:['프다져지','npc_judge',38,'대회 일정·규칙 안
 function nface(k){const f=NFACE[k];if(!f)return '';let st='';
   if(f[2]){const im=img[f[1]];if(im&&im.complete){const c=document.createElement('canvas'),z=2.6,w=f[2]*z;c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,f[2]*im.height/96,im.height,(176-w)/2,12,w,96*z);st=`background-image:url(${c.toDataURL()});background-size:cover`}
     else{const z=1.3;st=`background-image:url(${f[1]}.png);background-size:${f[2]*4*z}px auto;background-position:${44-f[2]/2*z}px 6px`}}
-  else{const o=NPCS.find(n=>n.id===f[1]),paint=()=>{try{const cell=hkCell(o.hk,'walk',0,0),t=(HKMETA.tops[o.hk.id].walk[0]||[])[0]||245,c=document.createElement('canvas');c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cell,8,305-t-10,204,204,0,0,176,176);return `background-image:url(${c.toDataURL()});background-size:cover`}catch(e){return ''}};
+  else{const o=NPCS.find(n=>n.id===f[1]),paint=()=>{try{const cell=hkCell(o.hk,'walk',0,0),t=hkTop(o.hk,'walk',0,0),c=document.createElement('canvas');c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cell,8,305-t-10,204,204,0,0,176,176);return `background-image:url(${c.toDataURL()});background-size:cover`}catch(e){return ''}};
     if(o&&o.hk)st=paint();else if(o&&window.HKMETA){if(!o.hkP)o.hkP=hkBuild(hkFix(o.w)).then(h=>{o.hk=h}).catch(()=>{o.hkP=null});o.hkP&&o.hkP.then(()=>{const el=document.querySelector('#room .npf');if(el&&o.hk&&roomOpen===k)el.style.cssText=paint()})}}
   return `<span class="npf" role="img" aria-label="${f[0]}" style="${st}"></span><span class="nht"><b>${ROOMS[k].en}</b><small>${f[0]} · ${f[3]}</small></span>`}
 function head(k){const r=ROOMS[k];return NFACE[k]?`<div class="rsub nh">${nface(k)}</div>`:`<div class="rsub">${r.en}</div>`}/* 얼굴 있는 화면: 위쪽 띠에 얼굴 + 영문 위치명 + 이름·설명 (2026-12-02) */
@@ -722,7 +779,7 @@ const TABS=[['mask','마스크','#C9ECFF'],['fin','롱핀','#FFE8A3'],['suit','�
 const SWC={bluegold:'linear-gradient(90deg,#1E5BD8 70%,#E5B638 0)',rainbow:'linear-gradient(90deg,#2E4FC7 55%,#F33 0,#FB0 70%,#3C3 80%,#39F 90%)',goldblack:'linear-gradient(90deg,#222 60%,#E5B638 0)',bikini:'#F6F2EA',black:'#2A2A30'};
 function rsSize(){const w=RS.scene.clientWidth,k=w/830;return{w,h:RS.scene.clientHeight,k}}
 function drawCell(canvas,sheet,col,row,cw,ch,scale){const g=canvas.getContext('2d');canvas.width=cw*scale;canvas.height=ch*scale;g.imageSmoothingQuality='high';g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(sheet,col*cw,row*ch,cw,ch,0,0,cw*scale,ch*scale)}
-function rsPaint2(){const sc=document.getElementById('rsScene'),k=sc.clientWidth/941,w=hkFix(RS.try),key=w.nh+'|'+w.nhc+'|'+w.sk+'|'+w.ot+'|'+wk(w),[nw,nh]=NC.cell,s2=k*1.65,row=[0,1,3,2][RS.dir],fx=470*k,/* 휴대폰 세로가 짧으면(아래 버튼이 받침대를 가리면) 배경·캐릭터를 함께 위로 올림 */pn=RS.el.querySelector('.rs-panel'),avail=pn?pn.getBoundingClientRect().top-sc.getBoundingClientRect().top-8:1e9,sh=Math.max(0,1245*k-avail),fy=1170*k-sh;/* rental3: 받침대 윗면 가운데 (941 기준) */sc.style.backgroundPosition=`center ${-sh}px`;RS.pk=key;
+function rsPaint2(){const sc=document.getElementById('rsScene'),k=sc.clientWidth/941,w=hkFix(RS.try),key=hkKey(w),[nw,nh]=NC.cell,s2=k*1.65,row=[0,1,3,2][RS.dir],fx=470*k,/* 휴대폰 세로가 짧으면(아래 버튼이 받침대를 가리면) 배경·캐릭터를 함께 위로 올림 */pn=RS.el.querySelector('.rs-panel'),avail=pn?pn.getBoundingClientRect().top-sc.getBoundingClientRect().top-8:1e9,sh=Math.max(0,1245*k-avail),fy=1170*k-sh;/* rental3: 받침대 윗면 가운데 (941 기준) */sc.style.backgroundPosition=`center ${-sh}px`;RS.pk=key;
   hkBuild(w).then(o=>{if(RS.pk!==key)return;drawCell(RS.me,hkCell(o,'walk',row,0),0,0,nw,nh,s2);RS.me.style.width=nw*s2+'px';RS.me.style.height=nh*s2+'px';RS.me.style.left=(fx-nw*s2/2)+'px';RS.me.style.top=(fy-NC.feet*s2)+'px'}).catch(()=>{});
   document.getElementById('rsL').style.cssText=`left:${fx-345*k-16}px;top:${fy-253*k-16}px`;document.getElementById('rsR').style.cssText=`left:${fx+345*k-16}px;top:${fy-253*k-16}px`;
   const say=document.getElementById('rsSay');say.style.left=(250*k)+'px';say.style.top=Math.max(4,440*k-sh)+'px';say.style.right='auto';
@@ -730,7 +787,7 @@ function rsPaint2(){const sc=document.getElementById('rsScene'),k=sc.clientWidth
 function rsPaint(){if(RB&&RS.el.classList.contains('rs2')){rsPaint2();return}const {k}=rsSize(),cw=CH.cell[0],ch=CH.cell[1];
   // character on the round platform (platform top centre ≈ 445,850 in the background)
   const sc=Math.max(1.4,k*3.1);
-  if(RB&&window.HKMETA){const w=hkFix(RS.try),key=w.nh+'|'+w.nhc+'|'+w.sk+'|'+w.ot+'|'+w.cc,[nw,nh]=NC.cell,s2=sc*92/245,row=[0,1,3,2][RS.dir];RS.pk=key;
+  if(RB&&window.HKMETA){const w=hkFix(RS.try),key=hkKey(w),[nw,nh]=NC.cell,s2=sc*92/245,row=[0,1,3,2][RS.dir];RS.pk=key;
     const put=o=>{if(RS.pk!==key)return;drawCell(RS.me,hkCell(o,'walk',row,0),0,0,nw,nh,s2);RS.me.style.width=nw*s2+'px';RS.me.style.height=nh*s2+'px';RS.me.style.left=(445*k-nw*s2/2)+'px';RS.me.style.top=(858*k-NC.feet*s2)+'px'};
     hkBuild(w).then(put).catch(()=>{})}
   else{const sheet=compose(RS.try);drawCell(RS.me,sheet,0,[0,1,3,2][RS.dir],cw,ch,sc);
@@ -744,10 +801,8 @@ window.__rsStats=()=>{document.getElementById('rsPearl').textContent='진주 '+G
 function tagOf(it){const st=status(it);return st==='soon'?'준비중':st==='free'?'무료':st==='owned'?'보유 중':st==='rented'?'보유 중':'진주 '+(it.buy||it.rent)}
 function rsItems(){const box=document.getElementById('rsItems');let html='';const w=RS.try;
   if(RB&&RS.mode==='closet'&&RS.tab==='cloth'){hkFix(w);const left=G.suit.exp-Date.now(),hh=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000);
-    html+=`<p class="rs-h">옷</p><button class="rs-it" type="button" data-ot="basic" aria-pressed="${w.ot==='basic'}"><b>기본 옷</b><em>반팔·반바지</em></button>`;
-    html+=[['suitg','기본 슈트'],['suit','무늬 슈트'],['camo','카모 슈트']].map(([o,n])=>`<button class="rs-it" type="button" data-ot="${o}" ${suitOk()?'':'disabled'} aria-pressed="${w.ot===o}"><b>${n}</b><em>기본 제공</em></button>`).join('');
-    if(w.ot==='suitg')html+=`<p class="rs-h">슈트 색</p>`+Object.keys(SCC).map(c=>`<button class="rs-it" type="button" data-sc="${c}" aria-pressed="${w.sc===c}"><span class="sw" style="background:rgb(${SCC[c]})"></span><b>${SCN[c]}</b><em>무료</em></button>`).join('');
-    if(w.ot==='basic')html+=`<p class="rs-h">옷 색</p>`+Object.keys(CC).map(c=>`<button class="rs-it" type="button" data-cc="${c}" aria-pressed="${w.cc===c}"><span class="sw" style="background:rgb(${CC[c]})"></span><b>${CCN[c]}</b><em>무료</em></button>`).join('')}
+    html+=`<p class="rs-h">슈트 재질</p>`+SUITMAT.map(([o,n])=>`<button class="rs-it" type="button" data-ot="${o}" aria-pressed="${w.ot===o}"><b>${n}</b><em>기본 제공</em></button>`).join('');
+    html+=`<p class="rs-h">슈트 색</p>`+suitCols(w.ot).map(([c,rgb,n])=>`<button class="rs-it" type="button" data-sc="${c}" aria-pressed="${w.sc===c}"><span class="sw" style="background:rgb(${rgb})"></span><b>${n}</b><em>무료</em></button>`).join('')}
   else if(RB&&RS.mode!=='closet'){if(RS.tab==='suit'){const ok=suitOk(),first=!G.suit.n;
       html+=`<button class="rs-it" type="button" data-rentsuit="1" aria-pressed="${ok}"><span class="sw" style="background:linear-gradient(90deg,#222 0 60%,#2F6FD0 60%)"></span><b>슈트</b><em>기본 제공</em></button>`}
     else html+=`<p class="rs-h">준비중이에요. 곧 들어와요!</p>`}
@@ -766,7 +821,7 @@ function rsItems(){const box=document.getElementById('rsItems');let html='';cons
 function rsActs(){const a=document.getElementById('rsAct');document.getElementById('rsWall').hidden=true;
   if(RB){if(RS.mode!=='closet'){const ok=suitOk(),first=!G.suit.n,left=G.suit.exp-Date.now();
       const gear=`<div class="rgear">`+[['suit','슈트'],['mask','마스크'],['fin','핀']].map(([k,n])=>`<button type="button" data-gear="${k}" aria-pressed="${k==='suit'}">${n}</button>`).join('')+`</div>`;
-      const tw=RS.try,pick=`<div class="rstyle">`+[['suitg','기본 슈트'],['suit','무늬 슈트'],['camo','카모 슈트']].map(([o,n])=>`<button type="button" data-rso="${o}" aria-pressed="${tw.ot===o}">${n}</button>`).join('')+`</div>`+(tw.ot==='suitg'?`<div class="rsc">`+Object.keys(SCC).map(c=>`<button type="button" data-rsc="${c}" aria-pressed="${tw.sc===c}" aria-label="${SCN[c]}" style="background:rgb(${SCC[c]})"></button>`).join('')+`</div>`:`<div class="rsc" aria-hidden="true" style="visibility:hidden;pointer-events:none">`+Object.keys(SCC).map(()=>`<button type="button" tabindex="-1"></button>`).join('')+`</div>`);/* 색 없는 슈트도 색 줄 자리를 비워 둬서 그림이 움직이지 않게 */
+      const tw=hkFix(RS.try),pick=`<div class="rstyle">`+SUITMAT.map(([o,n])=>`<button type="button" data-rso="${o}" aria-pressed="${tw.ot===o}">${n}</button>`).join('')+`</div><div class="rsc">`+suitCols(tw.ot).map(([c,rgb,n])=>`<button type="button" data-rsc="${c}" aria-pressed="${tw.sc===c}" aria-label="${n}" style="background:rgb(${rgb})"></button>`).join('')+`</div>`;/* 2026-12-08 슈트 재질 2가지 + 색 (글라이드스킨 5색·나일론 11색) */
       const wl=document.getElementById('rsWall');wl.hidden=true;
       a.innerHTML=gear+pick+`<div class="rrow"><button type="button" class="rexit" data-rexit="1">나가기</button>`+(ok?`<button type="button" class="rmid rico" data-rreset="1" aria-label="원래대로 되돌리기" title="원래대로">↺</button>`:'')+`<button type="button" class="rshop" data-rshop="1">상점</button>`+(ok?`<button type="button" class="rgo" data-rsave="1">저장</button>`:`<button type="button" class="rgo" data-rentsuit="1">${first?'무료로 빌리기':'진주 '+SUIT_FEE+'개로 빌리기'} (24시간)</button>`)+`</div>`}else a.innerHTML='';return}const it=RS.sel&&itemById(RS.sel);
   if(!it||canWear(it)){a.innerHTML=it&&!canWear(it)?'':'';return}
@@ -779,7 +834,7 @@ let rsTimer=null,rsHold=0;function rsSay(t,ms){const e=document.getElementById('
 function rsCycle(on){clearInterval(rsTimer);if(!on)return;let t=0;rsTimer=setInterval(()=>{if(RS.el.hidden){clearInterval(rsTimer);return}const e=document.getElementById('rsSay');if(Date.now()<rsHold){e.classList.remove('off');return}t++;e.classList.toggle('off',t%5>=3)},1000)}
 function rentSuit(){if(suitOk()){toast('이미 렌탈 슈트를 빌렸어요');return}const fee=G.suit.n?SUIT_FEE:0;
   if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈로 모아 보세요`);return}
-  G.gem-=fee;G.suit={exp:Date.now()+SUIT_MS,n:(G.suit.n||0)+1};G.wear.ot=isSuit(RS.try.ot)?RS.try.ot:'suitg';G.wear.sc=RS.try.sc||'black';RS.try.ot=G.wear.ot;save();drawStats();applyWear();window.__rsStats();
+  G.gem-=fee;G.suit={exp:Date.now()+SUIT_MS,n:(G.suit.n||0)+1};G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;hkFix(G.wear);RS.try.ot=G.wear.ot;save();drawStats();applyWear();window.__rsStats();
   toast(fee?`진주 ${fee}개로 렌탈 슈트를 24시간 빌렸어요`:'렌탈 슈트를 무료로 24시간 빌렸어요');document.getElementById('rsSay').textContent='잘 어울려요! 24시간 뒤 자동으로 반납돼요.';rsItems();rsPaint()}
 function rsMode(m){RS.mode=m;const c=m==='closet'&&RB,rent=RB&&!c;RS.el.classList.toggle('rs2',rent);document.getElementById('rsTiles').hidden=rent;document.getElementById('rsItems').hidden=rent;document.getElementById('rsTt').textContent=c?'CLOSET':'STORE';RS.npc.style.visibility=RB?'hidden':'';
   const ft=document.querySelector('.rs-foot');ft.hidden=RB&&!c;document.getElementById('rsNew').hidden=c;document.getElementById('rsMine').hidden=c;
@@ -792,11 +847,10 @@ function initHud(){if(!RB)return;setTimeout(()=>initShout(),0);setTimeout(showJo
   document.getElementById('menuBtn').hidden=false;document.getElementById('faceBtn').hidden=false;
   document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').hidden=false};
   document.getElementById('faceBtn').onclick=openAvatar;
-  J('hair3/thumbs.json?v=1126a').then(ids=>{AV.ids=ids}).catch(()=>{});
-  IMG('hair3/thumbs.webp?v=1126a').then(i=>{AV.thumbs=i}).catch(()=>{});IMG('hair3/othumbs.webp?v=1126s').then(i=>{AV.ot=i}).catch(()=>{})}
+}
 let faceSrc=null;
 function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=document.getElementById('faceCv'),x=c.getContext('2d');x.clearRect(0,0,96,96);
-  const cell=hkCell(o,'walk',0,0),t=HKMETA.tops[o.id].walk[0][0]||245,top=305-t;x.imageSmoothingQuality='high';x.drawImage(cell,0,top-12,220,220,6,8,84,84)}
+  const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),top=305-t;x.imageSmoothingQuality='high';x.drawImage(cell,0,top-12,220,220,6,8,84,84)}
 document.getElementById('drawer').addEventListener('click',e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact,dr=document.getElementById('drawer');dr.hidden=true;
   if(a==='close')return;
   if(a==='map'){openMap();return}
@@ -844,18 +898,16 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   if(AV.mode==='shop'){h=`<div class="grid">`+Array.from({length:6},()=>`<button class="tile" type="button" disabled aria-label="입고 예정"><em style="position:static;font-size:9px">입고 예정</em></button>`).join('')+`</div><p class="tip">새 ${({suit:'슈트',mask:'마스크',fin:'핀',acc:'액세서리'})[AV.tab]}가 곧 진열돼요. 상점에서 산 장비는 영구로 가져요.</p>`}
   else if(AV.tab==='skin'){h=`<p class="tip">아래에서 피부색을 골라요.</p>`;sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){const ok=suitOk(),left=G.suit.exp-Date.now();
-    h=`<div class="grid"><button class="tile" type="button" data-ot="basic" aria-label="기본 옷" aria-pressed="${w.ot==='basic'}"><i style="${thumbStyle(AV.ot,0)}"></i></button>`+
-      `<button class="tile" type="button" data-ot="suitg" aria-label="기본 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suitg'}"><i style="${thumbStyle(AV.ot,2)}"></i></button>`+`<button class="tile" type="button" data-ot="suit" aria-label="무늬 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='suit'}"><i style="${thumbStyle(AV.ot,1)}"></i></button>`+`<button class="tile" type="button" data-ot="camo" aria-label="카모 슈트" ${ok?'':'disabled'} aria-pressed="${w.ot==='camo'}"><i style="background:url(hair3/camo_thumb.png?v=1128) center/contain no-repeat"></i></button></div>`+
-      `<p class="tip">슈트는 기본으로 입을 수 있어요.${w.ot==='basic'?'<br>기본 옷은 아래에서 색을 바꿀 수 있어요.':w.ot==='suitg'?'<br>기본 슈트는 아래에서 색을 바꿀 수 있어요.':''}</p>`;
-    if(w.ot==='suitg')sh=Object.keys(SCC).map(c=>sw2('sc',c,SCC[c],w.sc===c,SCN[c])).join('');
-    if(w.ot==='basic')sh=Object.keys(CC).map(c=>sw2('cc',c,CC[c],w.cc===c,CCN[c])).join('')}
+    h=`<div class="grid">`+SUITMAT.map(([o,n])=>`<button class="tile" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh({...w,ot:o,sc:w.ot===o?w.sc:''},'ot')}></i></button>`).join('')+`</div>`+
+      `<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (왼쪽 글라이드스킨 · 오른쪽 나일론)<br>슈트는 기본으로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`;
+    sh=suitCols(w.ot).map(([c,rgb,n])=>sw2('sc',c,rgb,w.sc===c,n)).join('')}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
-      hkList(w.g).map(([id,n])=>{const k=AV.ids?AV.ids.indexOf(id):-1;return `<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i style="${thumbStyle(AV.thumbs,k)}"></i></button>`}).join('')+`</div>`;
+      hkList(w.g).map(([id,n])=>`<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i ${avTh({...w,nh:id},'hair')}></i></button>`).join('')+`</div>`;
     sh=Object.keys(HC2).map(c=>sw2('nhc',c,HC2[c],w.nhc===c,HC2N[c])).join('')}
   else h=`<p class="tip">마스크·롱핀 같은 장비는 준비중이에요. 곧 들어와요!</p>`;
   body.innerHTML=h;sw.innerHTML=sh;
   document.getElementById('avSave').disabled=JSON.stringify(w)===JSON.stringify(AV.orig);
-  const key=w.nh+'|'+w.nhc+'|'+w.sk+'|'+w.ot+'|'+w.cc;AV.pk=key;
+  const key=hkKey(w);AV.pk=key;
   hkBuild(w).then(o=>{if(AV.pk!==key)return;const c=document.getElementById('avCv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(hkCell(o,'walk',[0,1,3,2][AV.dir],0),0,0)}).catch(()=>{})}
 document.getElementById('avX').onclick=closeAvatar;
 document.getElementById('avUndo').onclick=()=>{AV.try=JSON.parse(JSON.stringify(AV.orig));avDraw()};
@@ -865,12 +917,12 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}w.g=ng;w.nh='';hkFix(w)}}
   else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;G.wear.nh=w.nh;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
   else if(b.dataset.nh)w.nh=b.dataset.nh;else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
-  else if(b.dataset.ot)w.ot=b.dataset.ot;else if(b.dataset.cc)w.cc=b.dataset.cc;else if(b.dataset.sc)w.sc=b.dataset.sc;avDraw()});
+  else if(b.dataset.ot)w.ot=b.dataset.ot;else if(b.dataset.sc)w.sc=b.dataset.sc;hkFix(w);avDraw()});
 document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON.parse(JSON.stringify(w));G.ch=w.g;store('wr_char',G.ch);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));avDraw();toast('프리다이버를 저장했어요');closeAvatar()};
 function openCloset(){if(!RB)return;rsMode('closet');RS.door=null;RS.try=JSON.parse(JSON.stringify(hkFix(G.wear)));RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
   document.getElementById('rsSay').textContent='가진 옷과 헤어로 갈아입어요.';rsTiles();rsItems();window.__rsStats();requestAnimationFrame(rsPaint)}
-function openRental(door){rsMode('rental');if(RB){rsCycle(true);rsHold=Date.now()+3000}RS.door=door;RS.try=JSON.parse(JSON.stringify(G.wear));if(RB){if(!isSuit(RS.try.ot))RS.try.ot='suitg';if(!RS.try.sc)RS.try.sc='black';RS.try.pv=1}RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
-  document.getElementById('rsSay').textContent=RB?'슈트는 기본으로 드려요. 색과 무늬를 골라 입어 보세요. 장비는 상점 버튼에서 살 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
+function openRental(door){rsMode('rental');if(RB){rsCycle(true);rsHold=Date.now()+3000}RS.door=door;RS.try=JSON.parse(JSON.stringify(G.wear));if(RB)hkFix(RS.try);RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
+  document.getElementById('rsSay').textContent=RB?'슈트는 기본으로 드려요. 재질(글라이드스킨·나일론)과 색을 골라 입어 보세요. 장비는 상점 버튼에서 살 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
   rsTiles();rsItems();window.__rsStats();rsNewDot();requestAnimationFrame(rsPaint)}
 function closeRental(){RS.el.hidden=true;if(RS.door){P.x=RS.door[0];P.y=RS.door[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}}
 addEventListener('resize',()=>{if(!RS.el.hidden)rsPaint()});
@@ -888,7 +940,7 @@ document.getElementById('rsItems').onclick=e=>{const b=e.target.closest('button'
     document.getElementById('rsSay').textContent=canWear(it)?`${it.name}, 잘 어울려요!`:`${it.name}은(는) 진주 ${it.rent}개로 오늘 하루 빌릴 수 있어요.`}}
   rsItems();rsPaint()};
 function sanitizeTry(){const w=RS.try;for(const k of ['suit','mask','fin']){if(w[k]){const it=itemById(k+'_'+w[k]);if(!fitsMe(it,w.g))w[k]=null}}}
-document.getElementById('rsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rso||b.dataset.rsc){const w=RS.try;if(b.dataset.rso)w.ot=b.dataset.rso;else w.sc=b.dataset.rsc;rsActs();rsPaint();return}if(b.dataset.rreset){RS.try.ot=isSuit(G.wear.ot)?G.wear.ot:'suitg';RS.try.sc=G.wear.sc||'black';rsActs();rsPaint();rsSay('지금 입은 슈트로 되돌렸어요.',2500);return}if(b.dataset.rsave){G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;save();applyWear();toast('슈트를 저장했어요');rsSay('잘 어울려요!',2500);b.textContent='✓ 저장됨';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);return}if(b.dataset.rexit){closeRental();return}if(b.dataset.rshop){closeRental();openShop();return}if(b.dataset.gear){if(b.dataset.gear!=='suit')rsSay((b.dataset.gear==='mask'?'마스크':'핀')+'는 곧 들어와요! 조금만 기다려 주세요.',3000);return}if(b.dataset.rentsuit){rentSuit();return}
+document.getElementById('rsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rso||b.dataset.rsc){const w=RS.try;if(b.dataset.rso)w.ot=b.dataset.rso;else w.sc=b.dataset.rsc;hkFix(w);rsActs();rsPaint();return}if(b.dataset.rreset){RS.try.ot=G.wear.ot;RS.try.sc=G.wear.sc;rsActs();rsPaint();rsSay('지금 입은 슈트로 되돌렸어요.',2500);return}if(b.dataset.rsave){G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;save();applyWear();toast('슈트를 저장했어요');rsSay('잘 어울려요!',2500);b.textContent='✓ 저장됨';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);return}if(b.dataset.rexit){closeRental();return}if(b.dataset.rshop){closeRental();openShop();return}if(b.dataset.gear){if(b.dataset.gear!=='suit')rsSay((b.dataset.gear==='mask'?'마스크':'핀')+'는 곧 들어와요! 조금만 기다려 주세요.',3000);return}if(b.dataset.rentsuit){rentSuit();return}
   if(b.dataset.rent){const it=itemById(b.dataset.rent);if(G.gem<it.rent){toast(`진주가 ${it.rent-G.gem}개 모자라요. 출석·퀴즈·요가로 모아 보세요`);return}
     G.gem-=it.rent;G.rent[it.id]=today();save();drawStats();toast(`${it.name}을(를) 오늘 자정까지 빌렸어요`);rsItems()}
   else if(b.dataset.goshop){closeRental();const d=W.portals.find(q=>q.id==='shop');const p=astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}toast('상점으로 걸어가요. 상점에서 사면 영구로 가질 수 있어요')}};
@@ -1211,17 +1263,16 @@ function drawNC(sheet,row,f,sx,sy,shadow){const [cw,ch]=NC.cell,s=NCS();
     cx.save();cx.beginPath();cx.rect(sx-cw*s,top-80*s,cw*2*s,wl-top+80*s);cx.clip();cx.drawImage(im,ix,iy,cw,ch,sx-cw*s/2,sy+sink-NC.feet*s,cw*s,ch*s);cx.restore();
     cx.save();cx.globalAlpha=.22;cx.beginPath();cx.rect(sx-cw*s,wl,cw*2*s,200*s);cx.clip();cx.drawImage(im,ix,iy,cw,ch,sx-cw*s/2,sy+sink-NC.feet*s,cw*s,ch*s);cx.restore();
     return top}
-  cx.drawImage(im,ix,iy,cw,ch,sx-cw*s/2,sy-NC.feet*s,cw*s,ch*s);return sy-(((hk&&HKMETA.tops[hk.id][nm][row])||NC.tops[nm][row])[f]||245)*s}
+  cx.drawImage(im,ix,iy,cw,ch,sx-cw*s/2,sy-NC.feet*s,cw*s,ch*s);return sy-hkTop(hk,nm,row,f)*s}
 const NCROW={down:0,left:1,right:2,up:3};
-function drawMeWalk(sx,sy,moving){return drawNC('nc_walk',NCROW[P.dir]||0,moving?Math.floor(P.ph*.6)%4:0,sx,sy,!poolNow)}
+function drawMeWalk(sx,sy,moving){return drawNC('nc_walk',NCROW[P.dir]||0,moving?1+Math.floor(P.ph*.6)%4:0,sx,sy,!poolNow)}
 // 앉기: 0 서기 → 1 내려가기 → 2 앉음 → 3 멈춤 (요가장도 같은 양반다리, 다리 뻗고 앉기는 쓰지 않음)
 function drawMeSit(sx,sy){const z=P.sit.z||0,seat=sy-z*16*cam.s,now=performance.now();if(!P.sit.t0)P.sit.t0=now;const e=(now-P.sit.t0)/1000;
-  const f=P.sit.stool?(e<.12?0:1):(e<.12?0:e<.3?1:e<.5?2:3);/* 앉은 뒤 4번째 프레임에서 멈춤 */const sheet='nc_sit',row=P.dir==='up'?1:0;/* 요가 매트도 일반 앉기 동작으로 통일 */
+  const f=P.sit.stool?(e<.12?0:1):(e<.12?0:e<.3?1:e<.5?2:3);/* 앉은 뒤 4번째 프레임에서 멈춤 */const sheet='nc_sit',row=(P.sit.stool?2:0)+(P.dir==='up'?1:0);/* 2026-12-08 의자는 앞 의자 앉기·뒤 쪼그려 *//* 요가 매트도 일반 앉기 동작으로 통일 */
   cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(sx,seat,11*cam.s,3.2*cam.s,0,0,6.28);cx.fill();return drawNC(sheet,row,f,sx,seat,false)}
 // 감정표현: 인사·OK·점프(nc_emote 0·1·2줄), 사진 포즈 브이·하트(nc_photo 0·1칸, 3초 유지)
 const EMO={wave:{sheet:'nc_emote',row:0,fps:7,seq:[0,1,2,3,2,3,2,3,1,0],say:'안녕하세요!'},
   ok:{sheet:'nc_emote',row:1,fps:6,seq:[0,1,2,3,3,3,3,3,3,1,0],say:"I'm OK!"},
-  jump:{sheet:'nc_emote',row:2,fps:8,seq:[0,1,2,2,1,3,0]},
   v:{sheet:'nc_photo',row:0,fps:4,seq:[0,0,0,0,0,0,0,0,0,0,0,0]},heart:{sheet:'nc_photo',row:0,fps:4,seq:[1,1,1,1,1,1,1,1,1,1,1,1]}};
 function startEmo(k){if(!RB)return;const e=EMO[k];if(!e)return;P.path=[];P.onArrive=null;P.sit=null;P.run=false;P.dir='down';P.emo={k,t0:performance.now()};syncSitBtn();if(e.say){P.say=e.say;P.sayT=2.2}}
 function drawEmo(sx,sy){const e=EMO[P.emo.k],i=Math.floor((performance.now()-P.emo.t0)/1000*e.fps);if(i>=e.seq.length){P.emo=null;return null}
@@ -1304,6 +1355,36 @@ function bigCanvas(){if(bigCv)return bigCv;if(!bigPhoto.naturalWidth)return null
   g.strokeStyle='#1B2430';g.lineWidth=4;g.strokeRect(mx-2,my-2,pw+4,ph+4);return bigCv=c}
 function drawBigFace(a,b,now){const c=bigCanvas();if(!c)return;const s=cam.s,F=BIG_FACE;
   cx.save();cx.translate(a+F.tl[0]*s,b+F.tl[1]*s);cx.transform((F.tr[0]-F.tl[0])*s/BW,(F.tr[1]-F.tl[1])*s/BW,0,(F.bl[1]-F.tl[1])*s/BH,0,0);cx.imageSmoothingQuality='high';cx.drawImage(c,0,0);cx.restore()}
+/* 2026-12-09 움직이는 건물(오락실·아쿠아빌라): tools/build_v13_anim.py 가 만든 m13/anim.json. 건물 가림 그림을 그린 바로 뒤 [동작 묶음 → 덮개] 순서로 그림 */
+let ANIM=null;const ANIMV='?v=2';fetch('m13/anim.json'+ANIMV).then(r=>r.json()).then(d=>{for(const k in d){for(const it of d[k].seq)it.im=new Image();for(const m in d[k].masks)d[k].masks[m].im=new Image()}ANIM=d}).catch(()=>{});
+function bezE(q,x){let lo=0,hi=1,u=0;for(let k=0;k<20;k++){u=(lo+hi)/2;const bx=3*(1-u)*(1-u)*u*q[0]+3*(1-u)*u*u*q[2]+u*u*u;if(bx<x)lo=u;else hi=u}u=(lo+hi)/2;return 3*(1-u)*(1-u)*u*q[1]+3*(1-u)*u*u*q[3]+u*u*u}
+function animVal(tr,t){const p=((((t-tr.b)%tr.d)+tr.d)%tr.d)/tr.d,kt=tr.kt,v=tr.v;let i=0;
+  if(tr.m==='discrete'){for(let j=0;j<kt.length;j++)if(kt[j]<=p+1e-9)i=j;return v[i]}
+  for(let j=0;j<kt.length-1;j++)if(kt[j]<=p)i=j;if(i>=v.length-1)return v[v.length-1];
+  const sg=kt[i+1]-kt[i];let u=sg<=0?0:Math.min(1,Math.max(0,(p-kt[i])/sg));if(tr.m==='spline')u=bezE(tr.s[i],u);return v[i].map((a,k)=>a+(v[i+1][k]-a)*u)}
+function imOk(o){if(!o.im.src)o.im.src=o.img+ANIMV;return o.im.complete&&o.im.naturalWidth>0}
+function drawAnimUnit(g,it,TS,t){if(!imOk(it))return;const s=cam.s;let dx=0,dy=0,ang=0,al=1,pv=null;
+  for(const tr of it.tr){const v=animVal(tr,t);if(tr.k==='translate'){dx=v[0];dy=v[1]}else if(tr.k==='rotate'){ang=v[0];pv=tr.pv}else if(tr.k==='opacity')al*=v[0]}
+  if(al<=0.002)return;const P=it.P||1,f=it.n>1?Math.floor((((t%P)+P)%P)/P*it.n)%it.n:0,cw=it.w*2,ch=it.h*2,sx=(f%it.cols)*cw,sy=Math.floor(f/it.cols)*ch;
+  const [a,b]=TS(it.x+dx,it.y+dy);g.globalAlpha=al;
+  if(ang){const [px,py]=TS(pv[0]+dx,pv[1]+dy);g.save();g.translate(px,py);g.rotate(ang*Math.PI/180);g.translate(-px,-py);g.drawImage(it.im,sx,sy,cw,ch,a,b,it.w*s,it.h*s);g.restore()}
+  else g.drawImage(it.im,sx,sy,cw,ch,a,b,it.w*s,it.h*s);g.globalAlpha=1}
+let animCv=null;
+function drawAnimBld(el,TS,now){const B=ANIM&&ANIM[el];if(!B)return;const t=now/1000,s=cam.s,seq=B.seq;
+  for(let i=0;i<seq.length;i++){const it=seq[i];
+    if(it.t==='s'){if(imOk(it)){const [a,b]=TS(it.x,it.y);cx.drawImage(it.im,a,b,it.w*s,it.h*s)}continue}
+    if(!it.mask){drawAnimUnit(cx,it,TS,t);continue}
+    /* 물속 물고기·돌처럼 수조 안에서만 보이는 것: 같은 수조끼리 작은 캔버스에 그려 수조 모양으로 자름 */
+    const M=B.masks[it.mask];let j=i;while(j+1<seq.length&&seq[j+1].mask===it.mask)j++;
+    const [mx,my]=TS(M.x,M.y),mw=M.w*s,mh=M.h*s;
+    if(M.poly){if(mx<vw&&my<vh&&mx+mw>0&&my+mh>0){cx.save();cx.beginPath();M.poly.forEach((q,k)=>{const [a,b]=TS(q[0],q[1]);k?cx.lineTo(a,b):cx.moveTo(a,b)});cx.closePath();cx.clip();for(let k=i;k<=j;k++)drawAnimUnit(cx,seq[k],TS,t);cx.restore()}i=j;continue}
+    if(imOk(M)&&mx<vw&&my<vh&&mx+mw>0&&my+mh>0){const W=Math.ceil(mw*dpr)+2,H=Math.ceil(mh*dpr)+2;
+      if(!animCv)animCv=document.createElement('canvas');if(animCv.width<W)animCv.width=W;if(animCv.height<H)animCv.height=H;
+      const g=animCv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.setTransform(dpr,0,0,dpr,-mx*dpr,-my*dpr);
+      for(let k=i;k<=j;k++)drawAnimUnit(g,seq[k],TS,t);
+      g.globalCompositeOperation='destination-in';g.drawImage(M.im,mx,my,mw,mh);g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);
+      cx.drawImage(animCv,0,0,W,H,mx,my,W/dpr,H/dpr)}
+    i=j}}
 function drawAdFace(ai,a,b,now){if(ai===174){drawBigFace(a,b,now);return}const off=AD_SPR[ai];if(off===undefined)return;const s=cam.s,F=AD_FACE,W=360,H=166,i=(Math.floor(now/5000)+off)%ADS.length;
   cx.save();cx.translate(a+F.tl[0]*s,b+F.tl[1]*s);cx.transform((F.tr[0]-F.tl[0])*s/W,(F.tr[1]-F.tl[1])*s/W,0,(F.bl[1]-F.tl[1])*s/H,0,0);cx.drawImage(adCanvas(i),0,0);cx.restore()}
 
@@ -1337,18 +1418,18 @@ function openAqua(nick){const me=nick===myNick();let d=DIVERS.find(x=>x.n===nick
 /* ---- 수영장 NPC (대화 없음): 다이나믹(핀)·다이나믹 노핀 = 50m 레인, 스태틱 + 버디 = STA 풀 ---- */
 const SWN={dyn:{fw:240,fh:65,L:3.3},sta:{fw:240,fh:94,L:2.7},dnf:{fw:240,fh:158,L:2.6}},SWI={};
 const SW2=[{k:'dyn',x:44,y:78.25,d:1,v:1.15,ph:0},{k:'dnf',x:64,y:80.75,d:-1,v:.75,ph:1.5}];
-const SBUD={x:35.5,y:102.7,w:{g:'m',nh:'m03',nhc:'black',sk:2,ot:'suitg',sc:'navy',cc:'white',pv:1}};
+const SBUD={x:35.5,y:102.7,w:{g:'m',nh:'m2',nhc:'black',sk:2,ot:'glide',sc:'blue'}};
 function drawSwim2(o,sx,sy){const m=SWN[o.k],im=SWI[o.k];if(!im)return;const a=W2S(0,0),b=W2S(1,0),c=W2S(0,1),s=cam.s,k=m.L/m.fw,f=o.st?Math.floor(o.ph)%4:Math.floor(o.ph)%4;
   const ux=(b[0]-a[0])*s,uy=(b[1]-a[1])*s,vx=(c[0]-a[0])*s,vy=(c[1]-a[1])*s;
   cx.save();cx.translate(sx,sy+(o.st?Math.sin(o.ph*.8)*.6*s:0));cx.transform(-o.d*k*ux,-o.d*k*uy,k*vx,k*vy,0,0);cx.globalAlpha=.93;cx.drawImage(im,f*m.fw,0,m.fw,m.fh,-m.fw/2,-m.fh/2,m.fw,m.fh);cx.restore();
   cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=1.4;if(!o.st){const hx=sx+o.d*ux*m.L*.5,hy=sy+o.d*uy*m.L*.5;for(let j=0;j<2;j++){cx.beginPath();cx.ellipse(hx+o.d*j*3*s,hy,(5+j*2+Math.sin(o.ph*2)*1.2)*s,(2+j)*s,0,0,6.28);cx.stroke()}}
 }
 /* 새 캐릭터 방식으로 NPC 그리기 (요가장·버디) */
-function drawHKNPool(o,sx,sy){if(!window.HKMETA)return;if(!o.hk){drawHKN(o,'walk',0,0,sx,sy);return}const [cw,ch]=HKMETA.cell,s=NCS(),im=hkCell(o.hk,'walk',0,0),sink=125*s,top=sy+sink-245*s,wl=top+135*s;
+function drawHKNPool(o,sx,sy){if(!window.HKMETA)return;if(!o.hk){drawHKN(o,'walk',0,0,sx,sy);return}const [cw,ch]=[220,320],s=NCS(),im=hkCell(o.hk,'walk',0,0),sink=125*s,top=sy+sink-245*s,wl=top+135*s;
   cx.save();cx.beginPath();cx.rect(sx-cw*s,top-80*s,cw*2*s,wl-top+80*s);cx.clip();cx.drawImage(im,0,0,cw,ch,sx-cw*s/2,sy+sink-NC.feet*s,cw*s,ch*s);cx.restore();
   cx.save();cx.globalAlpha=.22;cx.beginPath();cx.rect(sx-cw*s,wl,cw*2*s,200*s);cx.clip();cx.drawImage(im,0,0,cw,ch,sx-cw*s/2,sy+sink-NC.feet*s,cw*s,ch*s);cx.restore()}
 function drawHKN(o,nm,row,f,sx,sy){if(!window.HKMETA)return null;if(!o.hk){if(!o.hkP)o.hkP=hkBuild(hkFix(o.w)).then(h=>{o.hk=h}).catch(()=>{o.hkP=null});return null}
-  const [cw,ch]=HKMETA.cell,sc=NCS(),im=hkCell(o.hk,nm,row,f);cx.drawImage(im,0,0,cw,ch,sx-cw*sc/2,sy-NC.feet*sc,cw*sc,ch*sc);return sy-((HKMETA.tops[o.hk.id][nm][row]||[])[f]||245)*sc}
+  const [cw,ch]=[220,320],sc=NCS(),im=hkCell(o.hk,nm,row,f);cx.drawImage(im,0,0,cw,ch,sx-cw*sc/2,sy-NC.feet*sc,cw*sc,ch*sc);return sy-hkTop(o.hk,nm,row,f)*sc}
 
 /* ---- 공지사항 · 버그 신고 · 바라는 점 (예시: 이 기기에만 저장) ---- */
 const NOTICES=[  ['2026.12.01','렌탈샵 → 스토어','렌탈샵이 스토어가 되었어요. 슈트는 기본으로 입을 수 있어요. 바라는 점·광고 문의는 왼쪽 위 메뉴에서도 할 수 있어요.'],
@@ -1417,7 +1498,7 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
   if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 */const fx=near.x+1.8,fy=near.y+1.8;if(canWalk(fx,fy)){P.x=fx;P.y=fy}}
   for(const t of BT){if(t.done)continue;const me=P.clean===t;
-    if(BT_HELPER_DEMO&&me&&!t.helpers.length&&(t.meT+=dt)>4){t.helpers.push({x:t.x+3.2,y:t.y+.6,ph:0,w:{g:'m',nh:'m05',nhc:'black',sk:2,ot:'suitg',sc:'teal',cc:'white',pv:1}});toast('다른 다이버가 함께 치우러 왔어요!')}
+    if(BT_HELPER_DEMO&&me&&!t.helpers.length&&(t.meT+=dt)>4){t.helpers.push({x:t.x+3.2,y:t.y+.6,ph:0,w:{g:'m',nh:'m5',nhc:'black',sk:2,ot:'glide',sc:'dgray'}});toast('다른 다이버가 함께 치우러 왔어요!')}
     const n=(me?1:0)+t.helpers.length;for(const hh of t.helpers)hh.ph+=dt;if(!n)continue;t.p+=dt*btRate(n);
     if(t.p>=BT_TIME){t.done=true;t.p=BT_TIME;t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;reward(100,30+(team?10:0),team?'큰 쓰레기를 함께 치웠어요 · 함께 보너스':'큰 쓰레기를 치웠어요');t.helpers=[];btSave()}}
   const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff;if(bar.hidden===on)bar.hidden=!on}
@@ -1437,7 +1518,7 @@ function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.
   if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.9-12*s,r=t.p/BT_TIME;cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.helpers.length?` · ${t.helpers.length+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
   else if(t.tip>0)over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s])}
-function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',1,f,sx,sy)}
+function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',3,f,sx,sy)}
 let lastSit=false;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!WALK.has(cell(W.grid,P.x,P.y)))unstick();if(RB&&!!P.sit!==lastSit){lastSit=!!P.sit;syncSitBtn()}posT+=dt;if(posT>1){posT=0;savePos()}if(MAPV.open)drawMap(now);
   let mvx=0,mvy=0;if(keys.has('right'))mvx++;if(keys.has('left'))mvx--;if(keys.has('down'))mvy++;if(keys.has('up'))mvy--;
@@ -1449,7 +1530,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   else if(!(roomOpen&&roomOpen!=='restaurant-chat'))moving=walkAlong(P,dt);
   const code=cell(W.grid,P.x,P.y);P.cool-=dt;if(code!==P.last){if([5,8,9,10,11,12].includes(code)&&P.cool<=0){trigger(code);P.cool=1.2}P.last=code}
   const yIn=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];inYoga=yIn;checkTri();checkTrash.mv=moving;checkTrash();peb13Tick();exit13Tick();btTick(dt,moving);{const wasPool=poolNow;poolNow=inPool(P.x,P.y);if(RB&&poolNow&&!wasPool&&!G.poolTip&&cell(W.grid,P.x,P.y)===2){G.poolTip=1;toast('수영장은 그냥 들어갈 수 있어요. 바다는 슈트를 입어야 들어가요')}}
-  if(RB&&isSuit(G.wear.ot)&&!suitOk()&&!poolNow&&roomOpen!=='sea'){G.wear.ot='basic';applyWear();toast('렌탈 슈트 24시간이 지나 반납했어요')}
+  
   if(roomOpen==='restaurant-chat'){const rd=W.portals.find(p=>p.id==='restaurant');if(Math.hypot(P.x-rd.x,P.y-rd.y)>14){document.getElementById('chatbar').hidden=true;roomOpen=null}}
   if(P.sayT>0)P.sayT-=dt;
   for(const n of NPCS){if(n.fixed){n.at+=dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.6;continue}n.t-=dt;const mv=walkAlong(n,dt);n.moving=mv;
@@ -1473,15 +1554,15 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
-  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=6'}
+  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=9'}
   const dyn=[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)},...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...SW.map(o=>({t:'s',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...DECO.map(o=>({t:'d',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...SW2.map(o=>({t:'s2',o,x:o.x,y:o.y})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y})),...BT.flatMap(t=>t.helpers).map(o=>({t:'bh',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
   for(const d of dyn){let k=-1;for(const o of vis)if(o.idx>k&&objBehind(o,d.x,d.y))k=o.idx;d.k=k+.5}
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
   for(const it of items){
-    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s)}else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;drawAdFace(o.i,a,b,now);continue}
+    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now)}else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;drawAdFace(o.i,a,b,now);continue}
     const onDeck=it.x>W.yoga[0]&&it.x<W.yoga[1]&&it.y>W.yoga[2]&&it.y<W.yoga[3]&&!(it.o&&it.o.sit);const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
-    if(it.t==='p'){if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',1,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',1,f,sx,sy,false)}else{if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}
+    if(it.t==='p'){if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,f,sx,sy,false)}else{/* 치우기: 뒤 서기↔뒤 쪼그려 */if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}
       else{const z=P.sit?P.sit.z:0,lift=P.sit?CH.feet*.14*CH.draw_scale*cam.s-z*16*cam.s:0;
       if(P.sit)drawSit('look_me',P,sx,sy,P.sit.z);else drawChar('look_me',P,sx,sy,moving);over.push(['id',G.id,sx,headY(sy)+lift-z*0]);if(P.sayT>0)over.push(['say',P.say,sx,headY(sy)+lift-14*cam.s])}}

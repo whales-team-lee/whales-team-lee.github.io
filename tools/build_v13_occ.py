@@ -72,6 +72,9 @@ def spec(src, out):
     # 광고판
     for b in M['billboards']:
         L.append({'el': b['id'], 'k': 'bld', 'box': box_of(b['footprintM'][0]['outer'])})
+    # 전광판 하나 더 (2026-12-08, tools/build_v13_clean.py BB09)
+    BB09 = (77.5, 127.0)
+    L.append({'el': 'billboard_09', 'k': 'bld', 'box': box_of([[BB09[0] - 0.45, BB09[1] - 4.1], [BB09[0] + 0.45, BB09[1] + 4.1]])})
     # 작은 물체: 나무·풀, 화분·바위, 가로등·입간판, 깃발 배너, 파라솔, 샤워기, 공사 입간판
     MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     # 2026-12-08 겹친 나무·돌 정비: 야자 줄기에 걸친 돌, 줄기가 겹친 야자를 가까운 빈 잔디로 (tools/build_v13_clean.py 와 같은 값)
@@ -84,6 +87,10 @@ def spec(src, out):
     'nature-003': (-0.58, -1.39),   # 194.7,189.6 → 194.1,188.2
     'landscape-036': (-1.77, 1.77),   # 197.4,190.8 → 195.6,192.6
     'landscape-039': (-1.77, 1.77),   # 204.0,184.9 → 202.2,186.6
+    # 2026-12-09 전광판(BB09)을 길 건너편으로 옮기며 판 자리 야자·가로등을 비킴
+    'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
+    'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
+    'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
 }   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
     for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
         c = n['worldCenterM']
@@ -93,7 +100,10 @@ def spec(src, out):
     for n in M['streetFurniture']:
         if n['type'] == 'beanbag':
             continue
-        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(n['worldCenterM'])})
+        c = n['worldCenterM']
+        if n['id'] in MOVE:
+            c = (c[0] + MOVE[n['id']][0], c[1] + MOVE[n['id']][1])
+        L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(c)})
     for a in M['beachAmenities']:
         L.append({'el': a['parasol']['id'], 'k': 'tree', 'box': pt_box(a['parasol']['worldCenterM'])})
     for s in M['outdoorShowers']:

@@ -90,6 +90,9 @@ for t in range(1, 5):
         nx, ny = stool_out(tx, ty, sx, sy)
         STOOL_MOVE.append(((sx, sy), (nx - sx, ny - sy)))
 co = J(os.path.join(I, 'collision_areas.json'))
+# 전광판 하나 더 (2026-12-08): 강의실 왼쪽 옆길 잔디, 판은 y 방향 8 m (tools/build_v13_clean.py BB09 와 같은 값). billboard_01 처럼 판 아래 띠를 막음
+BB09 = (77.5, 127.0)
+co['obstacles'].append({'id': 'billboard_09', 'kind': 'billboard', 'polygonM': [{'outer': [[BB09[0] - 0.45, BB09[1] - 4.1], [BB09[0] + 0.45, BB09[1] - 4.1], [BB09[0] + 0.45, BB09[1] + 4.1], [BB09[0] - 0.45, BB09[1] + 4.1]], 'holes': []}]})
 # 파트너샵 (2026-12-08): 공사 중 1층 건물을 70%로 줄여 레스토랑 맞은편 정원으로 옮김 (tools/build_v13_clean.py 와 같은 값)
 PSHOP_O, PSHOP_S = (129.5, 183.5), 8.4
 PSHOP_SIGN = (139.2, 187.7)
@@ -108,6 +111,7 @@ def _pg(a):
     m = _re.search(r'(monstera_ground|foliage_wide)_(\d{4})', a or '')
     return bool(m) and (m.group(1) == 'monstera_ground' or int(m.group(2)) >= 280)
 PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] if _pg(n.get('asset'))}
+PSHOP_GONE |= {'nature-010', 'nature-047', 'nature-050'}   # 2026-12-09 전광판(BB09) 자리 야자·덤불 뺌 (tools/build_v13_clean.py BB09_GONE)
 TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     # 2026-12-08 겹친 나무·돌 정비: 야자 줄기에 걸친 돌, 줄기가 겹친 야자를 가까운 빈 잔디로 (tools/build_v13_clean.py 와 같은 값)
     'landscape-045': (0.00, 2.00),   # 166.1,112.3 → 166.1,114.3
@@ -119,6 +123,10 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-003': (-0.58, -1.39),   # 194.7,189.6 → 194.1,188.2
     'landscape-036': (-1.77, 1.77),   # 197.4,190.8 → 195.6,192.6
     'landscape-039': (-1.77, 1.77),   # 204.0,184.9 → 202.2,186.6
+    # 2026-12-09 전광판(BB09)을 길 건너편으로 옮기며 판 자리 야자·가로등을 비킴
+    'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
+    'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
+    'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
 }   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
 PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
 for o in co['obstacles']:
@@ -128,6 +136,9 @@ for o in co['obstacles']:
         continue
     if o['id'] == 'construction_yoga':   # 오락실로 바뀜 (아래 ARCADE_O). 건물은 파트너샵 자리(PSHOP_O)로 옮김
         continue
+    if o['id'] in PSHOP_GONE or o['id'] in TREE_MOVE:
+        # 2026-12-09: 나무 밑동은 걷는 곳(walkable_areas)의 구멍으로도 막혀 있어서, 빼거나 옮긴 나무의 옛 자리를 풀어 줌
+        fill(d, o['polygonM'], 0)
     if o['id'] in PSHOP_GONE:            # 파트너샵 자리에서 뺀 나무
         continue
     if o['id'] in TREE_MOVE:             # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)

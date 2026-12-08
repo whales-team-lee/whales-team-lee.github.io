@@ -7,7 +7,7 @@
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
 - 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
 더하는 것: 보트 물 그림자 진하게, 요가 매트 5개(양옆 빈 줄), 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
-사용: ARCADE_SVG=<whales_arcade_static_v007.svg> AQUA_SVG=<aqua_villa_v011.svg 가 있는 폴더> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
+사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v011.svg 가 있는 폴더> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
   clean.svg 를 로컬 서버에 두고 같은 주소의 페이지 콘솔에서
@@ -149,6 +149,12 @@ for gid in _pg:
     if '<g id="shadow-%s"' % gid in s:
         s = strip_group(s, 'shadow-' + gid)
 print('풀 정리', len(_pg), _pg)
+# 2026-12-09 전광판(BB09, 77.5,127 m) 자리와 판 앞에 걸리는 야자 1·덤불 2 뺌 (tools/build_v13.py PSHOP_GONE 에도 같은 값)
+BB09_GONE = ('nature-010', 'nature-047', 'nature-050')
+for gid in BB09_GONE:
+    s = s.replace(grab_group(s, gid), '', 1)
+    if '<g id="shadow-%s"' % gid in s:
+        s = strip_group(s, 'shadow-' + gid)
 
 # 그 길 끝을 가리던 나무 한 쌍(nature-029, 125.5, 185.8 m)은 빈 잔디(147.0, 192.0 m: 파트너샵 길과 아래쪽 길 사이)로 옮김
 # tools/build_v13.py(막힘)·tools/build_v13_occ.py(가림)도 같은 값(TREE_MOVE)을 씀
@@ -163,6 +169,10 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-003': (-0.58, -1.39),   # 194.7,189.6 → 194.1,188.2
     'landscape-036': (-1.77, 1.77),   # 197.4,190.8 → 195.6,192.6
     'landscape-039': (-1.77, 1.77),   # 204.0,184.9 → 202.2,186.6
+    # 2026-12-09 전광판(BB09)을 길 건너편으로 옮기며 판 자리 야자·가로등을 비킴
+    'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
+    'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
+    'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
 }
 for gid, (dxm, dym) in TREE_MOVE.items():
     dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
@@ -395,6 +405,63 @@ _new = (f'<path d="{_wd}" fill="none" stroke="#C0B29D" stroke-width="2" stroke-l
         f'<path id="building-aprons" d="{_ad_}" {_st} stroke="none"/>')
 s = s[:_ps] + _new + s[_pe:]
 print('건물 둘레 돌바닥', list(APRON_BOX))
+
+# 전광판 하나 더 (2026-12-08 사용자 요청, 12-09 길 건너편 왼쪽 잔디로 옮김): 강의실 왼쪽 옆길(위에서 내려오는 길) 건너편 잔디에, 푸드 컨테이너 쪽 전광판(billboard_01, 8×4.5 m)과
+# 같은 크기·같은 그림, 화면 오른쪽(+x)을 보게 좌우 뒤집음. 판은 y 방향(길과 나란히). 걷기 막힘·가림은 tools/build_v13.py·build_v13_occ.py 의 BB09 와 같은 값
+BB09 = (77.5, 127.0)   # 판 가운데 땅 자리 (m)
+def _span(s, j):
+    d = 0
+    for m in re.finditer(r'<(/?)g\b[^>]*?(/?)>', s[j:]):
+        if m.group(1):
+            d -= 1
+            if d == 0:
+                return j + m.end()
+        elif not m.group(2):
+            d += 1
+_b1 = s.rfind('<g', 0, s.index('id="billboard_01"'))
+_b1g = s[_b1:_span(s, _b1)]
+_B1 = (2052 + 32 * (170 - 154.5), 4 + 16 * (170 + 154.5))
+_BX, _BY = 2052 + 32 * (BB09[0] - BB09[1]), 4 + 16 * (BB09[0] + BB09[1])
+_inner9 = _b1g[_b1g.index('>') + 1:-len('</g>')].replace('billboard_01', 'billboard_09')
+# 판 전체를 좌우로 뒤집으면 광고 그림 글씨도 뒤집힘 → 그림 면만 다시 뒤집어 바로 읽히게 (판 가로 8 m)
+_inner9 = re.sub(r'(<g id="billboard_09-photo-plane" transform="matrix\([^)]*\))"', r'\1 matrix(-1 0 0 1 8 0)"', _inner9)
+assert 'matrix(-1 0 0 1 8 0)' in _inner9
+_g9 = f'<g xmlns:xlink="http://www.w3.org/1999/xlink" id="billboard_09" transform="translate({_BX:.2f} {_BY:.2f}) scale(-1 1)">{_inner9}</g>'
+# 그림자: billboard_01 그림자를 같은 방식으로 뒤집어 옮김
+_sh1 = s.index('<g id="shadow-billboard_01"')
+_sh1g = s[_sh1:_span(s, _sh1)]
+_sh9 = (f'<g id="shadow-billboard_09" transform="translate({_BX:.2f} {_BY:.2f}) scale(-1 1) translate({-_B1[0]:.2f} {-_B1[1]:.2f})"'
+        + _sh1g[len('<g id="shadow-billboard_01"'):].replace('billboard_01', 'billboard_09'))
+s = s[:_sh1] + _sh9 + s[_sh1:]
+# 건물 층(mobile-dummies) 안 앞뒤 깊이 자리에 넣기
+_md = s.index('<g id="mobile-dummies"')
+_mde = _span(s, _md)
+_pos = None
+for m in re.finditer(r'<g id="([^"]+)" transform="([^"]+)"', s[_md + 10:_mde]):
+    ty = sum(float(b_) for _, b_ in re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2)))
+    if ty > _BY:
+        _pos = _md + 10 + m.start(); break
+s = s[:_pos] + _g9 + s[_pos:]
+# 판 뒤(깊이가 판보다 작은)에 있으면서 화면에서 판과 겹치는 식물은 판보다 먼저 그리게 건물 층으로 옮김
+_bb9 = (_BX - 140, _BX + 140, _BY - 320, _BY + 70)
+_mv9 = []
+for m in list(re.finditer(r'<g id="((?:nature|landscape)-[^"]+)" transform="([^"]+)"', s)):
+    pass
+_pl = s.index('<g id="landscape-rocks-flowerpots-and-tropical-plants"')
+_ple = _span(s, _pl)
+_cands = []
+for m in re.finditer(r'<g id="((?:nature|landscape)-[^"]+)" transform="([^"]+)"', s[_pl:_ple]):
+    tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
+    tx = sum(float(a_) for a_, _ in tr); ty = sum(float(b_) for _, b_ in tr)
+    if ty < _BY and _bb9[0] - 60 < tx < _bb9[1] + 60 and _bb9[2] < ty < _bb9[3]:
+        _cands.append(m.group(1))
+for gid in _cands:
+    a_ = s.index(f'<g id="{gid}"'); b_ = _span(s, a_); g = s[a_:b_]
+    s = s[:a_] + s[b_:]
+    k = s.index('<g xmlns:xlink="http://www.w3.org/1999/xlink" id="billboard_09"')
+    s = s[:k] + g + s[k:]
+    _mv9.append(gid)
+print('전광판 billboard_09', BB09, '판 뒤로 옮긴 식물', _mv9)
 
 # 나무·돌 그리는 순서 정리 (2026-12-08 사용자 요청 '겹쳐진 나무와 돌 정비'):
 # V1.3 식물 층(landscape-rocks-flowerpots-and-tropical-plants)은 앞뒤 깊이 순서가 아니라 뒤쪽 나무·돌이 앞 나무를 덮는 곳이 있었고,
