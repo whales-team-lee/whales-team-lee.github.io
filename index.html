@@ -424,7 +424,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V9</div>
+ <div class="dver">V10</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -477,8 +477,8 @@ function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
-/* 시간이 걸리는 쓰레기: [초, 진주, 이름] — 옆에 서 있으면 진행 (2026-12-02 사용자 요청: 타이어 5분·검은 봉지 1분·플라스틱 상자 30초·양동이 10초, 진주는 Claude가 정함) */
-const TT13={discarded_tire:[300,5,'폐타이어'],black_plastic_bag:[60,3,'검은 봉지'],plastic_crate:[30,2,'플라스틱 상자'],discarded_bucket:[10,1,'양동이']};
+/* 시간이 걸리는 쓰레기: [초, 진주, 이름] — 옆에 서 있으면 진행 (2026-12-02 처음 정함 → 2026-12-09 아래 값으로 바꿈) */
+const TT13={discarded_tire:[120,6,'폐타이어'],black_plastic_bag:[60,3,'검은 봉지'],plastic_crate:[40,2,'플라스틱 상자'],discarded_bucket:[20,1,'양동이']};/* 2026-12-09 docs/진주경제_상점.md: 20초·40초·1분·2분, 진주 하루 합계 15 */
 /* 반짝임: 쓰레기를 주운 순간·조약돌을 든 순간 테두리가 빛남. 시간이 걸리는 쓰레기는 치우는 동안 깜빡깜빡 */
 const FX13=[];const blink13=()=>Math.floor(performance.now()/320)%2===0;
 function glow13(f,on,s){if(!on){f();return}cx.save();cx.shadowColor='rgba(255,40,40,1)';/* 2026-12-03 빨강 */cx.shadowBlur=10*s;f();f();cx.restore();f()}
@@ -551,10 +551,17 @@ const G={exp:+(store('wr_exp')||0),gem:+(store('wr_pearl')||0),own:jget('wr_own2
 if(RB){G.wear.g=G.ch==='m'?'m':'f'}
 G.suit=jget('wr_suit',{exp:0,n:0});
 function save(){store('wr_suit',JSON.stringify(G.suit));store('wr_exp',G.exp);store('wr_pearl',G.gem);store('wr_own2',JSON.stringify(G.own));store('wr_rent',JSON.stringify(G.rent));store('wr_wear',JSON.stringify(G.wear));store('wr_id',G.id);store('wr_yoga',G.yoga);store('wr_seen',JSON.stringify(G.seen))}
-const lv=()=>1+Math.floor(G.exp/50);
+/* 게임 레벨 (2026-12-09 docs/진주경제_상점.md): 다음 레벨까지 100+30×(레벨−1) XP, 최대 Lv50 */
+const LV_MAX=50,lvNeed=L=>100+30*(L-1);
+const lv=()=>{let L=1,x=G.exp;while(L<LV_MAX&&x>=lvNeed(L)){x-=lvNeed(L);L++}return L};
 function drawStats(){document.getElementById('stats').innerHTML=`<b>Lv ${lv()}</b> · XP ${G.exp} · 진주 ${G.gem}`;if(window.__rsStats)window.__rsStats()}
 function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(`${why} · XP +${e}${g?` · 진주 +${g}`:''}`)}
+/* 개인 훈련 (CO2/O2 테이블·요가 스테이지): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
+function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,1,`${why} (오늘 ${n+1}/4)`)}
 save();drawStats();
+/* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
+function welcome100(){if(store('wr_welcome'))return;store('wr_welcome','1');G.gem+=100;save();drawStats();setTimeout(()=>toast('가입 축하 진주 +100'),600)}
+if(store('wr_join'))welcome100();
 // ---------- items & dress-up (layered parts recolored at runtime)
 const COL={white:[245,245,245],black:[58,58,66],pink:[255,120,170],yellow:[255,206,64],blue:[60,140,235],navy:[40,60,120],coral:[255,120,95],mint:[110,215,190],
   brown:[95,60,35],dark:[35,28,24],blonde:[225,180,90],red:[200,70,45],ash:[140,140,150]};
@@ -789,7 +796,7 @@ function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는
   const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1209" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage',['몸을 푸는 기본 스트레칭','숨을 내쉰 상태로 흉곽 늘이기','숨을 채운 상태로 흉곽 늘이기','패킹과 마우스필 연습'][i],'b:'+(i+1)]),'|',['빈 매트로 가서 앉기','mat','요가 매트에 앉아 파도 소리 듣기','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today())||(act==='rent'&&G.own.includes('m_rental'));
-    const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';const card=(r.lb||r.yoga)&&it[2];if(card)return `<button type="button"${act?` data-act="${act}"`:''}${yi} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?'완료':'',done&&act==='checkin'?'보상 받음 · XP +5 · 진주 +10':'')}</button>`;return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +5 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
+    const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';const card=(r.lb||r.yoga)&&it[2];if(card)return `<button type="button"${act?` data-act="${act}"`:''}${yi} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?'완료':'',done&&act==='checkin'?'보상 받음 · XP +20 · 진주 +10':'')}</button>`;return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +20 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
     `</div>`+(r.top?NOTE:'')+(r.foot?`<button type="button" class="rfoot" ${r.foot[1]?`data-act="${r.foot[1]}"`:'data-act="soon"'}>${r.foot[0]}</button>`:'')+`<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.toggle('tt',!!(r.yoga||r.lb));roomEl.classList.toggle('lbt',!!(r.yoga||r.lb));/* 로그북 테마 방 첫 화면(요가장·lb:1), 다른 방 첫 화면은 테마 클래스 지움 */roomEl.hidden=false;roomEl.scrollTop=0;roomEl.classList.remove('in');void roomEl.offsetWidth;roomEl.classList.add('in')}
 /* 방 안 전체화면 iframe(바다 트레이닝 등): 아래 고정 버튼 바로 위까지 채워 빈 공간 없이 끝까지 스크롤되게 */
 /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
@@ -823,7 +830,7 @@ async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1126b')}catch(e){s
     sub(`<p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="0">랜덤으로 시작</button></div>`);return}
   const s=quizState;
   if(s.i>=s.qs.length){const ok=s.right===s.qs.length;d.n++;if(!ok)d.fail=1;s.qs.forEach(q=>d.seen.push(q[0]));store('wr_qd',JSON.stringify(d));
-    const m=QMUL[s.lv],e=Math.round(s.right*5*m),g=Math.round(s.right*3*m);quizState=null;
+    const e=ok?({0:10,1:15,2:18,3:21,4:25}[s.lv]||15):0,g=ok?({0:1,1:2,2:3,3:4,4:5}[s.lv]||2):0;/* 2026-12-09: 5문제 만점일 때만 (입문 Lv0 1 · Lv1 2 · Lv2 3 · Lv3 4 · Lv4 5 진주) */quizState=null;
     const nx=!qBlocked(d);sub(`<div class="q">${ok?'만점! 🎉':'아쉬워요'}</div><p>Lv${s.lv} ${s.qs.length}문제 중 ${s.right}문제를 맞혔어요. (오늘 ${d.n}/4회)</p>`+(nx?`<div class="ra big"><button type="button" data-act="quiz">다음 도전하기</button></div>`:d.fail&&d.n<4?`<p>5문제를 모두 맞혀야 다음 도전을 할 수 있어요.</p><div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전</button></div>`:`<p>${qBlocked(d)}</p>`));if(e)reward(e,g,'O·X 퀴즈');return}
   const q=s.qs[s.i];
   sub(`<div class="qwrap"><div class="rsub">Lv${s.lv} · 문제 ${s.i+1} / ${s.qs.length}</div><div class="q">${q[1]}</div><div class="ox"><button type="button" data-act="ans" data-v="1">O</button><button type="button" data-act="ans" data-v="0">X</button></div><p id="oxEx"></p></div>`)}
@@ -832,7 +839,7 @@ function startQuiz(l){const d=qDay();const lv=l||1+Math.floor(Math.random()*4);l
 roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='exit'){closeRoom();if(roomDoor){P.x=roomDoor[0];P.y=roomDoor[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}return}
   if(a==='home'){if(roomFromMenu){closeRoom();return}openRoom(roomOpen);return}/* 메뉴에서 연 화면은 뒤로 = 맵으로 */
-  if(a==='checkin'){if(store('wr_checkin')!==today()){store('wr_checkin',today());reward(5,10,'오늘 출석 완료')}openRoom('lobby')}
+  if(a==='checkin'){if(store('wr_checkin')!==today()){store('wr_checkin',today());reward(20,10,'오늘 출석 완료')}openRoom('lobby')}
   else if(a==='guide'||a==='guideKo'||a==='guideEn'){if(a!=='guide')store('wr_guide_lang',a==='guideEn'?'en':'ko');sub(guideHTML(store('wr_guide_lang')==='en'?'en':'ko'))}
   else if(a==='rename'&&RB&&profLock('nick')){sub(profLockMsg('nick'))}
   else if(a==='rename'&&RB&&PROF().nick){sub(`<p>머리 위에 보이는 닉네임이에요. 바꾸면 진주 ${NICK_FEE}개를 써요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt go" data-act="saveId">진주 ${NICK_FEE}개로 바꾸기</button></div>`)}
@@ -997,8 +1004,8 @@ function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))ret
       document.getElementById('jGo').onclick=()=>{const v=(document.getElementById('jNick').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}
         G.id=v;G.ch=g;store('wr_char',g);G.wear.g=g;G.wear.nh='';hkFix(G.wear);const now=Date.now();PROFSET({nick:v,g,nickAt:now,gAt:now});save();applyWear();el.hidden=true;toast(`${v}님, 환영해요!`)}};draw()};
   el.querySelector('.jc').innerHTML=`<b class="jt">웨일스 프리다이빙 리조트</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk" id="jKakao">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p>`;
-  document.getElementById('jKakao').onclick=()=>{store('wr_join','kakao');toast('카카오 로그인은 준비중이에요. 지금은 이 기기에 저장돼요');step2()};
-  document.getElementById('jGuest').onclick=()=>{store('wr_join','guest');step2()}}
+  document.getElementById('jKakao').onclick=()=>{store('wr_join','kakao');toast('카카오 로그인은 준비중이에요. 지금은 이 기기에 저장돼요');welcome100();step2()};
+  document.getElementById('jGuest').onclick=()=>{store('wr_join','guest');welcome100();step2()}}
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
 function openShop(){AV.mode='shop';AV.tab='suit';openAvatar()}
 function confirmGen(ng){document.getElementById('avBody').insertAdjacentHTML('afterbegin',`<div class="tip" style="background:#FFF4E5;border-radius:10px;padding:8px;margin-bottom:6px">성별을 바꾸면 진주 ${GEN_FEE}개를 써요. 산 장비는 그대로이고, 다른 성별 전용 옷은 잠겨요. <button type="button" data-gpay="${ng}" style="margin-left:6px;border:0;border-radius:8px;background:#5B5BEF;color:#fff;font:800 11px var(--font);padding:5px 9px">진주 ${GEN_FEE}개로 변경</button></div>`)}
@@ -1075,7 +1082,8 @@ function drawProp(k,sx,sy,sc,o,over){if(k.startsWith('v13_')){drawTrash13(k.slic
 const TRASH_KINDS=Object.keys(W.trash.kinds).map(k=>'v13_'+k);
 const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
   const got=jget('wr_trash13_'+today(),[]),out=[];let n=0;while(out.length<10&&n++<400){const T=W.trash,B=T.box,x=B[0]+r()*(B[1]-B[0]),y=B[2]+r()*(B[3]-B[2]);if(!canWalk(x,y)||!inPoly13(T.poly,x,y))continue;if(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3]))continue;out.push({i:out.length,k:TRASH_KINDS[Math.floor(r()*TRASH_KINDS.length)],x,y,got:got.includes(out.length)})}return out})();
-function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const gem=TT?TT[1]:1;G.gem+=gem;save();drawStats();P.pickT=.9;toast(TT?`${TT[2]}를 치웠어요\n진주 +${gem} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\n진주 +1 (오늘 ${got.length}/10)`)}}
+function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0}),cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(TT?tp.t:tp.n)));if(TT)tp.t+=gem;else tp.n+=gem;store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
+    G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;const gt=gem?`진주 +${gem} · XP +${gem*2}`:(TT?'오늘 시간 쓰레기 진주(15개)는 모두 받았어요':'오늘 쓰레기 진주(10개)는 모두 받았어요');toast(TT?`${TT[2]}를 치웠어요\n${gt} (오늘 ${got.length}/10)`:`해변 쓰레기를 주웠어요\n${gt} (오늘 ${got.length}/10)`)}}
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기
 const TRI=W.tri.map(([id,x,y,name,blue])=>({id,x,y,name,blue,grey:id==='home'}));
 /* 입장 스팟: 뒤집힌 피라미드(다이아몬드)가 위아래로 떠오르며 세로축으로 빙글 돎 (2026-12-03). 그림자는 높이 뜰수록 작아짐 */
@@ -1214,7 +1222,7 @@ function showTable(type){stopRun();const pb=+(store('wr_pb')||180),tg=+(store('w
     document.getElementById('tRec').innerHTML=`<div class="stp rec">`+ks.map(([k,l])=>`<div class="sr"><span>${l}</span><button type="button" class="sb" data-k="${k}" data-d="-1">−</button><b id="v_${k}">${fmt(V[k])}</b><button type="button" class="sb" data-k="${k}" data-d="1">+</button></div>`).join('')+`<button type="button" class="opt go" id="tApply">이 기준으로 추천 적용</button></div>`;bind();
     document.getElementById('tApply').onclick=()=>{Object.assign(V,m==='pb'?tblRec(type,V.pb):tblRec(type,V.pb,V.tg));draw();document.getElementById('tRec').innerHTML='';toast(m==='pb'?'최고 기록 기준으로 맞췄어요':'목표 시간 기준으로 맞췄어요 (HOLD는 최고 기록 80% 이하)')}};
   document.getElementById('tRecPb').onclick=()=>recPanel('pb');document.getElementById('tRecTg').onclick=()=>recPanel('tg');
-  document.getElementById('tGo').onclick=()=>{const rs=tblRows(type,cfg()),ph=[];rs.forEach((r,i)=>{ph.push({label:`ROUND ${i+1} · ${i?'BREATHE':'준비호흡'}`,sec:r.rest,kind:'rest',info:'편안하게 숨 쉬기',round:i+1});ph.push({label:`ROUND ${i+1} · HOLD`,sec:r.hold,kind:'hold',info:'숨 참기',round:i+1})});runPhases(nm,ph,()=>reward(5,2,nm+' 완료'),{urge:1,warn:'반드시 버디와 함께 하세요.'})}}
+  document.getElementById('tGo').onclick=()=>{const rs=tblRows(type,cfg()),ph=[];rs.forEach((r,i)=>{ph.push({label:`ROUND ${i+1} · ${i?'BREATHE':'준비호흡'}`,sec:r.rest,kind:'rest',info:'편안하게 숨 쉬기',round:i+1});ph.push({label:`ROUND ${i+1} · HOLD`,sec:r.hold,kind:'hold',info:'숨 참기',round:i+1})});runPhases(nm,ph,()=>trainReward(nm+' 완료'),{urge:1,warn:'반드시 버디와 함께 하세요.'})}}
 // 요가 스테이지 1~4
 const YSTAGE=[{n:'스테이지 1 · 스트레칭',d:'몸을 푸는 기본 스트레칭이에요.',poses:['목·어깨 풀기','옆구리 늘이기','가슴 열기','고양이-소 자세','비둘기 자세','누워서 비틀기'],sec:30},
  {n:'스테이지 2 · 엠티렁 스트레칭',d:'숨을 편하게 내쉰 상태(엠티렁)에서 횡격막과 흉곽을 늘려요.',hold:15,reps:5,rest:45},
@@ -1223,7 +1231,7 @@ const YSTAGE=[{n:'스테이지 1 · 스트레칭',d:'몸을 푸는 기본 스트
 function showYoga(){stopRun();sub(`<p>스테이지를 골라요. 2~4단계는 홀드 시간을 바꿀 수 있어요.</p><div class="ra">`+YSTAGE.map((s,i)=>`<button type="button" data-act="ystage" data-i="${i}">${s.n}</button>`).join('')+`</div><p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`);roomEl.classList.add('tt','lbt')}
 function showYStage(i){const s=YSTAGE[i],c=Object.assign({},s,jget('wr_ys'+i,{}));
   if(i===0){sub(`<div class="stp ystg"><div class="q">${s.n}</div><p>${s.d}</p><div class="form"><label>자세당 시간(초)<input type="number" id="ySec" value="${c.sec}" min="10" max="120"></label></div><ol class="laps">${s.poses.map(p=>`<li>${p}</li>`).join('')}</ol><button type="button" class="opt go" id="yGo">시작</button></div>`);
-    roomEl.classList.add('lbt');document.getElementById('yGo').onclick=()=>{const sec=+document.getElementById('ySec').value||30;store('wr_ys0',JSON.stringify({sec}));runPhases(s.n,s.poses.map(p=>({label:p,sec,kind:'rest',info:'천천히 호흡'})),()=>reward(3,1,'요가 스트레칭 완료'))};return}
+    roomEl.classList.add('lbt');document.getElementById('yGo').onclick=()=>{const sec=+document.getElementById('ySec').value||30;store('wr_ys0',JSON.stringify({sec}));runPhases(s.n,s.poses.map(p=>({label:p,sec,kind:'rest',info:'천천히 호흡'})),()=>trainReward('요가 스트레칭 완료'))};return}
   sub(`<div class="stp ystg"><div class="q">${s.n}</div><p>${s.d}</p><div class="form"><label>홀드(초)<input type="number" id="yH" value="${c.hold}" min="5" max="90"></label>${i===3?`<label>마우스필 구간(초)<input type="number" id="yM" value="${c.mf}" min="3" max="60"></label>`:''}
    <label>반복 횟수<input type="number" id="yR" value="${c.reps}" min="1" max="10"></label><label>쉬는 시간(초)<input type="number" id="yRest" value="${c.rest}" min="15" max="180"></label></div>
    <button type="button" class="opt go" id="yGo">시작</button></div><p class="warn">통증·어지러움이 있으면 바로 멈추세요.</p>`);
@@ -1232,7 +1240,13 @@ function showYStage(i){const s=YSTAGE[i],c=Object.assign({},s,jget('wr_ys'+i,{})
       if(i===1)ph.push({label:`${r+1}회 · 엠티렁 홀드`,sec:v.hold,kind:'hold',info:'숨을 내쉰 상태로 스트레칭'});
       if(i===2)ph.push({label:`${r+1}회 · 풀렁 홀드`,sec:v.hold,kind:'hold',info:'숨을 가득 채운 상태로 스트레칭'});
       if(i===3){ph.push({label:`${r+1}회 · 퍽킹 홀드`,sec:v.hold,kind:'hold',info:'글로티스로 공기를 채운 상태 유지'});ph.push({label:`${r+1}회 · 마우스필`,sec:v.mf,kind:'mf',info:'입안 공기로 이퀄라이징 연습'})}}
-    ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>reward(4,1,s.n+' 완료'))}}
+    ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>trainReward(s.n+' 완료'))}}
+/* 공식 요가 세션 (08:00~08:45 · 12:00~12:45, 2026-12-09): 세션 중 요가 매트에 앉아 끝나는 시각까지 계속 앉아 있으면 참여 → 진주 3·XP 30, 하루 2회 */
+const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
+function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,on=!!(P.sit&&P.sit.kind==='mat');
+  if(!on){yogaTick.s=null;return}const k='wr_oyoga_'+today(),done=jget(k,[]);
+  if(!yogaTick.s){const s=YOGA_SES.find(x=>m>=x[1]&&m<x[2]);if(s&&!done.includes(s[0])){yogaTick.s=s;toast(`공식 요가 세션 중이에요\n${s[3]}까지 매트에 앉아 있으면 진주 +3`)}return}
+  const s=yogaTick.s;if(m>=s[2]){yogaTick.s=null;if(!done.includes(s[0])){done.push(s[0]);store(k,JSON.stringify(done));reward(30,3,'공식 요가 세션 참여')}}}
 // 단체사진: 화면 캡처
 function capturePhoto(){closeRoom();hideAsk();setTimeout(()=>{try{const url=cv.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
     const TXT='웨일스 프리다이빙 리조트에서 찍은 사진',LINK=location.href.split('#')[0];let FILE=null,DL=null;
@@ -1568,8 +1582,10 @@ function wishView(){const L=boardList('wr_wish');return `<div class="q">바라�
  <ul class="gbl">${[...L.map(x=>`<li><b>익명</b><span>${ESC(x.t)}</span><em>${ESC(x.d)}</em></li>`),...WISH_EX.map(x=>`<li><b>익명</b><span>${ESC(x[0])}</span><em>${x[1]} · 예시</em></li>`)].join('')}</ul>`}
 
 /* ---- 외치기: 확성기 버튼 → 글쓰기. 새 외침은 진하게, 평소엔 지난 외침이 흐릿하게 흘러감, 30분간 없으면 숨김 (예시: 이 기기에서만) ---- */
-const SHOUT_FEE=5,SHOUT_MS=20000,SHOUT_IDLE=30*60*1000,SHOUT_EX=[['바다거북','오늘 레인풀장에서 STA 같이 연습해요!'],['고래상어','12월 팡라오 투어 가실 분~'],['돌고래소년','CO2 테이블 8라운드 성공!']];
+const SHOUT_FEE=5,SHOUT_MS=15000,SHOUT_CD=5*60*1000,/* 2026-12-09: 전광판 1건 15초, 1인 5분에 한 번 (대기열 최대 5건은 서버 때) */SHOUT_IDLE=30*60*1000,SHOUT_EX=[['바다거북','오늘 레인풀장에서 STA 같이 연습해요!'],['고래상어','12월 팡라오 투어 가실 분~'],['돌고래소년','CO2 테이블 8라운드 성공!']];
 let shoutCur=null,shoutT=0,shoutEx=0,shoutMode='';
+/* 1인 5분에 한 번: 남았으면 안내하고 true */
+function shoutWait(){const left=SHOUT_CD-(Date.now()-(+store('wr_shout_at')||0));if(left<=0)return false;const sec=Math.ceil(left/1000);toast(`외치기는 5분에 한 번이에요\n${Math.floor(sec/60)}분 ${sec%60}초 뒤에 다시 외칠 수 있어요`);return true}
 function shoutHist(){return jget('wr_shouts',[])}
 function shoutAdd(n,t){const L=shoutHist();L.unshift({n,t,at:Date.now()});store('wr_shouts',JSON.stringify(L.slice(0,8)))}
 function shoutRender(){const bar=document.getElementById('shoutBar'),tx=document.getElementById('shoutTx'),L=shoutHist(),now=Date.now();
@@ -1580,10 +1596,10 @@ function shoutShow(n,t,ms){shoutAdd(n,t);shoutCur={n,t};shoutT=Date.now()+(ms||S
 function shoutTick(){if(!shoutCur&&Date.now()>shoutEx){shoutEx=Date.now()+60000;if(Math.random()<.5){const x=SHOUT_EX[Math.floor(Math.random()*SHOUT_EX.length)];shoutShow(x[0],x[1],9000)}}shoutRender()}
 function initShout(){if(!RB)return;document.getElementById('btCo2').onclick=()=>btTable('co2');document.getElementById('btO2').onclick=()=>btTable('o2');document.getElementById('btX').onclick=()=>{btBarOff=P.clean||P.tclean;document.getElementById('btBar').hidden=true};document.body.classList.add('hasShout');const ask=document.getElementById('shoutAsk'),btn=document.getElementById('shoutBtn');btn.hidden=false;document.getElementById('shoutFee').textContent=SHOUT_FEE;
   if(!shoutHist().length){const n=Date.now();store('wr_shouts',JSON.stringify(SHOUT_EX.map((x,i)=>({n:x[0],t:x[1],at:n-(i+1)*60000}))))}shoutEx=Date.now()+20000;
-  btn.onclick=()=>{ask.hidden=false;const i=document.getElementById('shoutIn');i.value='';setTimeout(()=>i.focus(),50)};
+  btn.onclick=()=>{if(shoutWait())return;ask.hidden=false;const i=document.getElementById('shoutIn');i.value='';setTimeout(()=>i.focus(),50)};
   document.getElementById('shoutBar').onclick=()=>btn.onclick();
   document.getElementById('shoutNo').onclick=()=>{ask.hidden=true};
-  document.getElementById('shoutGo').onclick=()=>{const t=(document.getElementById('shoutIn').value||'').trim();if(!t){toast('한마디를 적어 주세요');return}if(/시발|씨발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|꺼져|미친놈|미친년/.test(t.replace(/\s/g,''))){toast('욕설·비방은 외칠 수 없어요');return}if(G.gem<SHOUT_FEE){ask.hidden=true;toast(`진주가 ${SHOUT_FEE-G.gem}개 모자라서 외칠 수 없어요\n출석·퀴즈로 모아 보세요`);return}G.gem-=SHOUT_FEE;save();drawStats();ask.hidden=true;shoutShow(PROF().nick||G.id,t.slice(0,40));toast(`진주 ${SHOUT_FEE}개로 외쳤어요`)};
+  document.getElementById('shoutGo').onclick=()=>{const t=(document.getElementById('shoutIn').value||'').trim();if(!t){toast('한마디를 적어 주세요');return}if(/시발|씨발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|꺼져|미친놈|미친년/.test(t.replace(/\s/g,''))){toast('욕설·비방은 외칠 수 없어요');return}if(shoutWait()){ask.hidden=true;return}if(G.gem<SHOUT_FEE){ask.hidden=true;toast(`진주가 ${SHOUT_FEE-G.gem}개 모자라서 외칠 수 없어요\n출석·퀴즈로 모아 보세요`);return}G.gem-=SHOUT_FEE;store('wr_shout_at',Date.now());save();drawStats();ask.hidden=true;shoutShow(PROF().nick||G.id,t.slice(0,40));toast(`진주 ${SHOUT_FEE}개로 외쳤어요`)};
   shoutRender();setInterval(shoutTick,1000)}
 
 /* ---- 훈련기록: STATIC 스톱워치 + CO2·O2 테이블 기록을 MY HOME에서 모아 보기 ---- */
@@ -1615,7 +1631,7 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
   for(const t of BT){if(t.done)continue;const me=P.clean===t;
     if(BT_HELPER_DEMO&&me&&t.helpers.length<BT_HELP_MAX&&(t.meT+=dt)>4*(t.helpers.length+1)){const h=btHelper(t);if(h){t.helpers.push(h);toast(t.helpers.length===1?'다른 다이버가 함께 치우러 왔어요!':'다이버가 또 왔어요 · 함께 '+(t.helpers.length+1)+'명')}else t.meT-=4}
     const n=(me?1:0)+t.helpers.length;for(const hh of t.helpers)hh.ph+=dt;if(!n)continue;t.p+=dt*btRate(n);
-    if(t.p>=BT_TIME){t.done=true;t.p=BT_TIME;t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;reward(100,30+(team?10:0),team?'큰 쓰레기를 함께 치웠어요 · 함께 보너스':'큰 쓰레기를 치웠어요');t.helpers=[];btSave()}}
+    if(t.p>=BT_TIME){t.done=true;t.p=BT_TIME;t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;reward(team?80:60,30+(team?10:0),team?'큰 쓰레기를 함께 치웠어요 · 함께 보너스':'큰 쓰레기를 치웠어요');t.helpers=[];btSave()}}
   const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff;if(bar.hidden===on)bar.hidden=!on}
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 let btBarOff=null;
@@ -1706,7 +1722,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   drawCarry13();drawTire13();for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}for(const [k,t,sx,sy] of over){if(k==='id'||k==='npc')nameTag(t,sx,sy-4*cam.s,k==='npc'?'#FFD84D':0);else bubble(t,sx,sy);if(k==='id'&&toastT>0&&onMap())sayBubble(toastEl.textContent,sx,sy-4*cam.s-14*Math.max(.9,Math.min(1.25,cam.s)))}
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
-  if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));const mb=document.getElementById('muteBtn');if(mb.hidden===sitWave){mb.hidden=!sitWave;if(sitWave&&WAVE.muted&&!(P.sit&&P.sit.kind==='bean'))toast('오른쪽 스피커 버튼으로 파도 소리를 켜고 꺼요')}waveSet(sitWave)}
+  if(RB)yogaTick();if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));const mb=document.getElementById('muteBtn');if(mb.hidden===sitWave){mb.hidden=!sitWave;if(sitWave&&WAVE.muted&&!(P.sit&&P.sit.kind==='bean'))toast('오른쪽 스피커 버튼으로 파도 소리를 켜고 꺼요')}waveSet(sitWave)}
   requestAnimationFrame(frame)}
 DECO.length=0;SW2.length=0;
 requestAnimationFrame(frame);
