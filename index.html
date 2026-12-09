@@ -93,6 +93,20 @@
 .room.tt.lbt .rrnd li.cur{background:#C9F1E8!important;border-color:#16978E!important;color:var(--lk)!important;box-shadow:0 0 0 1px #16978E inset!important}
 .room.tt.lbt .spk{background:#FFFDF8;border:1px solid var(--ll)!important;color:var(--la)}
 .room.tt.lbt .rnx{color:var(--lm)}
+/* 팝업 통일: 로그북 테마 (2026-12-09) — 입장 확인·외치기·큰 쓰레기 훈련 막대·지도 닫기. 상자·글씨 가운데 */
+body .ask{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:16px;box-shadow:0 8px 24px rgba(18,63,80,.22);color:#123F50;text-align:center}
+body .ask #askT,body .ask>b{display:block;font:850 16px var(--font);color:#123F50}
+body .ask .ab button{height:44px;border-radius:11px!important;border:1px solid #B6D6D0!important;background:#EAF9F5!important;color:#123F50!important;font:800 14px var(--font);box-shadow:none}
+body .ask #askYes,body .ask #shoutGo{background:#FF927E!important;border-color:#E87867!important;color:#153D47!important;box-shadow:0 2px 0 #d9766540}
+body .shoutask p{color:#526F78}
+body .shoutask .shwarn{background:#FFF1EC!important;color:#A64B3B!important;border:1px solid #F3C7BB}
+body .shoutask input{border:1px solid #A6C4C3;border-radius:8px;background:#FFFEFD;color:#123F50}
+body .btbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,calc(100% - 40px));box-sizing:border-box;padding:14px 16px;border-radius:16px;background:#FFFDF8;border:1px solid #B6D6D0;color:#123F50;box-shadow:0 8px 24px rgba(18,63,80,.22);white-space:normal}
+body .btbar[hidden]{display:none}
+body .btbar>span{grid-column:1/-1;font:850 16px var(--font);color:#123F50;text-align:center;padding:0 30px}/* 입장 확인처럼 설명은 위, 버튼은 아래 한 줄 */
+body .btbar button{height:44px;border-radius:11px;background:#C9F1E8;color:#123F50;border:1px solid #16978E;font:800 14px var(--font)}
+body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:9px;background:#E5484D;color:#fff;border-color:#E5484D;font:900 14px var(--font)}
+#mapv button#mapClose{background:#FFFDF8;border:1px solid #B6D6D0;color:#123F50;border-radius:11px}
 .room.tt.lbt .sr{background:#FFFDF8}
 .room.tt.lbt .sr.tot{background:transparent;color:var(--lm)}.room.tt.lbt .sr.tot b{color:var(--la)!important}
 .room.tt.lbt .hist{background:#FFFDF8!important;border:1px solid var(--ll)!important;border-radius:11px!important;box-shadow:0 2px 4px #365c4e14!important}
@@ -109,6 +123,24 @@
 .room.tt.lbt .rtt{background:#BCEEE7!important;color:var(--lk)!important;border:0!important;box-shadow:none!important}
 .room.tt.lbt .rph{color:var(--la)}.room.tt.lbt .rph.hold{color:#D4604C}.room.tt.lbt .rph.mf{color:#77569B}
 .room.tt.lbt .rtm{color:var(--lk)}
+.room.tt.lbt .lc{background:#FFFDF8!important;border:1px solid var(--ll)!important;border-radius:11px!important;box-shadow:0 2px 4px #365c4e14!important}
+.room.tt.lbt .lc h4{color:var(--lk)}
+.room.tt.lbt .adtag{border-color:var(--ll);color:var(--lm);background:#FFFDF8}
+.room.tt.lbt .poster.pimg{border:1px solid var(--ll);box-shadow:0 2px 4px #365c4e14}
+.room.tt.lbt .ra>button.lbc{height:auto!important;min-height:68px!important;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 12px 10px 12px;text-align:left}
+.room.tt.lbt .lbi{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#E3F7F2}
+.room.tt.lbt .lbi img{width:36px;height:36px;object-fit:contain}
+.room.tt.lbt .lbb{font:850 13px var(--font);letter-spacing:-.02em}.room.tt.lbt .lbb.bco2{background:#FF927E;color:#153D47}.room.tt.lbt .lbb.bo2{background:#008183;color:#fff}
+.room.tt.lbt .lbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.room.tt.lbt .lbtx b{font:850 16px var(--font);color:var(--lk)}.room.tt.lbt .lbtx small{font:600 12px var(--font);color:var(--lm)}
+.room.tt.lbt .lbar{flex:none;font:900 22px/1 var(--font);font-style:normal;color:var(--la)}
+.room.tt.lbt .ra>button.lbc:disabled{opacity:1;background:#F4F8F1!important}.room.tt.lbt .ra>button.lbc:disabled .lbi{filter:grayscale(.6);opacity:.7}
+.room.tt.lbt .lbst{flex:none;padding:3px 8px;border-radius:8px;background:#E3F7F2;color:var(--la);font:800 11px var(--font)}
+.room.tt.lbt .lbb.b1,.room.tt.lbt .lbb.b2,.room.tt.lbt .lbb.b3,.room.tt.lbt .lbb.b4{background:#C9F1E8;color:var(--la);font-size:17px}
+.room.tt.lbt .lbb.box{background:#FFEBC2;color:#8A5A00}
+#room.lbt:has(.rfoot){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 160px)!important}
+.room.tt.lbt::after{background:linear-gradient(180deg,rgba(255,248,238,0) 0,#FFF8EE 26px)}/* 아래 고정 버튼(광고 문의·채팅방 입장)이 마지막 카드를 가리지 않게 */
+.room.tt.lbt .rfoot{background:var(--lc)!important;color:#153D47!important;border:1px solid #E87867!important;border-radius:11px!important;box-shadow:0 2px 0 #d9766540!important}
+.room.tt.lbt>ul{color:var(--lk);background:#FFFDF8;border:1px solid var(--ll);border-radius:11px;padding:12px 14px 12px 32px;box-shadow:0 2px 4px #365c4e14}
 .room.tt.lbt .seg .opt{white-space:nowrap;font-size:clamp(11.5px,3.5vw,14px);padding:8px 4px;gap:4px;letter-spacing:-.02em}.room.tt.lbt .seg .opt .lic{width:20px;height:20px}
 
 
@@ -366,7 +398,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V4</div>
+ <div class="dver">V5</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -678,24 +710,24 @@ const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coac
 const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f2',nhc:'dbrown',sk:1,ot:'nylon',sc:'mint'},{g:'m',nh:'m3',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
- club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[]},
- club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[]},
- food:{en:'FOOD COURT',name:'푸드코트',bg:'#FFF0E3',d:'준비중이에요.',a:[]},
- lobby:{en:'INFORMATION',name:'안내',bg:'#DFF1FB',d:'웨일스 리조트에 오신 것을 환영해요. 건물 이용 방법과 조작법을 알려 드려요.',a:[['오늘 출석 체크','checkin'],'|',['이용안내','guide'],['조작법','controls'],'|',['닉네임 바꾸기','rename'],['바라는 점','wish']],foot:['광고 문의','ad']},
- classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz']],top:1},
- rental:{en:'STORE',name:'스토어',bg:'#E3F2FF',d:'슈트 입어 보기와 장비 구매.',a:[['슈트 입어 보기','rent']]},
- restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'다이빙 전후 식사와 휴식. 레스토랑 안에 있는 사람끼리만 대화할 수 있는 채팅방이 열려요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>레스토랑 안에 있는 사람끼리만 대화할 수 있어요.</li><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null]},
- shop:{en:'SHOP',name:'상점',bg:'#EAF6DF',d:'',a:[['장비 구매','buy'],['내 보유 장비','owned'],['슈트 입어 보기(스토어로 이동)','gorental']]},
- shop2:{en:'PARTNER SHOP',name:'파트너 샵',bg:'#EFE8FF',d:'함께할 파트너를 구합니다. (입점 전)',a:[['입점 문의','partner']]},
+ club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
+ club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
+ food:{en:'FOOD COURT',name:'푸드코트',bg:'#FFF0E3',d:'준비중이에요.',a:[],lb:1},
+ lobby:{en:'INFORMATION',name:'안내',bg:'#DFF1FB',d:'웨일스 리조트에 오신 것을 환영해요. 건물 이용 방법과 조작법을 알려 드려요.',a:[['오늘 출석 체크','checkin','하루 한 번 경험치와 진주 받기','img:calendar'],'|',['이용안내','guide','건물·NPC·해변 활동 안내','img:book'],['조작법','controls','걷기·앉기·지도 쓰는 법','img:settings'],'|',['닉네임 바꾸기','rename','내 이름 바꾸기','img:memo'],['바라는 점','wish','익명으로 의견 남기기','img:star_on']],lb:1,foot:['광고 문의','ad']},
+ classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','b:OX']],top:1,lb:1},
+ rental:{en:'STORE',name:'스토어',bg:'#E3F2FF',d:'슈트 입어 보기와 장비 구매.',a:[['슈트 입어 보기','rent','무료 슈트 골라 입기','img:fins']],lb:1},
+ restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'다이빙 전후 식사와 휴식. 레스토랑 안에 있는 사람끼리만 대화할 수 있는 채팅방이 열려요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>레스토랑 안에 있는 사람끼리만 대화할 수 있어요.</li><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null],lb:1},
+ shop:{en:'SHOP',name:'상점',bg:'#EAF6DF',d:'',a:[['장비 구매','buy','진주로 장비 사기','img:gear'],['내 보유 장비','owned','가지고 있는 장비 보기','img:star_on'],['슈트 입어 보기','gorental','스토어로 이동','img:fins']],lb:1},
+ shop2:{en:'PARTNER SHOP',name:'파트너 샵',bg:'#EFE8FF',d:'함께할 파트너를 구합니다. (입점 전)',a:[['입점 문의','partner','파트너 입점 문의하기','img:buddy']],lb:1},
  yoga:{en:'OPEN YOGA PAVILION',name:'요가장',bg:'#FFF4DC',d:'스테이지 1~4로 단계별로 연습해요.',a:[],yoga:1},
- pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'숨 참기(스태틱) 연습 도구예요. 최고 기록을 넣으면 추천값을 계산해요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['STATIC 스톱워치','sw'],['CO2 테이블','co2'],['O2 테이블','o2']],tri:1,top:1},/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
- sea:{en:'OCEAN',name:'바다',bg:'#D6EEFA',d:'바다 트레이닝을 할 수 있어요.',a:[['바다 트레이닝','deep']]},
- arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 짝 맞추기 게임을 할 수 있어요.',a:[['해양생물 짝 맞추기 (마린 커넥트)','mconnect']]},/* 2026-12-08 마린 커넥트를 바다에서 오락실로 */
+ pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'숨 참기(스태틱) 연습 도구예요. 최고 기록을 넣으면 추천값을 계산해요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['STATIC 스톱워치','sw','숨 참기 시간 재기','img:computer'],['CO2 테이블','co2','이산화탄소 내성 훈련','b:CO2'],['O2 테이블','o2','저산소 적응 훈련','b:O2']],top:1,lb:1}/* 로그북 세로 카드 (2026-12-09): [제목,동작,설명,아이콘(img:로그북 아이콘 이름 | b:글자 배지)] */,/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
+ sea:{en:'OCEAN',name:'바다',bg:'#D6EEFA',d:'바다 트레이닝을 할 수 있어요.',a:[['바다 트레이닝','deep','소리로 다이빙 장면 떠올리기','img:down']],lb:1},
+ arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 짝 맞추기 게임을 할 수 있어요.',a:[['마린 커넥트','mconnect','해양생물 짝 맞추기 게임','img:whale']],lb:1},/* 2026-12-08 마린 커넥트를 바다에서 오락실로 */
  npc_pools:{en:'DIVE POOL ATLAS',name:'전국 다이빙풀 안내',bg:'#E6F4FB',d:'',a:[]},
  notice:{en:'NOTICE',name:'공지사항',bg:'#EEF3FF',d:'',a:[]},
  bug:{en:'BUG REPORT',name:'버그 신고',bg:'#FFF1EE',d:'',a:[]},
- photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['지금 화면 캡처하기','capture'],['공식 단체사진 시간',null]]},
- home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch'],'|',['MY 아쿠아리움','myaqua'],['로그북','logbook'],['훈련기록','tlog']]},
+ photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['지금 화면 캡처하기','capture','지금 모습을 사진으로 남기기','img:pin'],['공식 단체사진 시간',null,'오전 08:50 · 오후 12:50','img:calendar']],lb:1},
+ home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','모은 해양생물 보기','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','CO2·O2 테이블 기록','img:chart']],lb:1},
  npc_mf:{en:'MOUTHFILL MASTER',name:'마필고수',bg:'#E1F8F7',d:'',a:[]},
  npc_coach:{en:'BEST INSTRUCTOR',name:'최우수강사',bg:'#FFF4DC',d:'',a:[]},
  npc_judge:{en:'FREEDIVING JUDGE',name:'프다져지',bg:'#EEF0F3',d:'국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.',a:[['대회 정보 안내',null]]},
@@ -720,15 +752,18 @@ function nface(k){const f=NFACE[k];if(!f)return '';let st='';
     if(o&&o.hk)st=paint();else if(o&&window.HKMETA){if(!o.hkP)o.hkP=hkBuild(hkFix(o.w)).then(h=>{o.hk=h}).catch(()=>{o.hkP=null});o.hkP&&o.hkP.then(()=>{const el=document.querySelector('#room .npf');if(el&&o.hk&&roomOpen===k)el.style.cssText=paint()})}}
   return `<span class="npf" role="img" aria-label="${f[0]}" style="${st}"></span><span class="nht"><b>${ROOMS[k].en}</b><small>${f[0]} · ${f[3]}</small></span>`}
 function head(k){const r=ROOMS[k];return NFACE[k]?`<div class="rsub nh">${nface(k)}</div>`:`<div class="rsub">${r.en}</div>`}/* 얼굴 있는 화면: 위쪽 띠에 얼굴 + 영문 위치명 + 이름·설명 (2026-12-02) */
+function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카드: 아이콘 · 제목 · 한 줄 설명 · › */
+  const I=!ic?'':ic.startsWith('img:')?`<span class="lbi"><img src="logbook/icons/${ic.slice(4)}.webp" alt=""></span>`:`<span class="lbi lbb b${ic.slice(2).toLowerCase()}">${ic.slice(2)}</span>`;
+  return `${I}<span class="lbtx"><b>${t}</b><small>${ex||d}</small></span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
 function openRoom(k,door){if(RB&&k==='sea'&&!isSuit(G.wear.ot)){toast('바다는 슈트를 입어야 들어갈 수 있어요. 스토어에서 슈트로 갈아입어 보세요');return}
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())});const bt=document.getElementById('aidaDl'),msg=document.getElementById('aidaMsg');if(bt)bt.onclick=async()=>{msg.textContent='준비 중…';try{const dl=window.claude&&await window.claude.use('downloads');const r=await fetch('aida_rules_v17.4.pdf');const blob=await r.blob();if(dl){await dl.save({filename:'AIDA_대회규칙과규정_V17.4.pdf',data:blob});msg.textContent='저장했어요'}else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='AIDA_대회규칙과규정_V17.4.pdf';a.click();msg.textContent=''}}catch(e){msg.textContent=e&&e.code==='declined'?'':'다운로드할 수 없어요. 잠시 후 다시 시도해 주세요'}}},0);roomEl.innerHTML=head(k)+`<p>국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.</p><div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.29 ~ 03.01</b> · 성남 <span class="tg">풀</span><i>›</i></a><small>눌러서 대회 정보로 이동 (링크 준비중)</small></div><div class="aida"><h4>아이다 대회규정 <small>V17.4 (2022.01) · 영문·한글 대역</small></h4><button type="button" class="cmp" id="aidaDl">PDF 다운로드<i>⬇</i></button><small id="aidaMsg"></small><small class="src">출처: AIDA International · AIDA KOREA · 최신판은 공식 홈페이지 확인</small></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1127" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1208" title="최우수 강사 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="ldFrame" src="local.html?v=1127" title="로컬다이버 바다 날씨" scrolling="no"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;
   const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1209" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
-  setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage']),'|',['빈 매트로 가서 앉기','mat']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
+  setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage',['몸을 푸는 기본 스트레칭','숨을 내쉰 상태로 흉곽 늘이기','숨을 채운 상태로 흉곽 늘이기','패킹과 마우스필 연습'][i],'b:'+(i+1)]),'|',['빈 매트로 가서 앉기','mat','요가 매트에 앉아 파도 소리 듣기','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today())||(act==='rent'&&G.own.includes('m_rental'));
-    const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +5 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
-    `</div>`+(r.top?NOTE:'')+(r.foot?`<button type="button" class="rfoot" ${r.foot[1]?`data-act="${r.foot[1]}"`:'data-act="soon"'}>${r.foot[0]}</button>`:'')+`<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.toggle('tt',!!r.yoga);roomEl.classList.toggle('lbt',!!r.yoga);/* 요가장 첫 화면도 로그북 테마, 다른 방 첫 화면은 테마 클래스 지움 */roomEl.hidden=false;roomEl.scrollTop=0;roomEl.classList.remove('in');void roomEl.offsetWidth;roomEl.classList.add('in')}
+    const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';const card=(r.lb||r.yoga)&&it[2];if(card)return `<button type="button"${act?` data-act="${act}"`:''}${yi} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?'완료':'',done&&act==='checkin'?'보상 받음 · XP +5 · 진주 +10':'')}</button>`;return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +5 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
+    `</div>`+(r.top?NOTE:'')+(r.foot?`<button type="button" class="rfoot" ${r.foot[1]?`data-act="${r.foot[1]}"`:'data-act="soon"'}>${r.foot[0]}</button>`:'')+`<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.toggle('tt',!!(r.yoga||r.lb));roomEl.classList.toggle('lbt',!!(r.yoga||r.lb));/* 로그북 테마 방 첫 화면(요가장·lb:1), 다른 방 첫 화면은 테마 클래스 지움 */roomEl.hidden=false;roomEl.scrollTop=0;roomEl.classList.remove('in');void roomEl.offsetWidth;roomEl.classList.add('in')}
 /* 방 안 전체화면 iframe(바다 트레이닝 등): 아래 고정 버튼 바로 위까지 채워 빈 공간 없이 끝까지 스크롤되게 */
 /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
 function fitPlw(){const f=roomEl.querySelector('iframe.plw');if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
