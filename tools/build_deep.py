@@ -410,6 +410,27 @@ button:active{transform:scale(.98);box-shadow:none!important}
 """
 js = js.replace(old, TC + old, 1)
 
+# 2-13) 훈련 도구 로그북 테마 (2026-12-09 사용자 확정): 크림 바탕 · 청록 테두리 카드 · 청록 숫자 · 산호 주요 버튼. 2-12 규칙을 덮어씀
+#  입수 깜빡임(빨강)·SP 완료(주황)는 2-8 그대로
+TL = """
+/* ---- 훈련 도구 로그북 테마 ---- */
+:root{--mint:#008183;--accent-bg:#C9F1E8;--accent-ink:#123F50;--text:#123F50;--muted:#526F78;--edge:#B6D6D0}
+body{background:#FFF8EE;color:#123F50}
+.panel{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:11px;box-shadow:0 2px 4px #365c4e14}
+.mode{border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8}.mode:has(:checked){background:#C9F1E8;border-color:#16978E}
+select,input[type=number],textarea{background-color:#FFFEFD;border:1px solid #A6C4C3;border-radius:8px}
+button{border:1px solid #B6D6D0!important;border-radius:11px;box-shadow:none!important;font-weight:800}
+.primary{background:#FF927E;color:#153D47;border-color:#E87867!important;box-shadow:0 2px 0 #d9766540!important}
+.secondary{background:#EAF9F5;color:#123F50}
+.modeseg button{background:#EAF9F5;color:#123F50}
+.modeseg button[aria-pressed="true"],.modeseg button.on{background:#C9F1E8;color:#123F50;border-color:#16978E!important;box-shadow:0 0 0 1px #16978E inset!important}
+.readouts strong{color:#008183;font-variant-numeric:tabular-nums}
+.viewport{border:1px solid #B6D6D0}
+.mast{border-bottom:1px solid #B6D6D0}
+.warnbox{background:#FFF1EC!important;color:#A64B3B!important;border:1px solid #F3C7BB!important;border-radius:11px!important;font-weight:700}
+"""
+js = js.replace(old, TL + old, 1)
+
 # 3) 미리듣기 WAV → AAC
 pre = 'src="data:audio/wav;base64,'
 if pre in js:   # 2-7에서 미리듣기를 지웠으면 건너뜀
