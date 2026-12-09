@@ -424,7 +424,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V13</div>
+ <div class="dver">V14</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -537,7 +537,7 @@ try{
   [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=26','m13/objects.json?v=13','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
   atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools'];
-  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209')}PROPS={};
+  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}PROPS={};
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
@@ -581,21 +581,24 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 /* ---- 새 캐릭터 (2026-12-08): 슈트 몸 + 두상(SVG) + 헤어 앞·뒤 + 귀를 겹쳐 칸(220×320, 발 305, 서 있는 키 245)을 만든다.
    그림 char2/ (몸·슈트 재질 char2/body·suit, 헤어 char2/hair/성별/스타일/방향/색). 슈트 재질·색 공식은 WHALES_Suit_Material_Code_V01 */
 const HK={src:{},out:{},cur:null,head:{}};
-const C2V='?v=1209';
+const C2V='?v=1209b';
 const C2HAIR={f:[['f1','01_Half_Up_Half_Down','반묶음'],['f2','02_Long_Straight_Hair','긴 생머리'],['f3','03_Twin_Buns','양갈래 번'],['f4','04_Bob_Cut','단발'],['f5','05_High_Bun','하이 번']],
   m:[['m1','01_Soft_Side_Part','사이드 파트'],['m2','02_Textured_Crop','텍스처드 크롭'],['m3','03_Wave_Curtain','웨이브 커튼'],['m4','04_Half_Up_Bun','반묶음 번'],['m5','05_Brush_Up','브러시 업']]};
 const C2EARF=['m1','m2','m4'];/* 앞에서 귀가 보이는 남자 헤어 */
 const C2HCI={mint:'00',black:'01',dbrown:'02',lbrown:'03',blonde:'04',silver:'05',red:'06',orange:'07',pink:'08',purple:'09',blue:'10'};
+/* 기본 사이드패널 슈트 V13 (2026-12-09): 바탕색·패널색 각각 고름. 기본은 검정 #242426 + 골드 #F2BB38 */
+const BASC={black:[36,36,38],gold:[242,187,56],white:[236,236,232],silver:[205,206,212],navy:[38,52,96],blue:[57,100,204],mint:[84,190,168],purple:[142,92,205],pink:[239,132,173],red:[190,47,45],orange:[232,122,39]},BASCN={black:'검정',gold:'골드',white:'흰색',silver:'은색',navy:'네이비',blue:'파랑',mint:'민트',purple:'보라',pink:'분홍',red:'빨강',orange:'주황'};
 const GLIDE={dgray:[56,56,58],purple:[96,81,103],blue:[75,88,114],khaki:[70,91,80],wine:[116,62,72]},GLIDEN={dgray:'진그레이',purple:'퍼플',blue:'블루',khaki:'카키',wine:'와인'};
 const C2CROP={front:[913,1368,279,260,116,140],back:[1643,1368,279,260,116,140],side:[1308,1385,242,266,135,140]};/* SVG 두상 자르기 [x,y,w,h, 헤어 512 칸 안 x,y] */
 const c2k=k=>/^wave/.test(k)?k+'_suit':k.replace(/(_\d)?$/,'_suit$1');/* 그림 이름: walkF_0 → walkF_suit_0, wave_0 → wave_0_suit */
 const C2KEYS=['standF','standB','standS','walkF_0','walkF_1','walkF_2','walkF_3','walkB_0','walkB_1','walkB_2','walkB_3','walkS_0','walkS_1','walkS_2','walkS_3','sitF_squat','sitF_cross','sitB_squat','sitB_cross','wave_0','wave_1','ok','vee','heart'].map(k=>c2k(k));
 const C2K=245/804;/* 앞 서기: 두상 위 ~ 발 804px → 서 있는 키 245 */
 const hkList=g=>C2HAIR[g==='m'?'m':'f'].map(h=>[h[0],h[2]]);
-const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc].join('|');
-const suitRGB=w=>w.ot==='glide'?GLIDE[w.sc]:HC2[w.sc];
+const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||''].join('|');
+const suitRGB=w=>w.ot==='basic'?BASC[w.sc]:w.ot==='glide'?GLIDE[w.sc]:HC2[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=g==='m'?'m1':'f4';if(!HC2[w.nhc])w.nhc=w.nhc==='grey'?'silver':'dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
-  if(w.ot!=='glide'&&w.ot!=='nylon'){w.ot='glide';w.sc='purple'}/* 옛 옷(반팔·기본·무늬·카모 슈트)은 기본 글라이드스킨 퍼플로 */if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint';return w}
+  if(w.ot!=='glide'&&w.ot!=='nylon'&&w.ot!=='basic'){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
+  if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}return w}
 // 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
 function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
   let h;if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;return h>=5&&h<=45}
@@ -624,22 +627,25 @@ function c2Head(k){if(HK.head[k])return HK.head[k];const hex='#'+SKT[k].map(v=>v
     for(const v in C2CROP){const [sx,sy,w,h]=C2CROP[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
-  const mat=w.ot==='glide'?'glideskin':'nylon',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
+  const mat=w.ot==='basic'?'basic':w.ot==='glide'?'glideskin':'nylon',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
   const jobs=[c2Head(w.sk),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
-    ...C2KEYS.map(k=>mat==='glideskin'&&(HKMETA.suit[k]||{}).logo?hkLoad('char2/suit/glideskin_'+k+'_logo.webp'+C2V):Promise.resolve(null))];/* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
-  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
-    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];return o});
+    ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
+    ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null))];/* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
+  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},panel:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
+    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];for(const k of C2KEYS)o.panel[k]=r[i++];return o});
   const keys=Object.keys(HK.out);if(keys.length>8)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
 // 몸 한 장: 피부색을 입히고, 재질 그림(프레임 좌표로 옮긴 것)에 슈트 색을 입혀 슈트 칸에 덮음. 외곽선·피부는 몸 그림 그대로
 function c2Body(o,key){const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),b=B.data;
   const lc=document.createElement('canvas');lc.width=W;lc.height=H;const lx=lc.getContext('2d');lx.drawImage(o.lay[key],0,0);const l=lx.getImageData(0,0,W,H).data;
+  const pa=o.panel&&o.panel[key]?(()=>{const pc=document.createElement('canvas');pc.width=W;pc.height=H;const px=pc.getContext('2d');px.drawImage(o.panel[key],0,0);return px.getImageData(0,0,W,H).data})():null,P=BASC[o.w.pc]||BASC.gold;
   const T=suitRGB(o.w),N=(T[0]+T[1]+T[2])/3,C=T.map(v=>v-N),med=(HKMETA.suit[key]||{}).med||100,glide=o.mat==='glideskin',ident=glide&&o.w.sc==='purple',lum=(r,g,bb)=>.2126*r+.7152*g+.0722*bb;
   const cnt=new Map();for(let i=0;i<b.length;i+=4)if(l[i+3]>250&&b[i+3]===255&&!c2IsSkin(b[i],b[i+1],b[i+2])){const k=(b[i]<<16)|(b[i+1]<<8)|b[i+2];cnt.set(k,(cnt.get(k)||0)+1)}
   let bk=0,bn=0;for(const [k,n] of cnt)if(n>bn){bn=n;bk=k}const lb=Math.max(20,lum(bk>>16,(bk>>8)&255,bk&255)),o3=[0,0,0];
   for(let i=0;i<b.length;i+=4){const a=l[i+3];if(!a||!b[i+3]||c2IsSkin(b[i],b[i+1],b[i+2]))continue;
     if(glide){if(ident){o3[0]=l[i];o3[1]=l[i+1];o3[2]=l[i+2]}else{const s=Math.min(2.2,Math.max(.2,lum(l[i],l[i+1],l[i+2])/med)),k=Math.min(1.2,Math.max(.55,1-(s-1)*.3));for(let j=0;j<3;j++)o3[j]=N*s+C[j]*k}}
-    else{const d=l[i]-128;for(let j=0;j<3;j++)o3[j]=d>=0?T[j]+(255-T[j])*d/180:T[j]*(1+d/115)}
+    else{const d=l[i]-128;for(let j=0;j<3;j++)o3[j]=d>=0?T[j]+(255-T[j])*d/180:T[j]*(1+d/115);
+      if(pa&&pa[i+3]){const q=pa[i+3]/255;for(let j=0;j<3;j++){const v=d>=0?P[j]+(255-P[j])*d/180:P[j]*(1+d/115);o3[j]=o3[j]*(1-q)+v*q}}}/* 기본 슈트 패널색: 같은 나일론 공식 (V13 recolor.py) */
     const t=Math.min(1,lum(b[i],b[i+1],b[i+2])/(lb*.5)),f=a/255;for(let j=0;j<3;j++)b[i+j]=Math.round(Math.min(255,Math.max(0,b[i+j]*(1-f)+o3[j]*t*f)))}
   x.putImageData(B,0,0);if(o.logo&&o.logo[key])x.drawImage(o.logo[key],0,0);/* 로고는 슈트 색과 상관없이 흰색 80% (그림에 이미 반영) */return c}
 // 게임 칸 → 그림: walk 줄 0앞·1왼·2오른·3뒤 (0칸 서기, 1~4칸 걷기) / sit 줄 0앞 양반·1뒤 양반·2앞 의자·3뒤 쪼그려(치우기) (0칸 서기)
@@ -662,8 +668,9 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   x.drawImage(hf,ox,oy);x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
-const SUITMAT=[['glide','글라이드스킨'],['nylon','나일론']];
-const suitCols=ot=>ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(HC2).map(c=>[c,HC2[c],HC2N[c]]);
+const setOt=(w,o)=>{if(w.ot!==o){w.ot=o;if(o==='basic'){w.sc='black';w.pc='gold'}}};/* 기본 슈트로 바꾸면 검정·골드부터 */
+const SUITMAT=[['basic','기본'],['glide','글라이드스킨'],['nylon','나일론']];
+const suitCols=ot=>ot==='basic'?Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(HC2).map(c=>[c,HC2[c],HC2N[c]]);
 // 꾸미기 그림 칸: 그 차림을 실제로 합쳐 그려 넣음 (kind: hair = 머리 부분, 그 밖 = 온몸)
 const THUMB={};
 function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].u)return `background-image:url(${THUMB[k].u});background-size:contain`;
@@ -931,7 +938,8 @@ function tagOf(it){const st=status(it);return st==='soon'?'준비중':st==='free
 function rsItems(){const box=document.getElementById('rsItems');let html='';const w=RS.try;
   if(RB&&RS.mode==='closet'&&RS.tab==='cloth'){hkFix(w);const left=G.suit.exp-Date.now(),hh=Math.floor(left/3600000),mi=Math.floor(left%3600000/60000);
     html+=`<p class="rs-h">슈트 재질</p>`+SUITMAT.map(([o,n])=>`<button class="rs-it" type="button" data-ot="${o}" aria-pressed="${w.ot===o}"><b>${n}</b><em>기본 제공</em></button>`).join('');
-    html+=`<p class="rs-h">슈트 색</p>`+suitCols(w.ot).map(([c,rgb,n])=>`<button class="rs-it" type="button" data-sc="${c}" aria-pressed="${w.sc===c}"><span class="sw" style="background:rgb(${rgb})"></span><b>${n}</b><em>무료</em></button>`).join('')}
+    html+=`<p class="rs-h">${w.ot==='basic'?'바탕색':'슈트 색'}</p>`+suitCols(w.ot).map(([c,rgb,n])=>`<button class="rs-it" type="button" data-sc="${c}" aria-pressed="${w.sc===c}"><span class="sw" style="background:rgb(${rgb})"></span><b>${n}</b><em>무료</em></button>`).join('');
+    if(w.ot==='basic')html+=`<p class="rs-h">패널색</p>`+suitCols('basic').map(([c,rgb,n])=>`<button class="rs-it" type="button" data-pc="${c}" aria-pressed="${w.pc===c}"><span class="sw" style="background:rgb(${rgb})"></span><b>${n}</b><em>무료</em></button>`).join('')}
   else if(RB&&RS.mode!=='closet'){if(RS.tab==='suit'){const ok=suitOk(),first=!G.suit.n;
       html+=`<button class="rs-it" type="button" data-rentsuit="1" aria-pressed="${ok}"><span class="sw" style="background:linear-gradient(90deg,#222 0 60%,#2F6FD0 60%)"></span><b>슈트</b><em>기본 제공</em></button>`}
     else html+=`<p class="rs-h">준비중이에요. 곧 들어와요!</p>`}
@@ -950,7 +958,7 @@ function rsItems(){const box=document.getElementById('rsItems');let html='';cons
 function rsActs(){const a=document.getElementById('rsAct');document.getElementById('rsWall').hidden=true;
   if(RB){if(RS.mode!=='closet'){const ok=suitOk(),first=!G.suit.n,left=G.suit.exp-Date.now();
       const gear=`<div class="rgear">`+[['suit','슈트'],['mask','마스크'],['fin','핀']].map(([k,n])=>`<button type="button" data-gear="${k}" aria-pressed="${k==='suit'}">${n}</button>`).join('')+`</div>`;
-      const tw=hkFix(RS.try),pick=`<div class="rstyle">`+SUITMAT.map(([o,n])=>`<button type="button" data-rso="${o}" aria-pressed="${tw.ot===o}">${n}</button>`).join('')+`</div><div class="rsc">`+suitCols(tw.ot).map(([c,rgb,n])=>`<button type="button" data-rsc="${c}" aria-pressed="${tw.sc===c}" aria-label="${n}" style="background:rgb(${rgb})"></button>`).join('')+`</div>`;/* 2026-12-08 슈트 재질 2가지 + 색 (글라이드스킨 5색·나일론 11색) */
+      const tw=hkFix(RS.try),pick=`<div class="rstyle">`+SUITMAT.map(([o,n])=>`<button type="button" data-rso="${o}" aria-pressed="${tw.ot===o}">${n}</button>`).join('')+`</div><div class="rsc">`+suitCols(tw.ot).map(([c,rgb,n])=>`<button type="button" data-rsc="${c}" aria-pressed="${tw.sc===c}" aria-label="${n}" style="background:rgb(${rgb})"></button>`).join('')+`</div>`+(tw.ot==='basic'?`<div class="rsc">`+suitCols('basic').map(([c,rgb,n])=>`<button type="button" data-rpc="${c}" aria-pressed="${tw.pc===c}" aria-label="패널 ${n}" style="background:rgb(${rgb})"></button>`).join('')+`</div>`:'');/* 2026-12-08 슈트 재질 2가지 + 색 (글라이드스킨 5색·나일론 11색) */
       const wl=document.getElementById('rsWall');wl.hidden=true;
       a.innerHTML=gear+pick+`<div class="rrow"><button type="button" class="rexit" data-rexit="1">나가기</button>`+(ok?`<button type="button" class="rmid rico" data-rreset="1" aria-label="원래대로 되돌리기" title="원래대로">↺</button>`:'')+`<button type="button" class="rshop" data-rshop="1">상점</button>`+(ok?`<button type="button" class="rgo" data-rsave="1">저장</button>`:`<button type="button" class="rgo" data-rentsuit="1">${first?'무료로 빌리기':'진주 '+SUIT_FEE+'개로 빌리기'} (24시간)</button>`)+`</div>`}else a.innerHTML='';return}const it=RS.sel&&itemById(RS.sel);
   if(!it||canWear(it)){a.innerHTML=it&&!canWear(it)?'':'';return}
@@ -963,7 +971,7 @@ let rsTimer=null,rsHold=0;function rsSay(t,ms){const e=document.getElementById('
 function rsCycle(on){clearInterval(rsTimer);if(!on)return;let t=0;rsTimer=setInterval(()=>{if(RS.el.hidden){clearInterval(rsTimer);return}const e=document.getElementById('rsSay');if(Date.now()<rsHold){e.classList.remove('off');return}t++;e.classList.toggle('off',t%5>=3)},1000)}
 function rentSuit(){if(suitOk()){toast('이미 렌탈 슈트를 빌렸어요');return}const fee=G.suit.n?SUIT_FEE:0;
   if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈로 모아 보세요`);return}
-  G.gem-=fee;G.suit={exp:Date.now()+SUIT_MS,n:(G.suit.n||0)+1};G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;hkFix(G.wear);RS.try.ot=G.wear.ot;save();drawStats();applyWear();window.__rsStats();
+  G.gem-=fee;G.suit={exp:Date.now()+SUIT_MS,n:(G.suit.n||0)+1};G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;G.wear.pc=RS.try.pc;hkFix(G.wear);RS.try.ot=G.wear.ot;save();drawStats();applyWear();window.__rsStats();
   toast(fee?`진주 ${fee}개로 렌탈 슈트를 24시간 빌렸어요`:'렌탈 슈트를 무료로 24시간 빌렸어요');document.getElementById('rsSay').textContent='잘 어울려요! 24시간 뒤 자동으로 반납돼요.';rsItems();rsPaint()}
 function rsMode(m){RS.mode=m;const c=m==='closet'&&RB,rent=RB&&!c;RS.el.classList.toggle('rs2',rent);document.getElementById('rsTiles').hidden=rent;document.getElementById('rsItems').hidden=rent;document.getElementById('rsTt').textContent=c?'CLOSET':'STORE';RS.npc.style.visibility=RB?'hidden':'';
   const ft=document.querySelector('.rs-foot');ft.hidden=RB&&!c;document.getElementById('rsNew').hidden=c;document.getElementById('rsMine').hidden=c;
@@ -1028,8 +1036,9 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   else if(AV.tab==='skin'){h=`<p class="tip">아래에서 피부색을 골라요.</p>`;sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){const ok=suitOk(),left=G.suit.exp-Date.now();
     h=`<div class="grid">`+SUITMAT.map(([o,n])=>`<button class="tile" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh({...w,ot:o,sc:w.ot===o?w.sc:''},'ot')}></i></button>`).join('')+`</div>`+
-      `<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (왼쪽 글라이드스킨 · 오른쪽 나일론)<br>슈트는 기본으로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`;
-    sh=suitCols(w.ot).map(([c,rgb,n])=>sw2('sc',c,rgb,w.sc===c,n)).join('')}
+      (w.ot==='basic'?`<p class="tip"><b>기본 슈트</b> · 무료 · 바탕색과 패널색을 따로 골라요</p>`:`<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (기본 · 글라이드스킨 · 나일론)<br>슈트는 무료로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`)+
+      (w.ot==='basic'?`<div class="seg">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
+    {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
       hkList(w.g).map(([id,n])=>`<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i ${avTh({...w,nh:id},'hair')}></i></button>`).join('')+`</div>`;
     sh=Object.keys(HC2).map(c=>sw2('nhc',c,HC2[c],w.nhc===c,HC2N[c])).join('')}
@@ -1046,7 +1055,7 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}w.g=ng;w.nh='';hkFix(w)}}
   else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;G.wear.nh=w.nh;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
   else if(b.dataset.nh)w.nh=b.dataset.nh;else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
-  else if(b.dataset.ot)w.ot=b.dataset.ot;else if(b.dataset.sc)w.sc=b.dataset.sc;hkFix(w);avDraw()});
+  else if(b.dataset.ot)setOt(w,b.dataset.ot);else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.pc)w.pc=b.dataset.pc;else if(b.dataset.part)AV.part=b.dataset.part;hkFix(w);avDraw()});
 document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON.parse(JSON.stringify(w));G.ch=w.g;store('wr_char',G.ch);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));avDraw();toast('프리다이버를 저장했어요');closeAvatar()};
 function openCloset(){if(!RB)return;rsMode('closet');RS.door=null;RS.try=JSON.parse(JSON.stringify(hkFix(G.wear)));RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
   document.getElementById('rsSay').textContent='가진 옷과 헤어로 갈아입어요.';rsTiles();rsItems();window.__rsStats();requestAnimationFrame(rsPaint)}
@@ -1061,7 +1070,7 @@ document.getElementById('rsTiles').onclick=e=>{const b=e.target.closest('[data-t
   if(RS.tab==='acc')document.getElementById('rsSay').textContent='액세서리는 준비중이에요. 곧 들어와요!'};
 document.getElementById('rsItems').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=RS.try;
   if(b.dataset.g){w.g=b.dataset.g;w.hair=HAIRS[w.g][0];if(RB){w.nh='';hkFix(w)}sanitizeTry()}
-  else if(b.dataset.ot)w.ot=b.dataset.ot;else if(b.dataset.cc)w.cc=b.dataset.cc;else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.rentsuit){rentSuit();return}
+  else if(b.dataset.ot)setOt(w,b.dataset.ot);else if(b.dataset.cc)w.cc=b.dataset.cc;else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.pc)w.pc=b.dataset.pc;else if(b.dataset.rentsuit){rentSuit();return}
   else if(b.dataset.nh)w.nh=b.dataset.nh;else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
   else if(b.dataset.hair)w.hair=b.dataset.hair;else if(b.dataset.hc)w.hc=b.dataset.hc;
   else{const id=b.dataset.id;if(id==='none'){w[RS.tab]=null;RS.sel=null}else{const it=itemById(id);if(RS.tab==='tee')w.tee=it.v;else w[RS.tab]=it.v;RS.sel=id;if(RS.tab==='tee')w.suit=null;
@@ -1069,7 +1078,7 @@ document.getElementById('rsItems').onclick=e=>{const b=e.target.closest('button'
     document.getElementById('rsSay').textContent=canWear(it)?`${it.name}, 잘 어울려요!`:`${it.name}은(는) 진주 ${it.rent}개로 오늘 하루 빌릴 수 있어요.`}}
   rsItems();rsPaint()};
 function sanitizeTry(){const w=RS.try;for(const k of ['suit','mask','fin']){if(w[k]){const it=itemById(k+'_'+w[k]);if(!fitsMe(it,w.g))w[k]=null}}}
-document.getElementById('rsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rso||b.dataset.rsc){const w=RS.try;if(b.dataset.rso)w.ot=b.dataset.rso;else w.sc=b.dataset.rsc;hkFix(w);rsActs();rsPaint();return}if(b.dataset.rreset){RS.try.ot=G.wear.ot;RS.try.sc=G.wear.sc;rsActs();rsPaint();rsSay('지금 입은 슈트로 되돌렸어요.',2500);return}if(b.dataset.rsave){G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;save();applyWear();toast('슈트를 저장했어요');rsSay('잘 어울려요!',2500);b.textContent='✓ 저장됨';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);return}if(b.dataset.rexit){closeRental();return}if(b.dataset.rshop){closeRental();openShop();return}if(b.dataset.gear){if(b.dataset.gear!=='suit')rsSay((b.dataset.gear==='mask'?'마스크':'핀')+'는 곧 들어와요! 조금만 기다려 주세요.',3000);return}if(b.dataset.rentsuit){rentSuit();return}
+document.getElementById('rsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rso||b.dataset.rsc||b.dataset.rpc){const w=RS.try;if(b.dataset.rso)setOt(w,b.dataset.rso);else if(b.dataset.rpc)w.pc=b.dataset.rpc;else w.sc=b.dataset.rsc;hkFix(w);rsActs();rsPaint();return}if(b.dataset.rreset){RS.try.ot=G.wear.ot;RS.try.sc=G.wear.sc;RS.try.pc=G.wear.pc;rsActs();rsPaint();rsSay('지금 입은 슈트로 되돌렸어요.',2500);return}if(b.dataset.rsave){G.wear.ot=RS.try.ot;G.wear.sc=RS.try.sc;G.wear.pc=RS.try.pc;hkFix(G.wear);save();applyWear();toast('슈트를 저장했어요');rsSay('잘 어울려요!',2500);b.textContent='✓ 저장됨';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='저장';b.classList.remove('done')},1600);return}if(b.dataset.rexit){closeRental();return}if(b.dataset.rshop){closeRental();openShop();return}if(b.dataset.gear){if(b.dataset.gear!=='suit')rsSay((b.dataset.gear==='mask'?'마스크':'핀')+'는 곧 들어와요! 조금만 기다려 주세요.',3000);return}if(b.dataset.rentsuit){rentSuit();return}
   if(b.dataset.rent){const it=itemById(b.dataset.rent);if(G.gem<it.rent){toast(`진주가 ${it.rent-G.gem}개 모자라요. 출석·퀴즈·요가로 모아 보세요`);return}
     G.gem-=it.rent;G.rent[it.id]=today();save();drawStats();toast(`${it.name}을(를) 오늘 자정까지 빌렸어요`);rsItems()}
   else if(b.dataset.goshop){closeRental();const d=W.portals.find(q=>q.id==='shop');const p=astar(P.x,P.y,d.x,d.y);if(p){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null}toast('상점으로 걸어가요. 상점에서 사면 영구로 가질 수 있어요')}};

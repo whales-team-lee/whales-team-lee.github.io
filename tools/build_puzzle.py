@@ -8,7 +8,7 @@
     그림이 data: 주소인지 검사하던 곳은 파일 주소도 받게 고침
  (다음 단계는 아래 STEPS 에 차례로)
 
-사용: python3 -I tools/build_puzzle.py <WHALES_V086_Play.html>
+사용: PYTHONPATH=<PIL 있는 곳> python3 tools/build_puzzle.py <WHALES_V086_Play.html>  (아이콘 줄이기에 PIL 필요)
 """
 import sys, os, re, base64, hashlib
 
@@ -54,6 +54,57 @@ rep("p.assets[k].length<80000&&p.assets[k].startsWith('data:image/webp;base64,')
 # 아쿠아리움 화면은 글자(srcdoc) 안에 들어 있어 \/ 가 풀려 버림 → 슬래시 없는 식으로
 s = s.replace(".startsWith('data:image/webp;base64,')", ".match(/^(a.[0-9a-f]{16}[.]webp|data:image.webp;base64,)/)")
 print('1. 그림', len(files), '장', round(sum(files.values()) / 1e6, 1), 'MB')
+
+# ---- 1b. 바꾼 그림: tools/puzzle_art/ (사용자가 준 새 그림)
+#  스테이지 실패 움직이는 그림 V02 (WHALES_Stage_Fail_V02_4_PNG.zip, 2026-12-09): 실패 창 4장을 통째로 바꿈
+import shutil
+ART = os.path.join(ROOT, 'tools', 'puzzle_art')
+i = s.find('V083_FRAMES='); j = s.find('}', i) + 1
+fr = s[i:j]
+old_fail = re.findall(r'a/[0-9a-f]{16}\.png', fr.split('"fail"')[1])
+assert len(old_fail) == 4, old_fail
+new_fail = []
+for n in range(1, 5):
+    raw = open(os.path.join(ART, f'stage_fail_0{n}.png'), 'rb').read()
+    name = hashlib.sha1(raw).hexdigest()[:16] + '.png'
+    open(os.path.join(A, name), 'wb').write(raw)
+    new_fail.append('a/' + name)
+fr2 = fr.split('"fail"')[0] + '"fail"' + fr.split('"fail"')[1]
+for o, nw in zip(old_fail, new_fail):
+    fr2 = fr2.replace(o, nw)
+s = s[:i] + fr2 + s[j:]
+for o in old_fail:  # 다른 곳에서 안 쓰면 옛 그림 파일 지움
+    if o not in s:
+        os.remove(os.path.join(OUT, o))
+print('1b. 실패 그림 V02')
+
+#  아이콘 2개 (2026-12-09 사용자 그림): 스톱워치 = 타임어택, 자물쇠 물고기 = 도감·아쿠아리움의 미발견 생물
+#  원본 icon_*_src.webp 의 투명한 바깥을 잘라 긴 변 160px webp 로
+def icon(srcname):
+    from PIL import Image
+    im = Image.open(os.path.join(ART, srcname)).convert('RGBA')
+    im = im.crop(im.getchannel('A').getbbox())
+    k = 160 / max(im.size)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    import io
+    b = io.BytesIO(); im.save(b, 'WEBP', quality=90, method=6); raw = b.getvalue()
+    name = hashlib.sha1(raw).hexdigest()[:16] + '.webp'
+    open(os.path.join(A, name), 'wb').write(raw)
+    return 'a/' + name
+TA_ICON = icon('icon_timeattack_src.webp')
+LOCK_ICON = icon('icon_locked_fish_src.webp')
+# 미발견 생물: 원본 SVG 자물쇠 물고기(4곳 모두 '미발견' 자리) → 새 그림. 도감의 '흐리게 칠하기'는 이 그림에는 안 씀
+k0 = s.find("data-act=\"species:${k}\">${S.fish[k]?img('01_tiles/'+k+'.png'):'<img class=\"uiGlyph\" src=\"")
+g = re.search(r'src="(data:image/svg\+xml,[^"]+)"', s[k0:]).group(1)
+rep(g, LOCK_ICON, 4)
+rep(".species.locked img{filter:brightness(0) opacity(.4)}", ".species.locked img{filter:brightness(0) opacity(.4)}.species.locked img.uiGlyph{filter:none;object-fit:contain}")
+# 타임어택: 게임 중 단계 표시, 홈 시작 버튼, 랭킹 카드 제목 앞에 스톱워치
+TA = '<img class="taIco" src="' + TA_ICON + '" alt="">'
+rep("${game?.type==='attack'?tr('타임어택','Time attack')+' '+game.attackStage:stageLabel()}", "${game?.type==='attack'?'" + TA + "'+tr('타임어택','Time attack')+' '+game.attackStage:stageLabel()}")
+rep("${isAttackStage(S.stage)?' · '+tr('타임어택','Time attack'):''}", "${isAttackStage(S.stage)?' · " + TA + "'+tr('타임어택','Time attack'):''}")
+rep("<h3>${tr('단계별 타임어택','Stage time attack')}</h3>", "<h3>" + TA + "${tr('단계별 타임어택','Stage time attack')}</h3>")
+rep("</head>", "<style>.taIco{height:1.25em;width:auto;vertical-align:-.28em;margin-right:.2em}</style></head>")
+print('1c. 아이콘 2개')
 
 # ---- 2. 메타버스 진주·XP와 연결 (docs/진주경제_상점.md)
 #  메타버스(index.html)가 오락실 iframe 부모로 window.WR_PEARL 을 준다. 없으면(퍼즐만 따로 열면) 원래대로.
