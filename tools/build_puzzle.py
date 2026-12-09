@@ -108,6 +108,12 @@ print('4. 난이도 번호표', len(SALTS))
 rep("case 'exit':modal={type:'exit'};break}", "case 'exit':{let x=null;try{x=parent!==window&&parent.WR_PUZZLE_EXIT}catch(e){}if(x){x();return}modal={type:'exit'};break}}")
 print('5. 복귀 버튼')
 
+# ---- 5b. 아쿠아빌라 MY 아쿠아리움: 메타버스가 ?view=my-aquarium 으로 열면 아쿠아리움만 보이고,
+#  '돌아가기'는 MY HOME 첫 화면으로 (원본은 없는 파일 WHALES_V086_Play.html 로 가서 빈 화면이 됨)
+rep("location.href='WHALES_V086_Play.html'}", "{let x=null;try{x=parent!==window&&parent.WR_PUZZLE_EXIT}catch(e){}if(x)x();else location.href='index.html?mode=normal'}}")
+rep("tr('게임 홈으로 돌아가기','Return to game home')", "(new URLSearchParams(location.search).get('view')==='my-aquarium'?tr('MY HOME으로 돌아가기','Back to MY HOME'):tr('게임 홈으로 돌아가기','Return to game home'))")
+print('5b. 아쿠아빌라 아쿠아리움')
+
 # ---- 6. 운영 전 고칠 것 표시 (CLAUDE.md 14장)
 MARK = """<!-- 운영전고칠것: 오락실 퍼즐 V08.6 (tools/build_puzzle.py 로 만듦, 직접 고치지 말 것)
  - 테스트 기능이 코드에 남아 있음(하트 무한·테스트 스테이지·'가상 테스트' 버튼). 오락실은 ?mode=normal 로 열지만 주소만 바꾸면 켜짐 → 지우기

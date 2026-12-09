@@ -424,7 +424,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V12</div>
+ <div class="dver">V13</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -768,7 +768,7 @@ const ROOMS={
  notice:{en:'NOTICE',name:'공지사항',bg:'#EEF3FF',d:'',a:[]},
  bug:{en:'BUG REPORT',name:'버그 신고',bg:'#FFF1EE',d:'',a:[]},
  photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['지금 화면 캡처하기','capture','지금 모습을 사진으로 남기기','img:pin'],['공식 단체사진 시간',null,'오전 08:50 · 오후 12:50','img:calendar']],lb:1},
- home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','모은 해양생물 보기','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','CO2·O2 테이블 기록','img:chart']],lb:1},
+ home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','오락실 퍼즐에서 모은 해양생물','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','CO2·O2 테이블 기록','img:chart']],lb:1},
  npc_mf:{en:'MOUTHFILL MASTER',name:'마필고수',bg:'#E1F8F7',d:'',a:[]},
  npc_coach:{en:'BEST INSTRUCTOR',name:'최우수강사',bg:'#FFF4DC',d:'',a:[]},
  npc_judge:{en:'FREEDIVING JUDGE',name:'프다져지',bg:'#EEF0F3',d:'국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.',a:[['대회 정보 안내',null]]},
@@ -875,7 +875,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='bugsend'){sendBug()}
   else if(a==='wish'){sub(wishView())}
   else if(a==='wishadd'){const t=(document.getElementById('wishT').value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=boardList('wr_wish'),dt=new Date();L.unshift({t:t.slice(0,80),d:(dt.getMonth()+1)+'.'+String(dt.getDate()).padStart(2,'0')});store('wr_wish',JSON.stringify(L.slice(0,50)));toast('바라는 점을 남겼어요');sub(wishView())}
-  else if(a==='myaqua'){openAqua(myNick())}
+  else if(a==='myaqua'){waveSet(false);sub(`<iframe class="ldw mcw" src="whales-puzzle/index.html?mode=normal&view=my-aquarium&v=1209" title="MY 아쿠아리움 · 오락실 퍼즐에서 모은 해양생물" allow="autoplay"></iframe>`)}/* 2026-12-09 아쿠아빌라 = 퍼즐 아쿠아리움(같은 수집 기록·진주) */
   else if(a==='gbadd'){const t=(document.getElementById('gbT').value||'').trim();if(!t){toast('내용을 입력해 주세요');return}const n=b.dataset.n,L=jget(gbKey(n),[]),dt=new Date();L.unshift({w:myNick(),t:t.slice(0,60),d:(dt.getMonth()+1)+'.'+String(dt.getDate()).padStart(2,'0')});store(gbKey(n),JSON.stringify(L.slice(0,50)));toast('방명록을 남겼어요');openAqua(n)}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비 중입니다');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
