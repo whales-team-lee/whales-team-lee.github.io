@@ -43,7 +43,7 @@ meta = json.load(open(os.path.join(OUT, 'suit.json')))
 logos = []
 for pose, a in sorted(A.items()):
     k = a['frame']
-    size = Image.open(os.path.join(OUT, f'nylon_{k}.webp')).size
+    size = Image.open(os.path.join(OUT, f'glideskin_{k}.webp')).size
     d = os.path.join(V, pose)
     mask = np.array(Image.open(os.path.join(d, 'Original_Mask.png')).convert('L'))
     shade = np.array(Image.open(os.path.join(d, 'Nylon_Shade.png')).convert('L'))

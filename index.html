@@ -216,8 +216,9 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .zooms{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 62px);display:flex;flex-direction:column;gap:6px;z-index:4}
 .zoom{width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.38);color:var(--ink);font:900 17px var(--font);cursor:pointer;backdrop-filter:blur(2px)}
 .zoom:focus-visible{outline:2px solid var(--accent)}
-.emotes{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:5px;z-index:4;padding:4px;border-radius:14px;background:rgba(20,40,50,.28)}
+.emotes{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:6px;z-index:4;padding:4px;border-radius:999px;background:rgba(20,40,50,.28)}
 .emo.closet{display:inline-flex;align-items:center;gap:3px;background:rgba(255,216,77,.97)}
+/* 2026-12-09: 동작 버튼은 동그라미 + 사용자 그림 아이콘(act/, 원본 WHALES_Action_Icons_V01) */.emotes .emo{width:40px;min-width:0;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:#fff}.emotes .emo img{width:30px;height:30px;pointer-events:none;-webkit-user-drag:none}
 .emo{min-width:44px;height:32px;padding:0 6px;border-radius:10px;border:1.5px solid rgba(255,255,255,.8);background:rgba(126,207,245,.95);color:#0B3550;font:800 12px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
 .emo:active{transform:scale(.94)}
 .emo[aria-pressed="true"]{background:#0E5E8C;color:#fff}.emo:focus-visible{outline:2px solid var(--accent)}
@@ -424,7 +425,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V14</div>
+ <div class="dver">V15</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -442,7 +443,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
 <div class="zooms"><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기" hidden></button><button class="zoom" id="zin" type="button" aria-label="확대">+</button><button class="zoom" id="zout" type="button" aria-label="축소">−</button></div>
 <div class="btbar" id="btBar" hidden><span>줍는 동안 훈련해요</span><button type="button" id="btCo2">CO2 테이블</button><button type="button" id="btO2">O2 테이블</button><button type="button" id="btX" class="btx" aria-label="닫기">✕</button></div>
-<div class="emotes" id="emotes" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false">앉기</button><button class="emo" type="button" data-emo="wave">인사</button><button class="emo" type="button" data-emo="ok">OK</button><button class="emo" type="button" data-emo="v">브이</button><button class="emo" type="button" data-emo="heart">하트</button></div>
+<div class="emotes" id="emotes" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false" aria-label="앉기" title="앉기"><img src="act/sit.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="wave" aria-label="인사" title="인사"><img src="act/wave.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="ok" aria-label="OK" title="OK"><img src="act/ok.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="v" aria-label="브이" title="브이"><img src="act/v.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="heart" aria-label="하트" title="하트"><img src="act/heart.webp?v=1209" alt="" draggable="false"></button></div>
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
@@ -595,9 +596,10 @@ const C2KEYS=['standF','standB','standS','walkF_0','walkF_1','walkF_2','walkF_3'
 const C2K=245/804;/* 앞 서기: 두상 위 ~ 발 804px → 서 있는 키 245 */
 const hkList=g=>C2HAIR[g==='m'?'m':'f'].map(h=>[h[0],h[2]]);
 const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||''].join('|');
-const suitRGB=w=>w.ot==='basic'?BASC[w.sc]:w.ot==='glide'?GLIDE[w.sc]:HC2[w.sc];
+const suitRGB=w=>w.ot==='glide'?GLIDE[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=g==='m'?'m1':'f4';if(!HC2[w.nhc])w.nhc=w.nhc==='grey'?'silver':'dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
-  if(w.ot!=='glide'&&w.ot!=='nylon'&&w.ot!=='basic'){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
+  if(w.ot==='nylon'){w.ot='basic';if(!BASC[w.sc])w.sc='black';w.pc='gold'}/* 나일론 슈트는 없앰(2026-12-09): 같은 색 이름이 있으면 바탕색으로 */
+  if(w.ot!=='glide'&&w.ot!=='basic'){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
   if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}return w}
 // 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
 function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
@@ -627,7 +629,7 @@ function c2Head(k){if(HK.head[k])return HK.head[k];const hex='#'+SKT[k].map(v=>v
     for(const v in C2CROP){const [sx,sy,w,h]=C2CROP[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
-  const mat=w.ot==='basic'?'basic':w.ot==='glide'?'glideskin':'nylon',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
+  const mat=w.ot==='glide'?'glideskin':'basic',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
   const jobs=[c2Head(w.sk),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
     ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
@@ -669,8 +671,8 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
 const setOt=(w,o)=>{if(w.ot!==o){w.ot=o;if(o==='basic'){w.sc='black';w.pc='gold'}}};/* 기본 슈트로 바꾸면 검정·골드부터 */
-const SUITMAT=[['basic','기본'],['glide','글라이드스킨'],['nylon','나일론']];
-const suitCols=ot=>ot==='basic'?Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(HC2).map(c=>[c,HC2[c],HC2N[c]]);
+const SUITMAT=[['basic','기본'],['glide','글라이드스킨']];
+const suitCols=ot=>ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 // 꾸미기 그림 칸: 그 차림을 실제로 합쳐 그려 넣음 (kind: hair = 머리 부분, 그 밖 = 온몸)
 const THUMB={};
 function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].u)return `background-image:url(${THUMB[k].u});background-size:contain`;
@@ -755,7 +757,7 @@ const LINES={lobby:'어서 오세요! 출석 체크는 로비에서 해요.',cla
   pool_50:'레인풀장은 레인 방향대로 수영해 주세요.',pool_sta:'STA는 꼭 버디와 함께해요.',sea:'다음 보트는 09:00 출발이에요.'};
 // ---------- buildings (same menus as the current game)
 const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coach).map(m=>[m.x,m.y]);
-const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f2',nhc:'dbrown',sk:1,ot:'nylon',sc:'mint'},{g:'m',nh:'m3',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
+const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f2',nhc:'dbrown',sk:1,ot:'basic',sc:'mint',pc:'white'},{g:'m',nh:'m3',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
@@ -1036,7 +1038,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   else if(AV.tab==='skin'){h=`<p class="tip">아래에서 피부색을 골라요.</p>`;sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){const ok=suitOk(),left=G.suit.exp-Date.now();
     h=`<div class="grid">`+SUITMAT.map(([o,n])=>`<button class="tile" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh({...w,ot:o,sc:w.ot===o?w.sc:''},'ot')}></i></button>`).join('')+`</div>`+
-      (w.ot==='basic'?`<p class="tip"><b>기본 슈트</b> · 무료 · 바탕색과 패널색을 따로 골라요</p>`:`<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (기본 · 글라이드스킨 · 나일론)<br>슈트는 무료로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`)+
+      (w.ot==='basic'?`<p class="tip"><b>기본 슈트</b> · 무료 · 바탕색과 패널색을 따로 골라요</p>`:`<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (기본 · 글라이드스킨)<br>슈트는 무료로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`)+
       (w.ot==='basic'?`<div class="seg">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
     {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
@@ -1060,7 +1062,7 @@ document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON
 function openCloset(){if(!RB)return;rsMode('closet');RS.door=null;RS.try=JSON.parse(JSON.stringify(hkFix(G.wear)));RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
   document.getElementById('rsSay').textContent='가진 옷과 헤어로 갈아입어요.';rsTiles();rsItems();window.__rsStats();requestAnimationFrame(rsPaint)}
 function openRental(door){rsMode('rental');if(RB){rsCycle(true);rsHold=Date.now()+3000}RS.door=door;RS.try=JSON.parse(JSON.stringify(G.wear));if(RB)hkFix(RS.try);RS.sel=null;RS.dir=0;RS.el.hidden=false;P.path=[];
-  document.getElementById('rsSay').textContent=RB?'슈트는 기본으로 드려요. 재질(글라이드스킨·나일론)과 색을 골라 입어 보세요. 장비는 상점 버튼에서 살 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
+  document.getElementById('rsSay').textContent=RB?'슈트는 기본으로 드려요. 재질(기본·글라이드스킨)과 색을 골라 입어 보세요. 장비는 상점 버튼에서 살 수 있어요.':'어서 오세요! 기본 장비는 무료예요. 장비를 갖고 싶으면 옆 상점에서 살 수 있어요.';
   rsTiles();rsItems();window.__rsStats();rsNewDot();requestAnimationFrame(rsPaint)}
 function closeRental(){RS.el.hidden=true;if(RS.door){P.x=RS.door[0];P.y=RS.door[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}}
 addEventListener('resize',()=>{if(!RS.el.hidden)rsPaint()});
@@ -1423,7 +1425,7 @@ const EMO={wave:{sheet:'nc_emote',row:0,fps:7,seq:[0,1,2,3,2,3,2,3,1,0],say:'안
 function startEmo(k){if(!RB)return;const e=EMO[k];if(!e)return;P.path=[];P.onArrive=null;P.sit=null;P.run=false;P.dir='down';P.emo={k,t0:performance.now()};syncSitBtn();if(e.say){P.say=e.say;P.sayT=2.2}}
 function drawEmo(sx,sy){const e=EMO[P.emo.k],i=Math.floor((performance.now()-P.emo.t0)/1000*e.fps);if(i>=e.seq.length){P.emo=null;return null}
   return drawNC(e.sheet,e.row,e.seq[i],sx,sy,true)}
-function syncSitBtn(){const b=document.getElementById('sitBtn');if(b){b.setAttribute('aria-pressed',!!P.sit);b.textContent=P.sit?'서기':'앉기'}}
+function syncSitBtn(){const b=document.getElementById('sitBtn');if(b){const t=P.sit?'서기':'앉기';b.setAttribute('aria-pressed',!!P.sit);b.setAttribute('aria-label',t);b.title=t;b.firstChild.src='act/'+(P.sit?'stand':'sit')+'.webp?v=1209'}}/* 앉아 있으면 서기 아이콘 */
 function toggleSit(){if(P.sit){P.sit=null;syncSitBtn();return}if(poolNow){toast('물속에서는 앉을 수 없어요');return}P.path=[];P.onArrive=null;P.emo=null;P.run=false;
   const deck=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];if(P.dir!=='up')P.dir='down';
   P.sit=deck?{z:DECKZ,kind:'mat'}:{z:0,kind:'floor'};syncSitBtn();if(!deck)toast(P.dir==='up'?'뒤돌아 앉았어요 · 움직이면 일어나요':'앉았어요 · 움직이면 일어나요')}
@@ -1656,7 +1658,7 @@ let btBarOff=null;
 const BT_HELP_MAX=5,BT_HSPOT=[[52,22],[-52,22],[104,10],[-104,10],[80,50],[-80,50],[130,40],[-130,40]].map(([u,v])=>[(u/16+v/8)/2,(v/8-u/16)/2]);/* 화면 px(나는 가운데 0,29) → 게임 칸 */
 function btHelper(t){for(const [dx,dy] of BT_HSPOT){const x=t.x+dx,y=t.y+dy;if(!canWalk(x,y)||t.helpers.some(h=>Math.hypot(h.x-x,h.y-y)<1.2))continue;
   const g=Math.random()<.5?'m':'f',hc=Object.keys(C2HCI),pk=a=>a[Math.floor(Math.random()*a.length)],ny=Math.random()<.5;
-  return{x,y,ph:Math.random()*2,w:{g,nh:g+(1+Math.floor(Math.random()*5)),nhc:pk(hc),sk:Math.floor(Math.random()*SKT.length),ot:ny?'nylon':'glide',sc:ny?pk(hc):pk(Object.keys(GLIDE))}}}return null}
+  return{x,y,ph:Math.random()*2,w:{g,nh:g+(1+Math.floor(Math.random()*5)),nhc:pk(hc),sk:Math.floor(Math.random()*SKT.length),ot:ny?'basic':'glide',sc:ny?pk(Object.keys(BASC)):pk(Object.keys(GLIDE)),pc:pk(Object.keys(BASC))}}}return null}
 function btLeft(t){const n=(P.clean===t?1:0)+t.helpers.length,sec=Math.ceil((BT_TIME-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
 function btTable(type){roomDoor=null;openRoom('pool50');setTimeout(()=>{const b=document.querySelector(`#room [data-act="${type}"]`);if(b)b.click()},30)}
 /* 2026-12-08: 큰 쓰레기는 그림 전체(그려진 네모 + 여유 8px)를 누르면 치우는 자리(쓰레기 앞 화면 아래쪽)로 걸어감. 두 번 누르면 빠르게
