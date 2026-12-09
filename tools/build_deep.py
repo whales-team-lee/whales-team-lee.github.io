@@ -411,7 +411,7 @@ button:active{transform:scale(.98);box-shadow:none!important}
 js = js.replace(old, TC + old, 1)
 
 # 2-13) 훈련 도구 로그북 테마 (2026-12-09 사용자 확정): 크림 바탕 · 청록 테두리 카드 · 청록 숫자 · 산호 주요 버튼. 2-12 규칙을 덮어씀
-#  입수 깜빡임(빨강)·SP 완료(주황)는 2-8 그대로
+#  입수 깜빡임(빨강)·SP 완료(주황)는 2-8 그대로. 제목·설명 글씨는 왼쪽 끝에 붙지 않게 카드 안 글씨와 같은 16px 띄움
 TL = """
 /* ---- 훈련 도구 로그북 테마 ---- */
 :root{--mint:#008183;--accent-bg:#C9F1E8;--accent-ink:#123F50;--text:#123F50;--muted:#526F78;--edge:#B6D6D0}
@@ -428,6 +428,7 @@ button{border:1px solid #B6D6D0!important;border-radius:11px;box-shadow:none!imp
 .viewport{border:1px solid #B6D6D0}
 .mast{border-bottom:1px solid #B6D6D0}
 .warnbox{background:#FFF1EC!important;color:#A64B3B!important;border:1px solid #F3C7BB!important;border-radius:11px!important;font-weight:700}
+.intro,.mobile .intro{padding-left:16px;padding-right:16px}
 """
 js = js.replace(old, TL + old, 1)
 
