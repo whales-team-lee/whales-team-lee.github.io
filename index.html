@@ -93,6 +93,24 @@
 .room.tt.lbt .rrnd li.cur{background:#C9F1E8!important;border-color:#16978E!important;color:var(--lk)!important;box-shadow:0 0 0 1px #16978E inset!important}
 .room.tt.lbt .spk{background:#FFFDF8;border:1px solid var(--ll)!important;color:var(--la)}
 .room.tt.lbt .rnx{color:var(--lm)}
+/* OX 퀴즈 안쪽: 로그북 테마 (2026-12-09) */
+.room.tt.lbt .ra.big button{justify-content:center;text-align:center;font:850 17px var(--font)!important;padding:18px 12px}
+.room.tt.lbt .ox button{background:#FFFDF8;border:1px solid #B6D6D0;box-shadow:0 2px 4px #365c4e14}
+.room.tt.lbt .ox button[data-v="1"]{color:#008183}.room.tt.lbt .ox button[data-v="0"]{color:#D4604C}
+.room.tt.lbt .ox button.ok{background:#C9F1E8;border-color:#16978E}.room.tt.lbt .ox button.no{background:#FFE3DB;border-color:#F3C7BB}
+.room.tt.lbt #oxEx.okc{background:#E3F7F2;border:1px solid #16978E;color:#0B5B5C}
+.room.tt.lbt #oxEx.noc{background:#FFF1EC;border:1px solid #F3C7BB;color:#A64B3B}
+.room.tt.lbt .qwrap .q{color:var(--lk)}
+#room .qwrap .rsub{position:static;max-width:none;margin:0 auto 10px!important;font-size:13px;color:var(--la,#008183)}/* 문제 번호는 위 띠 제목과 겹치지 않게 문제 위에 */
+/* ☰ 메뉴: 로그북 테마 (2026-12-09) */
+#drawer .dpan{background:linear-gradient(180deg,#BCEEE7 0,#FFF8EE 150px)}
+#drawer .dh b,#drawer .dx{color:#123F50}
+#drawer .dinv{background:#FF927E;color:#153D47;border:1px solid #E87867;border-radius:11px;box-shadow:0 2px 0 #d9766540}
+#drawer .di{color:#123F50}
+#drawer .di i{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:50%}
+#drawer .di:active{background:#E3F7F2}
+#drawer hr{border-top-color:#DCE9E3}
+#drawer .dver{color:#526F78}
 /* 팝업 통일: 로그북 테마 (2026-12-09) — 입장 확인·외치기·큰 쓰레기 훈련 막대·지도 닫기. 상자·글씨 가운데 */
 body .ask{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:16px;box-shadow:0 8px 24px rgba(18,63,80,.22);color:#123F50;text-align:center}
 body .ask #askT,body .ask>b{display:block;font:850 16px var(--font);color:#123F50}
@@ -398,7 +416,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V5</div>
+ <div class="dver">V6</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -780,7 +798,7 @@ const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">한국어</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">English</button></div>`+
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}`}
-function sub(html){roomEl.classList.remove('lbt');roomEl.classList.toggle('tt',/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
+function sub(html){const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
 let roomFromMenu=false;function closeRoom(){roomFromMenu=false;stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */document.getElementById('chatbar').hidden=roomOpen!=='restaurant-chat'?true:false;roomOpen=null}
 function lookCanvas(id){return `<canvas data-look="${id}" width="74" height="108"></canvas>`}
 function paintLooks(){roomEl.querySelectorAll('canvas[data-look]').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,74,108);g.drawImage(img['look_'+c.dataset.look],0,0,CH.cell[0],CH.cell[1],0,0,74,108)})}
