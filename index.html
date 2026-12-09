@@ -424,7 +424,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V8</div>
+ <div class="dver">V9</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -537,7 +537,7 @@ try{
   [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=26','m13/objects.json?v=13','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
   atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools'];
-  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1208')}PROPS={};
+  if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209')}PROPS={};
   const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(nc|mc|kit)_|^(gull|turtle|props)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
@@ -567,7 +567,7 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 /* ---- 새 캐릭터 (2026-12-08): 슈트 몸 + 두상(SVG) + 헤어 앞·뒤 + 귀를 겹쳐 칸(220×320, 발 305, 서 있는 키 245)을 만든다.
    그림 char2/ (몸·슈트 재질 char2/body·suit, 헤어 char2/hair/성별/스타일/방향/색). 슈트 재질·색 공식은 WHALES_Suit_Material_Code_V01 */
 const HK={src:{},out:{},cur:null,head:{}};
-const C2V='?v=1208';
+const C2V='?v=1209';
 const C2HAIR={f:[['f1','01_Half_Up_Half_Down','반묶음'],['f2','02_Long_Straight_Hair','긴 생머리'],['f3','03_Twin_Buns','양갈래 번'],['f4','04_Bob_Cut','단발'],['f5','05_High_Bun','하이 번']],
   m:[['m1','01_Soft_Side_Part','사이드 파트'],['m2','02_Textured_Crop','텍스처드 크롭'],['m3','03_Wave_Curtain','웨이브 커튼'],['m4','04_Half_Up_Bun','반묶음 번'],['m5','05_Brush_Up','브러시 업']]};
 const C2EARF=['m1','m2','m4'];/* 앞에서 귀가 보이는 남자 헤어 */
@@ -612,9 +612,10 @@ function c2Head(k){if(HK.head[k])return HK.head[k];const hex='#'+SKT[k].map(v=>v
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
   const mat=w.ot==='glide'?'glideskin':'nylon',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
   const jobs=[c2Head(w.sk),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
-    ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V))];
-  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
-    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);return o});
+    ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
+    ...C2KEYS.map(k=>mat==='glideskin'&&(HKMETA.suit[k]||{}).logo?hkLoad('char2/suit/glideskin_'+k+'_logo.webp'+C2V):Promise.resolve(null))];/* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
+  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
+    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];return o});
   const keys=Object.keys(HK.out);if(keys.length>8)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
 // 몸 한 장: 피부색을 입히고, 재질 그림(프레임 좌표로 옮긴 것)에 슈트 색을 입혀 슈트 칸에 덮음. 외곽선·피부는 몸 그림 그대로
 function c2Body(o,key){const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),b=B.data;
@@ -626,7 +627,7 @@ function c2Body(o,key){const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H
     if(glide){if(ident){o3[0]=l[i];o3[1]=l[i+1];o3[2]=l[i+2]}else{const s=Math.min(2.2,Math.max(.2,lum(l[i],l[i+1],l[i+2])/med)),k=Math.min(1.2,Math.max(.55,1-(s-1)*.3));for(let j=0;j<3;j++)o3[j]=N*s+C[j]*k}}
     else{const d=l[i]-128;for(let j=0;j<3;j++)o3[j]=d>=0?T[j]+(255-T[j])*d/180:T[j]*(1+d/115)}
     const t=Math.min(1,lum(b[i],b[i+1],b[i+2])/(lb*.5)),f=a/255;for(let j=0;j<3;j++)b[i+j]=Math.round(Math.min(255,Math.max(0,b[i+j]*(1-f)+o3[j]*t*f)))}
-  x.putImageData(B,0,0);return c}
+  x.putImageData(B,0,0);if(o.logo&&o.logo[key])x.drawImage(o.logo[key],0,0);/* 로고는 슈트 색과 상관없이 흰색 80% (그림에 이미 반영) */return c}
 // 게임 칸 → 그림: walk 줄 0앞·1왼·2오른·3뒤 (0칸 서기, 1~4칸 걷기) / sit 줄 0앞 양반·1뒤 양반·2앞 의자·3뒤 쪼그려(치우기) (0칸 서기)
 //   emote 줄 0인사·1OK (0칸 서기) / photo 0브이·1하트. 옆 그림은 오른쪽을 봄 → 왼쪽은 좌우 반전
 function c2Frame(nm,row,f){const fr=(k,view,face,foot)=>({k:c2k(k),view,face:face||'',foot:!!foot});

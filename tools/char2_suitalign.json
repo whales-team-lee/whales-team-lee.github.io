@@ -1,0 +1,194 @@
+{
+ "Back": {
+  "iou": 0.992,
+  "frame": "standB_suit",
+  "mirror": false,
+  "s": 0.5,
+  "x": -10,
+  "y": -17
+ },
+ "Back_Sit_01": {
+  "iou": 0.99,
+  "frame": "sitB_squat_suit",
+  "mirror": false,
+  "s": 0.445,
+  "x": -21,
+  "y": 2
+ },
+ "Back_Sit_02": {
+  "iou": 0.992,
+  "frame": "sitB_cross_suit",
+  "mirror": false,
+  "s": 0.444,
+  "x": -4,
+  "y": 1
+ },
+ "Back_Walk_01": {
+  "iou": 0.991,
+  "frame": "walkB_suit_0",
+  "mirror": false,
+  "s": 0.499,
+  "x": 1,
+  "y": 3
+ },
+ "Back_Walk_02": {
+  "iou": 0.99,
+  "frame": "walkB_suit_1",
+  "mirror": false,
+  "s": 0.499,
+  "x": -10,
+  "y": 4
+ },
+ "Back_Walk_03": {
+  "iou": 0.99,
+  "frame": "walkB_suit_2",
+  "mirror": false,
+  "s": 0.499,
+  "x": -42,
+  "y": 3
+ },
+ "Back_Walk_04": {
+  "iou": 0.991,
+  "frame": "walkB_suit_3",
+  "mirror": false,
+  "s": 0.499,
+  "x": -9,
+  "y": 4
+ },
+ "Front": {
+  "iou": 0.992,
+  "frame": "standF_suit",
+  "mirror": false,
+  "s": 0.499,
+  "x": -9,
+  "y": -18
+ },
+ "Front_Sit_01": {
+  "iou": 0.991,
+  "frame": "sitF_squat_suit",
+  "mirror": false,
+  "s": 0.444,
+  "x": -20,
+  "y": 2
+ },
+ "Front_Sit_02": {
+  "iou": 0.989,
+  "frame": "sitF_cross_suit",
+  "mirror": false,
+  "s": 0.444,
+  "x": -12,
+  "y": -3
+ },
+ "Front_Walk_01": {
+  "iou": 0.99,
+  "frame": "walkF_suit_0",
+  "mirror": false,
+  "s": 0.499,
+  "x": 2,
+  "y": -3
+ },
+ "Front_Walk_02": {
+  "iou": 0.989,
+  "frame": "walkF_suit_1",
+  "mirror": false,
+  "s": 0.499,
+  "x": -8,
+  "y": -3
+ },
+ "Front_Walk_03": {
+  "iou": 0.987,
+  "frame": "walkF_suit_2",
+  "mirror": false,
+  "s": 0.5,
+  "x": -29,
+  "y": -4
+ },
+ "Front_Walk_04": {
+  "iou": 0.989,
+  "frame": "walkF_suit_3",
+  "mirror": false,
+  "s": 0.499,
+  "x": -23,
+  "y": -3
+ },
+ "Heart": {
+  "iou": 0.987,
+  "frame": "heart_suit",
+  "mirror": false,
+  "s": 0.498,
+  "x": -50,
+  "y": -24
+ },
+ "Side": {
+  "iou": 0.99,
+  "frame": "standS_suit",
+  "mirror": true,
+  "s": 0.499,
+  "x": -8,
+  "y": -12
+ },
+ "Side_Walk_01": {
+  "iou": 0.993,
+  "frame": "walkS_suit_0",
+  "mirror": false,
+  "s": 0.476,
+  "x": -26,
+  "y": -2
+ },
+ "Side_Walk_02": {
+  "iou": 0.987,
+  "frame": "walkS_suit_1",
+  "mirror": false,
+  "s": 0.475,
+  "x": -80,
+  "y": 0
+ },
+ "Side_Walk_03": {
+  "iou": 0.989,
+  "frame": "walkS_suit_2",
+  "mirror": false,
+  "s": 0.475,
+  "x": -25,
+  "y": -2
+ },
+ "Side_Walk_04": {
+  "iou": 0.989,
+  "frame": "walkS_suit_3",
+  "mirror": false,
+  "s": 0.475,
+  "x": -80,
+  "y": 0
+ },
+ "V": {
+  "iou": 0.989,
+  "frame": "vee_suit",
+  "mirror": false,
+  "s": 0.5,
+  "x": -8,
+  "y": -1
+ },
+ "OK": {
+  "iou": 0.99,
+  "frame": "ok_suit",
+  "mirror": false,
+  "s": 0.665,
+  "x": -48,
+  "y": -28
+ },
+ "Wave_01": {
+  "iou": 0.991,
+  "frame": "wave_0_suit",
+  "mirror": false,
+  "s": 0.666,
+  "x": -10,
+  "y": -9
+ },
+ "Wave_02": {
+  "iou": 0.992,
+  "frame": "wave_1_suit",
+  "mirror": false,
+  "s": 0.667,
+  "x": -51,
+  "y": -15
+ }
+}
