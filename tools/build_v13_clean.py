@@ -21,6 +21,27 @@ import re, sys, os
 
 s = open(sys.argv[1], encoding='utf-8').read()
 
+# 새 건물 테두리 (2026-12-09 사용자 요청): 오락실·아쿠아빌라의 연회색 모서리 선을 기존 건물(강의실·식당 #302F2C)과 같은 검정으로.
+# 덧칠이 아니라 원본 SVG 의 선 색(·굵기)만 바꾼다. 지붕·바닥 돌 무늬 잔선, 네온, 창 반짝임, 수조 테두리(하늘색)는 그대로
+INK = '#302F2C'
+ARCADE_INK = {'#899aa4': '1.5', '#91a4af': '1.1', '#899da9': '1.1', '#8fa5b3': '1.1', '#8fa8b7': '1.1',   # 건물 모서리 · 창틀
+              '#859eac': None, '#93a7b5': None, '#a0b2bf': None,                                      # 문
+              '#8fa2af': None, '#6a8799': None,                                                        # 화면 틀
+              '#516c7a': None, '#627b8a': None, '#182c38': None, '#8b9fac': None}                     # 조작대 · 버튼 받침
+AQUA_INK = {'#8C979B': None, '#A9B2B2': None}                                                          # 기단 · 벽 · 계단 모서리
+def ink(v, m):
+    def f(mm):
+        t = mm.group(0)
+        c = re.search(r'stroke="(#[0-9A-Fa-f]{6})"', t)
+        if not c or c.group(1) not in m:
+            return t
+        w = m[c.group(1)]
+        t = t.replace(c.group(0), f'stroke="{INK}"')
+        if w:
+            t = re.sub(r'stroke-width="[0-9.]+"', f'stroke-width="{w}"', t)
+        return t
+    return re.sub(r'<[a-zA-Z][^>]*>', f, v)
+
 
 def strip_group(s, gid):
     i = s.index('<g id="%s"' % gid)
@@ -201,7 +222,7 @@ for gid in ('placed-construction_yoga', 'shadow-construction_yoga', 'constructio
     CONSTR_YOGA[gid] = grab_group(s, gid)
 s = strip_group(s, 'shadow-construction_yoga')
 s = strip_group(s, 'construction-a-frame-construction_yoga')
-asv = open(os.environ['ARCADE_SVG'], encoding='utf-8').read()
+asv = ink(open(os.environ['ARCADE_SVG'], encoding='utf-8').read(), ARCADE_INK)
 asv = asv[asv.index('>', asv.index('<svg')) + 1:asv.rindex('</svg>')]
 asv = re.sub(r'<title>.*?</title>|<desc>.*?</desc>', '', asv, flags=re.S)
 asv = re.sub(r'id="([^"]+)"', r'id="arcade-\1"', asv)
@@ -352,7 +373,7 @@ def _clear_door(v):
         j = end
     print('아쿠아빌라 문 앞 장식 뺌', n)
     return v[:i] + ''.join(out) + v[j:]
-aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(_inner("aqua_villa_v022.svg", "aqua-"))}</g>'
+aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(ink(_inner("aqua_villa_v022.svg", "aqua-"), AQUA_INK))}</g>'
 _s2 = grab_group(s, 'placed-shop_2')
 s = s.replace(_s2, _s2 + aqua, 1)     # 같은 물체 층
 _ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>'
