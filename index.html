@@ -425,7 +425,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V15</div>
+ <div class="dver">V16</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -582,7 +582,7 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 /* ---- 새 캐릭터 (2026-12-08): 슈트 몸 + 두상(SVG) + 헤어 앞·뒤 + 귀를 겹쳐 칸(220×320, 발 305, 서 있는 키 245)을 만든다.
    그림 char2/ (몸·슈트 재질 char2/body·suit, 헤어 char2/hair/성별/스타일/방향/색). 슈트 재질·색 공식은 WHALES_Suit_Material_Code_V01 */
 const HK={src:{},out:{},cur:null,head:{}};
-const C2V='?v=1209b';
+const C2V='?v=1209c';
 const C2HAIR={f:[['f1','01_Half_Up_Half_Down','반묶음'],['f2','02_Long_Straight_Hair','긴 생머리'],['f3','03_Twin_Buns','양갈래 번'],['f4','04_Bob_Cut','단발'],['f5','05_High_Bun','하이 번']],
   m:[['m1','01_Soft_Side_Part','사이드 파트'],['m2','02_Textured_Crop','텍스처드 크롭'],['m3','03_Wave_Curtain','웨이브 커튼'],['m4','04_Half_Up_Bun','반묶음 번'],['m5','05_Brush_Up','브러시 업']]};
 const C2EARF=['m1','m2','m4'];/* 앞에서 귀가 보이는 남자 헤어 */
@@ -624,13 +624,16 @@ const SUIT_FEE=10,SUIT_MS=24*3600*1000;
 const suitOk=()=>true;/* 2026-12-01 렌탈 없앰: 슈트는 기본 제공 */
 function hkLoad(u){if(!HK.src[u])HK.src[u]=IMG(u);return HK.src[u]}
 // 두상: SVG 피부색을 바꿔 앞·뒤·옆으로 잘라 둠 (피부색마다 한 번)
-function c2Head(k){if(HK.head[k])return HK.head[k];const hex='#'+SKT[k].map(v=>v.toString(16).padStart(2,'0')).join('');
-  return HK.head[k]=(HK.svg||(HK.svg=fetch('char2/head.svg'+C2V).then(r=>r.text()))).then(t=>{const u=URL.createObjectURL(new Blob([t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
-    for(const v in C2CROP){const [sx,sy,w,h]=C2CROP[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
+/* 여자 얼굴 (2026-12-09, 사용자 그림 char2/head_f.svg): 속눈썹·볼터치. 앞·옆은 여자 그림, 뒤는 같은 뒤통수. 칸 크기·기준점은 남자와 같음 */
+const C2CROP_F={front:[271,776,279,260],back:[1523,1042,279,260],side:[274,1077,242,266]};
+function c2Head(k,g){const f=g==='f',hk=k+(f?'f':'');if(HK.head[hk])return HK.head[hk];const hex='#'+SKT[k].map(v=>v.toString(16).padStart(2,'0')).join(''),CR=f?C2CROP_F:C2CROP;
+  HK.svgs=HK.svgs||{};const src=f?'char2/head_f.svg':'char2/head.svg';
+  return HK.head[hk]=(HK.svgs[src]||(HK.svgs[src]=fetch(src+C2V).then(r=>r.text()))).then(t=>{const u=URL.createObjectURL(new Blob([f?t.replace(/fill:\s*#(efc8b2|f4cbb4)/ig,'fill: '+hex):t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
+    for(const v in CR){const [sx,sy,w,h]=CR[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
   const mat=w.ot==='glide'?'glideskin':'basic',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
-  const jobs=[c2Head(w.sk),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
+  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
     ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
     ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null))];/* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
