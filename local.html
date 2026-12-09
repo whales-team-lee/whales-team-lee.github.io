@@ -80,7 +80,7 @@ async function refresh(force=false){
  render(pane());
  if(!/^https?:$/.test(location.protocol)||busy||(!force&&Date.now()-last<600000))return;
  busy=true;last=Date.now();
- try {const r=await fetch('./marine-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const feed=await r.json();if(!feed.p0)throw Error();
+ try {/* 운영전고칠것: marine-data.json은 예시 데이터 → 공공데이터 API(키는 서버에) 실시간 연결 */const r=await fetch('./marine-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const feed=await r.json();if(!feed.p0)throw Error();
  for(const id of Object.keys(config)){const d=feed[id]||{};values[id]??={};for(const key of ['outlook','suns'])Object.assign(values[id][key]??={},d[key]||{});for(const type of ['temperature','buoy','sun']){const rec=d[type];if(rec&&(rec.time||rec.day)>=(values[id][type]?.time||values[id][type]?.day||''))values[id][type]=rec;}}
  status='저장된 공공자료 · 기준시각 확인';
  }catch{status='갱신 연결 대기 · 저장 자료'}finally{busy=false;render(pane())}

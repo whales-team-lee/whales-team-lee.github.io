@@ -424,7 +424,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V10</div>
+ <div class="dver">V11</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -545,6 +545,7 @@ document.getElementById('load').hidden=true;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const jget=(k,d)=>{try{return JSON.parse(store(k))||d}catch(e){return d}};
+/* 운영전고칠것: 진주·XP가 기기 안(localStorage)에 있어 고칠 수 있음 → 서버 저장·검증. 시험 기록은 0부터 */
 const G={exp:+(store('wr_exp')||0),gem:+(store('wr_pearl')||0),own:jget('wr_own2',[]),rent:jget('wr_rent',{}),
   wear:jget('wr_wear',{g:'m',hair:'m01',hc:'brown',suit:null,tee:'white',mask:null,fin:null}),
   id:store('wr_id')||('diver'+Math.floor(100+Math.random()*900)),ch:store('wr_char')||'f',yoga:store('wr_yoga')||'초급',seen:jget('wr_seen',[])};
@@ -557,9 +558,15 @@ const lv=()=>{let L=1,x=G.exp;while(L<LV_MAX&&x>=lvNeed(L)){x-=lvNeed(L);L++}ret
 function drawStats(){document.getElementById('stats').innerHTML=`<b>Lv ${lv()}</b> · XP ${G.exp} · 진주 ${G.gem}`;if(window.__rsStats)window.__rsStats()}
 function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(`${why} · XP +${e}${g?` · 진주 +${g}`:''}`)}
 /* 개인 훈련 (CO2/O2 테이블·요가 스테이지): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
+/* 오락실 퍼즐(whales-puzzle/) 진주·XP 연결: 퍼즐이 iframe 안에서 parent.WR_PEARL 을 씀. 퍼즐 진주는 하루 20, 판 성공은 처음 10판만 진주 2·XP 3 */
+window.WR_PUZZLE_EXIT=()=>{const b=roomEl.querySelector('[data-act="home"]');if(b)b.click()};
+window.WR_PEARL={get:()=>G.gem,lv:()=>lv(),
+add(n){n=Math.round(+n||0);if(!n)return 0;if(n>0){const k='wr_pz_'+today(),c=JSON.parse(store(k)||'{"w":0,"g":0}');n=Math.min(n,Math.max(0,20-c.g));c.g+=n;store(k,JSON.stringify(c))}else n=-Math.min(-n,G.gem);G.gem+=n;save();drawStats();return n},
+win(){const k='wr_pz_'+today(),c=JSON.parse(store(k)||'{"w":0,"g":0}');if(c.w>=10)return 0;c.w++;store(k,JSON.stringify(c));G.exp+=3;save();drawStats();return 2}};
 function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,1,`${why} (오늘 ${n+1}/4)`)}
 save();drawStats();
 /* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
+/* 운영전고칠것: 가입 축하는 서버에서 계정당 1번으로 (지금은 기기 기준이라 저장을 지우면 또 받음) */
 function welcome100(){if(store('wr_welcome'))return;store('wr_welcome','1');G.gem+=100;save();drawStats();setTimeout(()=>toast('가입 축하 진주 +100'),600)}
 if(store('wr_join'))welcome100();
 // ---------- items & dress-up (layered parts recolored at runtime)
@@ -756,7 +763,7 @@ const ROOMS={
  yoga:{en:'OPEN YOGA PAVILION',name:'요가장',bg:'#FFF4DC',d:'스테이지 1~4로 단계별로 연습해요.',a:[],yoga:1},
  pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'숨 참기(스태틱) 연습 도구예요. 최고 기록을 넣으면 추천값을 계산해요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['STATIC 스톱워치','sw','숨 참기 시간 재기','img:computer'],['CO2 테이블','co2','이산화탄소 내성 훈련','b:CO2'],['O2 테이블','o2','저산소 적응 훈련','b:O2']],top:1,lb:1}/* 로그북 세로 카드 (2026-12-09): [제목,동작,설명,아이콘(img:로그북 아이콘 이름 | b:글자 배지)] */,/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
  sea:{en:'OCEAN',name:'바다',bg:'#D6EEFA',d:'바다 트레이닝을 할 수 있어요.',a:[['바다 트레이닝','deep','소리로 다이빙 장면 떠올리기','img:down']],lb:1},
- arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 짝 맞추기 게임을 할 수 있어요.',a:[['마린 커넥트','mconnect','해양생물 짝 맞추기 게임','img:whale']],lb:1},/* 2026-12-08 마린 커넥트를 바다에서 오락실로 */
+ arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 퍼즐과 짝 맞추기 게임을 할 수 있어요.',a:[['웨일스 퍼즐','wpuzzle','타일 3개 맞추기 · 하루 처음 10판 진주 2','img:star_on'],['마린 커넥트','mconnect','해양생물 짝 맞추기 게임','img:whale']],lb:1},/* 2026-12-08 마린 커넥트를 바다에서 오락실로 */
  npc_pools:{en:'DIVE POOL ATLAS',name:'전국 다이빙풀 안내',bg:'#E6F4FB',d:'',a:[]},
  notice:{en:'NOTICE',name:'공지사항',bg:'#EEF3FF',d:'',a:[]},
  bug:{en:'BUG REPORT',name:'버그 신고',bg:'#FFF1EE',d:'',a:[]},
@@ -824,7 +831,7 @@ let quizState=null;
 let QB=null;const QMUL={1:1,2:1.2,3:1.5,4:2};
 function qDay(){let d={};try{d=JSON.parse(store('wr_qd')||'{}')}catch(e){}if(d.d!==today())d={d:today(),n:0,seen:[],fail:0};return d}
 function qBlocked(d){return d.fail?(d.n<4?'5문제를 모두 맞혀야 다음 도전을 할 수 있어요. 진주 1개로 다시 도전할 수 있어요.':'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!'):d.n>=4?'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!':''}
-async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1126b')}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
+async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1126b')/* 운영전고칠것: 정답이 사이트 파일에 있음 → 정답 확인을 서버로 */}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
   const d=qDay();
   if(!quizState){const bl=qBlocked(d);if(bl){sub(`<p>${bl}</p>`+(d.fail&&d.n<4?`<div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전 (오늘 ${d.n}/4회)</button></div>`:''));return}
     sub(`<p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="0">랜덤으로 시작</button></div>`);return}
@@ -846,6 +853,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='rename')sub(`<p>머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt" data-act="saveId">저장</button></div>`);
   else if(a==='saveId'){const v=(document.getElementById('newId').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}if(RB&&PROF().nick&&v!==G.id){if(G.gem<NICK_FEE){toast(`진주 ${NICK_FEE}개가 필요해요`);return}G.gem-=NICK_FEE;const pr=PROF();pr.nick=v;pr.nickAt=Date.now();PROFSET(pr);drawStats()}G.id=v;save();toast('닉네임을 바꿨어요');openRoom('lobby')}
   else if(a==='quiz')showQuiz();
+  else if(a==='wpuzzle'){waveSet(false);sub(`<iframe class="ldw mcw" src="whales-puzzle/index.html?mode=normal&v=1209" title="오락실 · 웨일스 퍼즐" allow="autoplay"></iframe>`)}/* 2026-12-09 퍼즐 V08.6 (tools/build_puzzle.py) */
   else if(a==='mconnect'){waveSet(false);sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1203a" title="바다 게임 · 마린 커넥트(해양생물 사천성)" allow="autoplay"></iframe>`)}/* 2026-12-02 사천성을 바다 게임으로 */
   else if(a==='deep'){waveSet(false);sub(`<iframe class="plw" src="deep.html?v=1209b" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
   else if(a==='controls')sub('<ul><li>화면을 누르면 그곳으로 걸어가요. 두 번 누르면 빠르게 걸어요.</li><li>화면을 누른 채 끌면 지도가 움직여요. 화면 아래쪽에서 끌면 조이스틱이 나와요.</li><li>두 손가락으로 벌리면 확대, 오므리면 축소. 오른쪽 아래 +/− 버튼도 돼요.</li><li>왼쪽 위 메뉴(☰)에서 리조트 지도를 열고, 가고 싶은 곳을 누르면 이동해요.</li><li>오른쪽 위 내 얼굴 버튼을 누르면 아바타를 꾸밀 수 있어요.</li><li>건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요.</li><li>아래 버튼: 앉기 · 인사 · OK · 점프 · 브이 · 하트</li><li>해변 쓰레기를 주우면 진주를 받아요 (하루 10개).</li></ul>');
@@ -991,7 +999,7 @@ function nickClip(el){let v=el.value;if(nickW(v)<=NICK_MAX)return;const a=[...v]
 // ---- 프로필: 닉네임·성별 1주일 고정, 이후 진주로 변경
 const NICK_FEE=30,GEN_FEE=50,WEEK=7*24*3600*1000;
 // 테스트 중: 성별(남·여) 자유 변경 (1주일 잠금·진주 없음). 실서비스 전에 false로
-const TEST_FREE_GENDER=true;
+const TEST_FREE_GENDER=true;/* 운영전고칠것: TEST_FREE_GENDER=false (성별 1주일 잠금·진주 50 되살림) */
 const PROF=()=>jget('wr_prof',null)||{};const PROFSET=p=>store('wr_prof',JSON.stringify(p));
 function profLock(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date.now()-t<WEEK}
 function profLeft(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return Math.max(1,Math.ceil((WEEK-(Date.now()-t))/86400000))}
@@ -1004,7 +1012,7 @@ function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))ret
       document.getElementById('jGo').onclick=()=>{const v=(document.getElementById('jNick').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}
         G.id=v;G.ch=g;store('wr_char',g);G.wear.g=g;G.wear.nh='';hkFix(G.wear);const now=Date.now();PROFSET({nick:v,g,nickAt:now,gAt:now});save();applyWear();el.hidden=true;toast(`${v}님, 환영해요!`)}};draw()};
   el.querySelector('.jc').innerHTML=`<b class="jt">웨일스 프리다이빙 리조트</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk" id="jKakao">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p>`;
-  document.getElementById('jKakao').onclick=()=>{store('wr_join','kakao');toast('카카오 로그인은 준비중이에요. 지금은 이 기기에 저장돼요');welcome100();step2()};
+  document.getElementById('jKakao').onclick=()=>{store('wr_join','kakao');toast('카카오 로그인은 준비중이에요. 지금은 이 기기에 저장돼요')/* 운영전고칠것: 카카오 로그인 연결 */;welcome100();step2()};
   document.getElementById('jGuest').onclick=()=>{store('wr_join','guest');welcome100();step2()}}
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
 function openShop(){AV.mode='shop';AV.tab='suit';openAvatar()}
@@ -1242,7 +1250,7 @@ function showYStage(i){const s=YSTAGE[i],c=Object.assign({},s,jget('wr_ys'+i,{})
       if(i===3){ph.push({label:`${r+1}회 · 퍽킹 홀드`,sec:v.hold,kind:'hold',info:'글로티스로 공기를 채운 상태 유지'});ph.push({label:`${r+1}회 · 마우스필`,sec:v.mf,kind:'mf',info:'입안 공기로 이퀄라이징 연습'})}}
     ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>trainReward(s.n+' 완료'))}}
 /* 공식 요가 세션 (08:00~08:45 · 12:00~12:45, 2026-12-09): 세션 중 요가 매트에 앉아 끝나는 시각까지 계속 앉아 있으면 참여 → 진주 3·XP 30, 하루 2회 */
-const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
+/* 운영전고칠것: 세션 시간·큰 쓰레기 시간이 기기 시계 기준 → 서버 시간 */const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
 function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,on=!!(P.sit&&P.sit.kind==='mat');
   if(!on){yogaTick.s=null;return}const k='wr_oyoga_'+today(),done=jget(k,[]);
   if(!yogaTick.s){const s=YOGA_SES.find(x=>m>=x[1]&&m<x[2]);if(s&&!done.includes(s[0])){yogaTick.s=s;toast(`공식 요가 세션 중이에요\n${s[3]}까지 매트에 앉아 있으면 진주 +3`)}return}
@@ -1458,10 +1466,10 @@ function nameTag(t,sx,sy,col){cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min
   cx.lineWidth=3;cx.strokeStyle='rgba(20,30,36,.85)';cx.lineJoin='round';cx.strokeText(t,sx,sy);cx.fillStyle=col||'#FFFFFF';cx.fillText(t,sx,sy);cx.textAlign='start'}
 // ---------- loop
 const SW=[].map((m,k)=>({k,m,x:rnd(32,76),y:m.lane_y,d:Math.random()<.5?1:-1,v:rnd(.5,.75),ph:rnd(0,4)}));
-window.__demo={dbg:()=>({cam,W2S,W,TRASH,DECO,NPCS,A,cell,BT}),P,SW,YOGI,sitBean,openRental,openShop,G,openRoom:(k)=>openRoom(k,[P.x,P.y])};
+/* 운영전고칠것: 디버그 통로 window.__demo 지우기 (진주 G를 밖에서 바꿀 수 있음) */window.__demo={dbg:()=>({cam,W2S,W,TRASH,DECO,NPCS,A,cell,BT}),P,SW,YOGI,sitBean,openRental,openShop,G,openRoom:(k)=>openRoom(k,[P.x,P.y])};
 let last=performance.now();
 // ---------- 시연: 광고판(샘플 광고, 5초마다 교체)
-const ADS=[
+/* 운영전고칠것: 샘플 광고(웨일스투어 등)를 실제 계약 광고로 */const ADS=[
  {bg:'#0E5E8C',fg:'#FFFFFF',ac:'#FFD84D',tag:'웨일스투어',t1:'팡라오 프리다이빙 투어',t2:'1월 출발 · 소수 정예 모집'},
  {bg:'#FFD84D',fg:'#1A1A1A',ac:'#0E5E8C',tag:'광고 예시',t1:'OCEAN FIN 카본 롱핀',t2:'신제품 출시 · 스토어에서 체험'},
  {bg:'#1A1A1A',fg:'#FFFFFF',ac:'#5EE6D0',tag:'웨일스다이빙',t1:'GO24 레벨2 이후 과정',t2:'부산 북항마리나 · 수강생 모집'},
@@ -1582,7 +1590,7 @@ function wishView(){const L=boardList('wr_wish');return `<div class="q">바라�
  <ul class="gbl">${[...L.map(x=>`<li><b>익명</b><span>${ESC(x.t)}</span><em>${ESC(x.d)}</em></li>`),...WISH_EX.map(x=>`<li><b>익명</b><span>${ESC(x[0])}</span><em>${x[1]} · 예시</em></li>`)].join('')}</ul>`}
 
 /* ---- 외치기: 확성기 버튼 → 글쓰기. 새 외침은 진하게, 평소엔 지난 외침이 흐릿하게 흘러감, 30분간 없으면 숨김 (예시: 이 기기에서만) ---- */
-const SHOUT_FEE=5,SHOUT_MS=15000,SHOUT_CD=5*60*1000,/* 2026-12-09: 전광판 1건 15초, 1인 5분에 한 번 (대기열 최대 5건은 서버 때) */SHOUT_IDLE=30*60*1000,SHOUT_EX=[['바다거북','오늘 레인풀장에서 STA 같이 연습해요!'],['고래상어','12월 팡라오 투어 가실 분~'],['돌고래소년','CO2 테이블 8라운드 성공!']];
+const SHOUT_FEE=5,SHOUT_MS=15000,/* 운영전고칠것: 외치기가 내 기기에만 보임 → 서버로 모두에게, 대기열 최대 5건 */SHOUT_CD=5*60*1000,/* 2026-12-09: 전광판 1건 15초, 1인 5분에 한 번 (대기열 최대 5건은 서버 때) */SHOUT_IDLE=30*60*1000,SHOUT_EX=[['바다거북','오늘 레인풀장에서 STA 같이 연습해요!'],['고래상어','12월 팡라오 투어 가실 분~'],['돌고래소년','CO2 테이블 8라운드 성공!']];
 let shoutCur=null,shoutT=0,shoutEx=0,shoutMode='';
 /* 1인 5분에 한 번: 남았으면 안내하고 true */
 function shoutWait(){const left=SHOUT_CD-(Date.now()-(+store('wr_shout_at')||0));if(left<=0)return false;const sec=Math.ceil(left/1000);toast(`외치기는 5분에 한 번이에요\n${Math.floor(sec/60)}분 ${sec%60}초 뒤에 다시 외칠 수 있어요`);return true}
@@ -1615,7 +1623,7 @@ function tlogView(){const S=swSessions(),T=jget('wr_tlog',[]),best=S.reduce((m,x
 
 /* ---- 큰 쓰레기: 해변 양 끝에 하나씩(최대 2개). 옆에 멈춰 서면 뒷모습으로 줍기. 혼자 1시간, 여럿이면 협동 가속.
    줍는 동안 다른 화면·CO2/O2 테이블을 해도 계속 진행, 진행도는 날짜가 바뀌어도 유지 ---- */
-const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={},BTK=['foam','plastic','net','drum'];/* 2026-12-03 새 큰 쓰레기 4종 (스티로폼 부표·플라스틱·그물·드럼통) */for(const k of BTK)IMG('trash_big_'+k+'.webp?v=1203').then(i=>{BTI[k]=i}).catch(()=>{});const btKind=()=>BTK[Math.floor(Math.random()*BTK.length)];
+/* 운영전고칠것: BT_HELPER_DEMO=false (시연용 도우미 NPC) */const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={},BTK=['foam','plastic','net','drum'];/* 2026-12-03 새 큰 쓰레기 4종 (스티로폼 부표·플라스틱·그물·드럼통) */for(const k of BTK)IMG('trash_big_'+k+'.webp?v=1203').then(i=>{BTI[k]=i}).catch(()=>{});const btKind=()=>BTK[Math.floor(Math.random()*BTK.length)];
 const btRate=n=>n<=0?0:n*(1+.25*(n-1));/* 2명 24분 · 4명 약 8분 · 10명 약 2분 */
 /* 2026-12-09: 원래 공식대로 큰 쓰레기 2개 (왼쪽 끝 1개·오른쪽 끝 1개, 자리 랜덤, 종류는 4종 중 랜덤, 치우면 30분 뒤 다시 랜덤 종류로) */
 function btSpot(side,others){const L=W.bigTrash[side?1:0];let q=null;for(let n=0;n<60;n++){q=L[Math.floor(Math.random()*L.length)];if(!(others||[]).some(o=>!o.done&&Math.hypot(o.x-q[0],o.y-q[1])<14))break}return [q[0],q[1]]}

@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>퍼즐 난이도 곡선 고르기</title>
+<!--
+ 오락실 퍼즐 난이도 번호표 만들기 (2026-12-09). tools/build_puzzle.py 4단계에서 씀.
+ 쓰는 법: 사이트 폴더를 로컬 서버로 열고 tools/puzzle_curve.html 을 연 뒤 '고르기'를 누름 → 나온 999글자를 tools/puzzle_salts.txt 에 저장 → build_puzzle.py 다시 실행
+ 자동 풀이: 보이는 타일 중 쟁반(7칸)에 2개 있는 것 → 1개 있고 하나 더 보이는 것 → 3개 보이는 것 순으로 고름. 사람보다 약간 서툰 기준.
+-->
+<style>body{font:14px sans-serif;margin:16px}pre{white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:8px}</style>
+<button id="go">고르기</button> <span id="st"></span>
+<pre id="out"></pre>
+<script>
+// 목표: 자동 풀이로 깨는 비율(%)
+function target(s){
+  if(s<=10)return 97;
+  if(s<=100)return Math.round(95-(s-11)*35/89);   // 95 → 60
+  if(s%10===1)return 92;                              // 숨 돌리기 판 (101, 111, 121 …)
+  return 58;
+}
+const TRIALS=30,SALTS=36;
+function rngS(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function play(E,b,r,cap=7){let board=b.tiles.map(t=>({...t})),tray={},n=0,mc=0,mk={};
+ while(board.length){const av=board.filter(t=>E.legal(t,board,mk,mc));if(!av.length)return false;
+  const vis={};av.forEach(t=>vis[t.k]=(vis[t.k]||0)+1);
+  let best=null,bs=-1;for(const t of av){const h=tray[t.k]||0;let s=h===2?100:(h===1&&vis[t.k]>=2)?90:(vis[t.k]>=3&&h===0)?80:h===1?60:vis[t.k]>=2?40:10;s+=r();if(s>bs){bs=s;best=t}}
+  board=board.filter(x=>x.id!==best.id);tray[best.k]=(tray[best.k]||0)+1;n++;if(tray[best.k]===3){tray[best.k]=0;n-=3;mc++;mk[best.k]=(mk[best.k]||0)+1}if(n>=cap)return false}
+ return true}
+function rate(E,s){const b=E.build(s),r=rngS(s*7+1);let w=0;for(let i=0;i<TRIALS;i++)if(play(E,b,r))w++;return Math.round(100*w/TRIALS)}
+async function engine(){
+  const html=await (await fetch('../whales-puzzle/index.html',{cache:'no-store'})).text();
+  const i=html.indexOf('root.Engine=api'),j=html.indexOf('>',html.lastIndexOf('<script',i))+1,k=html.indexOf('<\/script>',i);
+  let src=html.slice(j,k).replace('function SALT(s,attack){','function SALT(s,attack){if(globalThis.__salt)return globalThis.__salt(s,attack);');
+  (0,eval)(src);return globalThis.Engine;
+}
+window.pick=async(from=1,to=999)=>{
+  const E=await engine(),res=[],st=document.getElementById('st');let cur=1;globalThis.__salt=(s,a)=>(a||s<=3)?0:(s===cur?trySalt:0);let trySalt=0;
+  for(let s=from;s<=to;s++){cur=s;const T=target(s);let best=0,bd=1e9,bw=0;
+    for(let k=0;k<SALTS;k++){trySalt=k;let w;try{w=rate(E,s)}catch(e){continue}const d=Math.abs(w-T);if(d<bd){bd=d;best=k;bw=w}if(d<=3)break}
+    res.push({s,salt:best,win:bw,T});if(s%20===0){st.textContent=s+' / '+to;await new Promise(r=>setTimeout(r))}}
+  st.textContent='끝';return res};
+document.getElementById('go').onclick=async()=>{const r=await pick();document.getElementById('out').textContent=r.map(x=>x.salt.toString(36)).join('')};
+</script>
