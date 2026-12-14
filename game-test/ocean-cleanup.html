@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>WHALES 바다 청소 대전 V01</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>WHALES 바다 청소 대전 V02</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#102b3b;color:#fff;font-family:system-ui,-apple-system,sans-serif}body{display:flex;justify-content:center}button{border:0;border-radius:9px;background:#3181c0;color:#fff;font:inherit;font-weight:800;padding:12px;touch-action:manipulation}button:disabled{opacity:.45}.app{width:100%;max-width:480px;height:100%;height:100dvh;padding:4px;padding:max(4px,env(safe-area-inset-top)) 4px max(4px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}.hud{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;text-align:center;flex:none;line-height:1.1}.team{font-size:11px;font-weight:800}.team b{display:block;font-size:28px}.blue{color:#8acaff}.red{color:#ff9da3}.timer{font-size:26px;font-weight:850}.pause{font-size:10px;padding:4px 12px;background:#29495e;margin-top:2px}.status{height:23px;flex:none;text-align:center;background:#20465a;border-radius:5px;font-size:12px;line-height:23px;font-weight:700}.arena{position:relative;display:flex;flex:1;min-height:0;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}.arena canvas{display:block;max-width:100%;max-height:100%;border-radius:6px}.controls{position:relative;flex:0 0 90px;flex-basis:clamp(78px,15dvh,115px);display:flex;align-items:center;justify-content:center;border-radius:9px;background:#193b50;touch-action:none;user-select:none;-webkit-user-select:none}.base{position:relative;width:72px;height:72px;border-radius:50%;background:#294f65;border:2px solid #779bad;pointer-events:none}.knob{position:absolute;left:50%;top:50%;width:30px;height:30px;border:2px solid #688c9f;border-radius:50%;background:#c8e0ec;transform:translate(-50%,-50%)}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#102b3bdc;padding:10px;z-index:3}.panel{width:100%;max-width:350px;max-height:100%;overflow:auto;text-align:center;background:#1c3b50;border:1px solid #7394a6;border-radius:13px;padding:15px 12px}.panel h1{font-size:23px;margin:0 0 8px}.panel p{font-size:13px;line-height:1.65;margin:8px 0 12px;white-space:pre-line;color:#dbe9ee}.panel button{width:100%}.muted{font-size:11px;color:#c6dbe7}.results,.score{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}.score{font-size:32px}.rank{display:grid;grid-template-columns:25px 1fr auto;gap:2px;text-align:left;font-size:12px;padding:6px 3px;border-bottom:1px solid #ffffff1a}.rank.me{background:#3278b955;outline:1px solid #95d0ff;outline-offset:-1px}.hint{font-size:10px;text-align:center;color:#c3dbe7;flex:none}[hidden]{display:none!important}@media(max-height:560px){.hint{display:none}.panel{padding:8px}.panel h1{font-size:18px}.rank{padding:3px}.panel p{font-size:11px}}
-</style></head><body><main class="app"><header class="hud"><div class="team blue">BLUE<b id="blue">0</b></div><div><div class="timer" id="timer">1:00</div><button class="pause" id="pause" disabled>일시정지</button></div><div class="team red">RED<b id="red">0</b></div></header><div class="status" id="status">바다 청소 대전</div><section class="arena" id="arena"><canvas id="board" aria-label="바다 청소 대전 경기장"></canvas><div class="overlay" id="overlay"><div class="panel"><h1 id="heading">바다 청소 대전 V01</h1><p id="desc">같은 종류의 쓰레기를 최대 3개 모으세요.
+</style></head><body><main class="app"><header class="hud"><div class="team blue">BLUE<b id="blue">0</b></div><div><div class="timer" id="timer">1:00</div><button class="pause" id="pause" disabled>일시정지</button></div><div class="team red">RED<b id="red">0</b></div></header><div class="status" id="status">바다 청소 대전</div><section class="arena" id="arena"><canvas id="board" aria-label="바다 청소 대전 경기장"></canvas><div class="overlay" id="overlay"><div class="panel"><h1 id="heading">바다 청소 대전 V02</h1><p id="desc">같은 종류의 쓰레기를 최대 3개 모으세요.
 해당 수거함에 접근하면 자동 분리수거됩니다.
 1개 1점 · 2개 3점 · 3개 5점
 60초 동안 가장 많은 점수를 얻은 팀이 승리!</p><div id="result" hidden></div><button id="action" disabled>게임 시작</button><p class="muted" id="notice">JavaScript 실행 준비 중</p></div></div></section><div class="controls" id="controls" aria-label="하단 조이스틱"><div class="base" id="base"><div class="knob" id="knob"></div></div></div><div class="hint">파란 테두리 얼굴 = 나 · 하단 조이스틱으로 이동</div></main><script>try{(function boot(makeGame){
@@ -65,7 +65,14 @@
   resize();update();$('notice').hidden=true;$('action').disabled=false;
 })(function makeGame(random=Math.random) {
   const W=360,H=500,R=12,SPEED=155,DRIFT=SPEED*.15,DURATION=60,COUNTDOWN=3,TAU=Math.PI*2;
-  const bins=[{type:0,x:48,y:126},{type:1,x:312,y:250},{type:2,x:48,y:374}];
+  const bins=[];
+  function randomizeBins(){
+    // Three separated vertical bands prevent overlap and avoid either team's starting row.
+    const bands=[120,250,380];
+    for(let i=bands.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bands[i],bands[j]]=[bands[j],bands[i]];}
+    bins.length=0;
+    for(let type=0;type<3;type++)bins.push({type,x:46+random()*(W-92),y:bands[type]+(random()-.5)*48});
+  }
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function unit(x,y){const d=Math.hypot(x,y);return d>0.001?{x:x/d,y:y/d}:{x:0,y:0};}
   let items=[],agents=[],score=[0,0],elapsed=0,count=3,serial=0,tick=0,current=0,nextCurrent=0,effects=[];
@@ -82,9 +89,9 @@
     return {id:serial++,type,x:p.x,y:p.y,vx:Math.cos(angle)*DRIFT,vy:Math.sin(angle)*DRIFT,angle:random()*TAU,variant:Math.floor(random()*2)};
   }
   function reset(){
-    items=[];agents=[];score=[0,0];elapsed=0;count=COUNTDOWN;serial=0;tick=0;current=random()*TAU;nextCurrent=8;effects=[];
+    items=[];agents=[];score=[0,0];elapsed=0;count=COUNTDOWN;serial=0;tick=0;current=random()*TAU;nextCurrent=8;effects=[];randomizeBins();
     for(let team=0;team<2;team++)for(let i=0;i<5;i++)agents.push({id:team*5+i,team,human:team===0&&i===2,x:W/2+(i-2)*59,y:team===0?H-37:37,type:-1,n:0,points:0,think:0,target:null});
-    for(let t=0;t<3;t++)for(let i=0;i<10;i++)items.push(spawn(t,true));
+    for(let t=0;t<3;t++)for(let i=0;i<8;i++)items.push(spawn(t,true));
   }
   function ai(a){
     const bin=a.n?bins[a.type]:null, bd=bin?dist(a,bin):Infinity;
