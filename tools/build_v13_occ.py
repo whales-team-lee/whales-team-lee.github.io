@@ -47,7 +47,7 @@ def spec(src, out):
     # 파트너샵 (2026-12-08): 공사 중 1층 건물을 옮김 (tools/build_v13.py PSHOP_O, 8.4 m 네모), 입간판도 새 자리
     L.append({'el': 'placed-construction_yoga', 'k': 'bld', 'box': box_of([[129.5, 183.5], [137.9, 191.9]], 0.25)})
     L.append({'el': 'construction-a-frame-pshop', 'k': 'tree', 'box': pt_box((139.2, 187.7))})
-    # 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆 숙소 길 끝 앞, 땅 기단 187.8~200.2 × 164.4~176.8 m (tools/build_v13.py AQUA_BOX)
+    # 아쿠아빌라 (2026-12-08): 푸드코트 옆 숙소 길 끝 앞, 땅 기단 187.8~200.2 × 164.4~176.8 m (tools/build_v13.py AQUA_BOX)
     L.append({'el': 'placed-aquavilla', 'k': 'bld', 'box': box_of([[186.8, 156.3], [199.2, 168.7]])})   # 2026-12-09 뒤로 옮김
     fac = {f['id']: f for f in M['facilities']}
     # 레스토랑: 안으로 걸어 들어갈 수 있어 요가장처럼 나눔 (앞기둥·간판 = front, 유리 지붕 = roof, 탁자·의자·주방·뒤기둥 = 작은 물체)

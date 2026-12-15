@@ -111,7 +111,7 @@ for col in ('blue', 'orange'):
            'stroke="#0B2A44" stroke-width="3" paint-order="stroke" stroke-linejoin="round">FREEDIVE</text>')
     s = s[:j] + txt + s[j:]
 
-# 푸드 컨테이너 지붕 (2026-12-08): 회색 → 컨테이너 자기 색 (버거 빨강, 커피 브라운). 벽보다 조금 진하게
+# 푸드코트 지붕 (2026-12-08): 회색 → 컨테이너 자기 색 (버거 빨강, 커피 브라운). 벽보다 조금 진하게
 ROOF_COL = {'burger': ('#C23B3B', '#A83232', '#8E2828'), 'coffee': ('#7A5435', '#62432D', '#4F3624')}   # 윗면, 왼쪽 옆, 오른쪽 옆
 for k, (top, left, right) in ROOF_COL.items():
     g = grab_group(s, f'{k}-roof')
@@ -304,7 +304,7 @@ _m = re.match(r'<g id="road-label-exit-south-west" transform="matrix\(32 16 -32 
 _sw2 = _sw.replace(_m.group(0), f'<g id="road-label-exit-south-west" transform="matrix(32 16 -32 16 {float(_m.group(1)) - 32 * _dy:.5f} {float(_m.group(2)) + 16 * _dy:.5f})"', 1)
 s = s.replace(_sw, _sw2, 1)
 
-# 아쿠아빌라 (2026-12-08 사용자 요청): 푸드 컨테이너 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
+# 아쿠아빌라 (2026-12-08 사용자 요청): 푸드코트 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
 # 그림: aqua_villa_v022.svg (2026-12-08 V011 → V022 교체, 같은 땅 크기·문 자리) + 그림자는 WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
 # 그림 원점 = SVG 좌표 (450, 345) (viewBox 가 y -110 부터라 PNG 로는 450, 455) = 땅 모서리 (0,0), 땅 기단은 -0.2 ~ 12.2 m
 # → 맵 187.8~200.2 × 164.4~176.8 m: 커피 컨테이너(x ~177)와 약 11 m 띄움, 앞(y+)은 숙소 길 윗가장자리(y ~177)
@@ -448,7 +448,7 @@ _new = (f'<path d="{_wd}" fill="none" stroke="#C0B29D" stroke-width="2" stroke-l
 s = s[:_ps] + _new + s[_pe:]
 print('건물 둘레 돌바닥', list(APRON_BOX))
 
-# 전광판 하나 더 (2026-12-08 사용자 요청, 12-09 길 건너편 왼쪽 잔디로 옮김): 강의실 왼쪽 옆길(위에서 내려오는 길) 건너편 잔디에, 푸드 컨테이너 쪽 전광판(billboard_01, 8×4.5 m)과
+# 전광판 하나 더 (2026-12-08 사용자 요청, 12-09 길 건너편 왼쪽 잔디로 옮김): 강의실 왼쪽 옆길(위에서 내려오는 길) 건너편 잔디에, 푸드코트 쪽 전광판(billboard_01, 8×4.5 m)과
 # 같은 크기·같은 그림, 화면 오른쪽(+x)을 보게 좌우 뒤집음. 판은 y 방향(길과 나란히). 걷기 막힘·가림은 tools/build_v13.py·build_v13_occ.py 의 BB09 와 같은 값
 BB09 = (77.5, 127.0)   # 판 가운데 땅 자리 (m)
 def _span(s, j):

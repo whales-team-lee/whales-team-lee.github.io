@@ -99,7 +99,7 @@ PSHOP_SIGN = (139.2, 187.7)
 PSHOP_CLEAR = [(128.7, 182.5, 138.7, 192.7), (137.5, 181.5, 143.1, 190.1)]
 PSHOP_GONE = {n['id'] for n in MAP['naturePlants'] + MAP['landscaping']
               if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in PSHOP_CLEAR)}
-# 아쿠아빌라 (2026-12-08): 푸드 컨테이너 옆, 숙소 길 끝 앞 잔디밭. 땅 기단 187.8~200.2 × 164.4~176.8 m 전체를 막음 (tools/build_v13_clean.py AQUA_O)
+# 아쿠아빌라 (2026-12-08): 푸드코트 옆, 숙소 길 끝 앞 잔디밭. 땅 기단 187.8~200.2 × 164.4~176.8 m 전체를 막음 (tools/build_v13_clean.py AQUA_O)
 AQUA_O = (187.0, 156.5)   # 2026-12-09 뒤로 옮김 (tools/build_v13_clean.py AQUA_O)
 AQUA_BOX = [[AQUA_O[0] - 0.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] + 12.2], [AQUA_O[0] - 0.2, AQUA_O[1] + 12.2]]
 AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]
