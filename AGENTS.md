@@ -314,11 +314,10 @@
 - 실서비스 전 큰 쓰레기 시연용 도우미 끄기 (`BT_HELPER_DEMO=false`)
 - 다이빙풀 준비중 18곳 확인 (사용자 담당) 후 데이터 반영, 카카오 키로 좌표 재설정
 
-## [삭제 예정] 목록 (2026-12-15 사용자 규칙: 쓰지 않는 문구·코드는 표시만 해 두고 1차 검증 뒤 한꺼번에 삭제)
+## 정리 기록 (2026-12-15)
 
-- `index.html` 레스토랑 채팅방 규칙 1번 ("레스토랑 안에 있는 사람끼리만…") — HTML 주석으로 숨겨 둠
-- `index.html` `chatrule` 규칙 창 — 여는 버튼 없음
-- `tools/guide/controls_guide.patch` — 옛 채팅 입력줄·규칙 창 코드가 남은 옛 수정 기록
+- 사용자 규칙: 쓰지 않는 문구·코드는 [삭제 예정]으로 표시했다가 정리 때 한꺼번에 지운다
+- 2026-12-15 정리 완료: 레스토랑 채팅 규칙 1번·`chatrule` 창, `tools/guide/controls_guide.patch`, 옛 렌탈·스토어 화면 전체(`#rs`·`RS`·`openRental`·`openCloset`·24시간 렌탈·진주 재대여·`G.rent`/`wr_rent`·CSS `.rs*`), 옛 '상점(SHOP)' 방·숨은 상점 입구(walk.json `shop` 포털)·장비 구매/보유 목록(`buy`·`pay`·`owned`·`gorental`), '슈트로 갈아입으면 바다' 안내, 옛 직원 NPC 7명(chars.json·`npc_lobby/classroom/rental/shop/shop2/pool_50/pool_sta.png`), `rental3.webp`·`rental_bg.jpg`. STORE 입장 = 스토어 화면(`openShop`)
 
 ## 출시 전 할 일 (메모)
 
