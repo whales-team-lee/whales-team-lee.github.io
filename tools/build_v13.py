@@ -313,7 +313,7 @@ yoga = [yp[0] * U, (yp[0] + yp[2]) * U, yp[1] * U, (yp[1] + yp[3]) * U]
 # NPC 자리 (m). CLAUDE.md 8장: 최우수강사 강의실 앞 잔디 앞쪽 길(2026-12-03), 프다져지 레인풀장(25m) 남쪽 데크(선베드 140.5·144.3 사이), 다이빙풀 안내 STA 풀 근처,
 # 마필고수 해변(보트 가는 길), 로컬다이버 해변 물가(보트·사진 스팟과 떨어진 오른쪽)를 거닒
 NPC_M = {'coach': (106.7, 145.0), 'judge': (142.4, 137.9), 'pools': (117.4, 139.6), 'mfg': (104.0, 84.0),
-         'local': (118.0, 71.5), 'localArea': (112.0, 135.0, 70.6, 73.4)}
+         'local': (118.0, 71.5), 't185': (91.0, 84.0), 'yogat': (169.5, 142.0), 'localArea': (112.0, 135.0, 70.6, 73.4)}
 npc = {k: [round(v[0] * U, 2), round(v[1] * U, 2)] for k, v in NPC_M.items() if k != 'localArea'}
 la = NPC_M['localArea']
 npc['localArea'] = [la[0] * U, la[1] * U, la[2] * U, la[3] * U]
@@ -335,7 +335,7 @@ xs, ys = [q[0] for q in bp], [q[1] for q in bp]
 sea_tri = [t for t in tri if t[0] == 'sea'][0]
 trash = {'kinds': tk, 'poly': bp, 'box': [min(xs), max(xs), min(ys), max(ys)],
          # 놓지 않는 곳: 바다 입장 스팟, 사진 스팟(깃발), 마필고수, 로컬다이버가 거니는 물가
-         'avoid': [[sea_tri[1], sea_tri[2], 6], [photo['x'], photo['y'], photo['r'] + 4], [npc['mfg'][0], npc['mfg'][1], 3]],
+         'avoid': [[sea_tri[1], sea_tri[2], 6], [photo['x'], photo['y'], photo['r'] + 4], [npc['mfg'][0], npc['mfg'][1], 3], [npc['t185'][0], npc['t185'][1], 3]],
          'avoidRect': [npc['localArea']]}
 # 큰 쓰레기 자리 후보 (CLAUDE.md: 해변 좌우 끝쪽 랜덤). 화면 왼쪽 끝·오른쪽 끝 해변에서
 # 주변 2m가 모두 걸을 수 있고, 입장 스팟·사진 스팟·NPC·파라솔·깃발 배너와 떨어진 곳
