@@ -901,7 +901,7 @@ let QB=null;const QMUL={1:1,2:1.2,3:1.5,4:2};
 function qDay(){let d={};try{d=JSON.parse(store('wr_qd')||'{}')}catch(e){}if(d.d!==today())d={d:today(),n:0,seen:[],fail:0};return d}
 function qBlocked(d){return d.fail?(d.n<4?'5문제를 모두 맞혀야 다음 도전을 할 수 있어요. 진주 1개로 다시 도전할 수 있어요.':'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!'):d.n>=4?'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!':''}
 const qEn=()=>store('wr_guide_lang')==='en';/* 2026-12-15: 퀴즈 언어 = 이용안내와 같은 설정 (q[1]·q[3] 한국어, q[4]·q[5] 영어) */
-async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1215a')/* 운영전고칠것: 정답이 사이트 파일에 있음 → 정답 확인을 서버로 */}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
+async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1215b')/* 운영전고칠것: 정답이 사이트 파일에 있음 → 정답 확인을 서버로 */}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
   const d=qDay();
   if(!quizState){const bl=qBlocked(d);if(bl){sub(`<p>${bl}</p>`+(d.fail&&d.n<4?`<div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전 (오늘 ${d.n}/4회)</button></div>`:''));return}
     sub(`<div class="lgt"><button type="button" class="${qEn()?'':'on'}" data-act="qKo">한국어</button><button type="button" class="${qEn()?'on':''}" data-act="qEn">English</button></div><p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[0,1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['기초','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="r">랜덤으로 시작</button></div>`);return}
