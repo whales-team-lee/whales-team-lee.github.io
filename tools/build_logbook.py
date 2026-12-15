@@ -10,6 +10,7 @@ python3 -I tools/build_logbook.py 원본.html logbook
   4. 아래 메뉴(홈·로그북·PB·장비)를 화면 아래에 붙임
   5. 공개 설정(비공개·친구·전체)은 서버 작업 전까지 숨김
   6. 저장 이름은 게임 규칙대로 wr_logbook
+  8. 입력칸을 누를 때 화면 자동 확대 막기 (maximum-scale=1, 2026-12-15)
   7. 안 쓰는 코드(PB 모드·로그 필터·feedback·mark) 정리
 """
 import base64, io, json, os, re, sys
@@ -77,6 +78,9 @@ rep("case'logFilter':logFilter=v;break;", "")
 rep("${mark(draft)}", "", 3)
 rep("${mark(l)}", "")
 rep("const mark=l=>'',stars=", "const stars=")
+# 8. 입력칸을 누를 때 아이폰이 화면을 키우지 않게 (2026-12-15 사용자 요청: 글씨 적을 때 화면이 커짐)
+rep('initial-scale=1,viewport-fit=cover', 'initial-scale=1,maximum-scale=1,viewport-fit=cover')
+
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)

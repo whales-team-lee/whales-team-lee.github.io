@@ -292,11 +292,7 @@ seats = J(os.path.join(I, 'seating_points.json'))['seats']
 FACE = {'y+': 'down', 'y-': 'up', 'x+': 'right', 'x-': 'left'}
 bean = [{'id': s['id'], 'x': s['groundAnchorM'][0] * U, 'y': s['groundAnchorM'][1] * U, 'face': FACE.get(s.get('facing'), 'down')} for s in seats if s['kind'] == 'beanbag']
 mats = [{'id': s['id'], 'x': s['positionM'][0] * U, 'y': s['positionM'][1] * U, 'z': s['positionM'][2] * U, 'face': FACE.get(s.get('facing'), 'down'), 'coach': s['kind'] == 'yoga_instructor'} for s in seats if s['kind'] != 'beanbag']
-# 양옆 빈 줄에 더한 매트 5개 (tools/build_v13_clean.py 와 같은 자리: x 157.5m·170.5m × y 130.55·132.95·135.35m, 왼쪽 맨 위는 12-03 뺌)
-for k, (mx_, my_) in enumerate([(157.5, 130.55), (157.5, 132.95), (157.5, 135.35), (170.5, 130.55), (170.5, 132.95), (170.5, 135.35)]):
-    if k == 0:
-        continue
-    mats.append({'id': f'mat_{13 + k}', 'x': mx_ * U, 'y': my_ * U, 'z': 0.258 * U, 'face': 'up', 'coach': False})
+# 양옆 빈 줄 매트(데크 밖 바닥)는 2026-12-15 뺌 (tools/build_v13_clean.py 와 같이)
 # 푸드코트 의자 8개: 앉기 (원형 테이블 의자처럼). 의자 바닥 중심, 테이블 쪽을 봄
 fc = {p['id']: p['outer'] for p in fac['snack_bar']['collisionFootprintM']}
 cen = lambda o: (sum(q[0] for q in o) / len(o), sum(q[1] for q in o) / len(o))

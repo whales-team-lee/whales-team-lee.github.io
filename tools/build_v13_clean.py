@@ -6,7 +6,7 @@
 - 조약돌 135개(commemorative-pebbles): 게임이 하나씩 그리고 들어서 옮김
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
 - 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
-더하는 것: 보트 물 그림자 진하게, 요가 매트 5개(양옆 빈 줄), 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
+더하는 것: 보트 물 그림자 진하게, 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
 사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v011.svg 가 있는 폴더> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
@@ -100,21 +100,7 @@ s = s[:a] + s[b:]
 assert s.count('<g id="boat-water-shadows" opacity=".17"') == 1
 s = s.replace('<g id="boat-water-shadows" opacity=".17"', '<g id="boat-water-shadows" opacity=".32"')
 
-# 요가 매트: 4열×3줄 양옆 빈 줄(x 157.5m, 170.5m)에 추가 → 17개. 왼쪽 맨 위(mat_01 옆, 데크 밖으로 삐져나옴)는 2026-12-03 뺌
-# 매트 로컬 좌표는 1m = x축 (32,16) px. 1열(mat_01·05·09)은 왼쪽으로 2.6m, 4열(mat_04·08·12)은 오른쪽으로 2.6m 옮겨 복사
-COLORS = ['#C7B6E6', '#F7C59F', '#A8E0D2', '#F2A7A7', '#BFD7F2', '#E9E39A']
-mats = []
-for k, (src, sgn) in enumerate([('01', -1), ('05', -1), ('09', -1), ('04', 1), ('08', 1), ('12', 1)]):
-    if k == 0:
-        continue
-    m = re.search(r'<g id="yoga-mat_%s"><polygon points="([^"]+)" fill="#[0-9A-Fa-f]+"' % src, s)
-    pts = [tuple(map(float, p.split(','))) for p in m.group(1).split()]
-    dx, dy = 83.2 * sgn, 41.6 * sgn
-    np_ = ' '.join(f'{x + dx:.2f},{y + dy:.2f}' for x, y in pts)
-    mats.append(f'<g id="yoga-mat_{13 + k}"><polygon points="{np_}" fill="{COLORS[k]}" stroke="#494642" stroke-width="1.1"/></g>')
-i = s.index('<g id="yoga-mat_12">')
-j = s.index('</g>', i) + 4
-s = s[:j] + ''.join(mats) + s[j:]
+# 요가 매트: 2026-12-02에 더한 양옆 빈 줄 매트(데크 밖 바닥)는 2026-12-15 사용자 요청으로 모두 뺌 → 데크 위 원래 12개만
 
 # 보트 지붕에 FREEDIVE 글씨 (2026-12-02, 12-03 지붕 가운데로). 지붕은 수평면: 글씨 가로 = 보트 길이 방향(-Y, 화면 (32,-16)), 세로 = +X (32,16)
 for col in ('blue', 'orange'):

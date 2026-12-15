@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}
 /* ===== 2026-12-01 훈련·계산 도구 통일 테마 ① 오션 클린: 굵은 잉크 선 · 평면 색 · 딱딱한 그림자 (tools/theme_preview.html) ===== */
 .room.tt{--tk:#1c2430;--ta:#2bb3c6;--tad:#1f95a6;--tl:#d9f1f5;--thl:#fff4c2;--tw:#d2453c}
 .room.tt .q{font-size:17px;color:var(--tk)}
@@ -190,6 +190,22 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 
 /* 바다 게임(마린 커넥트): 머리줄 아래 화면 가득 */
 .room iframe.mcw,.room iframe.ldw.mcw{height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 84px);height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 84px);min-height:0;margin:0;border:3px solid #1c2430;border-radius:14px}/* 2026-12-03: 사천성은 화면 높이에 맞춤 (전에는 .ldw 900px 이 이겨서 짧은 휴대폰에서 아래가 잘림) */
+
+/* 훈련 도구 공통 (2026-12-15): 제목 줄 오른쪽 위 사용법, 사용법 창(가운데 정렬), 히스토리, 훈련기록 거르기 */
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}.ttl .q{margin:0!important;min-width:0}
+.thelp{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px 0 6px;border:1px solid #B6D6D0;border-radius:999px;background:#FFFDF8;color:#008183;font:800 12px var(--font);cursor:pointer;box-shadow:0 1px 3px #365c4e14}
+.thelp i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#008183;color:#fff;font-style:normal;font-size:13px;line-height:1}
+.hsheet{position:fixed;inset:0;z-index:60;background:rgba(10,30,40,.42);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.hcard{position:relative;width:min(360px,100%);max-height:100%;overflow:auto;background:#FFF8EE;border:2px solid #008183;border-radius:16px;padding:20px 18px 16px;text-align:center;color:#123F50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.hcard .hx{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#E5483D;color:#fff;font-size:15px;cursor:pointer}
+.hcard .ht{display:block;font-size:17px;margin:2px 26px 12px}.hcard .hpic{margin:0 auto 10px;max-width:260px}.hcard .hpic img{width:100%;display:block}
+.hcard .hs{margin:0 0 9px;font-size:14px;line-height:1.5}.hcard .hs b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#C9F1E8;color:#008183;font-size:12px;vertical-align:1px}
+.hcard .hw{margin:12px 0 0;padding:8px 10px;background:#FFF1EC;border:1px solid #F3C7BB;border-radius:11px;color:#A64B3B;font-size:13px;font-weight:700}
+.hcard .hok{margin-top:14px;width:100%;height:44px;border:0;border-radius:11px;background:#FF927E;color:#153D47;font:800 15px var(--font);cursor:pointer}
+.room .hist .hn{font-weight:700;color:var(--lm,#526f78);font-size:12px}.room .hist .hmore{margin:8px 2px 2px;font-size:12px;color:var(--lm,#526f78)}
+.room .ent .tg.sta,.room .ent .tg.co2{background:#FF927E;color:#153D47}.room .ent .tg.o2{background:#008183;color:#fff}.room .ent .tg.yoga{background:#C9F1E8;color:#007C7A}.room .ent .tg.deep{background:#BFD7F2;color:#123F50}.room .ent .tg.mf{background:#FFE3A3;color:#7A4B00}
+.room .tlf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.room .tlf .opt{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 11px!important;font-size:12px!important;border-radius:999px!important}.room .tlf .opt.on{background:#008183!important;color:#fff!important;border-color:#008183!important}
+.room .tsd{margin:0 0 10px;color:var(--lm,#526f78);font-size:13px}.room .ypose{margin:10px 0}
 </style></head><body>
 <title>프리다이빙리조트 메타버스 시연</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -419,13 +435,14 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="checkin"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="#C9F2E3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m8.6 14.4 2.3 2.3 4.6-4.6" stroke="#1B7F5A" stroke-width="2.2"/></svg></i>오늘 출석 체크</button><hr>
  <button class="di" type="button" data-dact="guide"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10.5V20h14v-9.5" fill="#FFE3A3"/><path d="M3 11.5 12 4.5l9 7Z" fill="#E9504F"/><path d="M10 20v-5h4v5" fill="#5BB6E0"/><path d="M6.8 13h2v2h-2zM15.2 13h2v2h-2z" fill="#5BB6E0" stroke-width="1.2"/><path d="M2.5 20h19"/></svg></i>이용안내</button>
  <button class="di" type="button" data-dact="controls"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" fill="#E4EEFF"/><circle cx="12" cy="12" r="3" fill="#fff"/><path d="m12 4.8-1.6 2h3.2Zm0 14.4-1.6-2h3.2ZM4.8 12l2-1.6v3.2Zm14.4 0-2-1.6v3.2Z" fill="#1B2A33" stroke-width="1"/></svg></i>조작법</button><hr>
+ <button class="di" type="button" data-dact="train"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="13.5" r="7" fill="#C9F1E8"/><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M18 7.5l1.3-1.3"/></svg></i>훈련 도구</button>
  <button class="di" type="button" data-dact="map"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2Z" fill="#FFF1C9"/><path d="M9 4.5v13M15 6.5v13"/><circle cx="12" cy="11" r="1.6" fill="#E9504F" stroke="none"/></svg></i>리조트 지도</button>
  <button class="di" type="button" data-dact="shot"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="7" width="18" height="12.5" rx="2.5" fill="#BFD7F2"/><path d="M8.5 7 10 4.5h4L15.5 7"/><circle cx="12" cy="13.2" r="3.4" fill="#fff"/></svg></i>스크린샷</button><hr>
  <button class="di" type="button" data-dact="rename"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.2 19Z" fill="#FFE8A3"/><path d="m13.8 7 3.2 3.2M4 20h16"/></svg></i>닉네임 바꾸기</button>
  <button class="di" type="button" data-dact="wish"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="#D9F4FA"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10Z" fill="#FFD9B8"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.6l-1-4.6"/></svg></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z" fill="#FFE8A3"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#1B2A33" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="13.5" rx="5" ry="6.2" fill="#F2A7A7"/><path d="M12 7.3v12.4M9 5.5l1.4 1.8M15 5.5l-1.4 1.8M7 11H3.5M7 15H3.8M17 11h3.5M17 15h3.2"/></svg></i>버그 신고하기</button></div>
- <div class="dver">V17</div>
+ <div class="dver">V18</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="프리다이버 꾸미기"><div class="ap">
@@ -471,10 +488,10 @@ const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 let W,O,CH,AM,PETS,SWIM,NC,PROPS,ground,atlas,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){const ov=await IMG('m13/overview.webp?v=13');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
+async function G13(p){const ov=await IMG('m13/overview.webp?v=14');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=18'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=19'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -535,7 +552,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=26','m13/objects.json?v=13','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=27','m13/objects.json?v=13','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
   atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}PROPS={};
@@ -774,13 +791,14 @@ const ROOMS={
  shop2:{en:'PARTNER SHOP',name:'파트너 샵',bg:'#EFE8FF',d:'함께할 파트너를 구합니다. (입점 전)',a:[['입점 문의','partner','파트너 입점 문의하기','img:buddy']],lb:1},
  yoga:{en:'OPEN YOGA PAVILION',name:'요가장',bg:'#FFF4DC',d:'스테이지 1~4로 단계별로 연습해요.',a:[],yoga:1},
  pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'숨 참기(스태틱) 연습 도구예요. 최고 기록을 넣으면 추천값을 계산해요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['STATIC 스톱워치','sw','숨 참기 시간 재기','img:computer'],['CO2 테이블','co2','이산화탄소 내성 훈련','b:CO2'],['O2 테이블','o2','저산소 적응 훈련','b:O2']],top:1,lb:1}/* 로그북 세로 카드 (2026-12-09): [제목,동작,설명,아이콘(img:로그북 아이콘 이름 | b:글자 배지)] */,/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
- sea:{en:'OCEAN',name:'바다',bg:'#D6EEFA',d:'바다 트레이닝을 할 수 있어요.',a:[['바다 트레이닝','deep','소리로 다이빙 장면 떠올리기','img:down']],lb:1},
+ sea:{en:'OCEAN',name:'바다',bg:'#D6EEFA',d:'수심 이미지 트레이닝을 할 수 있어요.',a:[['수심 이미지 트레이닝','deep','소리로 다이빙 장면 떠올리기','img:down']],lb:1},
+ train:{en:'TRAINING TOOLS',name:'훈련 도구',bg:'#E6F6F2',d:'훈련 도구를 한곳에서 열어요. 기록은 아쿠아빌라 MY HOME › 훈련기록에 모두 모여요.',a:[['STATIC 스톱워치','sw','숨 참기 시간 재기','img:computer'],['CO2 테이블','co2','이산화탄소 내성 훈련','b:CO2'],['O2 테이블','o2','저산소 적응 훈련','b:O2'],['요가 스테이지','ystages','스트레칭 · 엠티렁 · 풀렁 · 패킹','img:star_on'],['수심 이미지 트레이닝','deep','소리로 다이빙 장면 떠올리기','img:down'],['마우스필 계산기','mfcalc','충전 수심으로 도달 수심 계산','img:goal'],'|',['훈련기록','tlog','모든 훈련 도구 기록 보기','img:chart']],lb:1},/* 2026-12-15 훈련 도구 모아보기 (☰ 메뉴) */
  arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 퍼즐과 짝 맞추기 게임을 할 수 있어요.',a:[['웨일스 퍼즐','wpuzzle','타일 3개 맞추기 · 하루 처음 10판 진주 2','img:star_on'],['마린 커넥트','mconnect','해양생물 짝 맞추기 게임','img:whale']],lb:1},/* 2026-12-08 마린 커넥트를 바다에서 오락실로 */
  npc_pools:{en:'DIVE POOL ATLAS',name:'전국 다이빙풀 안내',bg:'#E6F4FB',d:'',a:[]},
  notice:{en:'NOTICE',name:'공지사항',bg:'#EEF3FF',d:'',a:[]},
  bug:{en:'BUG REPORT',name:'버그 신고',bg:'#FFF1EE',d:'',a:[]},
  photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['지금 화면 캡처하기','capture','지금 모습을 사진으로 남기기','img:pin'],['공식 단체사진 시간',null,'오전 08:50 · 오후 12:50','img:calendar']],lb:1},
- home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','오락실 퍼즐에서 모은 해양생물','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','CO2·O2 테이블 기록','img:chart']],lb:1},
+ home:{en:'MY HOME',name:'개인 홈피',bg:'#E8F7F1',d:'다른 프리다이버를 찾고, MY 아쿠아리움·로그북·훈련기록을 모아 보는 곳이에요.',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','오락실 퍼즐에서 모은 해양생물','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','모든 훈련 도구 기록','img:chart']],lb:1},
  npc_mf:{en:'MOUTHFILL MASTER',name:'마필고수',bg:'#E1F8F7',d:'',a:[]},
  npc_coach:{en:'BEST INSTRUCTOR',name:'최우수강사',bg:'#FFF4DC',d:'',a:[]},
  npc_judge:{en:'FREEDIVING JUDGE',name:'프다져지',bg:'#EEF0F3',d:'국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.',a:[['대회 정보 안내',null]]},
@@ -812,14 +830,14 @@ function openRoom(k,door){
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())});const bt=document.getElementById('aidaDl'),msg=document.getElementById('aidaMsg');if(bt)bt.onclick=async()=>{msg.textContent='준비 중…';try{const dl=window.claude&&await window.claude.use('downloads');const r=await fetch('aida_rules_v17.4.pdf');const blob=await r.blob();if(dl){await dl.save({filename:'AIDA_대회규칙과규정_V17.4.pdf',data:blob});msg.textContent='저장했어요'}else{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='AIDA_대회규칙과규정_V17.4.pdf';a.click();msg.textContent=''}}catch(e){msg.textContent=e&&e.code==='declined'?'':'다운로드할 수 없어요. 잠시 후 다시 시도해 주세요'}}},0);roomEl.innerHTML=head(k)+`<p>국내외 프리다이빙 대회 일정과 규칙을 안내해 드릴게요.</p><div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.29 ~ 03.01</b> · 성남 <span class="tg">풀</span><i>›</i></a><small>눌러서 대회 정보로 이동 (링크 준비중)</small></div><div class="aida"><h4>아이다 대회규정 <small>V17.4 (2022.01) · 영문·한글 대역</small></h4><button type="button" class="cmp" id="aidaDl">PDF 다운로드<i>⬇</i></button><small id="aidaMsg"></small><small class="src">출처: AIDA International · AIDA KOREA · 최신판은 공식 홈페이지 확인</small></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1209" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1209" title="최우수 강사 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="ldFrame" src="local.html?v=1209" title="로컬다이버 바다 날씨" scrolling="no"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;
-  const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1209" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
-  setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage',['몸을 푸는 기본 스트레칭','숨을 내쉰 상태로 흉곽 늘이기','숨을 채운 상태로 흉곽 늘이기','패킹과 마우스필 연습'][i],'b:'+(i+1)]),'|',['빈 매트로 가서 앉기','mat','요가 매트에 앉아 파도 소리 듣기','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
+  const f=document.getElementById('ldFrame'),fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+4)+'px'}catch(e){}};f.onload=()=>{fit();try{f.contentWindow.addEventListener('hashchange',()=>setTimeout(fit,60));f.contentDocument.addEventListener('click',()=>setTimeout(fit,120));setTimeout(fit,400)}catch(e){}};return}if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1215" title="마우스필 계산기"></iframe>${histBlock(['mf'])}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;fitPlw();return}
+  setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`:(r.note||'');if(r.yoga)r.a=[...YSTAGE.map((y,i)=>[y.n,'ystage',YDESC[i],'b:'+(i+1)]),'|',['빈 매트로 가서 앉기','mat','요가 매트에 앉아 파도 소리 듣기','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today())||(act==='rent'&&G.own.includes('m_rental'));
     const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';const card=(r.lb||r.yoga)&&it[2];if(card)return `<button type="button"${act?` data-act="${act}"`:''}${yi} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?'완료':'',done&&act==='checkin'?'보상 받음 · XP +20 · 진주 +10':'')}</button>`;return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +20 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
     `</div>`+(r.top?NOTE:'')+(r.foot?`<button type="button" class="rfoot" ${r.foot[1]?`data-act="${r.foot[1]}"`:'data-act="soon"'}>${r.foot[0]}</button>`:'')+`<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.toggle('tt',!!(r.yoga||r.lb));roomEl.classList.toggle('lbt',!!(r.yoga||r.lb));/* 로그북 테마 방 첫 화면(요가장·lb:1), 다른 방 첫 화면은 테마 클래스 지움 */roomEl.hidden=false;roomEl.scrollTop=0;roomEl.classList.remove('in');void roomEl.offsetWidth;roomEl.classList.add('in')}
 /* 방 안 전체화면 iframe(바다 트레이닝 등): 아래 고정 버튼 바로 위까지 채워 빈 공간 없이 끝까지 스크롤되게 */
 /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
-function fitPlw(){const f=roomEl.querySelector('iframe.plw');if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
+function fitPlw(){const f=roomEl.querySelector('iframe.plw,iframe.mf');/* 2026-12-15 마우스필 계산기도 내용 높이에 맞춤 */if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
 /* 이용안내 (2026-12-03): 건물·NPC·해변 활동. 위쪽 버튼으로 한국어 ⇄ English (선택은 이 기기에 저장) */
 const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥에서 떠서 도는 표식)이나 NPC에게 가까이 가면 들어갈지 물어봐요. 위쪽 지도 버튼으로 전체 지도를 보고, 장소를 누르면 그곳으로 걸어가요.',
@@ -867,13 +885,16 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='quiz')showQuiz();
   else if(a==='wpuzzle'){waveSet(false);sub(`<iframe class="ldw mcw" src="whales-puzzle/index.html?mode=normal&v=1209" title="오락실 · 웨일스 퍼즐" allow="autoplay"></iframe>`)}/* 2026-12-09 퍼즐 V08.6 (tools/build_puzzle.py) */
   else if(a==='mconnect'){waveSet(false);sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1203a" title="바다 게임 · 마린 커넥트(해양생물 사천성)" allow="autoplay"></iframe>`)}/* 2026-12-02 사천성을 바다 게임으로 */
-  else if(a==='deep'){waveSet(false);sub(`<iframe class="plw" src="deep.html?v=1209b" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
+  else if(a==='deep'){waveSet(false);sub(`${ttl('수심 이미지 트레이닝','deep')}<iframe class="plw" src="deep.html?v=1215" title="바다 트레이닝 · 수심 이미지 트레이닝" allow="autoplay"></iframe>`);fitPlw()}
   else if(a==='controls')sub('<ul><li>화면을 누르면 그곳으로 걸어가요. 두 번 누르면 빠르게 걸어요.</li><li>화면을 누른 채 끌면 지도가 움직여요. 화면 아래쪽에서 끌면 조이스틱이 나와요.</li><li>두 손가락으로 벌리면 확대, 오므리면 축소. 오른쪽 아래 +/− 버튼도 돼요.</li><li>왼쪽 위 메뉴(☰)에서 리조트 지도를 열고, 가고 싶은 곳을 누르면 이동해요.</li><li>오른쪽 위 내 얼굴 버튼을 누르면 아바타를 꾸밀 수 있어요.</li><li>건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요.</li><li>아래 버튼: 앉기 · 인사 · OK · 점프 · 브이 · 하트</li><li>해변 쓰레기를 주우면 진주를 받아요 (하루 10개).</li></ul>');
   else if(a==='ad')sub('<div class="q">광고 문의</div><p>리조트 안 광고판과 전광판에 광고를 실을 수 있어요.</p><ul><li>이메일: <a href="mailto:attack6035@naver.com">attack6035@naver.com</a></li><li>카카오톡 채널: 웨일스다이빙 채널로 문의해 주세요.</li></ul>');
   else if(a==='partner')sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><p>이메일: <b>attack6035@naver.com</b></p>');
   else if(a==='chatrule')sub('<div class="q">단체 채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul><p>단체 채팅방은 서버 준비 후 열려요.</p>');
   else if(a==='owned'){const mine=ITEMS.filter(it=>G.own.includes(it.id));sub('<div class="q">내 보유 아이템</div>'+(mine.length?'<ul>'+mine.map(it=>`<li>${it.name}</li>`).join('')+'</ul>':'<p>아직 산 아이템이 없어요.</p>')+'<p>꾸미기는 옷장에서 할 수 있어요.</p>')}
   else if(a==='ystages')showYoga();
+  else if(a==='thelp')showHelp(b.dataset.k);
+  else if(a==='mfcalc'){sub(`${ttl('마우스필 계산기','mf')}<p>마우스필 비율로 충전수심과 도달수심을 계산해요.</p><iframe class="mf" src="mf.html?v=1215" title="마우스필 계산기"></iframe>${histBlock(['mf'])}`);fitPlw();}
+  else if(a==='tlogf')sub(tlogView(b.dataset.k));
   else if(a==='ystage')showYStage(+b.dataset.i);
   else if(a==='sw')showStopwatch();
   else if(a==='co2')showTable('co2');
@@ -883,7 +904,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='fsgo'){const q=(document.getElementById('fsQ').value||'').trim(),R=document.getElementById('fsR');if(!q){R.innerHTML='<p class="shint">닉네임을 입력해 주세요.</p>';return}const all=[...DIVERS.map(x=>x.n),myNick()],hit=[...new Set(all)].filter(n=>n.toLowerCase().includes(q.toLowerCase()));R.innerHTML=hit.length?`<div class="ra">${hit.map(n=>{const d=DIVERS.find(x=>x.n===n);return `<button type="button" data-act="fvisit" data-n="${ESC(n)}">${ESC(n)}${d?` <small>Lv ${d.lv}</small>`:' <small>나</small>'}</button>`}).join('')}</div>`:`<p class="shint">'${ESC(q)}' 프리다이버를 찾지 못했어요.</p>`}
   else if(a==='fvisit'){openAqua(b.dataset.n)}
   else if(a==='tlog'){sub(tlogView())}
-  else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1209" title="로그북"></iframe>`)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
+  else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1215" title="로그북"></iframe>`)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
   else if(a==='bugsend'){sendBug()}
   else if(a==='wish'){sub(wishView())}
   else if(a==='wishadd'){const t=(document.getElementById('wishT').value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=boardList('wr_wish'),dt=new Date();L.unshift({t:t.slice(0,80),d:(dt.getMonth()+1)+'.'+String(dt.getDate()).padStart(2,'0')});store('wr_wish',JSON.stringify(L.slice(0,50)));toast('바라는 점을 남겼어요');sub(wishView())}
@@ -996,6 +1017,7 @@ function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=d
 document.getElementById('drawer').addEventListener('click',e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact,dr=document.getElementById('drawer');dr.hidden=true;
   if(a==='close')return;
   if(a==='map'){openMap();return}
+  if(a==='train'){roomDoor=null;openRoom('train');return}/* 훈련 도구 모아보기: 도구에서 뒤로 = 이 목록 */
   if(a==='shot'){capturePhoto();return}
   if(a==='notice'){openNotice();return}
   if(a==='bug'){openBug();return}
@@ -1156,7 +1178,7 @@ function runPhases(title,phases,onDone,opt){opt=opt||{};stopRun();let i=0,t0=Dat
   else sub(`<div class="runner"><div class="rtt">${title}</div><div class="rph" id="rPh"></div><div class="rtm" id="rTm"></div><div class="rnx" id="rNx"></div><div class="seg"><button type="button" class="opt" id="rPause">일시정지</button><button type="button" class="opt" id="rStop">종료</button></div></div><p class="warn">${opt.warn||'몸이 불편하면 바로 멈추세요. 물속에서 혼자 하지 마세요.'}</p>`);
   roomEl.classList.add('lbt');const ph=document.getElementById('rPh'),tm=document.getElementById('rTm'),nx=document.getElementById('rNx');
   const tick=()=>{if(pausedAt)return;const el=(Date.now()-t0-paused)/1000;let acc=0,k=0;while(k<phases.length&&el>=acc+phases[k].sec){acc+=phases[k].sec;k++}
-    if(k>=phases.length){stopRun();if(opt.urge){swPlay('finish');tlogAdd(title,phases,el,urges.length,true)}sub(`<div class="q">${title} 완료!</div><p>수고했어요. 천천히 호흡을 고르세요.</p>`);if(onDone)onDone();return}
+    if(k>=phases.length){stopRun();if(opt.urge)swPlay('finish');tlogAdd(title,phases,el,urges.length,true,opt.kind);sub(`<div class="q">${title} 완료!</div><p>수고했어요. 천천히 호흡을 고르세요.</p>`);if(onDone)onDone();return}
     const p=phases[k];if(RUN)RUN.cur={k,p,start:t0+paused+acc*1000};
     if(opt.urge){const rem=Math.ceil(acc+p.sec-el);const dd=document.getElementById('dDial');if(dd)dd.style.setProperty('--p',(100*rem/p.sec)+'%');if(dd)dd.classList.toggle('hold',p.kind==='hold');
       if(rem!==RUN.lr){RUN.lr=rem;if(p.kind==='rest'&&[90,60,30,10,5,4,3,2,1].includes(rem)&&rem<p.sec)swPlay('p'+rem)}}
@@ -1166,7 +1188,7 @@ function runPhases(title,phases,onDone,opt){opt=opt||{};stopRun();let i=0,t0=Dat
     if(k!==i){i=k;if(navigator.vibrate)navigator.vibrate(120)}ph.textContent=p.label;ph.className='rph '+(p.kind||'');tm.textContent=fmt(acc+p.sec-el);nx.textContent=(p.info||'')+(phases[k+1]?` · 다음: ${phases[k+1].label}`:' · 마지막')};
   RUN={iv:setInterval(tick,200)};tick();
   const rp=document.getElementById('rPause');if(rp)rp.onclick=e=>{if(pausedAt){paused+=Date.now()-pausedAt;pausedAt=0;e.target.textContent='일시정지'}else{pausedAt=Date.now();e.target.textContent='계속하기'}};
-  document.getElementById('rStop').onclick=()=>{if(opt.urge){const el=(Date.now()-t0-paused)/1000;if(el>=30)tlogAdd(title,phases,el,urges.length,false)}stopRun();openRoom(roomOpen)};
+  document.getElementById('rStop').onclick=()=>{{const el=(Date.now()-t0-paused)/1000;if(el>=30)tlogAdd(title,phases,el,urges.length,false,opt.kind)}stopRun();openRoom(roomOpen)};
   const ub=document.getElementById('rUrge');if(ub)ub.onclick=()=>{const c=RUN&&RUN.cur;if(!c||c.p.kind!=='hold'){toast('숨 참는 중에 눌러 주세요');return}const sec=(Date.now()-c.start)/1000;urges.push([c.p.label,sec]);document.getElementById('rUL').innerHTML=urges.map(([l,v])=>`<li>${l} <b>${fmt(v)}</b></li>`).join('');document.getElementById('rLog').hidden=false;swDing()}}
 // STA: 스톱워치
 // ---- STATIC 스톱워치 (준비호흡 → HOLD, 음성 안내, 호흡충동 기록, 히스토리)
@@ -1180,9 +1202,7 @@ const SPK='<label class="spk" title="경과 시간 음성 안내"><input id="swV
 const dialHTML=(ph,clk)=>`<div class="dwrap"><div class="dial" id="dDial"><div class="face"><span id="dPh">${ph}</span><b id="dClk">${clk}</b></div></div></div>`;
 function showStopwatch(){stopRun();const cf=jget('wr_swc',{relax:90,fin:30,voice:true});let relax=cf.relax,fin=cf.fin,usePrep=cf.prep!==false,state='idle',dl=0,last=-1,marks=[],ses=null;
   const H='static.stopwatch.session.';
-  const hist=()=>{const it=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(H)){try{const x=JSON.parse(localStorage.getItem(k));if(x&&Array.isArray(x.marks))it.push(x)}catch(e){}}}it.sort((a,b)=>b.started-a.started);
-    return it.length?it.map(x=>`<details class="ent"><summary>${new Date(x.started).toLocaleString('ko-KR')} · ${mmss(x.duration)} · 호흡충동 기록 ${x.marks.length}회</summary><ul class="laps">${x.marks.map((v,i)=>`<li>${i+1}회 <b>${mmss(v)}</b></li>`).join('')}</ul></details>`).join(''):'<p class="tip0">저장된 기록이 없어요.</p>'};
-  sub(`<p class="warn">반드시 버디와 함께 하세요.</p><div class="q">STATIC 스톱워치</div>
+  sub(`<p class="warn">반드시 버디와 함께 하세요.</p>${ttl('STATIC 스톱워치','sta')}
    <div class="seg swmode" id="swMode"><button type="button" class="opt" data-m="1">준비호흡 사용</button><button type="button" class="opt" data-m="0">바로 시작</button></div>
    <div class="stp" id="swSet"><div class="sr tot"><span>준비호흡 총 시간</span><b id="swSum"></b></div>
    <div class="sr"><span>이완호흡</span><button type="button" class="sb" data-k="relax" data-d="-1">−</button><b id="v_relax"></b><button type="button" class="sb" data-k="relax" data-d="1">+</button></div>
@@ -1191,7 +1211,7 @@ function showStopwatch(){stopRun();const cf=jget('wr_swc',{relax:90,fin:30,voice
    <button type="button" class="opt go" id="swStart">준비호흡 시작</button><button type="button" class="opt" id="swStop" hidden>준비 취소</button>
    <div id="swLog" hidden><div class="q" style="font-size:15px">호흡충동 기록</div><ul class="laps" id="swMarks"></ul></div>
    <div class="seg" id="swAct" hidden><button type="button" class="opt go" id="swSave"><img class="lic" src="logbook/icons/save.webp" alt="">저장</button><button type="button" class="opt" id="swDel">삭제</button></div><p id="swMsg" class="tip0"></p></div>
-   <details class="hist" id="swHist"><summary><img class="lic" src="logbook/icons/book.webp" alt="">히스토리</summary><div id="swEnt">${hist()}</div></details>`);roomEl.classList.add('lbt');/* 로그북 테마 (2026-12-09) */
+   ${histBlock(['sta'],'swHist')}`);roomEl.classList.add('lbt');/* 로그북 테마 (2026-12-09) */
   const E=id=>document.getElementById(id),vo=E('swVoice');vo.checked=cf.voice!==false;
   const remember=()=>store('wr_swc',JSON.stringify({relax,fin,voice:vo.checked,prep:usePrep}));vo.onchange=remember;
   const set=()=>{const t=relax+fin;E('swSum').textContent=mmss(t);E('v_relax').textContent=mmss(relax);E('v_fin').textContent=mmss(fin);if(state==='idle')E('dClk').textContent=mmss(usePrep?t:0);E('swSet').hidden=!usePrep;E('swStart').textContent=usePrep?'준비호흡 시작':'스톱워치 시작';E('swMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===usePrep))};set();
@@ -1211,8 +1231,25 @@ function showStopwatch(){stopRun();const cf=jget('wr_swc',{relax:90,fin:30,voice
   E('swMark').onclick=()=>{if(state!=='hold')return;const v=Math.floor((performance.now()-dl)/1000);marks.push(v);E('swMarks').insertAdjacentHTML('beforeend',`<li>${marks.length}회 <b>${mmss(v)}</b></li>`);E('swLog').hidden=false;swDing()};
   E('swStop').onclick=()=>{tick();stopRun();swSilence();if(state!=='hold'){idle();return}swPlay('finish');state='done';ses.duration=Math.floor((performance.now()-dl)/1000);ses.marks=marks.slice();
     E('dClk').textContent=mmss(ses.duration);E('dPh').textContent='총 숨참기 시간';prog(100);E('swMark').hidden=E('swStop').hidden=true;E('swAct').hidden=false;E('swLog').hidden=false};
-  E('swSave').onclick=()=>{if(state!=='done')return;try{localStorage.setItem(H+ses.id,JSON.stringify(ses))}catch(e){E('swMsg').textContent='저장할 수 없어요.';return}idle();E('swEnt').innerHTML=hist();E('swHist').open=true;E('swMsg').textContent='히스토리에 저장했어요.'};
+  E('swSave').onclick=()=>{if(state!=='done')return;try{localStorage.setItem(H+ses.id,JSON.stringify(ses))}catch(e){E('swMsg').textContent='저장할 수 없어요.';return}idle();window.wrTlogRefresh();E('swHist').open=true;E('swMsg').textContent='히스토리에 저장했어요.'};
   E('swDel').onclick=()=>{if(state==='done'){idle();E('swMsg').textContent='이번 기록을 지웠어요.'}}}
+/* ---- 훈련 도구 공통 (2026-12-15): 제목 줄 오른쪽 위 '사용법', −/+ 조절 줄 ---- */
+const ttl=(t,k)=>`<div class="ttl"><div class="q">${t}</div><button type="button" class="thelp" data-act="thelp" data-k="${k}" aria-label="사용법 보기"><i>?</i>사용법</button></div>`;
+const THELP={
+ sta:['STATIC 스톱워치',['준비호흡 사용 또는 바로 시작을 골라요.','이완호흡·최종호흡 시간을 −/+로 맞춰요.','시작을 누르고 음성 안내에 맞춰 호흡한 뒤 숨을 참아요(HOLD).','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','종료 후 저장하면 히스토리와 MY HOME 훈련기록에 남아요.'],'물에서는 반드시 버디와 함께 하세요.'],
+ co2:['CO2 테이블',['최고 기록 기준 추천이나 목표 시간 기준 추천을 누르거나, −/+로 직접 맞춰요.','HOLD 시간은 같고, BREATHE 시간이 라운드마다 줄어들어요.','시작을 누르고 화면과 음성 안내를 따라요.','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],'물에서는 반드시 버디와 함께 하세요.'],
+ o2:['O2 테이블',['최고 기록 기준 추천이나 목표 시간 기준 추천을 누르거나, −/+로 직접 맞춰요.','BREATHE 시간은 같고, HOLD 시간이 라운드마다 늘어나요.','시작을 누르고 화면과 음성 안내를 따라요.','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],'물에서는 반드시 버디와 함께 하세요.'],
+ yoga:['요가 스테이지',['스테이지 1 스트레칭부터 4 패킹까지 차례로 골라요.','−/+로 시간과 반복 횟수를 맞춰요.','시작을 누르고 화면 안내에 맞춰 호흡하고 자세를 잡아요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],'어지럽거나 통증이 있으면 바로 멈추세요.'],
+ deep:['수심 이미지 트레이닝',['종목과 목표 수심을 골라요.','소리 안내를 들으며 다이빙 장면을 차례로 떠올려요.','끝나면 다음에 집중할 점을 적고 기록 저장을 눌러요.'],'물 밖, 편한 자리에서만 하세요.'],
+ mf:['마우스필 계산기',['수면에서 풀 차징 후 도달한 수심을 넣어요.','막대를 움직여 충전 수심을 골라요.','이론상 도달 수심을 확인하고 기록 저장을 눌러요.'],'계산값은 이론값이에요. 목표 수심이나 안전 한계로 삼지 마세요.']};
+function showHelp(k){const h=THELP[k];if(!h)return;const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-label',h[0]+' 사용법');
+  el.innerHTML=`<div class="hcard"><button type="button" class="hx" aria-label="닫기">✕</button><div class="hpic" data-k="${k}" hidden></div><b class="ht">${h[0]} 사용법</b>${h[1].map((t,i)=>`<p class="hs"><b>${i+1}</b>${t}</p>`).join('')}${h[2]?`<p class="hw">🚨 ${h[2]}</p>`:''}<button type="button" class="hok">확인</button></div>`;
+  /* 운영전고칠것: 사용법 그림(우리 캐릭터) 자리 .hpic 는 사용자 그림을 받은 뒤 채움 */
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hx,.hok'))el.remove()});document.body.appendChild(el);el.querySelector('.hok').focus()}
+const stpRows=(F,val)=>`<div class="stp">`+F.map(([k,l,n,g])=>`<div class="sr ${g||''}"><span>${l}</span><button type="button" class="sb" data-k="${k}" data-d="-1"${n?' data-n="1"':''}>−</button><b id="v_${k}">${val(k)}</b><button type="button" class="sb" data-k="${k}" data-d="1"${n?' data-n="1"':''}>+</button></div>`).join('')+`</div>`;
+function stpBind(V,lim,draw){roomEl.querySelectorAll('.sb:not([data-b])').forEach(b=>{b.dataset.b=1;let tm=null,iv=null;const k=b.dataset.k,d=+b.dataset.d,n=b.dataset.n;
+  const bump=st=>{const [lo,hi]=lim[k];V[k]=Math.min(hi,Math.max(lo,V[k]+d*st));draw()};const end=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
+  b.onpointerdown=e=>{e.preventDefault();bump(1);if(n)return;tm=setTimeout(()=>{iv=setInterval(()=>bump(5),180)},450)};b.onpointerup=b.onpointerleave=b.onpointercancel=end})}
 // STA: CO2 / O2 테이블 (추천값 + 사용자 설정)
 const tblDef=type=>{const pb=+(store('wr_pb')||180);const r5=v=>Math.max(5,Math.round(v/5)*5);
   return type==='co2'?{hold:r5(pb*.5),rest:120,step:15,rounds:8}:{rest:120,hold:r5(pb*.5),step:Math.max(5,r5((pb*.3)/7)),rounds:8}};
@@ -1226,8 +1263,8 @@ function showTable(type){stopRun();const pb=+(store('wr_pb')||180),tg=+(store('w
   if(type==='o2'&&!V.prep)V.prep=V.rest;
   const F=type==='co2'?[['rest','준비호흡',0,'g1'],['rounds','ROUND',1,'g1'],['step','BREATHE',0,'g2'],['hold','HOLD',0,'g3']]:[['prep','준비호흡',0,'g1'],['rounds','ROUND',1,'g1'],['rest','BREATHE',0,'g2'],['hold','HOLD',0,'g3']];
   const val=(k,n)=>n?String(V[k]):(type==='co2'&&k==='step'?'−'+fmt(V[k]):fmt(V[k]));
-  sub(`<p class="warn">반드시 버디와 함께 하세요.</p><div class="q">${nm} <small class="tsub">${sub2}</small></div><div class="stp">`+F.map(([k,l,n,g])=>`<div class="sr ${g}"><span>${l}</span><button type="button" class="sb" data-k="${k}" data-d="-1"${n?' data-n="1"':''}>−</button><b id="v_${k}">${val(k,n)}</b><button type="button" class="sb" data-k="${k}" data-d="1"${n?' data-n="1"':''}>+</button></div>`).join('')+
-   `</div><div class="seg"><button type="button" class="opt" id="tRecPb"><img class="lic" src="logbook/icons/trophy.webp" alt="">최고 기록 기준 추천</button><button type="button" class="opt" id="tRecTg"><img class="lic" src="logbook/icons/goal.webp" alt="">목표 시간 기준 추천</button></div><div id="tRec"></div><div id="tTbl"></div><button type="button" class="opt go" id="tGo">${nm} 시작</button>`);
+  sub(`<p class="warn">반드시 버디와 함께 하세요.</p>${ttl(nm+' <small class="tsub">'+sub2+'</small>',type)}<div class="stp">`+F.map(([k,l,n,g])=>`<div class="sr ${g}"><span>${l}</span><button type="button" class="sb" data-k="${k}" data-d="-1"${n?' data-n="1"':''}>−</button><b id="v_${k}">${val(k,n)}</b><button type="button" class="sb" data-k="${k}" data-d="1"${n?' data-n="1"':''}>+</button></div>`).join('')+
+   `</div><div class="seg"><button type="button" class="opt" id="tRecPb"><img class="lic" src="logbook/icons/trophy.webp" alt="">최고 기록 기준 추천</button><button type="button" class="opt" id="tRecTg"><img class="lic" src="logbook/icons/goal.webp" alt="">목표 시간 기준 추천</button></div><div id="tRec"></div><div id="tTbl"></div><button type="button" class="opt go" id="tGo">시작</button>${histBlock([type])}`);
   roomEl.classList.add('lbt');/* 로그북 테마 시안 (2026-12-09, CO2/O2 테이블만) */
   const lim={pb:[30,900],tg:[30,900],hold:[10,600],rest:[15,300],prep:[15,600],step:[5,60],rounds:[2,12]};
   const cfg=()=>({hold:V.hold,rest:V.rest,step:V.step,rounds:V.rounds,prep:V.prep});
@@ -1244,25 +1281,26 @@ function showTable(type){stopRun();const pb=+(store('wr_pb')||180),tg=+(store('w
     document.getElementById('tRec').innerHTML=`<div class="stp rec">`+ks.map(([k,l])=>`<div class="sr"><span>${l}</span><button type="button" class="sb" data-k="${k}" data-d="-1">−</button><b id="v_${k}">${fmt(V[k])}</b><button type="button" class="sb" data-k="${k}" data-d="1">+</button></div>`).join('')+`<button type="button" class="opt go" id="tApply">이 기준으로 추천 적용</button></div>`;bind();
     document.getElementById('tApply').onclick=()=>{Object.assign(V,m==='pb'?tblRec(type,V.pb):tblRec(type,V.pb,V.tg));draw();document.getElementById('tRec').innerHTML='';toast(m==='pb'?'최고 기록 기준으로 맞췄어요':'목표 시간 기준으로 맞췄어요 (HOLD는 최고 기록 80% 이하)')}};
   document.getElementById('tRecPb').onclick=()=>recPanel('pb');document.getElementById('tRecTg').onclick=()=>recPanel('tg');
-  document.getElementById('tGo').onclick=()=>{const rs=tblRows(type,cfg()),ph=[];rs.forEach((r,i)=>{ph.push({label:`ROUND ${i+1} · ${i?'BREATHE':'준비호흡'}`,sec:r.rest,kind:'rest',info:'편안하게 숨 쉬기',round:i+1});ph.push({label:`ROUND ${i+1} · HOLD`,sec:r.hold,kind:'hold',info:'숨 참기',round:i+1})});runPhases(nm,ph,()=>trainReward(nm+' 완료'),{urge:1,warn:'반드시 버디와 함께 하세요.'})}}
+  document.getElementById('tGo').onclick=()=>{const rs=tblRows(type,cfg()),ph=[];rs.forEach((r,i)=>{ph.push({label:`ROUND ${i+1} · ${i?'BREATHE':'준비호흡'}`,sec:r.rest,kind:'rest',info:'편안하게 숨 쉬기',round:i+1});ph.push({label:`ROUND ${i+1} · HOLD`,sec:r.hold,kind:'hold',info:'숨 참기',round:i+1})});runPhases(nm,ph,()=>trainReward(nm+' 완료'),{urge:1,kind:type,warn:'반드시 버디와 함께 하세요.'})}}
 // 요가 스테이지 1~4
 const YSTAGE=[{n:'스테이지 1 · 스트레칭',d:'몸을 푸는 기본 스트레칭이에요.',poses:['목·어깨 풀기','옆구리 늘이기','가슴 열기','고양이-소 자세','비둘기 자세','누워서 비틀기'],sec:30},
  {n:'스테이지 2 · 엠티렁 스트레칭',d:'숨을 편하게 내쉰 상태(엠티렁)에서 횡격막과 흉곽을 늘려요.',hold:15,reps:5,rest:45},
  {n:'스테이지 3 · 풀렁 스트레칭',d:'숨을 가득 들이마신 상태(풀렁)에서 흉곽을 늘려요.',hold:20,reps:5,rest:45},
- {n:'스테이지 4 · 퍽킹 글로티스',d:'풀렁에서 패킹으로 공기를 더 채우고, 마우스필 구간을 연습해요.',hold:20,mf:10,reps:4,rest:60}];
-function showYoga(){stopRun();sub(`<p>스테이지를 골라요. 2~4단계는 홀드 시간을 바꿀 수 있어요.</p><div class="ra">`+YSTAGE.map((s,i)=>`<button type="button" data-act="ystage" data-i="${i}">${s.n}</button>`).join('')+`</div><p class="warn">어지럽거나 가슴이 아프면 바로 멈추세요.</p>`);roomEl.classList.add('tt','lbt')}
-function showYStage(i){const s=YSTAGE[i],c=Object.assign({},s,jget('wr_ys'+i,{}));
-  if(i===0){sub(`<div class="stp ystg"><div class="q">${s.n}</div><p>${s.d}</p><div class="form"><label>자세당 시간(초)<input type="number" id="ySec" value="${c.sec}" min="10" max="120"></label></div><ol class="laps">${s.poses.map(p=>`<li>${p}</li>`).join('')}</ol><button type="button" class="opt go" id="yGo">시작</button></div>`);
-    roomEl.classList.add('lbt');document.getElementById('yGo').onclick=()=>{const sec=+document.getElementById('ySec').value||30;store('wr_ys0',JSON.stringify({sec}));runPhases(s.n,s.poses.map(p=>({label:p,sec,kind:'rest',info:'천천히 호흡'})),()=>trainReward('요가 스트레칭 완료'))};return}
-  sub(`<div class="stp ystg"><div class="q">${s.n}</div><p>${s.d}</p><div class="form"><label>홀드(초)<input type="number" id="yH" value="${c.hold}" min="5" max="90"></label>${i===3?`<label>마우스필 구간(초)<input type="number" id="yM" value="${c.mf}" min="3" max="60"></label>`:''}
-   <label>반복 횟수<input type="number" id="yR" value="${c.reps}" min="1" max="10"></label><label>쉬는 시간(초)<input type="number" id="yRest" value="${c.rest}" min="15" max="180"></label></div>
-   <button type="button" class="opt go" id="yGo">시작</button></div><p class="warn">통증·어지러움이 있으면 바로 멈추세요.</p>`);
-  roomEl.classList.add('lbt');document.getElementById('yGo').onclick=()=>{const v={hold:+yH.value,reps:+yR.value,rest:+yRest.value};if(i===3)v.mf=+yM.value;store('wr_ys'+i,JSON.stringify(v));const ph=[];
-    for(let r=0;r<v.reps;r++){ph.push({label:`${r+1}회 · 준비 호흡`,sec:v.rest,kind:'rest',info:'편안하게 호흡'});
-      if(i===1)ph.push({label:`${r+1}회 · 엠티렁 홀드`,sec:v.hold,kind:'hold',info:'숨을 내쉰 상태로 스트레칭'});
-      if(i===2)ph.push({label:`${r+1}회 · 풀렁 홀드`,sec:v.hold,kind:'hold',info:'숨을 가득 채운 상태로 스트레칭'});
-      if(i===3){ph.push({label:`${r+1}회 · 퍽킹 홀드`,sec:v.hold,kind:'hold',info:'글로티스로 공기를 채운 상태 유지'});ph.push({label:`${r+1}회 · 마우스필`,sec:v.mf,kind:'mf',info:'입안 공기로 이퀄라이징 연습'})}}
-    ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>trainReward(s.n+' 완료'))}}
+ {n:'스테이지 4 · 패킹 글로티스',d:'풀렁에서 패킹으로 공기를 더 채우고, 마우스필 구간을 연습해요.',hold:20,mf:10,reps:4,rest:60}];
+const YDESC=['몸을 푸는 기본 스트레칭','숨을 내쉰 상태로 흉곽 늘이기','숨을 채운 상태로 흉곽 늘이기','패킹과 마우스필 연습'];
+function showYoga(){stopRun();sub(`<p class="warn">어지럽거나 통증이 있으면 바로 멈추세요.</p>${ttl('요가 스테이지','yoga')}<div class="ra">`+YSTAGE.map((y,i)=>`<button type="button" data-act="ystage" data-i="${i}" class="lbc">${lbCard([y.n,'ystage',YDESC[i],'b:'+(i+1)],'','')}</button>`).join('')+`</div>${histBlock(['yoga'])}`);roomEl.classList.add('tt','lbt')}
+function showYStage(i){const s=YSTAGE[i],V=Object.assign({},s,jget('wr_ys'+i,{}));
+  const F=i===0?[['sec','자세당 시간',0,'g1']]:[['hold',['','엠티렁 홀드','풀렁 홀드','패킹 홀드'][i],0,'g3'],...(i===3?[['mf','마우스필 구간',0,'g3']]:[]),['reps','반복 횟수',1,'g1'],['rest','쉬는 시간',0,'g2']];
+  const lim={sec:[10,120],hold:[5,90],mf:[3,60],reps:[1,10],rest:[15,180]},val=k=>k==='reps'?V[k]+'회':fmt(V[k]);
+  sub(`<p class="warn">어지럽거나 통증이 있으면 바로 멈추세요.</p>${ttl(s.n,'yoga')}<p class="tsd">${s.d}</p>${stpRows(F,val)}${i===0?`<ol class="laps ypose">${s.poses.map(p=>`<li>${p}</li>`).join('')}</ol>`:''}<button type="button" class="opt go" id="yGo">시작</button>${histBlock(['yoga'])}`);roomEl.classList.add('tt','lbt');
+  const draw=()=>{const o={};for(const [k] of F){document.getElementById('v_'+k).textContent=val(k);o[k]=V[k]}store('wr_ys'+i,JSON.stringify(o))};stpBind(V,lim,draw);draw();
+  document.getElementById('yGo').onclick=()=>{
+    if(i===0){runPhases(s.n,s.poses.map(p=>({label:p,sec:V.sec,kind:'rest',info:'천천히 호흡'})),()=>trainReward('요가 스트레칭 완료'),{kind:'yoga'});return}
+    const ph=[];for(let r=0;r<V.reps;r++){ph.push({label:`${r+1}회 · 준비 호흡`,sec:V.rest,kind:'rest',info:'편안하게 호흡'});
+      if(i===1)ph.push({label:`${r+1}회 · 엠티렁 홀드`,sec:V.hold,kind:'hold',info:'숨을 내쉰 상태로 스트레칭'});
+      if(i===2)ph.push({label:`${r+1}회 · 풀렁 홀드`,sec:V.hold,kind:'hold',info:'숨을 가득 채운 상태로 스트레칭'});
+      if(i===3){ph.push({label:`${r+1}회 · 패킹 홀드`,sec:V.hold,kind:'hold',info:'글로티스로 공기를 채운 상태 유지'});ph.push({label:`${r+1}회 · 마우스필`,sec:V.mf,kind:'mf',info:'입안 공기로 이퀄라이징 연습'})}}
+    ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>trainReward(s.n+' 완료'),{kind:'yoga'})}}
 /* 공식 요가 세션 (08:00~08:45 · 12:00~12:45, 2026-12-09): 세션 중 요가 매트에 앉아 끝나는 시각까지 계속 앉아 있으면 참여 → 진주 3·XP 30, 하루 2회 */
 /* 운영전고칠것: 세션 시간·큰 쓰레기 시간이 기기 시계 기준 → 서버 시간 */const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
 function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,on=!!(P.sit&&P.sit.kind==='mat');
@@ -1376,7 +1414,7 @@ function drawSit(sheet,o,sx,sy,z,breathe){const key='sit_'+sheet.replace(/^look_
   cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(sx,seat+1*cam.s,8*cam.s,2.6*cam.s,0,0,6.28);cx.fill();
   const top=CH.feet-(CH.feet-ch*0)*0,hgt=ch*cut;cx.drawImage(im,0,0,cw,hgt,sx-cw*s/2,seat-hgt*s*k,cw*s,hgt*s*k)}
 // 고정 NPC 시트 4칸: 2026-12-08 새 그림(최우수강사·프다져지·다이빙풀 안내·마필고수)은 2배(높이 192px) — 0·1 서기, 2·3 인사(마필고수는 OK). 가까이 오면 서기↔인사. 칸 폭 fw는 96px 기준 값. sc 1.1 = 플레이어보다 10% 크게 (2026-12-08 사용자 결정, 새 기본 캐릭터가 오면 다시 맞춤)
-function drawMfg(o,sx,sy){const im=img[o.sheet||'npc_mfg'];if(!im)return;const fw=o.fw||52,fh=96,q=im.height/96,h=46*CH.draw_scale/.5*cam.s*(o.sc||1),w=fw*h/fh;let f=0;if(o.walk)f=o.moving?Math.floor(o.at*4)%2:(o.near?3:2);else if(o.near){const k=Math.floor(o.at/1.1)%3;f=(o.seq||[1,2,2])[k]}else if(o.at%6>5.6)f=1;
+function drawMfg(o,sx,sy){const im=img[o.sheet||'npc_mfg'];if(!im)return;const fw=o.fw||52,fh=96,q=im.height/96,h=46*CH.draw_scale/.5*cam.s*(o.sc||1),w=fw*h/fh;let f=0;if(o.walk)f=o.moving?Math.floor(o.at*4)%2:(o.near?3:2);else if(o.near){const k=Math.floor(o.at/1.1)%3;f=(o.seq||[1,2,2])[k]}else if((o.at+(o.hx||0)%2.5)%2.5>1.9)f=1;/* 2026-12-15: 기본 동작 6초마다 → 2.5초마다 0.6초 (NPC마다 엇갈리게) */
   cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();cx.drawImage(im,f*fw*q,0,fw*q,fh*q,sx-w/2,sy-h+1*cam.s,w,h)}
 // 부이 아래로 내려간 다이빙 로프 (물속으로 흐려지며 살짝 흔들림)
 const BUOYS=[[2915,457.5],[3171,523],[3427,628],[3587,733]];
@@ -1423,10 +1461,10 @@ function drawMeSit(sx,sy){const z=P.sit.z||0,seat=sy-z*16*cam.s,now=performance.
   cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(sx,seat,11*cam.s,3.2*cam.s,0,0,6.28);cx.fill();return drawNC(sheet,row,f,sx,seat,false)}
 // 감정표현: 인사·OK·점프(nc_emote 0·1·2줄), 사진 포즈 브이·하트(nc_photo 0·1칸, 3초 유지)
 const EMO={wave:{sheet:'nc_emote',row:0,fps:7,seq:[0,1,2,3,2,3,2,3,1,0],say:'안녕하세요!'},
-  ok:{sheet:'nc_emote',row:1,fps:6,seq:[0,1,2,3,3,3,3,3,3,1,0],say:"I'm OK!"},
-  v:{sheet:'nc_photo',row:0,fps:4,seq:[0,0,0,0,0,0,0,0,0,0,0,0]},heart:{sheet:'nc_photo',row:0,fps:4,seq:[1,1,1,1,1,1,1,1,1,1,1,1]}};
+  ok:{sheet:'nc_emote',row:1,fps:6,seq:[0,1,2,3],hold:3,say:"I'm OK!"},
+  v:{sheet:'nc_photo',row:0,fps:4,seq:[0],hold:0},heart:{sheet:'nc_photo',row:0,fps:4,seq:[1],hold:1}};/* 2026-12-15: OK·브이·하트는 마지막 자세를 유지, 움직이면 풀림 (hold) */
 function startEmo(k){if(!RB)return;const e=EMO[k];if(!e)return;P.path=[];P.onArrive=null;P.sit=null;P.run=false;P.dir='down';P.emo={k,t0:performance.now()};syncSitBtn();if(e.say){P.say=e.say;P.sayT=2.2}}
-function drawEmo(sx,sy){const e=EMO[P.emo.k],i=Math.floor((performance.now()-P.emo.t0)/1000*e.fps);if(i>=e.seq.length){P.emo=null;return null}
+function drawEmo(sx,sy){const e=EMO[P.emo.k],i=Math.floor((performance.now()-P.emo.t0)/1000*e.fps);if(i>=e.seq.length){if(e.hold==null){P.emo=null;return null}return drawNC(e.sheet,e.row,e.hold,sx,sy,true)}
   return drawNC(e.sheet,e.row,e.seq[i],sx,sy,true)}
 function syncSitBtn(){const b=document.getElementById('sitBtn');if(b){const t=P.sit?'서기':'앉기';b.setAttribute('aria-pressed',!!P.sit);b.setAttribute('aria-label',t);b.title=t;b.firstChild.src='act/'+(P.sit?'stand':'sit')+'.webp?v=1209'}}/* 앉아 있으면 서기 아이콘 */
 function toggleSit(){if(P.sit){P.sit=null;syncSitBtn();return}if(poolNow){toast('물속에서는 앉을 수 없어요');return}P.path=[];P.onArrive=null;P.emo=null;P.run=false;
@@ -1625,15 +1663,29 @@ function initShout(){if(!RB)return;document.getElementById('btCo2').onclick=()=>
   shoutRender();setInterval(shoutTick,1000)}
 
 /* ---- 훈련기록: STATIC 스톱워치 + CO2·O2 테이블 기록을 MY HOME에서 모아 보기 ---- */
-function tlogAdd(title,phases,el,urges,done){const L=jget('wr_tlog',[]),rounds=new Set(phases.filter(p=>p.round).map(p=>p.round)).size,hold=phases.filter(p=>p.kind==='hold').reduce((a,p)=>a+p.sec,0);
-  L.unshift({t:String(title).replace(/<[^>]*>/g,''),at:Date.now(),el:Math.round(el),rounds,hold,urges,done});store('wr_tlog',JSON.stringify(L.slice(0,100)))}
+function tlogAdd(title,phases,el,urges,done,k){const L=jget('wr_tlog',[]),rounds=new Set(phases.filter(p=>p.round).map(p=>p.round)).size,hold=phases.filter(p=>p.kind==='hold').reduce((a,p)=>a+p.sec,0);
+  L.unshift({k:k||'',t:String(title).replace(/<[^>]*>/g,''),at:Date.now(),el:Math.round(el),rounds,hold,urges,done});store('wr_tlog',JSON.stringify(L.slice(0,100)))}
 function swSessions(){const H='static.stopwatch.session.',it=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(H)){try{const x=JSON.parse(localStorage.getItem(k));if(x&&Array.isArray(x.marks))it.push(x)}catch(e){}}}return it.sort((a,b)=>b.started-a.started)}
 const mm2=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
-function tlogView(){const S=swSessions(),T=jget('wr_tlog',[]),best=S.reduce((m,x)=>Math.max(m,x.duration||0),0);
-  const dt=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const all=[...S.map(x=>({at:x.started,h:`<details class="ent"><summary><span class="tg">STATIC</span>${dt(x.started)} · <b>${mm2(x.duration)}</b> · 호흡충동 ${x.marks.length}회</summary><ul class="laps">${x.marks.map((v,i)=>`<li>${i+1}번째 <b>${mm2(v)}</b></li>`).join('')||'<li>기록 없음</li>'}</ul></details>`})),
-    ...T.map(x=>({at:x.at,h:`<div class="ent tl"><span class="tg ${/O2/.test(x.t)&&!/CO2/.test(x.t)?'o2':'co2'}">${ESC(x.t.replace(/\s*테이블.*/,''))}</span>${dt(x.at)} · ${x.rounds}라운드 · ${x.done?'완료':'중단 '+mm2(x.el)} · 호흡충동 ${x.urges}회</div>`}))].sort((a,b)=>b.at-a.at);
-  return `<div class="q">훈련기록</div><div class="aqs"><span><b>${best?mm2(best):'-'}</b>STA 최고</span><span><b>${S.length}</b>스톱워치</span><span><b>${T.length}</b>CO2·O2</span></div>${all.length?all.map(x=>x.h).join(''):'<p class="shint">아직 기록이 없어요. 레인풀장에서 스톱워치나 CO2·O2 테이블을 해 보세요.</p>'}`}
+const TK={sta:'STATIC 스톱워치',co2:'CO2 테이블',o2:'O2 테이블',yoga:'요가 스테이지',deep:'수심 이미지 트레이닝',mf:'마우스필 계산기'},TKS={sta:'STATIC',co2:'CO2',o2:'O2',yoga:'요가',deep:'수심',mf:'마우스필'};
+const tlDate=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const koTime=d=>{const m=/(\d{4})\.\s*(\d+)\.\s*(\d+)\.\s*(오전|오후)\s*(\d+):(\d+)/.exec(d||'');if(!m)return 0;let h=+m[5]%12;if(m[4]==='오후')h+=12;return new Date(+m[1],m[2]-1,+m[3],h,+m[6]).getTime()};
+function tlogAll(){const out=[];
+  for(const x of swSessions())out.push({k:'sta',at:x.started,s:`<b>${mm2(x.duration)}</b> · 호흡충동 ${x.marks.length}회`,d:x.marks.map((v,i)=>`${i+1}번째 <b>${mm2(v)}</b>`)});
+  for(const x of jget('wr_tlog',[])){const k=x.k||(/O2/.test(x.t)&&!/CO2/.test(x.t)?'o2':'co2');
+    if(k==='mf')out.push({k,at:x.at,s:`수면 차징 ${x.test} m · 충전 ${x.charge} m → <b>약 ${x.reach} m</b>`});
+    else if(k==='yoga')out.push({k,at:x.at,s:`${ESC(x.t)} · ${x.done?'완료':'중단 '+mm2(x.el)}`});
+    else out.push({k,at:x.at,s:`${x.rounds}라운드 · ${x.done?'완료':'중단 '+mm2(x.el)} · 호흡충동 ${x.urges}회`})}
+  for(const x of jget('depth-rehearsal-records',[]))if(x&&typeof x.summary==='string'){const at=x.at||koTime(x.date||x.summary);out.push({k:'deep',at,s:ESC(x.summary.replace(/^.*?(오전|오후)\s*\d+:\d+(:\d+)?\s*·\s*/,'')),d:x.memo?[ESC(x.memo)]:null})}
+  return out.sort((a,b)=>b.at-a.at)}
+function tlogRow(x){const top=`<span class="tg ${x.k}">${TKS[x.k]}</span>${x.at?tlDate(x.at)+' · ':''}${x.s}`;return x.d&&x.d.length?`<details class="ent"><summary>${top}</summary><ul class="laps">${x.d.map(v=>`<li>${v}</li>`).join('')}</ul></details>`:`<div class="ent tl">${top}</div>`}
+/* 각 훈련 도구 아래 '히스토리' (2026-12-15 통일): 같은 모양, 최근 20개. 모든 기록은 아쿠아빌라 MY HOME › 훈련기록 */
+function histBlock(ks,id){const L=tlogAll().filter(x=>ks.includes(x.k)).slice(0,20);return `<details class="hist" id="${id||'tHist'}" data-ks="${ks.join(',')}"><summary><img class="lic" src="logbook/icons/book.webp" alt="">히스토리 <small class="hn">${L.length}</small></summary>${L.length?L.map(tlogRow).join(''):'<p class="tip0">저장된 기록이 없어요.</p>'}<p class="hmore">모든 훈련 기록은 아쿠아빌라 MY HOME › 훈련기록에서 볼 수 있어요.</p></details>`}
+window.wrTlogRefresh=()=>{const h=roomEl.querySelector('details.hist[data-ks]');if(!h)return;const o=h.open;h.outerHTML=histBlock(h.dataset.ks.split(','),h.id);const n=roomEl.querySelector('details.hist[data-ks]');if(n)n.open=o};
+function tlogView(f){const A=tlogAll(),best=A.filter(x=>x.k==='sta').reduce((m,x)=>Math.max(m,+(/(\d+):(\d+)/.exec(x.s)||[0,0,0]).slice(1).reduce((a,v)=>a*60+ +v,0)),0),L=f?A.filter(x=>x.k===f):A;
+  return `<div class="q">훈련기록</div><div class="aqs"><span><b>${best?mm2(best):'-'}</b>STA 최고</span><span><b>${A.length}</b>전체 기록</span><span><b>${A.filter(x=>x.at>Date.now()-7*864e5).length}</b>최근 7일</span></div>
+   <div class="tlf"><button type="button" class="opt${f?'':' on'}" data-act="tlogf" data-k="">전체</button>${Object.keys(TK).map(k=>`<button type="button" class="opt${f===k?' on':''}" data-act="tlogf" data-k="${k}">${TKS[k]}</button>`).join('')}</div>
+   ${L.length?L.map(tlogRow).join(''):`<p class="shint">아직 기록이 없어요. ${f?TK[f]+'를 해 보세요.':'훈련 도구를 해 보면 여기에 모여요.'}</p>`}`}
 
 /* ---- 큰 쓰레기: 해변 양 끝에 하나씩(최대 2개). 옆에 멈춰 서면 뒷모습으로 줍기. 혼자 1시간, 여럿이면 협동 가속.
    줍는 동안 다른 화면·CO2/O2 테이블을 해도 계속 진행, 진행도는 날짜가 바뀌어도 유지 ---- */
@@ -1712,7 +1764,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
-  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=12'}
+  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=13'}
   const dyn=[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)},...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...SW.map(o=>({t:'s',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...DECO.map(o=>({t:'d',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...SW2.map(o=>({t:'s2',o,x:o.x,y:o.y})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y})),...BT.flatMap(t=>t.helpers).map(o=>({t:'bh',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
   for(const d of dyn){let k=-1;for(const o of vis)if(o.idx>k&&objBehind(o,d.x,d.y))k=o.idx;d.k=k+.5}
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));

@@ -122,6 +122,9 @@
   .warning{background:#FFF1EC;color:#A64B3B;border:1px solid #F3C7BB;border-radius:11px;font-weight:700}
   .seminars h2{color:#123F50}
   .poster{border:1px dashed #B6D6D0;background:#FFFDF8}
+  .mfsave{display:block;width:100%;height:44px;margin:12px 0 4px;border:1px solid #E87867;border-radius:11px;background:#FF927E;color:#153D47;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  .emb header{display:none}.emb body{padding-top:0}
+  .mfmsg{margin:0 0 8px;min-height:1.2em;text-align:center;font-size:13px;color:#008183;font-weight:700}
 </style>
 </head>
 <body>
@@ -157,7 +160,8 @@
         <div class="answer">이론상 도달 수심<output id="reachOut" for="testDepth revCharge">—</output></div>
       </div>
     </div>
-    <p class="warning"><span role="img" aria-label="경고">🚨</span> 이 결과는 이론상 추정값입니다. 실제 압력평형이 가능한 수심은 공기량, 컨디션, 환경 등에 따라 달라질 수 있습니다. 이 값을 목표 수심이나 안전 한계로 삼지 마세요. 반드시 전문가와 함께 하세요.</p>
+    <button class="mfsave" id="mfSave" type="button">기록 저장</button><p class="mfmsg" id="mfMsg" role="status"></p>
+<p class="warning"><span role="img" aria-label="경고">🚨</span> 이 결과는 이론상 추정값입니다. 실제 압력평형이 가능한 수심은 공기량, 컨디션, 환경 등에 따라 달라질 수 있습니다. 이 값을 목표 수심이나 안전 한계로 삼지 마세요. 반드시 전문가와 함께 하세요.</p>
   </div>
   <section class="seminars" aria-labelledby="seminarTitle">
     <h2 id="seminarTitle">세미나 <span class="ad">광고</span></h2>
@@ -175,6 +179,7 @@
 
 <script>
 "use strict";
+if (window.parent !== window) document.documentElement.classList.add("emb"); // 게임 안에서는 위 제목을 숨김 (게임 화면에 제목 줄·사용법이 있음)
 const $=s=>document.querySelector(s);
 const P=d=>d/10+1, Dp=p=>(p-1)*10;
 function depthLabel(value){
@@ -195,6 +200,7 @@ function refresh(){
     for (const id of ["ratioOut", "reachOut"]) {
       $("#" + id).textContent = "—";
     }
+    last = null;
     return;
   }
 
@@ -202,7 +208,21 @@ function refresh(){
   $("#hint").textContent = "";
   $("#ratioOut").textContent = "약 " + Number(ratio.toFixed(2)) + "배";
   $("#reachOut").innerHTML = depthLabel(Dp(P(rc) * ratio)) + " <small>m</small>";
+  last = {test: depth, charge: rc, reach: Math.round(Number(Dp(P(rc) * ratio).toFixed(10)))};
 }
+
+// 기록 저장 (2026-12-15): 메타버스 훈련기록 wr_tlog 에 함께 저장 → 히스토리·MY HOME 훈련기록
+let last = null;
+$("#mfSave").addEventListener("click", () => {
+  if (!last) { $("#mfMsg").textContent = "도달 수심을 먼저 넣어 주세요."; return; }
+  try {
+    const L = JSON.parse(localStorage.getItem("wr_tlog") || "[]");
+    L.unshift({k: "mf", t: "마우스필 계산기", at: Date.now(), ...last});
+    localStorage.setItem("wr_tlog", JSON.stringify(L.slice(0, 100)));
+    $("#mfMsg").textContent = "히스토리에 저장했어요.";
+    try { if (parent !== window && parent.wrTlogRefresh) parent.wrTlogRefresh(); } catch (e) {}
+  } catch (e) { $("#mfMsg").textContent = "저장할 수 없어요."; }
+});
 
 const slider = $("#revCharge");
 let rc = 12;

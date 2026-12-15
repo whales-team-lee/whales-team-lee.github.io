@@ -432,6 +432,15 @@ button{border:1px solid #B6D6D0!important;border-radius:11px;box-shadow:none!imp
 """
 js = js.replace(old, TL + old, 1)
 
+# 2-14) 훈련 도구 통일 (2026-12-15): 게임 안(iframe)에서는 위 제목 칸(.intro)을 숨김(게임 화면에 제목 줄·사용법 버튼이 있음),
+#  기록 칸 이름 '최근 연습 기록' → '히스토리'(다른 훈련 도구와 같게), 기록에 저장 시각(at) 추가 → MY HOME 훈련기록에서 시간순 정렬
+js = js.replace(old, "\n.emb .intro{display:none}\n" + old, 1)
+for a_, b_ in [("<h2>최근 연습 기록</h2>", "<h2>히스토리</h2>"),
+               ("const storageKey = 'depth-rehearsal-records';", "if (window.parent !== window) document.documentElement.classList.add('emb');\nconst storageKey = 'depth-rehearsal-records';"),
+               ("    date: new Date().toLocaleString('ko-KR'),\n", "    date: new Date().toLocaleString('ko-KR'),\n    at: Date.now(),\n")]:
+    assert js.count(a_) == 1, a_
+    js = js.replace(a_, b_)
+
 # 3) 미리듣기 WAV → AAC
 pre = 'src="data:audio/wav;base64,'
 if pre in js:   # 2-7에서 미리듣기를 지웠으면 건너뜀
