@@ -900,16 +900,17 @@ let quizState=null;
 let QB=null;const QMUL={1:1,2:1.2,3:1.5,4:2};
 function qDay(){let d={};try{d=JSON.parse(store('wr_qd')||'{}')}catch(e){}if(d.d!==today())d={d:today(),n:0,seen:[],fail:0};return d}
 function qBlocked(d){return d.fail?(d.n<4?'5문제를 모두 맞혀야 다음 도전을 할 수 있어요. 진주 1개로 다시 도전할 수 있어요.':'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!'):d.n>=4?'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!':''}
+const qEn=()=>store('wr_guide_lang')==='en';/* 2026-12-15: 퀴즈 언어 = 이용안내와 같은 설정 (q[1]·q[3] 한국어, q[4]·q[5] 영어) */
 async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1215a')/* 운영전고칠것: 정답이 사이트 파일에 있음 → 정답 확인을 서버로 */}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
   const d=qDay();
   if(!quizState){const bl=qBlocked(d);if(bl){sub(`<p>${bl}</p>`+(d.fail&&d.n<4?`<div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전 (오늘 ${d.n}/4회)</button></div>`:''));return}
-    sub(`<p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[0,1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['기초','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="r">랜덤으로 시작</button></div>`);return}
+    sub(`<div class="lgt"><button type="button" class="${qEn()?'':'on'}" data-act="qKo">한국어</button><button type="button" class="${qEn()?'on':''}" data-act="qEn">English</button></div><p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[0,1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['기초','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="r">랜덤으로 시작</button></div>`);return}
   const s=quizState;
   if(s.i>=s.qs.length){const ok=s.right===s.qs.length;d.n++;if(!ok)d.fail=1;s.qs.forEach(q=>d.seen.push(q[0]));store('wr_qd',JSON.stringify(d));
     const e=ok?({0:10,1:15,2:18,3:21,4:25}[s.lv]||15):0,g=ok?({0:1,1:2,2:3,3:4,4:5}[s.lv]||2):0;/* 2026-12-09: 5문제 만점일 때만 (입문 Lv0 1 · Lv1 2 · Lv2 3 · Lv3 4 · Lv4 5 진주) */quizState=null;
     const nx=!qBlocked(d);sub(`<div class="q">${ok?'만점! 🎉':'아쉬워요'}</div><p>Lv${s.lv} ${s.qs.length}문제 중 ${s.right}문제를 맞혔어요. (오늘 ${d.n}/4회)</p>`+(nx?`<div class="ra big"><button type="button" data-act="quiz">다음 도전하기</button></div>`:d.fail&&d.n<4?`<p>5문제를 모두 맞혀야 다음 도전을 할 수 있어요.</p><div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전</button></div>`:`<p>${qBlocked(d)}</p>`));if(e)reward(e,g,'O·X 퀴즈');return}
   const q=s.qs[s.i];
-  sub(`<div class="qwrap"><div class="rsub">Lv${s.lv} · 문제 ${s.i+1} / ${s.qs.length}</div><div class="q">${q[1]}</div><div class="ox"><button type="button" data-act="ans" data-v="1">O</button><button type="button" data-act="ans" data-v="0">X</button></div><p id="oxEx"></p></div>`)}
+  sub(`<div class="qwrap"><div class="rsub">Lv${s.lv} · ${qEn()?'Q':'문제'} ${s.i+1} / ${s.qs.length}</div><div class="q">${qEn()&&q[4]?q[4]:q[1]}</div><div class="ox"><button type="button" data-act="ans" data-v="1">O</button><button type="button" data-act="ans" data-v="0">X</button></div><p id="oxEx"></p></div>`)}
 function startQuiz(l){const d=qDay();const lv=l==='r'?Math.floor(Math.random()*5):+l;let pool=QB[lv].filter(q=>!d.seen.includes(q[0]));if(pool.length<5)pool=QB[lv];
   quizState={lv,qs:shuffle(pool).slice(0,5),i:0,right:0};showQuiz()}
 roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;if(lvActLock(a)){toast(lvMsg(lvActLock(a)));return}/* 2026-12-15 레벨별 열기 */
@@ -955,8 +956,9 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비 중입니다');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중이에요. 곧 열려요!')}
+  else if(a==='qKo'||a==='qEn'){store('wr_guide_lang',a==='qEn'?'en':'ko');showQuiz()}
   else if(a==='qlv'){startQuiz(b.dataset.l)}
-  else if(a==='ans'){const s=quizState,ans=s.qs[s.i][2],ok=(b.dataset.v==='1')===ans;b.classList.add(ok?'ok':'no');if(ok)s.right++;roomEl.querySelectorAll('[data-act=ans]').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ans)x.classList.add('ok')});b.classList.add('pick');const ex=document.getElementById('oxEx');ex.className=ok?'okc':'noc';ex.innerHTML=`<span class="oxv">${ok?'정답!':'오답'}</span><span class="oxt"></span>`;ex.querySelector('.oxt').textContent=s.qs[s.i][3];s.i++;setTimeout(showQuiz,3200)}
+  else if(a==='ans'){const s=quizState,ans=s.qs[s.i][2],ok=(b.dataset.v==='1')===ans;b.classList.add(ok?'ok':'no');if(ok)s.right++;roomEl.querySelectorAll('[data-act=ans]').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ans)x.classList.add('ok')});b.classList.add('pick');const ex=document.getElementById('oxEx');ex.className=ok?'okc':'noc';ex.innerHTML=`<span class="oxv">${qEn()?(ok?'Correct!':'Wrong'):(ok?'정답!':'오답')}</span><span class="oxt"></span>`;ex.querySelector('.oxt').textContent=qEn()&&s.qs[s.i][5]?s.qs[s.i][5]:s.qs[s.i][3];s.i++;setTimeout(showQuiz,3200)}
   else if(a==='lesson'){sub('<div class="q">브리드업과 회복 호흡</div><p>잠수 전에는 2분 정도 편안하게 천천히 숨 쉬며 몸의 긴장을 풉니다. 과호흡(빠르고 깊게 몰아 쉬기)은 숨 참는 신호를 늦춰 위험해요. 수면에 올라오면 바로 짧게 내쉬고 빠르게 들이마시는 회복 호흡을 3번 하고, 버디는 30초 동안 곁에서 지켜봅니다.</p>');
     if(store('wr_lesson')!==today()){store('wr_lesson',today());reward(3,0,'이론 강좌 수강')}}
   else if(a==='menu')sub('<ul><li>제주 해물라면 — 다이빙 후 따뜻하게</li><li>전복죽 — 아침 보트 전에 가볍게</li><li>한라봉 주스 — 수분 보충</li></ul><p>다이빙 직전에는 과식하지 않는 게 좋아요.</p>');
