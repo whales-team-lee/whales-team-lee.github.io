@@ -1559,30 +1559,6 @@ function nameTag(t,sx,sy,col){cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min
 const SW=[].map((m,k)=>({k,m,x:rnd(32,76),y:m.lane_y,d:Math.random()<.5?1:-1,v:rnd(.5,.75),ph:rnd(0,4)}));
 /* 운영전고칠것: 디버그 통로 window.__demo 지우기 (진주 G를 밖에서 바꿀 수 있음) */window.__demo={dbg:()=>({cam,W2S,W,TRASH,DECO,NPCS,A,cell,BT}),P,SW,YOGI,sitBean,openRental,openShop,G,openRoom:(k)=>openRoom(k,[P.x,P.y])};
 let last=performance.now();
-// ---------- 시연: 광고판(샘플 광고, 5초마다 교체)
-/* 운영전고칠것: 샘플 광고(웨일스투어 등)를 실제 계약 광고로 */const ADS=[
- {bg:'#0E5E8C',fg:'#FFFFFF',ac:'#FFD84D',tag:'웨일스투어',t1:'팡라오 프리다이빙 투어',t2:'1월 출발 · 소수 정예 모집'},
- {bg:'#FFD84D',fg:'#1A1A1A',ac:'#0E5E8C',tag:'광고 예시',t1:'OCEAN FIN 카본 롱핀',t2:'신제품 출시 · 스토어에서 체험'},
- {bg:'#1A1A1A',fg:'#FFFFFF',ac:'#5EE6D0',tag:'웨일스다이빙',t1:'GO24 레벨2 이후 과정',t2:'부산 북항마리나 · 수강생 모집'},
- {bg:'#E8F7F4',fg:'#0E3B4A',ac:'#E2574C',tag:'리조트 소식',t1:'해변 쓰레기 줍기',t2:'하루 10개 · 1개당 진주 1개'}];
-// 기존 '광고 모집' 광고판(아틀라스 9·76번) 흰 면 위에 광고를 기울여 덮어 그림
-const AD_FACE={tl:[35.5,43.5],tr:[142.5,87],bl:[35.5,96.5]},AD_SPR={9:0,76:2};
-const adCache={};
-function adCanvas(i){if(adCache[i])return adCache[i];const a=ADS[i],c=document.createElement('canvas');c.width=360;c.height=166;const g=c.getContext('2d');
-  g.fillStyle=a.bg;g.fillRect(0,0,360,166);g.fillStyle=a.ac;g.fillRect(0,0,360,12);
-  g.font='800 20px sans-serif';g.fillStyle=a.ac;g.fillText(a.tag,20,44);
-  g.font='900 32px sans-serif';g.fillStyle=a.fg;g.fillText(a.t1,20,92,320);
-  g.font='700 21px sans-serif';g.globalAlpha=.85;g.fillText(a.t2,20,130,320);g.globalAlpha=1;
-  g.font='700 13px sans-serif';g.fillStyle=a.fg;g.globalAlpha=.55;g.fillText('AD',328,156);g.globalAlpha=1;return adCache[i]=c}
-// 대형 전광판(아틀라스 174번): 사진 광고만 표시
-const BIG_FACE={tl:[34.5,42],tr:[385.5,185.5],bl:[34.5,136.5]},bigPhoto=new Image();let bigCv=null;bigPhoto.onload=()=>{bigCv=null};/* 2026-12-02 전광판 사진(ad_big.webp) 삭제: 사진 없이 표시. 광고 사진이 생기면 bigPhoto.src='파일' 로 다시 넣는다 */
-const BW=1680,BH=400;
-function bigCanvas(){if(bigCv)return bigCv;if(!bigPhoto.naturalWidth)return null;const c=document.createElement('canvas');c.width=BW;c.height=BH;const g=c.getContext('2d');
-  /* 화면 비율(가로 1680=379px, 세로 400=94.5px)에 맞춰 상하좌우 여백이 눈으로 같게 */const F=BIG_FACE,lx=Math.hypot(F.tr[0]-F.tl[0],F.tr[1]-F.tl[1])/BW,ly=(F.bl[1]-F.tl[1])/BH,m=7,mx=Math.round(m/lx),my=Math.round(m/ly);
-  g.fillStyle='#E4ECF1';g.fillRect(0,0,BW,BH);const pw=BW-2*mx,ph=BH-2*my,iw=bigPhoto.naturalWidth,ih=bigPhoto.naturalHeight,sc=Math.max(pw/iw,ph/ih),cw=pw/sc,ch=ph/sc;g.drawImage(bigPhoto,(iw-cw)/2,(ih-ch)/2,cw,ch,mx,my,pw,ph);
-  g.strokeStyle='#1B2430';g.lineWidth=4;g.strokeRect(mx-2,my-2,pw+4,ph+4);return bigCv=c}
-function drawBigFace(a,b,now){const c=bigCanvas();if(!c)return;const s=cam.s,F=BIG_FACE;
-  cx.save();cx.translate(a+F.tl[0]*s,b+F.tl[1]*s);cx.transform((F.tr[0]-F.tl[0])*s/BW,(F.tr[1]-F.tl[1])*s/BW,0,(F.bl[1]-F.tl[1])*s/BH,0,0);cx.imageSmoothingQuality='high';cx.drawImage(c,0,0);cx.restore()}
 /* 2026-12-09 움직이는 건물(오락실·아쿠아빌라): tools/build_v13_anim.py 가 만든 m13/anim.json. 건물 가림 그림을 그린 바로 뒤 [동작 묶음 → 덮개] 순서로 그림 */
 let ANIM=null;const ANIMV='?v=4';fetch('m13/anim.json'+ANIMV).then(r=>r.json()).then(d=>{for(const k in d){for(const it of d[k].seq)it.im=new Image();for(const m in d[k].masks)d[k].masks[m].im=new Image()}ANIM=d}).catch(()=>{});
 function bezE(q,x){let lo=0,hi=1,u=0;for(let k=0;k<20;k++){u=(lo+hi)/2;const bx=3*(1-u)*(1-u)*u*q[0]+3*(1-u)*u*u*q[2]+u*u*u;if(bx<x)lo=u;else hi=u}u=(lo+hi)/2;return 3*(1-u)*(1-u)*u*q[1]+3*(1-u)*u*u*q[3]+u*u*u}
@@ -1613,8 +1589,7 @@ function drawAnimBld(el,TS,now){const B=ANIM&&ANIM[el];if(!B)return;const t=now/
       g.globalCompositeOperation='destination-in';g.drawImage(M.im,mx,my,mw,mh);g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);
       cx.drawImage(animCv,0,0,W,H,mx,my,W/dpr,H/dpr)}
     i=j}}
-function drawAdFace(ai,a,b,now){if(ai===174){drawBigFace(a,b,now);return}const off=AD_SPR[ai];if(off===undefined)return;const s=cam.s,F=AD_FACE,W=360,H=166,i=(Math.floor(now/5000)+off)%ADS.length;
-  cx.save();cx.translate(a+F.tl[0]*s,b+F.tl[1]*s);cx.transform((F.tr[0]-F.tl[0])*s/W,(F.tr[1]-F.tl[1])*s/W,0,(F.bl[1]-F.tl[1])*s/H,0,0);cx.drawImage(adCanvas(i),0,0);cx.restore()}
+
 
 (()=>{const R=document.getElementById('room');if(!R)return;let busy=false;const fix=()=>{if(busy)return;busy=true;const ws=[...R.children].filter(e=>e.classList&&e.classList.contains('warn'));if(ws.length){const ft=[...R.children].find(e=>e.classList&&e.classList.contains('rx')&&(e.classList.contains('back')||e.dataset.act==='exit'));const kids=[...R.children],fi=ft?kids.indexOf(ft):kids.length,ok=ws.every((w,i)=>kids.indexOf(w)===fi-ws.length+i);if(!ok)for(const w of ws){if(ft)R.insertBefore(w,ft);else R.appendChild(w)}}busy=false};new MutationObserver(fix).observe(R,{childList:true})})();
 /* 막힌 칸에 서 있으면(의자 등) 가장 가까운 빈 칸으로 */function unstick(){let best=null,bd=9;for(let r=.25;r<=2.5;r+=.25)for(let a=0;a<16;a++){const x=P.x+Math.cos(a*Math.PI/8)*r,y=P.y+Math.sin(a*Math.PI/8)*r;if(WALK.has(cell(W.grid,x,y))){const d=r;if(d<bd){bd=d;best=[x,y]}}}if(best){P.x=best[0];P.y=best[1];P.last=cell(W.grid,P.x,P.y)}}
@@ -1808,7 +1783,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
   for(const it of items){
-    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now)}else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;drawAdFace(o.i,a,b,now);continue}
+    if(it.t===undefined){const o=it.o,[a,b]=TS(o.x,o.y),r=O.atlas[o.i];if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;if(o.src){cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);const wo=img['win_'+o.src.slice(4)];if(wo)cx.drawImage(wo,a,b,o.w*cam.s,o.h*cam.s);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now)}else cx.drawImage(atlas,r[0],r[1],r[2],r[3],a,b,o.w*cam.s,o.h*cam.s);cx.globalAlpha=1;continue}
     const onDeck=it.x>W.yoga[0]&&it.x<W.yoga[1]&&it.y>W.yoga[2]&&it.y<W.yoga[3]&&!(it.o&&it.o.sit);const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
     if(it.t==='p'){if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,f,sx,sy,false)}else{/* 치우기: 뒤 서기↔뒤 쪼그려 */if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}
