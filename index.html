@@ -266,9 +266,6 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .room .seg button{justify-content:center}.room .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .room ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:#3E5260}
-.chatbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);width:min(420px,calc(100% - 24px));display:flex;gap:6px;z-index:5}
-.chatbar input{flex:1;font:700 14px var(--font);border:0;border-radius:12px;padding:11px 12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.chatbar button{font:900 13px var(--font);border:0;border-radius:12px;padding:0 14px;background:var(--accent);color:#fff;cursor:pointer}
 /* rental interior */
 .rs{position:fixed;inset:0;z-index:20;background:#E9CDBF;display:flex;justify-content:center;touch-action:pan-y}
 .rs-col{position:relative;width:min(100%,460px);height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -482,7 +479,6 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
   </div>
  </div>
 </div>
-<form class="chatbar" id="chatbar" hidden><input id="chatIn" maxlength="40" placeholder="대화의 장에 한마디 (40자)" autocomplete="off"><button type="submit">보내기</button></form>
 <script>
 (async()=>{
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
@@ -788,9 +784,7 @@ const LOCAL_HOME=W.npc.local;
 const NPCS=CH.npcs.filter(n=>['sea'].includes(n.id)).map(n=>n.id==='sea'?{...n,x:LOCAL_HOME[0],y:LOCAL_HOME[1]}:n).map(n=>({...n,hx:n.x,hy:n.y,dir:'down',path:[],ph:0,v:.8,t:rnd(1,4)}));NPCS.push({id:'classroom',x:W.npc.coach[0],y:W.npc.coach[1],hx:W.npc.coach[0],hy:W.npc.coach[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_coach',fw:40,seq:[1,2,3],sc:1.1});NPCS.push({id:'pool_50',x:W.npc.judge[0],y:W.npc.judge[1],hx:W.npc.judge[0],hy:W.npc.judge[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_judge',fw:38,seq:[1,2,3],sc:1.1});NPCS.push({id:'mfg',x:W.npc.mfg[0],y:W.npc.mfg[1],hx:W.npc.mfg[0],hy:W.npc.mfg[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,fw:45,seq:[1,2,3],sc:1.1});NPCS.push({id:'pools',x:W.npc.pools[0],y:W.npc.pools[1],hx:W.npc.pools[0],hy:W.npc.pools[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_pools',fw:43,seq:[1,2,3],sc:1.1});
 NPCS.push({id:'t185',x:W.npc.t185[0],y:W.npc.t185[1],hx:W.npc.t185[0],hy:W.npc.t185[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_185',fw:72,seq:[1,2],ft:.37,nb:1,sc:1.1});
 NPCS.push({id:'yogat',x:W.npc.yogat[0],y:W.npc.yogat[1],hx:W.npc.yogat[0],hy:W.npc.yogat[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_yoga',fw:40,seq:[0,1,2,3],ft:.5,nb:1,sc:1.1});/* 요가선생님: 요가장 입구 오른쪽 데크 앞 잔디. 시트 0 서기, 1 가슴 앞 손, 2 합장, 3 합장 웃음(사용자 GIF 순서·0.5초) (2026-12-15) *//* 185맨: 마필고수 반대쪽 해변(보트 길 왼쪽). 시트 0 서기, 1·2 손 흔들기(GIF 순서), 3 얼굴 옆 인사 (2026-12-15) */
-const LINES={lobby:'어서 오세요! 출석 체크는 로비에서 해요.',classroom:'오늘의 퀴즈 풀고 경험치 받아 가세요!',rental:'기본 장비는 무료! 장비를 갖고 싶으면 옆 상점으로 가세요.',
-  restaurant:'식당 앞 테이블에서 이야기 나눠요.',shop:'진주로 장비를 사면 영구로 가질 수 있어요.',shop2:'파트너 샵은 곧 문을 열어요.',
-  pool_50:'레인풀장은 레인 방향대로 수영해 주세요.',pool_sta:'STA는 꼭 버디와 함께해요.',sea:'다음 보트는 09:00 출발이에요.'};
+const LINES={};/* NPC 대사는 아래 Object.assign(LINES,…)에서 정함 (2026-12-15 옛 직원 대사 삭제) */
 // ---------- buildings (same menus as the current game)
 const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coach).map(m=>[m.x,m.y]);
 const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'f2',nhc:'dbrown',sk:1,ot:'basic',sc:'mint',pc:'white'},{g:'m',nh:'m3',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
@@ -891,7 +885,7 @@ function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}<
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">한국어</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">English</button></div>`+
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}`}
 function sub(html){const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
-let roomFromMenu=false;function closeRoom(){roomFromMenu=false;stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */document.getElementById('chatbar').hidden=roomOpen!=='restaurant-chat'?true:false;roomOpen=null}
+let roomFromMenu=false;function closeRoom(){roomFromMenu=false;stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */roomOpen=null}
 function lookCanvas(id){return `<canvas data-look="${id}" width="74" height="108"></canvas>`}
 function paintLooks(){roomEl.querySelectorAll('canvas[data-look]').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,74,108);g.drawImage(img['look_'+c.dataset.look],0,0,CH.cell[0],CH.cell[1],0,0,74,108)})}
 function showBuy(){const list=ITEMS.filter(it=>!it.base&&fitsMe(it));sub(`<p>가진 진주: <b>${G.gem}</b>개 · 내 캐릭터(${G.wear.g==='m'?'남':'여'})에게 맞는 장비만 보여요.</p><div class="ra">`+list.map(it=>{const st=status(it);
@@ -962,7 +956,6 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='lesson'){sub('<div class="q">브리드업과 회복 호흡</div><p>잠수 전에는 2분 정도 편안하게 천천히 숨 쉬며 몸의 긴장을 풉니다. 과호흡(빠르고 깊게 몰아 쉬기)은 숨 참는 신호를 늦춰 위험해요. 수면에 올라오면 바로 짧게 내쉬고 빠르게 들이마시는 회복 호흡을 3번 하고, 버디는 30초 동안 곁에서 지켜봅니다.</p>');
     if(store('wr_lesson')!==today()){store('wr_lesson',today());reward(3,0,'이론 강좌 수강')}}
   else if(a==='menu')sub('<ul><li>제주 해물라면 — 다이빙 후 따뜻하게</li><li>전복죽 — 아침 보트 전에 가볍게</li><li>한라봉 주스 — 수분 보충</li></ul><p>다이빙 직전에는 과식하지 않는 게 좋아요.</p>');
-  else if(a==='chat'){closeRoom();roomOpen='restaurant-chat';const cb=document.getElementById('chatbar');cb.hidden=false;document.getElementById('chatIn').focus();toast('대화의 장이 열렸어요. 레스토랑에서 멀어지면 닫혀요')}
   else if(a==='buy')showBuy();
   else if(a==='_buy_unused'){const list=ITEMS.filter(it=>!it.base&&fitsMe(it));sub(`<p>가진 진주: <b>${G.gem}</b>개 · 내 캐릭터(${G.wear.g==='m'?'남':'여'})에게 맞는 장비만 보여요.</p><div class="ra">`+list.map(it=>{const st=status(it);
       return `<button type="button" data-act="pay" data-id="${it.id}" ${st==='owned'||st==='soon'?'disabled':''}>${it.name}<em>${st==='soon'?'준비중':st==='owned'?'보유 중':'진주 '+it.buy}</em></button>`}).join('')+'</div>')}
@@ -1160,7 +1153,6 @@ document.getElementById('rsApply').onclick=()=>{const w=RS.try,bad=[];
 document.getElementById('rsNew').onclick=()=>{const n=newItems();document.getElementById('rsSay').textContent=n.length?`새로 들어온 장비: ${n.map(i=>i.name).join(', ')}`:'새로 들어온 장비를 모두 봤어요.';n.forEach(i=>G.seen.push(i.id));save();rsNewDot()};
 document.getElementById('rsMine').onclick=()=>{const own=ITEMS.filter(i=>G.own.includes(i.id)).map(i=>i.name),rent=ITEMS.filter(i=>rentedToday(i.id)).map(i=>i.name);
   document.getElementById('rsSay').textContent=`구매: ${own.join(', ')||'없음'} · 실제 레벨: 미등록`};
-document.getElementById('chatbar').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatIn'),t=i.value.trim();if(!t)return;P.say=t;P.sayT=5;i.value=''});
 // ===================== 2026-11-24 반영 묶음 =====================
 // ---- 소품·장비·쓰레기 (props.png, 2배 크기로 그려 둠)
 const DECO=[['construction',24.6,125.2],['windbanner',53.4,182],['windbanner',58.6,182],['windbanner',46,34.5,2],['windbanner',64,34.5,2],
@@ -1199,7 +1191,7 @@ document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t||l
 const PHOTO=W.photo;let inPhoto=false;
 function checkTri(){if(askTri&&!askEl.hidden){const [ax,ay,ar]=askAnchor(askTri);if(Math.hypot(ax-P.x,ay-P.y)>ar)hideAsk()}
 {const ip=Math.hypot(P.x-PHOTO.x,P.y-PHOTO.y)<PHOTO.r;if(ip&&!inPhoto&&askEl.hidden&&!roomOpen)showAsk({id:'photo',x:P.x,y:P.y,name:'단체사진 스팟',keep:true});inPhoto=ip}
-if(!askEl.hidden||roomOpen&&roomOpen!=='restaurant-chat'||!RS.el.hidden)return;let near=null;for(const t of TRI)if(Math.hypot(t.x-P.x,t.y-P.y)<2.2){near=t;break}
+if(!askEl.hidden||roomOpen||!RS.el.hidden)return;let near=null;for(const t of TRI)if(Math.hypot(t.x-P.x,t.y-P.y)<2.2){near=t;break}
   if(near&&near!==onTri)showAsk(near);onTri=near;if(near)return;
   // NPC: 가까이 가면 말을 걸고, 입장 확인 후 들어가기
   let nn=null;for(const n of NPCS)if(NPCROLE[n.id]&&Math.hypot(n.x-P.x,n.y-P.y)<3.4){nn=n;break}
@@ -1529,7 +1521,7 @@ function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(d
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L0 of MAP_LABELS){const lk=lvLock(L0.p.id),L={...L0,t:lk?`🔒 ${L0.t}`:L0.t};const [mx,my]=W2S(L.x,L.y);const x=mx*k,y=my*k-10,w=g.measureText(L.t).width+12;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle=lk?'#7A868E':'#1B2A33';g.fillText(L.t,x,y+.5)}
   const [px,py]=W2S(P.x,P.y),r=5+Math.sin(now/220)*1.5;g.fillStyle='rgba(229,72,77,.3)';g.beginPath();g.arc(px*k,py*k,r+5,0,6.28);g.fill();g.fillStyle='#E5484D';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px*k,py*k,r,0,6.28);g.fill();g.stroke();g.textAlign='start'}
-function openMap(){if(roomOpen&&roomOpen!=='restaurant-chat')closeRoom();MAPV.open=true;MAPV.el.hidden=false;mapSize();drawMap(performance.now());
+function openMap(){if(roomOpen)closeRoom();MAPV.open=true;MAPV.el.hidden=false;mapSize();drawMap(performance.now());
   const wr=document.getElementById('mapWrap'),[px,py]=W2S(P.x,P.y);wr.scrollLeft=px*MAPV.k-wr.clientWidth/2;wr.scrollTop=py*MAPV.k-wr.clientHeight/2}
 function closeMap(){MAPV.open=false;MAPV.el.hidden=true}
 document.getElementById('mapBtn').onclick=openMap;document.getElementById('mapClose').onclick=closeMap;
@@ -1783,13 +1775,12 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   if(joy&&(joy.x||joy.y)){mvx=joy.x;mvy=joy.y}
   let moving=false;const mag=Math.min(1,Math.hypot(mvx,mvy));
   if(P.pickT>0){P.pickT-=dt}/* 작은 쓰레기 줍는 동안(약 0.9초) 잠깐 멈춤 */
-  else if(mag>.05&&RS.el.hidden&&!MAPV.open&&!(roomOpen&&roomOpen!=='restaurant-chat')){P.path=[];P.onArrive=null;const [wx,wy]=scr2world(mvx,mvy),st=P.v*mag*dt;const nx=P.x+wx*st,ny=P.y+wy*st;
+  else if(mag>.05&&RS.el.hidden&&!MAPV.open&&!roomOpen){P.path=[];P.onArrive=null;const [wx,wy]=scr2world(mvx,mvy),st=P.v*mag*dt;const nx=P.x+wx*st,ny=P.y+wy*st;
     if(canWalk(nx,ny)){P.x=nx;P.y=ny}else if(canWalk(nx,P.y))P.x=nx;else if(canWalk(P.x,ny))P.y=ny;P.dir=faceOf(wx,wy);P.ph+=dt*P.anim*mag;moving=true;P.sit=null;P.emo=null;P.run=false}
-  else if(!(roomOpen&&roomOpen!=='restaurant-chat'))moving=walkAlong(P,dt);
+  else if(!roomOpen)moving=walkAlong(P,dt);
   const code=cell(W.grid,P.x,P.y);P.cool-=dt;if(code!==P.last){if([5,8,9,10,11,12].includes(code)&&P.cool<=0){trigger(code);P.cool=1.2}P.last=code}
   const yIn=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];inYoga=yIn;checkTri();checkTrash.mv=moving;checkTrash();peb13Tick();exit13Tick();btTick(dt,moving);{const wasPool=poolNow;poolNow=inPool(P.x,P.y);if(RB&&poolNow&&!wasPool&&!G.poolTip&&cell(W.grid,P.x,P.y)===2){G.poolTip=1;toast('수영장은 그냥 들어갈 수 있어요')}}
   
-  if(roomOpen==='restaurant-chat'){const rd=W.portals.find(p=>p.id==='restaurant');if(Math.hypot(P.x-rd.x,P.y-rd.y)>14){document.getElementById('chatbar').hidden=true;roomOpen=null}}
   if(P.sayT>0)P.sayT-=dt;
   for(const n of NPCS){if(n.fixed){n.at+=dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.6;continue}n.t-=dt;const mv=walkAlong(n,dt);n.moving=mv;
     if(!mv&&n.t<=0&&n.id==='classroom'){let k=0;while(k++<20){const tx=rnd(19.5,26.5),ty=rnd(50.5,60.5);if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(2,5)}

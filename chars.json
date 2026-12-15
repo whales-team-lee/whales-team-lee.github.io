@@ -22,13 +22,6 @@
    "y": 65.9
   },
   {
-   "id": "restaurant",
-   "role": "웨이터",
-   "img": "npc_restaurant.png",
-   "x": 19.990000000000002,
-   "y": 84.1
-  },
-  {
    "id": "shop",
    "role": "샵 직원",
    "img": "npc_shop.png",
