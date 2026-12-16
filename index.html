@@ -206,7 +206,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 .room .ent .tg.sta,.room .ent .tg.co2{background:#FF927E;color:#153D47}.room .ent .tg.o2{background:#008183;color:#fff}.room .ent .tg.yoga{background:#C9F1E8;color:#007C7A}.room .ent .tg.deep{background:#BFD7F2;color:#123F50}.room .ent .tg.mf{background:#FFE3A3;color:#7A4B00}
 .room .tlf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.room .tlf .opt{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 11px!important;font-size:12px!important;border-radius:999px!important}.room .tlf .opt.on{background:#008183!important;color:#fff!important;border-color:#008183!important}
 .room .tsd{margin:0 0 10px;color:var(--lm,#526f78);font-size:13px}.room .ypose{margin:10px 0}
-#ask.lk .ab{grid-template-columns:1fr;justify-items:center}#ask.lk #askNo{width:50%}#askT .lvl{display:block;margin-top:4px;color:#A64B3B}#askT .lvh{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#526F78}
+#ask.lk .ab{grid-template-columns:1fr;justify-items:center}#ask.lk #askNo{width:50%}#askT .lvl{display:block;margin-top:4px;color:#A64B3B}
 iframe.xt{display:block;width:100%;border:0;background:transparent;margin-top:4px}
 </style></head><body>
 <title>웨일스리조트</title>
@@ -559,12 +559,12 @@ const lv=()=>{let L=1,x=G.exp;while(L<LV_MAX&&x>=lvNeed(L)){x-=lvNeed(L);L++}ret
 const LVOPEN={pool50:2,home:3,arcade:4,sea:5,club1:5,club2:5,shop2:5};/* 입장 스팟 */
 const LVACT={sw:2,co2:2,o2:2,deep:5};/* 훈련 도구 모아보기에서 여는 도구: 있는 장소와 같은 레벨 (STA·CO2·O2 = 레인풀장, 수심 이미지 = 바다) */
 const LVNAME={2:'레인풀장',3:'아쿠아빌라',4:'오락실',5:'바다·동호회·파트너샵 — 리조트 전체'};
-const LVHOW={1:'출석·OX 퀴즈·쓰레기 줍기·요가 스테이지로 XP를 모아요',2:'CO2·O2 테이블과 요가 스테이지로 XP를 모아요',3:'훈련과 퀴즈를 이어 가면 XP가 쌓여요',4:'큰 쓰레기를 함께 치우면 XP가 많이 쌓여요'};
+
 /* 운영전고칠것: 시험용 전체 열기 스위치 — 주소 뒤에 ?open=1 을 붙여 한 번 열면 이 기기에서 레벨 잠금이 모두 풀림(저장 wr_testopen), ?open=0 이면 다시 잠금. 운영 전 이 두 줄과 lvAll 을 지울 것 */
 {const q=new URLSearchParams(location.search).get('open');if(q==='1')store('wr_testopen','1');else if(q==='0')localStorage.removeItem('wr_testopen')}
 const lvAll=()=>store('wr_testopen')==='1';
 const lvLock=id=>!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
-const lvMsg=n=>`🔒 Lv${n}부터 열려요 · ${LVHOW[lv()]||''}`;
+const lvMsg=n=>`🔒 Lv${n}부터 열려요`;
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);if(!seen){store('wr_lvseen',L);return}if(L<=seen)return;store('wr_lvseen',L);
   const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>toast(`🎉 Lv${L} 달성!${op.length?' '+op.join(' · ')+' 열렸어요':''}`),2200)}
 function drawStats(){document.getElementById('stats').innerHTML=`<b>Lv ${lv()}</b> · XP ${G.exp} · 진주 ${G.gem}`;lvCheck();if(window.__rsStats)window.__rsStats()}
@@ -828,12 +828,12 @@ function fitPlw(){const f=roomEl.querySelector('iframe.plw,iframe.mf');/* 2026-1
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
 /* 이용안내 (2026-12-03): 건물·NPC·해변 활동. 위쪽 버튼으로 한국어 ⇄ English (선택은 이 기기에 저장) */
 const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥에서 떠서 도는 표식)이나 NPC에게 가까이 가면 들어갈지 물어봐요. 위쪽 지도 버튼으로 전체 지도를 보고, 장소를 누르면 그곳으로 걸어가요.',
-  b:[['안내소 (왼쪽 아래)','이용안내, 조작법, 출석 체크, 닉네임 바꾸기, 바라는 점, 광고 문의'],['강의실','O·X 퀴즈'],['스토어','장비 사기, 보유 아이템 보기'],['레스토랑','채팅방 (준비중, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','요가 스테이지 1~4, 빈 매트에 앉기'],['레인풀장','STA 스톱워치, CO2·O2 테이블, 세미나 포스터. 물에 바로 들어갈 수 있어요'],['스태틱 수영장','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆)','해양생물 짝 맞추기 (마린 커넥트)'],['공사 중 건물 2곳','파트너샵 (입점 파트너 모집)'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트','바다 입장: 바다 트레이닝'],['아쿠아빌라','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록 (준비중)']],
-  n:[['최우수 강사 (강의실 앞)','단체별 레벨 이수과정 안내'],['프다져지 (레인풀장 남쪽)','대회 규칙·대회 정보'],['다이빙풀 안내 (스태틱 수영장 앞)','전국 다이빙풀 지도와 목록'],['마필고수 (해변 보트 길)','마우스필 계산기'],['185맨 (보트 길 왼쪽 해변)','TFC 성문 컨트롤 훈련'],['요가선생님 (요가장 입구 앞)','엠티렁·풀렁 스트레칭'],['로컬다이버 (해변 물가)','오늘의 바다 날씨']],
+  b:[['안내소 (왼쪽 아래)','이용안내, 조작법, 출석 체크, 닉네임 바꾸기, 바라는 점, 광고 문의'],['강의실','O·X 퀴즈'],['스토어','장비 사기, 보유 아이템 보기'],['레스토랑','채팅방 (준비중, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','요가 스테이지 1~4, 빈 매트에 앉기'],['레인풀장','STA 스톱워치, CO2·O2 테이블, 세미나 포스터. 물에 바로 들어갈 수 있어요'],['STA 풀','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆)','해양생물 짝 맞추기 (마린 커넥트)'],['공사 중 건물 2곳','파트너샵 (입점 파트너 모집)'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트','바다 입장: 바다 트레이닝'],['아쿠아빌라','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록 (준비중)']],
+  n:[['최우수 강사 (강의실 앞)','단체별 레벨 이수과정 안내'],['프다져지 (레인풀장 남쪽)','대회 규칙·대회 정보'],['다이빙풀 안내 (STA 풀 앞)','전국 다이빙풀 지도와 목록'],['마필고수 (해변 보트 길)','마우스필 계산기'],['185맨 (보트 길 왼쪽 해변)','TFC 성문 컨트롤 훈련'],['요가선생님 (요가장 입구 앞)','엠티렁·풀렁 스트레칭'],['로컬다이버 (해변 물가)','오늘의 바다 날씨']],
   s:[['해변 쓰레기','하루 10개. 누르면 주워요. 큰 것은 옆에 서 있으면 시간이 지나며 치워져요 (진주)'],['큰 쓰레기','해변 양 끝에 나타나요. 여럿이 함께 치우면 빨라요'],['조약돌 · 조개껍질','하나씩 들어서 해변 원하는 곳에 내려놓아요'],['얕은 바다','산호가 있는 곳까지 걸어 들어갈 수 있어요'],['단체사진 스팟 (해변 깃발)','화면 캡처, 공식 단체사진 시간'],['빈백 · 요가 매트','앉으면 파도 소리 (오른쪽 스피커 버튼)']]},
  en:{t:['Buildings','NPCs','Beach & Sea'],tip:'Walk up to an entrance spot (the floating marker on the ground) or an NPC and you will be asked whether to go in. Tap the map button at the top to see the whole resort, then tap a place to walk there.',
-  b:[['Information (bottom left)','Guide, controls, daily check-in, change nickname, wishes, ad inquiries'],['Classroom','O/X quiz'],['STORE','Buy gear and see your items'],['Restaurant','Chat room (coming soon, enter at the entrance spot). You can walk inside'],['Yoga deck','Yoga stages 1–4, sit on an empty mat'],['25 m pool (lane pool)','STA stopwatch, CO2/O2 tables, seminar posters. Walk straight into the water'],['Static pool','Walk straight into the water'],['Arcade (next to the yoga deck)','Marine Connect (sea-life matching game)'],['2 buildings under construction','Partner shop (looking for partners)'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats','Go out to sea: sea training'],['Aqua Villa (my home)','Personal page: find divers, aquarium, logbook, training log (coming soon)']],
-  n:[['Best Instructor (front of classroom)','Course levels by agency'],['Freediving Judge (south of 25 m pool)','Competition rules and info'],['Dive Pool Guide (front of static pool)','Map and list of dive pools in Korea'],['Mouthfill Master (beach, boat path)','Mouthfill calculator'],['185 Man (beach, left of boat path)','TFC glottis control training'],['Yoga Teacher (front of yoga pavilion)','Empty lung · full lung stretching'],['Local Diver (water\'s edge)','Today\'s sea conditions']],
+  b:[['Information (bottom left)','Guide, controls, daily check-in, change nickname, wishes, ad inquiries'],['Classroom','O/X quiz'],['STORE','Buy gear and see your items'],['Restaurant','Chat room (coming soon, enter at the entrance spot). You can walk inside'],['Yoga deck','Yoga stages 1–4, sit on an empty mat'],['25 m pool (lane pool)','STA stopwatch, CO2/O2 tables, seminar posters. Walk straight into the water'],['STA Pool','Walk straight into the water'],['Arcade (next to the yoga deck)','Marine Connect (sea-life matching game)'],['2 buildings under construction','Partner shop (looking for partners)'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats','Go out to sea: sea training'],['Aqua Villa (my home)','Personal page: find divers, aquarium, logbook, training log (coming soon)']],
+  n:[['Best Instructor (front of classroom)','Course levels by agency'],['Freediving Judge (south of 25 m pool)','Competition rules and info'],['Dive Pool Guide (front of STA Pool)','Map and list of dive pools in Korea'],['Mouthfill Master (beach, boat path)','Mouthfill calculator'],['185 Man (beach, left of boat path)','TFC glottis control training'],['Yoga Teacher (front of yoga pavilion)','Empty lung · full lung stretching'],['Local Diver (water\'s edge)','Today\'s sea conditions']],
   s:[['Beach trash','10 pieces a day. Tap to pick up. For big pieces, stand next to them until they are cleared (pearls)'],['Large trash','Appears at both ends of the beach. Clean it together to finish faster'],['Pebbles & shells','Pick one up and put it down anywhere on the beach'],['Shallow sea','Walk out into the water as far as the coral'],['Group photo spot (beach flag)','Screen capture, official group photo times'],['Beanbags & yoga mats','Sit to hear the waves (speaker button on the right)']]}};
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">한국어</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">English</button></div>`+
@@ -1014,7 +1014,7 @@ function drawTri(t,sx,sy,now){const s=cam.s*1.5,/* 2026-12-02 입장 스팟 1.5�
 const askEl=document.getElementById('ask');let askTri=null,onTri=null;
 function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.getElementById('askYes');
   q.textContent=t.name||'';q.hidden=!q.textContent;y.textContent='입장';
-  const lk=lvLock(t.id);y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':'취소';if(lk)q.innerHTML=`${ESC(t.name||'')}<b class="lvl">🔒 Lv${lk}부터 열려요</b><small class="lvh">${LVHOW[lv()]||''}</small>`;askEl.hidden=false}
+  const lk=lvLock(t.id);y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':'취소';if(lk)q.innerHTML=`${ESC(t.name||'')}<b class="lvl">🔒 Lv${lk}부터 열려요</b>`;askEl.hidden=false}
 // 팝업 기준점에서 멀어지면(지나치면) 자동으로 닫기
 function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,4.4]:t.id==='photo'?[PHOTO.x,PHOTO.y,PHOTO.r+.3]:[t.x,t.y,3]}/* 2026-12-03: 다가가는 거리 2배 (스팟 2.2·NPC 3.4) */
 function hideAsk(){askEl.hidden=true;askTri=null}
