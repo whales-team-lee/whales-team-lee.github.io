@@ -467,7 +467,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V54</div>
+ <div class="dver">V55</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -501,8 +501,10 @@ const mt=a=>MT[a]?MT[a][LANG==='en'?1:0]:null;
 const langBar=(dact,back)=>`<div class="lgt">${[['ko','KOR'],['en','ENG']].map(([l,n])=>`<button type="button" class="${LANG===l?'on':''}" ${dact?'data-dact':'data-act'}="lang_${l}"${back?` data-back="${back}"`:''}>${n}</button>`).join('')}</div>`;
 (async()=>{
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
-const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
-const IMG=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const J=u=>AGAIN(()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}));
+/* 서버가 잠깐 거절(503)하거나 신호가 끊기면 다시 받음: 0.6초·1.8초·5초 뒤 (2026-12-17, 한 장만 실패해도 캐릭터·헤어가 모두 비던 것) */
+const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)throw e;await new Promise(r=>setTimeout(r,[600,1800,5000][n]+Math.random()*400))}};
+const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
 async function G13(p){const ov=await IMG('m13/overview.webp?v=15');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
@@ -677,15 +679,15 @@ document.addEventListener('pointerdown',()=>{waveInit();if(WAVE.ctx&&WAVE.ctx.st
 function waveSet(on){on=on&&!WAVE.muted;if(on===WAVE.on)return;WAVE.on=on;if(on){waveInit();if(!WAVE.ctx)return;WAVE.ctx.resume()}if(WAVE.ctx)WAVE.g.gain.setTargetAtTime(on?.055:0,WAVE.ctx.currentTime,.8)}
 /* 2026-12-08 슈트는 글라이드스킨·나일론 두 재질 */
 
-function hkLoad(u){if(!HK.src[u])HK.src[u]=IMG(u);return HK.src[u]}
+function hkLoad(u){if(!HK.src[u])(HK.src[u]=IMG(u)).catch(()=>{delete HK.src[u]});return HK.src[u]}/* 끝내 실패한 것은 기억하지 않음 → 다음에 다시 받음 */
 // 두상: SVG 피부색을 바꿔 앞·뒤·옆으로 잘라 둠 (피부색마다 한 번)
 /* 여자 얼굴 (2026-12-09, 사용자 그림 char2/head_f.svg): 속눈썹·볼터치. 앞·옆은 여자 그림, 뒤는 같은 뒤통수. 칸 크기·기준점은 남자와 같음 */
 const C2CROP_F={front:[271,776,279,260],back:[1523,1042,279,260],side:[274,1077,242,266]};
 function c2Head(k,g){const f=g==='f',hk=k+(f?'f':'');if(HK.head[hk])return HK.head[hk];const hex='#'+SKT[k].map(v=>v.toString(16).padStart(2,'0')).join(''),CR=f?C2CROP_F:C2CROP;
   HK.svgs=HK.svgs||{};const src=f?'char2/head_f.svg':'char2/head.svg';
-  return HK.head[hk]=(HK.svgs[src]||(HK.svgs[src]=fetch(src+C2V).then(r=>r.text()))).then(t=>{const u=URL.createObjectURL(new Blob([f?t.replace(/fill:\s*#(efc8b2|f4cbb4)/ig,'fill: '+hex):t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
+  return HK.head[hk]=(HK.svgs[src]||(HK.svgs[src]=AGAIN(()=>fetch(src+C2V).then(r=>{if(!r.ok)throw r.status;return r.text()})))).then(t=>{const u=URL.createObjectURL(new Blob([f?t.replace(/fill:\s*#(efc8b2|f4cbb4)/ig,'fill: '+hex):t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
     for(const v in CR){const [sx,sy,w,h]=CR[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
-      const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o})}
+      const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o}).catch(e=>{delete HK.head[hk];delete HK.svgs[src];throw e})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
   const mat=w.ot==='glide'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
   const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
@@ -753,7 +755,7 @@ function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].
     document.querySelectorAll(`[data-th="${k}"]`).forEach(el=>{el.style.cssText=`background-image:url(${THUMB[k].u});background-size:contain`})}).catch(()=>{delete THUMB[k]});
   return ''}
 const avTh=(w,kind)=>`data-th="${hkKey(hkFix(w))+'|'+kind}" style="${avThumb(w,kind)}"`;
-function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const k=hkKey(G.wear);hkBuild(G.wear).then(o=>{if(hkKey(G.wear)===k)HK.cur=o}).catch(()=>{})}
+function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const k=hkKey(G.wear);hkBuild(G.wear).then(o=>{if(hkKey(G.wear)===k)HK.cur=o}).catch(()=>{setTimeout(()=>{if(hkKey(G.wear)===k)hkApply()},8000)})}
 const CNAME={white:'화이트',black:'블랙',pink:'핑크',yellow:'옐로',blue:'블루',navy:'네이비',coral:'코랄',mint:'민트'};
 const ITEMS=[
   ...['white','black','pink','yellow'].map((c,i)=>({id:'mask_'+c,cat:'mask',v:c,name:CNAME[c]+' 마스크',g:'u',...(i?{rent:3,buy:15}:{base:1})})),
