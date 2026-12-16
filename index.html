@@ -467,7 +467,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V50</div>
+ <div class="dver">V51</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -573,7 +573,7 @@ try{
   W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
-  const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(185|yoga)$/.test(n)?'?v=1215':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
+  const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
@@ -803,7 +803,7 @@ addEventListener('pagehide',savePos);document.addEventListener('visibilitychange
 /* 로컬다이버: 바다 입장(55,19)·사진 스팟(55,27)과 겹치지 않게 해변 오른쪽 물가(x 62~92, y 19.6~23.5)에서만 거닒. 이 구역엔 쓰레기도 안 생김 (2026-11-28) */
 const LOCAL_HOME=W.npc.local;
 const NPCS=CH.npcs.filter(n=>['sea'].includes(n.id)).map(n=>n.id==='sea'?{...n,x:LOCAL_HOME[0],y:LOCAL_HOME[1]}:n).map(n=>({...n,hx:n.x,hy:n.y,dir:'down',path:[],ph:0,v:.8,t:rnd(1,4)}));NPCS.push({id:'classroom',x:W.npc.coach[0],y:W.npc.coach[1],hx:W.npc.coach[0],hy:W.npc.coach[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_coach',fw:40,seq:[1,2,3],sc:1.1});NPCS.push({id:'pool_50',x:W.npc.judge[0],y:W.npc.judge[1],hx:W.npc.judge[0],hy:W.npc.judge[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_judge',fw:38,seq:[1,2,3],sc:1.1});NPCS.push({id:'mfg',x:W.npc.mfg[0],y:W.npc.mfg[1],hx:W.npc.mfg[0],hy:W.npc.mfg[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,fw:45,seq:[1,2,3],sc:1.1});NPCS.push({id:'pools',x:W.npc.pools[0],y:W.npc.pools[1],hx:W.npc.pools[0],hy:W.npc.pools[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_pools',fw:43,seq:[1,2,3],sc:1.1});
-NPCS.push({id:'t185',x:W.npc.t185[0],y:W.npc.t185[1],hx:W.npc.t185[0],hy:W.npc.t185[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_185',fw:72,seq:[1,2],ft:.37,nb:1,sc:1.1});
+NPCS.push({id:'t185',x:W.npc.t185[0],y:W.npc.t185[1],hx:W.npc.t185[0],hy:W.npc.t185[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_185',fw:80,seq:[1,2],ft:.37,nb:1,sc:1.1});
 NPCS.push({id:'yogat',x:W.npc.yogat[0],y:W.npc.yogat[1],hx:W.npc.yogat[0],hy:W.npc.yogat[1],dir:'down',path:[],ph:0,v:0,t:0,fixed:true,at:0,sheet:'npc_yoga',fw:40,seq:[0,1,2,3],ft:.5,nb:1,sc:1.1});/* 요가선생님: 요가장 입구 오른쪽 데크 앞 잔디. 시트 0 서기, 1 가슴 앞 손, 2 합장, 3 합장 웃음(사용자 GIF 순서·0.5초) (2026-12-15) *//* 185맨: 마필고수 반대쪽 해변(보트 길 왼쪽). 시트 0 서기, 1·2 손 흔들기(GIF 순서), 3 얼굴 옆 인사 (2026-12-15) */
 const LINES={};/* NPC 대사는 아래 Object.assign(LINES,…)에서 정함 (2026-12-15 옛 직원 대사 삭제) */
 // ---------- buildings (same menus as the current game)
@@ -837,7 +837,7 @@ const ROOMS={
 const roomEl=document.getElementById('room');let roomOpen=null,roomDoor=null;
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
 /* 고정 NPC 입장화면 얼굴 원 (최우수강사는 coach.html 안에 있음) */
-const NFACE={npc_judge:['프다져지','npc_judge',38,'대회 정보'],npc_mf:['마필고수','npc_mfg',45,'마우스필 계산기'],npc_tfc:['185맨','npc_185',72,'성문 컨트롤'],npc_pools:['풀장박사','npc_pools',43,'다이빙풀 지도'],npc_coach:['최우수쌤','npc_coach',40,'자격증 과정'],npc_local:['로컬다이버','npc_local',64,'오늘의 바다']};/* 얼굴 카드 = 별명 · 하는 일 */
+const NFACE={npc_judge:['프다져지','npc_judge',38,'대회 정보'],npc_mf:['마필고수','npc_mfg',45,'마우스필 계산기'],npc_tfc:['185맨','npc_185',80,'성문 컨트롤'],npc_pools:['풀장박사','npc_pools',43,'다이빙풀 지도'],npc_coach:['최우수쌤','npc_coach',40,'자격증 과정'],npc_local:['로컬다이버','npc_local',52,'오늘의 바다']};/* 얼굴 카드 = 별명 · 하는 일 */
 function nface(k){const f=NFACE[k];if(!f)return '';let st='';
   if(f[2]){const im=img[f[1]];if(im&&im.complete){const c=document.createElement('canvas'),z=2.6,w=f[2]*z;c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,f[2]*im.height/96,im.height,(176-w)/2,12,w,96*z);st=`background-image:url(${c.toDataURL()});background-size:cover`}
     else{const z=1.3;st=`background-image:url(${f[1]}.png);background-size:${f[2]*4*z}px auto;background-position:${44-f[2]/2*z}px 6px`}}
@@ -1671,7 +1671,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     if(!mv&&n.t<=0&&n.id==='classroom'){let k=0;while(k++<20){const tx=rnd(19.5,26.5),ty=rnd(50.5,60.5);if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(2,5)}
     if(n.id==='classroom'){n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2;continue}
     if(!mv&&n.t<=0&&n.id==='sea'){let k=0;while(k++<20){const LA=W.npc.localArea,tx=rnd(LA[0],LA[1]),ty=rnd(LA[2],LA[3]);/* 해변 오른쪽 물가만: 바다 입장·사진 스팟·쓰레기 구역과 안 겹침 */if(cell(W.grid,tx,ty)===0){const p=astar(n.x,n.y,tx,ty);if(p&&p.length){n.path=p;break}}}n.t=rnd(1,3)}
-    if(n.id==='sea'){n.sheet='npc_local';n.fw=64;n.walk=true;n.at=(n.at||0)+dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2;if(n.near){n.path=[];n.moving=false}continue}
+    if(n.id==='sea'){n.sheet='npc_local';n.fw=52;n.sc=1.1;n.walk=true;n.at=(n.at||0)+dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2;if(n.near){n.path=[];n.moving=false}continue}
     if(!mv&&n.t<=0){if(Math.random()<.55){const a=rnd(0,6.28),r=rnd(.4,1.5),tx=n.hx+Math.cos(a)*r,ty=n.hy+Math.sin(a)*r;if(cell(W.grid,tx,ty)===0)n.path=[[tx,ty]]}else n.dir='down';n.t=rnd(2,5)}
     n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.2}
 
