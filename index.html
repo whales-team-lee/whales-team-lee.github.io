@@ -206,7 +206,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 .room .hist .hn{font-weight:700;color:var(--lm,#526f78);font-size:12px}.room .hist .hmore{margin:8px 2px 2px;font-size:12px;color:var(--lm,#526f78)}
 .room .ent .tg.sta,.room .ent .tg.co2{background:#FF927E;color:#153D47}.room .ent .tg.o2{background:#008183;color:#fff}.room .ent .tg.yoga{background:#C9F1E8;color:#007C7A}.room .ent .tg.deep{background:#BFD7F2;color:#123F50}.room .ent .tg.mf{background:#FFE3A3;color:#7A4B00}
 .room .tlf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.room .tlf .opt{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 11px!important;font-size:12px!important;border-radius:999px!important}.room .tlf .opt.on{background:#008183!important;color:#fff!important;border-color:#008183!important}
-.room .tsd{margin:0 0 10px;color:var(--lm,#526f78);font-size:13px}.room .ypose{margin:10px 0}
+
 #ask.lk .ab{grid-template-columns:1fr;justify-items:center}#ask.lk #askNo{width:50%}#askT .lvl{display:block;margin-top:4px;color:#A64B3B}#askT .nq{display:block;margin-top:4px;font:700 14px var(--font);color:#3C5A66}
 iframe.xt{display:block;width:100%;border:0;background:transparent;margin-top:4px}
 /* 2026-12-15 ☰ 메뉴 = 안내소: 안내소 아이콘 그림, 스크린샷은 맨 아래 다른 색 */
@@ -461,7 +461,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V41</div>
+ <div class="dver">V42</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -598,7 +598,7 @@ function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);if(!seen){store('w
   const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>toast(`🎉 Lv${L} 달성!${op.length?' '+op.join(' · ')+' 열렸어요':''}`),2200)}
 function drawStats(){document.getElementById('stats').innerHTML=`<b>Lv ${lv()}</b> · XP ${G.exp} · 진주 ${G.gem}`;lvCheck();if(window.__rsStats)window.__rsStats()}
 function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(`${why} · XP +${e}${g?` · 진주 +${g}`:''}`)}
-/* 개인 훈련 (CO2/O2 테이블·요가 스테이지): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
+/* 개인 훈련 (CO2/O2 테이블·요가&스트레칭 등): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
 /* 오락실 퍼즐(whales-puzzle/) 진주·XP 연결: 퍼즐이 iframe 안에서 parent.WR_PEARL 을 씀. 퍼즐 진주는 하루 20, 판 성공은 처음 10판만 진주 2·XP 3 */
 window.WR_PUZZLE_EXIT=()=>{const b=roomEl.querySelector('[data-act="home"]');if(b)b.click()};
 window.WR_PEARL={get:()=>G.gem,lv:()=>lv(),
@@ -815,14 +815,13 @@ const ROOMS={
  home:{en:'AQUA VILLA',name:'아쿠아빌라',bg:'#E8F7F1',d:'',a:[['프리다이버 찾기','fsearch','닉네임으로 다른 다이버 찾기','img:buddy'],'|',['MY 아쿠아리움','myaqua','오락실 퍼즐에서 모은 해양생물','img:whale'],['로그북','logbook','나의 다이빙 기록','img:book'],['훈련기록','tlog','모든 훈련 도구 기록','img:chart']],lb:1},
  npc_mf:{en:'MOUTHFILL COACH',name:'마필고수',bg:'#E1F8F7',d:'',a:[]},
  npc_tfc:{en:'GLOTTIS COACH',name:'185맨',bg:'#E1F8F7',d:'',a:[]},
- npc_yoga:{en:'YOGA TEACHER',name:'요가쌤',bg:'#FFF4DC',d:'오늘은 어떤 스트레칭을 해 볼까요?',a:[['엠티렁 스트레칭','yel','숨을 내쉰 상태로 횡격막·흉곽 늘이기','b:2'],['풀렁 스트레칭','yfl','숨을 채운 상태로 흉곽 늘이기','b:3']],lb:1},
  npc_coach:{en:'BEST INSTRUCTOR',name:'최우수쌤',bg:'#FFF4DC',d:'',a:[]},
  npc_judge:{en:'FREEDIVING JUDGE',name:'프다져지',bg:'#EEF0F3',d:'',a:[['대회 정보 안내',null]]},
  npc_local:{en:'LOCAL DIVER',name:'로컬다이버',bg:'#DFF1FB',d:'',a:[]}};
 const roomEl=document.getElementById('room');let roomOpen=null,roomDoor=null;
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
 /* 고정 NPC 입장화면 얼굴 원 (최우수강사는 coach.html 안에 있음) */
-const NFACE={npc_judge:['프다져지','npc_judge',38,'대회 정보'],npc_mf:['마필고수','npc_mfg',45,'마우스필 계산기'],npc_tfc:['185맨','npc_185',72,'성문 컨트롤'],npc_yoga:['요가쌤','npc_yoga',40,'요가장 가기'],npc_pools:['풀장박사','npc_pools',43,'다이빙풀 지도'],npc_coach:['최우수쌤','npc_coach',40,'자격증 과정'],npc_local:['로컬다이버','npc_local',64,'오늘의 바다']};/* 얼굴 카드 = 별명 · 하는 일 */
+const NFACE={npc_judge:['프다져지','npc_judge',38,'대회 정보'],npc_mf:['마필고수','npc_mfg',45,'마우스필 계산기'],npc_tfc:['185맨','npc_185',72,'성문 컨트롤'],npc_pools:['풀장박사','npc_pools',43,'다이빙풀 지도'],npc_coach:['최우수쌤','npc_coach',40,'자격증 과정'],npc_local:['로컬다이버','npc_local',64,'오늘의 바다']};/* 얼굴 카드 = 별명 · 하는 일 */
 function nface(k){const f=NFACE[k];if(!f)return '';let st='';
   if(f[2]){const im=img[f[1]];if(im&&im.complete){const c=document.createElement('canvas'),z=2.6,w=f[2]*z;c.width=c.height=176;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,f[2]*im.height/96,im.height,(176-w)/2,12,w,96*z);st=`background-image:url(${c.toDataURL()});background-size:cover`}
     else{const z=1.3;st=`background-image:url(${f[1]}.png);background-size:${f[2]*4*z}px auto;background-position:${44-f[2]/2*z}px 6px`}}
@@ -839,11 +838,11 @@ function openRoom(k,door){
   if(k==='npc_local'){/* 2026-12-16 사용자: 실시간 자료 자동 갱신(큰 작업)을 붙이기 전까지 옛 숫자(marine-data.json, 11월 저장본)를 숨기고 바로가기만. local.html은 그대로 보관 */roomEl.innerHTML=head(k)+`<div class="lc"><h4>오늘의 바다</h4><p class="tip0">실시간 연결 준비중이에요.<br>지금은 아래에서 바로 확인해 줘!</p><a class="cmp" href="https://www.weather.go.kr/w/weather/ocean.do" target="_blank" rel="noopener"><b>기상청 해양 날씨</b><i>↗</i></a><a class="cmp" href="https://www.weather.go.kr/w/weather/ocean/buoy-obs.do" target="_blank" rel="noopener"><b>기상청 부이 관측</b><i>↗</i></a><a class="cmp" href="https://www.nifs.go.kr/nts/tem_obs.do" target="_blank" rel="noopener"><b>국립수산과학원 수온</b><i>↗</i></a><a class="cmp" href="https://www.windy.com/" target="_blank" rel="noopener"><b>윈디 (바람·파도)</b><i>↗</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${xFrame('tfc.html','TFC 성문 컨트롤')}${histBlock(['tfc'])}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;xFit();tfcWatch();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}<iframe class="mf" src="mf.html?v=1216" title="마우스필 계산기"></iframe>${histBlock(['mf'])}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;fitPlw();return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);const NOTE=r.yoga?`<p class="warn">${WARN}</p>`:(r.note||'');if(k==='lobby')r.a=r.a.map(it=>it==='|'?it:[mt(it[1])||it[0],...it.slice(1)]);if(r.yoga)r.a=[['엠티렁 스트레칭','yel','','b:EL'],['풀렁 스트레칭','yfl','','b:FL'],'|',['빈 매트로 가서 앉기','mat','','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.inv?langBar()+`<button type="button" class="rinv" data-act="invite"><img src="logbook/icons/buddy.webp" alt="">${mt('invite')}</button>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.map(it=>{if(it==='|')return '<i class="rgap"></i>';const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today());
-    const yi=act==='ystage'?` data-i="${YSTAGE.findIndex(y=>y.n===t)}"`:'';const card=(r.lb||r.yoga)&&(it[2]||it[3]);if(card)return `<button type="button"${act?` data-act="${act}"`:''}${yi} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?(k==='lobby'&&LANG==='en'?'Done':'완료'):lvActLock(act)?'🔒 Lv'+lvActLock(act):'',done&&act==='checkin'?(LANG==='en'?'Reward received · XP +20 · Pearls +10':'보상 받음 · XP +20 · 진주 +10'):'')}</button>`;return act?`<button type="button" data-act="${act}"${yi} ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +20 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
+    const card=(r.lb||r.yoga)&&(it[2]||it[3]);if(card)return `<button type="button"${act?` data-act="${act}"`:''} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?(k==='lobby'&&LANG==='en'?'Done':'완료'):lvActLock(act)?'🔒 Lv'+lvActLock(act):'',done&&act==='checkin'?(LANG==='en'?'Reward received · XP +20 · Pearls +10':'보상 받음 · XP +20 · 진주 +10'):'')}</button>`;return act?`<button type="button" data-act="${act}" ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +20 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
     `</div>`+(r.top?NOTE:'')+(r.foot?`<button type="button" class="rfoot" ${r.foot[1]?`data-act="${r.foot[1]}"`:'data-act="soon"'}>${r.foot[0]}</button>`:'')+`<button type="button" class="rx" data-act="exit">${k==='lobby'&&LANG==='en'?'Exit':'나가기'}</button>`;roomEl.classList.toggle('tt',!!(r.yoga||r.lb));roomEl.classList.toggle('lbt',!!(r.yoga||r.lb));/* 로그북 테마 방 첫 화면(요가장·lb:1), 다른 방 첫 화면은 테마 클래스 지움 */roomEl.hidden=false;roomEl.scrollTop=0;roomEl.classList.remove('in');void roomEl.offsetWidth;roomEl.classList.add('in')}
 /* 방 안 전체화면 iframe(바다 트레이닝 등): 아래 고정 버튼 바로 위까지 채워 빈 공간 없이 끝까지 스크롤되게 */
 /* 방 안 iframe: 내용 높이만큼 늘려서 스크롤은 방 하나로 (2026-11-28) */
-/* 2026-12-15 새로 받은 훈련 타이머(요가 스테이지 2 엠티렁 yoga_el · 3 풀렁 yoga_fl · TFC tfc)에 훈련 도구 테마 입히기.
+/* 2026-12-15 새로 받은 훈련 타이머(엠티렁 yoga_el · 풀렁 yoga_fl · TFC tfc)에 훈련 도구 테마 입히기.
    받은 파일은 고치지 않고 게임이 iframe 안에 CSS만 넣음: 안쪽 제목 줄 숨김(게임 제목 줄·사용법 버튼을 씀), 바탕 투명, 카드·시작·히스토리·안전 문구 모양과 글씨를 다른 도구와 같게.
    iframe은 화면 남은 높이에 맞춤(안쪽에서 스크롤) → 받은 파일의 사용법 창이 화면 가운데 뜸 */
 const XTOOL_CSS=`header{display:none!important}
@@ -918,14 +917,11 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='controls')sub(langBar(0,'controls')+'<ul><li>화면을 누르면 그곳으로 걸어가요. 두 번 누르면 빠르게 걸어요.</li><li>화면을 누른 채 끌면 지도가 움직여요. 화면 아래쪽에서 끌면 조이스틱이 나와요.</li><li>두 손가락으로 벌리면 확대, 오므리면 축소. 오른쪽 아래 +/− 버튼도 돼요.</li><li>오른쪽 위 지도 버튼으로 리조트 전체를 보고, 가고 싶은 곳을 누르면 그곳으로 걸어가요.</li><li>오른쪽 위 내 얼굴 버튼(꾸미기)을 누르면 옷·헤어·피부를 바꿀 수 있어요. 산 슈트도 여기서 갈아입어요.</li><li>건물 앞 노란 세모를 밟거나 누르면 들어갈지 물어봐요.</li><li>아래 버튼: 앉기 · 인사 · OK · 점프 · 브이 · 하트</li><li>해변 쓰레기를 주우면 진주를 받아요 (하루 10개).</li></ul>');
   else if(a==='ad')sub('<div class="q">광고 문의</div><p>리조트 안 광고판과 전광판에 광고를 실을 수 있어요.</p><p>이메일: <b class="sel">attack6035@naver.com</b></p>');
   else if(a==='partner')sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><p>이메일: <b class="sel">attack6035@naver.com</b></p>');
-  else if(a==='ystages')showYoga();
   else if(a==='thelp'){const k=b.dataset.k;if(XHELP[k]){try{roomEl.querySelector('iframe.xt').contentDocument.getElementById(XHELP[k]).click()}catch(e){}}else showHelp(k)}
   else if(a==='tfc'){waveSet(false);sub(`${ttl('TFC 성문 컨트롤','tfc')}${xFrame('tfc.html','TFC 성문 컨트롤')}${histBlock(['tfc'])}`);xFit();tfcWatch()}
   else if(a==='mfcalc'){sub(`${ttl('마우스필 계산기','mf')}<iframe class="mf" src="mf.html?v=1216" title="마우스필 계산기"></iframe>${histBlock(['mf'])}`);fitPlw();}
   else if(a==='tlogf')sub(tlogView(b.dataset.k));
-  else if(a==='ystage')showYStage(+b.dataset.i);
-  else if(a==='yel')showYStage(1);
-  else if(a==='yfl')showYStage(2);
+  else if(a==='yel'||a==='yfl')showYTool(a);
   else if(a==='sw')showStopwatch();
   else if(a==='co2')showTable('co2');
   else if(a==='o2')showTable('o2');
@@ -1200,7 +1196,6 @@ const THELP={
  sta:['STATIC 스톱워치',['준비호흡 사용 또는 바로 시작을 골라요.','이완호흡·최종호흡 시간을 −/+로 맞춰요.','시작을 누르고 음성 안내에 맞춰 호흡한 뒤 숨을 참아요(HOLD).','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','종료 후 저장하면 히스토리와 아쿠아빌라 훈련기록에 남아요.'],WARN],
  co2:['CO2 테이블',['최고 기록 기준 추천이나 목표 시간 기준 추천을 누르거나, −/+로 직접 맞춰요.','HOLD 시간은 같고, BREATHE 시간이 라운드마다 줄어들어요.','시작을 누르고 화면과 음성 안내를 따라요.','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],WARN],
  o2:['O2 테이블',['최고 기록 기준 추천이나 목표 시간 기준 추천을 누르거나, −/+로 직접 맞춰요.','BREATHE 시간은 같고, HOLD 시간이 라운드마다 늘어나요.','시작을 누르고 화면과 음성 안내를 따라요.','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],WARN],
- yoga:['요가 스테이지',['스테이지 1 스트레칭부터 4 패킹까지 차례로 골라요.','−/+로 시간과 반복 횟수를 맞춰요.','시작을 누르고 화면 안내에 맞춰 호흡하고 자세를 잡아요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],WARN],
  deep:['수심 이미지 트레이닝',['종목과 목표 수심을 골라요.','소리 안내를 들으며 다이빙 장면을 차례로 떠올려요.','끝나면 다음에 집중할 점을 적고 기록 저장을 눌러요.'],WARN],
  mf:['마우스필 계산기',['수면에서 풀 차징 후 도달한 수심을 넣어요.','막대를 움직여 충전 수심을 골라요.','이론상 도달 수심을 확인하고 기록 저장을 눌러요.'],'계산값은 이론값이에요. 목표 수심이나 안전 한계로 삼지 마세요.']};
 function showHelp(k){const h=THELP[k];if(!h)return;const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-label',h[0]+' 사용법');
@@ -1240,27 +1235,9 @@ function showTable(type){stopRun();const pb=+(store('wr_pb')||180),tg=+(store('w
     document.getElementById('tApply').onclick=()=>{Object.assign(V,m==='pb'?tblRec(type,V.pb):tblRec(type,V.pb,V.tg));draw();document.getElementById('tRec').innerHTML='';toast(m==='pb'?'최고 기록 기준으로 맞췄어요':'목표 시간 기준으로 맞췄어요 (HOLD는 최고 기록 80% 이하)')}};
   document.getElementById('tRecPb').onclick=()=>recPanel('pb');document.getElementById('tRecTg').onclick=()=>recPanel('tg');
   document.getElementById('tGo').onclick=()=>{const rs=tblRows(type,cfg()),ph=[];rs.forEach((r,i)=>{ph.push({label:`${TW('rd')} ${i+1} · ${i?TW('br'):TW('up')}`,sec:r.rest,kind:'rest',info:'편안하게 숨 쉬기',round:i+1});ph.push({label:`${TW('rd')} ${i+1} · ${TW('hd')}`,sec:r.hold,kind:'hold',info:'숨 참기',round:i+1})});runPhases(nm,ph,()=>trainReward(nm+' 완료'),{urge:1,kind:type})}}
-// 요가 스테이지 1~4
-const YSTAGE=[{n:'스테이지 1 · 스트레칭',d:'몸을 푸는 기본 스트레칭이에요.',poses:['목·어깨 풀기','옆구리 늘이기','가슴 열기','고양이-소 자세','비둘기 자세','누워서 비틀기'],sec:30},
- {n:'엠티렁 스트레칭',d:'숨을 편하게 내쉰 상태(엠티렁)에서 횡격막과 흉곽을 늘려요.',hold:15,reps:5,rest:45},
- {n:'풀렁 스트레칭',d:'숨을 가득 들이마신 상태(풀렁)에서 흉곽을 늘려요.',hold:20,reps:5,rest:45},
- {n:'스테이지 4 · 패킹 글로티스',d:'풀렁에서 패킹으로 공기를 더 채우고, 마우스필 구간을 연습해요.',hold:20,mf:10,reps:4,rest:60}];
-const YDESC=['몸을 푸는 기본 스트레칭','숨을 내쉰 상태로 흉곽 늘이기','숨을 채운 상태로 흉곽 늘이기','패킹과 마우스필 연습'];
-function showYoga(){stopRun();sub(`<p class="warn">${WARN}</p>${ttl('요가 스테이지','yoga')}<div class="ra">`+YSTAGE.map((y,i)=>`<button type="button" data-act="ystage" data-i="${i}" class="lbc">${lbCard([y.n,'ystage',YDESC[i],'b:'+(i+1)],'','')}</button>`).join('')+`</div>${histBlock(['yoga'])}`);roomEl.classList.add('tt','lbt')}
-function showYStage(i){const s=YSTAGE[i],V=Object.assign({},s,jget('wr_ys'+i,{}));
-  /* 2026-12-15 스테이지 2·3은 사용자 타이머(엠티렁 V04·풀렁 V14)로 교체. 요가장·요가선생님 둘 다 여기로 */
-  if(i===1||i===2){waveSet(false);sub(`${ttl(s.n,i===1?'yel':'yfl')}${xFrame(i===1?'yoga_el.html':'yoga_fl.html',s.n)}`);xFit();return}
-  const F=i===0?[['sec','자세당 시간',0,'g1']]:[['hold',['','엠티렁 홀드','풀렁 홀드','패킹 홀드'][i],0,'g3'],...(i===3?[['mf','마우스필 구간',0,'g3']]:[]),['reps','반복 횟수',1,'g1'],['rest','쉬는 시간',0,'g2']];
-  const lim={sec:[10,120],hold:[5,90],mf:[3,60],reps:[1,10],rest:[15,180]},val=k=>k==='reps'?V[k]+'회':fmt(V[k]);
-  sub(`<p class="warn">${WARN}</p>${ttl(s.n,'yoga')}<p class="tsd">${s.d}</p>${stpRows(F,val)}${i===0?`<ol class="laps ypose">${s.poses.map(p=>`<li>${p}</li>`).join('')}</ol>`:''}<button type="button" class="opt go" id="yGo">시작</button>${histBlock(['yoga'])}`);roomEl.classList.add('tt','lbt');
-  const draw=()=>{const o={};for(const [k] of F){document.getElementById('v_'+k).textContent=val(k);o[k]=V[k]}store('wr_ys'+i,JSON.stringify(o))};stpBind(V,lim,draw);draw();
-  document.getElementById('yGo').onclick=()=>{
-    if(i===0){runPhases(s.n,s.poses.map(p=>({label:p,sec:V.sec,kind:'rest',info:'천천히 호흡'})),()=>trainReward('요가 스트레칭 완료'),{kind:'yoga'});return}
-    const ph=[];for(let r=0;r<V.reps;r++){ph.push({label:`${r+1}회 · 준비 호흡`,sec:V.rest,kind:'rest',info:'편안하게 호흡'});
-      if(i===1)ph.push({label:`${r+1}회 · 엠티렁 홀드`,sec:V.hold,kind:'hold',info:'숨을 내쉰 상태로 스트레칭'});
-      if(i===2)ph.push({label:`${r+1}회 · 풀렁 홀드`,sec:V.hold,kind:'hold',info:'숨을 가득 채운 상태로 스트레칭'});
-      if(i===3){ph.push({label:`${r+1}회 · 패킹 홀드`,sec:V.hold,kind:'hold',info:'글로티스로 공기를 채운 상태 유지'});ph.push({label:`${r+1}회 · 마우스필`,sec:V.mf,kind:'mf',info:'입안 공기로 이퀄라이징 연습'})}}
-    ph.push({label:'회복 호흡',sec:30,kind:'rest',info:'짧게 내쉬고 빠르게 들이마시기'});runPhases(s.n,ph,()=>trainReward(s.n+' 완료'),{kind:'yoga'})}}
+// 요가&스트레칭: 사용자 타이머(엠티렁 V04·풀렁 V14) (2026-12-15). 요가장·요가쌤·훈련 도구 모두 여기로
+const YTOOL={yel:['엠티렁 스트레칭','yoga_el.html'],yfl:['풀렁 스트레칭','yoga_fl.html']};
+function showYTool(k){const [n,f]=YTOOL[k];waveSet(false);sub(`${ttl(n,k)}${xFrame(f,n)}`);xFit()}
 /* 공식 요가 세션 (08:00~08:45 · 12:00~12:45, 2026-12-09): 세션 중 요가 매트에 앉아 끝나는 시각까지 계속 앉아 있으면 참여 → 진주 3·XP 30, 하루 2회 */
 /* 운영전고칠것: 세션 시간·큰 쓰레기 시간이 기기 시계 기준 → 서버 시간 */const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
 function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,on=!!(P.sit&&P.sit.kind==='mat');
