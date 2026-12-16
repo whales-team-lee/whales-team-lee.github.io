@@ -467,7 +467,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V53</div>
+ <div class="dver">V54</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -635,11 +635,12 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 const HK={src:{},out:{},cur:null,head:{}};
 const C2V='?v=1216';
 /* 2026-12-16 새 헤어 12종 (WHALES_헤어12종_채색_V01 → tools/build_hair.py): [번호=폴더 이름, 폴더, 이름, 진주 가격(없으면 무료)] */
-const HAIR_FEE=50,C2HAIR={f:[['bob','bob','단발'],['half_up','half_up','반묶음'],['twin_tails','twin_tails','트윈테일'],['long_straight','long_straight','긴 생머리'],['space_buns','space_buns','양갈래 번',HAIR_FEE],['high_bun','high_bun','하이 번',HAIR_FEE],['hush','hush','허쉬컷',HAIR_FEE],['long_wavy','long_wavy','웨이브 롱',HAIR_FEE],['braid','braid','땋은 머리',HAIR_FEE],['ponytail','ponytail','포니테일',HAIR_FEE]],
+const HAIR_FEE=50,C2HAIR={f:[['bob','bob','단발'],['half_up','half_up','반묶음'],['twin_tails','twin_tails','트윈테일'],['long_straight','long_straight','긴 생머리'],['space_buns','space_buns','양갈래 번',HAIR_FEE],['high_bun','high_bun','하이 번',HAIR_FEE],['hush','hush','허쉬컷',HAIR_FEE],['long_wavy','long_wavy','웨이브 롱',HAIR_FEE],['ponytail','ponytail','포니테일',HAIR_FEE]],
   m:[['side_part','side_part','사이드 파트'],['textured_crop','textured_crop','텍스처드 크롭'],['wave_curtain','wave_curtain','웨이브 커튼'],['half_up_bun','half_up_bun','반묶음 번'],['perm','perm','뽀글이 파마',HAIR_FEE],['allback','allback','올백',HAIR_FEE],['pomade','pomade','포마드 리젠트',HAIR_FEE],['wolf','wolf','울프컷',HAIR_FEE],['dread','dread','드레드',HAIR_FEE],['mushroom','mushroom','바가지머리',HAIR_FEE]]};
 const OLDNH={f1:'half_up',f2:'long_straight',f3:'space_buns',f4:'bob',f5:'high_bun',m1:'side_part',m2:'textured_crop',m3:'wave_curtain',m4:'half_up_bun',m5:'side_part'};/* 옛 헤어 번호 → 새 헤어 (브러시 업은 짝이 없어 사이드 파트) */
 const hairOf=id=>[...C2HAIR.f,...C2HAIR.m].find(h=>h[0]===id),hairNeed=id=>{const h=hairOf(id);return h&&h[3]&&!G.own.includes('hair_'+id)?h[3]:0};/* 아직 안 산 유료 헤어면 가격, 아니면 0 */
 if(G.wear.nh==='f3'||G.wear.nh==='f5'){const id='hair_'+OLDNH[G.wear.nh];if(!G.own.includes(id))G.own.push(id)}/* 무료일 때부터 쓰던 양갈래 번·하이 번은 그대로 무료 */
+if(G.own.includes('hair_braid')){G.own=G.own.filter(x=>x!=='hair_braid');G.gem+=HAIR_FEE}/* 땋은 머리는 뺌(2026-12-17): 산 사람은 진주를 돌려받고, 쓰던 사람은 단발로 */
 const C2EARF=['side_part'];/* 앞 귀를 머리 앞에 덧그리는 헤어. 나머지 새 헤어는 귀 자리가 뚫려 있어 두상의 귀가 보임 */
 const C2HCI={mint:'00',black:'01',dbrown:'02',lbrown:'03',blonde:'04',silver:'05',red:'06',orange:'07',pink:'08',purple:'09',blue:'10'};
 /* 기본 사이드패널 슈트 V13 (2026-12-09): 바탕색·패널색 각각 고름. 기본은 검정 #242426 + 골드 #F2BB38 */
@@ -649,7 +650,7 @@ const C2CROP={front:[913,1368,279,260,116,140],back:[1643,1368,279,260,116,140],
 const c2k=k=>/^wave/.test(k)?k+'_suit':k.replace(/(_\d)?$/,'_suit$1');/* 그림 이름: walkF_0 → walkF_suit_0, wave_0 → wave_0_suit */
 const C2KEYS=['standF','standB','standS','walkF_0','walkF_1','walkF_2','walkF_3','walkB_0','walkB_1','walkB_2','walkB_3','walkS_0','walkS_1','walkS_2','walkS_3','sitF_squat','sitF_cross','sitB_squat','sitB_cross','wave_0','wave_1','ok','vee','heart'].map(k=>c2k(k));
 const C2K=245/804;/* 앞 서기: 두상 위 ~ 발 804px → 서 있는 키 245 */
-const hkList=g=>C2HAIR[g==='m'?'m':'f'].map(h=>[h[0],h[2]]);
+const hkList=g=>{const at=h=>G.own.indexOf('hair_'+h[0]);return [...C2HAIR[g==='m'?'m':'f']].sort((a,b)=>at(b)-at(a)).map(h=>[h[0],h[2]])};/* 꾸미기: 산 헤어를 최근 것부터 맨 앞에 (2026-12-17, 짧은 아이폰 화면에서 둘째 줄이 안 보이던 것) */
 const hkSale=g=>C2HAIR[g==='m'?'m':'f'].filter(h=>h[3]).map(h=>[h[0],h[2],h[3]]);/* 스토어에서 파는 헤어 */
 const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||''].join('|');
 /* 카모 슈트(2026-12-17, V08·레드 V02): 색·무늬·로고가 그림에 들어 있어 색 고르기 없음. [그림 이름, 이름, 진주, 보유 표시]. 만들기 tools/build_camo.py */
@@ -1095,7 +1096,11 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
 function askBuy(name,fee,own){if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
   const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',name+' 사기');
   el.innerHTML=`<div class="hcard"><b class="ht">${name}</b><p class="hs">진주 ${fee}개로 살까요?<br>지금 가진 진주 ${G.gem}개 → ${G.gem-fee}개</p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">사기</button></div></div>`;
-  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;el.remove();if(G.own.includes(own)||G.gem<fee)return;G.gem-=fee;G.own.push(own);save();drawStats();avDraw();toast(`${name} 구매 완료!`)});document.body.appendChild(el);el.querySelector('.hno').focus()}
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;if(el.dataset.paid){el.remove();wearNow(own);return}if(G.own.includes(own)||G.gem<fee){el.remove();return}G.gem-=fee;G.own.push(own);save();drawStats();avDraw();
+    /* 구매 뒤 바로 적용 (2026-12-17 사용자) */el.dataset.paid='1';el.setAttribute('aria-label',name+' 구매 완료');el.querySelector('.hs').textContent='구매 완료! 바로 적용할까요?';el.querySelector('.hno').textContent='나중에';el.querySelector('.hok').textContent='바로 적용'});document.body.appendChild(el);el.querySelector('.hno').focus()}
+/* 방금 산 것만 지금 차림에 더해 입음 (입어 보던 다른 것은 빼고) */
+function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))w.nh=own.slice(5);else{w.ot=t.ot;w.sc=t.sc;delete w.pc}
+  G.wear=hkFix(w);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));AV.try=JSON.parse(JSON.stringify(G.wear));AV.gsel=null;avDraw()}
 document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON.parse(JSON.stringify(w));G.ch=w.g;store('wr_char',G.ch);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));avDraw();closeAvatar()};
 // ===================== 2026-11-24 반영 묶음 =====================
 // ---- 소품·장비·쓰레기 (props.png, 2배 크기로 그려 둠)
