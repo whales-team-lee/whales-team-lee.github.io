@@ -391,7 +391,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 /* ---- 메뉴 · 얼굴 버튼 · 프리다이버 꾸미기 (2026-11-26) */
 .hbtn{pointer-events:auto;width:40px;height:40px;border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.18);display:grid;place-items:center;cursor:pointer;flex:none}
 .hbtn svg{width:22px;height:22px}
-.top{align-items:center}
+.top{align-items:center}.top{flex-wrap:nowrap}#stats{white-space:nowrap}#stats i{font-style:normal;white-space:pre}#stats.two{display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.35;padding:5px 9px;border-radius:14px}#stats.two i{display:none}
 .facebtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(12px,env(safe-area-inset-right,0px));z-index:6;width:48px;height:48px;border-radius:14px;border:2px solid #fff;background:#8E7BE6;box-shadow:0 2px 8px rgba(10,30,40,.25);padding:0;cursor:pointer;overflow:hidden}
 .facebtn canvas{width:100%;height:100%;display:block}
 .drawer{position:fixed;inset:0;z-index:30;display:flex}.drawer[hidden]{display:none}
@@ -467,7 +467,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V51</div>
+ <div class="dver">V52</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -601,11 +601,16 @@ const LVNAME={2:'레인풀장',3:'아쿠아빌라',4:'오락실',5:'바다·동�
 /* 운영전고칠것: 시험용 전체 열기 스위치 — 주소 뒤에 ?open=1 을 붙여 한 번 열면 이 기기에서 레벨 잠금이 모두 풀림(저장 wr_testopen), ?open=0 이면 다시 잠금. 운영 전 이 두 줄과 lvAll 을 지울 것 */
 {const q=new URLSearchParams(location.search).get('open');if(q==='1')store('wr_testopen','1');else if(q==='0')localStorage.removeItem('wr_testopen')}
 const lvAll=()=>store('wr_testopen')==='1';
+/* 운영전고칠것: 시험용 캐릭터는 레벨 10부터 (2026-12-17 사용자). 전체 열기 스위치가 켜진 기기만, XP가 모자랄 때만 채움. 운영 전 지울 것 */
+if(lvAll()&&lv()<10){G.exp=0;for(let L=1;L<10;L++)G.exp+=lvNeed(L);store('wr_exp',G.exp);store('wr_lvseen',10)}
 const lvLock=id=>!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
 const lvMsg=n=>`🔒 Lv${n}부터 열려요`;
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);if(!seen){store('wr_lvseen',L);return}if(L<=seen)return;store('wr_lvseen',L);
   const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>toast(`🎉 Lv${L} 달성!${op.length?' '+op.join(' · ')+' 열렸어요':''}`),2200)}
-function drawStats(){document.getElementById('stats').innerHTML=`<b>Lv ${lv()}</b> · XP ${G.exp} · 진주 ${G.gem}`;lvCheck();if(window.__rsStats)window.__rsStats()}
+/* 2026-12-17: 위쪽 Lv·XP·진주 칸이 지도 버튼 밑으로 들어가면 두 줄로 (작은 폰·큰 숫자) */
+function fitStats(){const e=document.getElementById('stats'),m=document.getElementById('mapBtn');e.classList.remove('two');if(m&&m.offsetWidth&&e.offsetWidth&&e.offsetLeft+e.parentNode.offsetLeft+e.offsetWidth>m.offsetLeft-4)e.classList.add('two')}
+addEventListener('resize',fitStats);
+function drawStats(){document.getElementById('stats').innerHTML=`<span><b>Lv ${lv()}</b> · XP ${G.exp}</span><i> · </i><span>진주 ${G.gem}</span>`;fitStats();lvCheck();if(window.__rsStats)window.__rsStats()}
 function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(`${why} · XP +${e}${g?` · 진주 +${g}`:''}`)}
 /* 개인 훈련 (CO2/O2 테이블·요가&스트레칭 등): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
 /* 오락실 퍼즐(whales-puzzle/) 진주·XP 연결: 퍼즐이 iframe 안에서 parent.WR_PEARL 을 씀. 퍼즐 진주는 하루 20, 판 성공은 처음 10판만 진주 2·XP 3 */
@@ -976,7 +981,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
 const AV={el:document.getElementById('av'),tab:'hair',dir:0,try:null,orig:null,thumbs:null,ids:null,ot:null};
 function initHud(){if(!RB)return;setTimeout(()=>initShout(),0);setTimeout(showJoin,50);const mb=document.getElementById('muteBtn');const SPON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/></svg>',SPOFF='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';const ml=()=>{mb.innerHTML=WAVE.muted?SPOFF:SPON;mb.setAttribute('aria-label',WAVE.muted?'소리 켜기':'소리 끄기')};ml();
   mb.onclick=()=>{WAVE.muted=!WAVE.muted;store('wr_wave3',WAVE.muted?'1':'0');ml();if(WAVE.muted){WAVE.on=true;waveSet(false)}else{WAVE.on=false}};
-  document.getElementById('menuBtn').hidden=false;document.getElementById('faceBtn').hidden=false;
+  document.getElementById('menuBtn').hidden=false;document.getElementById('faceBtn').hidden=false;fitStats();
   document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').hidden=false};
   document.getElementById('faceBtn').onclick=openAvatar;
 }
