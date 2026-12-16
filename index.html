@@ -467,7 +467,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V45</div>
+ <div class="dver">V46</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -569,7 +569,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=37','m13/objects.json?v=14','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=38','m13/objects.json?v=14','chars.json','animals.json?v=1125m','pets.json'].map(J));SWIM=[];
   atlas=null;/* 2026-12-03 옛 맵 파일(atlas·props·kit_·win_·ground) 정리: 새 맵은 m13/ 만 씀 */W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}PROPS={};
@@ -816,7 +816,7 @@ const ROOMS={
  club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
  club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
  lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:settings'],'|',['훈련 도구','train','','img:chart'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
- classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','b:OX']],top:1,lb:1},
+ classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요. 곧 열려요!',note:'<div class="q">채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},
  shop3:{en:'PARTNER SHOP 2',name:'파트너샵 2',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},/* 2026-12-16 파트너샵 1(스토어 옆)·2(레스토랑 맞은편) 나눔, 화면은 같음 */
@@ -1102,12 +1102,13 @@ const DECO=[['construction',24.6,125.2],['windbanner',53.4,182],['windbanner',58
  ...[[-0.5,46.4],[-0.5,77],[-0.5,113.3],[102.5,47],[102.5,73.6]].flatMap(([x,y])=>[['construction',x,y],['cone',x+.2,y-1.2],['cone',x+.2,y+1.2]])].map(([k,x,y,s])=>({k,x,y,s:s||1}));
 function drawProp(k,sx,sy,sc,o,over){if(k.startsWith('v13_')){drawTrash13(k.slice(4),sx,sy,o,over);return}const m=PROPS[k],r=m.r,s=cam.s/2*(sc||1);cx.drawImage(img.props,r[0],r[1],r[2],r[3],sx-m.ax*s,sy-m.ay*s,r[2]*s,r[3]*s)}
 // 해변 쓰레기: 하루 10개, 날짜로 위치 고정, 1개 = 진주 1
-const TRASH_KINDS=Object.keys(W.trash.kinds).map(k=>'v13_'+k);
+/* 2026-12-17 사용자: 리조트 안은 물병·검은 봉지·캔 랜덤. 작은 봉지(small_black_bag)는 해변의 검은 봉지(1분)와 달리 바로 주워짐. 캔은 V1.3 원본 빨간 캔 그대로 */
+const TRASH_RES=['v13_pet_bottle','v13_small_black_bag','v13_drink_can'],TRASH_KINDS=Object.keys(W.trash.kinds).map(k=>'v13_'+k).filter(k=>k==='v13_pet_bottle'||!TRASH_RES.includes(k));
 const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
   /* 2026-12-16 사용자: 해변 쓰레기 10개는 모래 위에만(W.trash.sand), 리조트 안 작은 쓰레기 10개는 길·광장 위에만(W.trash.resort) — 자리 목록은 tools/build_trash_spots.py */
   const T=W.trash,got=jget('wr_trash13_'+today(),[]),out=[];
   const pick=(L,n,kinds,res)=>{let k=0,m=0;while(m<n&&k++<600&&L&&L.length){const [x,y]=L[Math.floor(r()*L.length)];if(!canWalk(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;const i=out.length;out.push({i,res,k:kinds[Math.floor(r()*kinds.length)],x,y,got:got.includes(i)});m++}};
-  pick(T.sand,10,TRASH_KINDS,false);pick(T.resort,10,['v13_pet_bottle'],true);return out})();
+  pick(T.sand,10,TRASH_KINDS,false);pick(T.resort,10,TRASH_RES,true);return out})();
 function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':t.res?'r':'n',cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;/* 리조트 안 쓰레기는 진주 하루 10개 따로 */store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
     G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;const gt=gem?`진주 +${gem} · XP +${gem*2}`:(TT?'오늘 시간 쓰레기 진주(15개)는 모두 받았어요':'오늘 쓰레기 진주(10개)는 모두 받았어요'),gn=TRASH.filter(q=>q.got&&!!q.res===!!t.res).length;toast(TT?`${TT[2]}를 치웠어요\n${gt} (오늘 ${gn}/10)`:`${t.res?'리조트':'해변'} 쓰레기를 주웠어요\n${gt} (오늘 ${gn}/10)`)}}
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기

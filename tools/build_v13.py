@@ -335,6 +335,9 @@ for k, (sc, ax, ay) in TK.items():
     w = max(8, round(t.width * sc * 2))                         # 2배 해상도
     t.resize((w, round(t.height * w / t.width)), Image.LANCZOS).save(os.path.join(OUT, 'trash', k + '.webp'), quality=90, method=6)
     tk[k] = [round(t.width * sc, 2), round(t.height * sc, 2), round(ax * sc, 2), round(ay * sc, 2)]
+# 2026-12-17 리조트 안 전용: 작은 검은 봉지(검은 봉지 그림 70%)와 빨간 캔(V1.3 원본 cola_can.png 그대로 줄임). 그림 m13/trash/ 는 이미 있음
+tk['small_black_bag'] = [31.7, 31.7, 15.85, 26.5]
+tk['drink_can'] = [31, 31, 15.5, 24.5]
 beach = [r for r in MAP['regions'] if r['id'] == 'beach'][0]['polygonM'][0]['outer']
 bp = [[round(q[0] * U, 2), round(q[1] * U, 2)] for q in beach[::2]]
 xs, ys = [q[0] for q in bp], [q[1] for q in bp]
