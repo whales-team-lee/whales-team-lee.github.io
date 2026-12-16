@@ -967,7 +967,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   else if(AV.tab==='skin'){h=`<p class="tip">아래에서 피부색을 골라요.</p>`;sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){
     h=`<div class="grid">`+SUITMAT.map(([o,n])=>`<button class="tile" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh({...w,ot:o,sc:w.ot===o?w.sc:''},'ot')}></i></button>`).join('')+`</div>`+
-      (w.ot==='basic'?`<p class="tip"><b>기본 슈트</b> · 무료 · 바탕색과 패널색을 따로 골라요</p>`:`<p class="tip"><b>${SUITMAT.find(m=>m[0]===w.ot)[1]} 슈트</b> (기본 · 글라이드스킨)<br>슈트는 무료로 입을 수 있어요. 아래에서 색을 바꿀 수 있어요.</p>`)+
+      (w.ot==='basic'?`<p class="tip"><b>기본 슈트</b> · 무료 · 바탕색과 패널색을 따로 골라요</p>`:'')+
       (w.ot==='basic'?`<div class="seg">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
     {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
