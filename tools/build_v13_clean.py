@@ -7,7 +7,7 @@
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
 - 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
 더하는 것: 보트 물 그림자 진하게, 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
-사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v011.svg 가 있는 폴더> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
+사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v022.svg·aqua_villa_shadow_v011.svg 가 있는 폴더> GBUY_SVG=<tools/build_groupbuy.py 출력> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
   clean.svg 를 로컬 서버에 두고 같은 주소의 페이지 콘솔에서
@@ -180,6 +180,9 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
     'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
     'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
+    'nature-006': (-7.40, 21.40),   # 219.3,164.3 → 211.9,185.7 (2026-12-16 아쿠아빌라 새 자리 앞 수조를 가리던 야자)
+    'nature-018': (0.60, 3.00),   # 222.6,171.8 → 223.2,174.8 (아쿠아빌라 앞마당을 가리던 야자)
+    'streetlamp-26': (-3.30, 0.00),   # 191.2,176.1 → 187.9,176.1 (2026-12-16 공동구매 샵 진입로 자리라 왼쪽으로)
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }
 for gid, (dxm, dym) in TREE_MOVE.items():
@@ -312,11 +315,17 @@ s = s.replace(_sw, _sw2, 1)
 # tools/build_v13.py(막힘·입구)·tools/build_v13_occ.py(가림)도 같은 값(AQUA_O)을 씀
 # 2026-12-09 사용자 요청: 전광판(billboard_01, y 154.5) 줄 바로 앞까지 뒤로 옮김 → 땅 186.8~199.2 × 156.3~168.7 m
 # 문 계단(V022 맵 그림에서 잰 가운데 로컬 x 7.0 → 맵 x 194.0) 앞에서 숙소 길(y 176~)까지 돌길(AQUA_PATH)로 이음 (오락실 진입로처럼), 입구 스팟은 계단 가운데 앞
-AQUA_O = (187.0, 156.5)
-AQUA_PATH = [(192.6, 169.5), (195.4, 169.5), (195.4, 179.5), (192.6, 179.5)]    # 문 앞 돌바닥 → 숙소 길 (길 안까지 들어가 틈 없게)
-AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]   # 건물 자리, 진입로 자리
-ROAD_END_X = 195.4   # 숙소 길은 진입로 오른쪽 가장자리에서 끝 (한 줄로 이어지게, 2026-12-09)
-ROAD_TOP, ROAD_BOT, AQUA_R = 177.2, 182.3, 1.0   # 그 자리 숙소 길 위·아래 가장자리(맵 그림에서 잼), 둥글기 반지름
+# 2026-12-16 사용자 결정: 이 자리에는 공동구매 샵(GROUP BUY, tools/build_groupbuy.py 로 그린 SVG, 환경변수 GBUY_SVG)을 놓고,
+# 아쿠아빌라는 같은 줄(y 156.5, 앞면 줄 맞춤) 오른쪽으로 옮김 → 땅 204.8~217.2 m. 숙소 길은 아쿠아빌라 문 앞(x 213.4)까지 다시 이음
+GBUY_O = (187.0, 156.5)
+GBUY_PATH = [(189.7, 169.5), (192.5, 169.5), (192.5, 179.5), (189.7, 179.5)]    # 샵 문 가운데 x 191.1
+AQUA_O = (205.0, 156.5)
+AQUA_PATH = [(210.6, 169.5), (213.4, 169.5), (213.4, 179.5), (210.6, 179.5)]    # 문 앞 돌바닥 → 숙소 길 (길 안까지 들어가 틈 없게)
+AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (189.0, 168.8, 196.0, 176.0), (203.0, 154.8, 218.9, 170.8), (210.0, 168.8, 214.0, 177.2)]   # 건물 자리, 진입로 자리
+ROAD_END_X = 213.4   # 숙소 길은 진입로 오른쪽 가장자리에서 끝 (한 줄로 이어지게, 2026-12-09)
+ROAD_BOT, AQUA_R = 182.5, 1.0   # 그 자리 숙소 길 아래 가장자리(원본 길 좌표), 둥글기 반지름
+def road_top(x):     # 숙소 길 위 가장자리: 원본 길은 x 182~198 에서 조금 비스듬함
+    return 176.64 + (min(x, 197.87) - 182.35) / 15.52 * 0.86
 _ad = os.environ['AQUA_SVG']
 def _inner(fn, pre):
     v = open(os.path.join(_ad, fn), encoding='utf-8').read()
@@ -361,7 +370,12 @@ def _clear_door(v):
     return v[:i] + ''.join(out) + v[j:]
 aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(ink(_inner("aqua_villa_v022.svg", "aqua-"), AQUA_INK))}</g>'
 _s2 = grab_group(s, 'placed-shop_2')
-s = s.replace(_s2, _s2 + aqua, 1)     # 같은 물체 층
+_gx, _gy = 2052 + 32 * (GBUY_O[0] - GBUY_O[1]), 4 + 16 * (GBUY_O[0] + GBUY_O[1])
+_gv = open(os.environ['GBUY_SVG'], encoding='utf-8').read()     # 그림 원점 = (400, 250) (tools/build_groupbuy.py ORX, ORY)
+_gv = _gv[_gv.index('>', _gv.index('<svg')) + 1:_gv.rindex('</svg>')]
+_gv = re.sub(r'url\(#([^)]+)\)', r'url(#gbuy-\1)', re.sub(r'id="([^"]+)"', r'id="gbuy-\1"', _gv))
+gbuy = f'<g id="placed-groupbuy" transform="translate({_gx - 400:.2f} {_gy - 250:.2f})" data-world-origin="{GBUY_O[0]},{GBUY_O[1]},0">{_gv}</g>'
+s = s.replace(_s2, _s2 + gbuy + aqua, 1)     # 같은 물체 층 (샵이 뒤, 아쿠아빌라가 앞)
 _ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>'
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
@@ -372,12 +386,13 @@ _ab = []
 for m in re.finditer(r'<g id="((?:nature|landscape|streetlamp)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s[_pa:]):
     tr = re.findall(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(2))
     tx, ty = sum(float(v[0]) for v in tr), sum(float(v[1]) for v in tr)
-    if _qx - 420 < tx < _qx + 420 and _qy - 450 < ty < _qy + 420 and sum(_w(tx, ty)) < sum(AQUA_O) + 1:
+    if (_qx - 420 < tx < _qx + 420 and _qy - 450 < ty < _qy + 420 and (sum(_w(tx, ty)) < sum(AQUA_O) + 1 or _w(tx, ty)[1] < AQUA_O[1] - 1)) or (
+            _gx - 420 < tx < _gx + 420 and _gy - 450 < ty < _gy + 420 and sum(_w(tx, ty)) < sum(GBUY_O) + 1):
         _ab.append(m.group(1))
 for gid in _ab:
     g = grab_group(s, gid)
     s = s.replace(g, '', 1)
-    s = s.replace('<g id="placed-aquavilla"', g + '<g id="placed-aquavilla"', 1)
+    s = s.replace('<g id="placed-groupbuy"', g + '<g id="placed-groupbuy"', 1)
 print('아쿠아빌라 뒤 식물', _ab)
 _gone = []
 for m in re.finditer(r'<g id="((?:nature|landscape|streetlamp)-[\w-]+)" transform="((?:translate\([^)]*\) ?)+)', s):
@@ -407,10 +422,13 @@ _r, _xe = AQUA_R, ROAD_END_X
 _cov = [(_xe, 176.2), (226, 176.2), (226, 183.4), (_xe - _r, 183.4)] + _arc(_xe - _r, ROAD_BOT - _r, 90, 0) + [(_xe, 176.2)]
 _path += f'<path id="aqua-road-end-grass" d="{_d(_cov)}" fill="url(#terrain-grass)" stroke="none"/>'
 # 안쪽 꺾인 곳 3군데(진입로↔숙소 길 왼쪽, 진입로↔건물 둘레 돌바닥 양쪽)는 돌로 둥글게 채움
-_ab_y = AQUA_O[1] + 12.2 + 1.5      # 건물 둘레 돌바닥 아래 가장자리
-_fil = [((192.6, ROAD_TOP), _arc(192.6 - _r, ROAD_TOP - _r, 0, 90)),
-        ((192.6, _ab_y), _arc(192.6 - _r, _ab_y + _r, -90, 0)),
-        ((195.4, _ab_y), _arc(195.4 + _r, _ab_y + _r, 180, 270))]
+_fil = []
+for _a, _b, _ab_y, _end in ((GBUY_PATH[0][0], GBUY_PATH[1][0], GBUY_O[1] + 13.5, False), (AQUA_PATH[0][0], AQUA_PATH[1][0], AQUA_O[1] + 13.7, True)):   # _ab_y = 건물 둘레 돌바닥 아래 가장자리
+    _fil += [((_a, road_top(_a)), _arc(_a - _r, road_top(_a) - _r, 0, 90)),
+             ((_a, _ab_y), _arc(_a - _r, _ab_y + _r, -90, 0)),
+             ((_b, _ab_y), _arc(_b + _r, _ab_y + _r, 180, 270))]
+    if not _end:      # 길이 오른쪽으로 더 이어지는 샵 진입로는 오른쪽 안쪽 모서리도 둥글게
+        _fil.append(((_b, road_top(_b)), _arc(_b + _r, road_top(_b) - _r, 180, 90)))
 for c_, a_ in _fil:
     _path += f'<path d="{_d([c_] + a_)}" fill="url(#natural_stone_warm_v001)" stroke="none"/>'
 _edges = [_arc(_xe - _r, ROAD_BOT - _r, 0, 90)] + [a_ for c_, a_ in _fil]
@@ -424,6 +442,7 @@ s = s[:_we] + _path + s[_we:]
 APRON_M = 1.5
 APRON_BOX = {'arcade': (ARCADE_O[0], ARCADE_O[1], ARCADE_O[0] + 8.4, ARCADE_O[1] + 6.5),
              'pshop': (PSHOP_O[0], PSHOP_O[1], PSHOP_O[0] + 8.4, PSHOP_O[1] + 8.4),
+             'gbuy': (GBUY_O[0], GBUY_O[1], GBUY_O[0] + 12, GBUY_O[1] + 12),
              'aqua': (AQUA_O[0] - 0.2, AQUA_O[1] - 0.2, AQUA_O[0] + 12.2, AQUA_O[1] + 12.2)}
 def _rrect(x0, y0, x1, y1, r=0.65, n=6):
     pts = []
@@ -434,7 +453,7 @@ def _rrect(x0, y0, x1, y1, r=0.65, n=6):
     return pts
 import math
 _pieces = [_rrect(x0 - APRON_M, y0 - APRON_M, x1 + APRON_M, y1 + APRON_M) for x0, y0, x1, y1 in APRON_BOX.values()]
-_pieces += [ARCADE_BRIDGE, PSHOP_PATH, AQUA_PATH]
+_pieces += [ARCADE_BRIDGE, PSHOP_PATH, GBUY_PATH, AQUA_PATH]
 _ad_ = ' '.join('M' + ' L'.join('%.1f,%.1f' % _cxy(*q) for q in pc) + ' Z' for pc in _pieces)
 _wi = s.index('<g id="walkways"')
 _ps = s.index('<path', _wi)

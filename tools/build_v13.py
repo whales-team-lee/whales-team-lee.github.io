@@ -100,9 +100,11 @@ PSHOP_CLEAR = [(128.7, 182.5, 138.7, 192.7), (137.5, 181.5, 143.1, 190.1)]
 PSHOP_GONE = {n['id'] for n in MAP['naturePlants'] + MAP['landscaping']
               if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in PSHOP_CLEAR)}
 # 아쿠아빌라 (2026-12-08): 푸드코트 옆, 숙소 길 끝 앞 잔디밭. 땅 기단 187.8~200.2 × 164.4~176.8 m 전체를 막음 (tools/build_v13_clean.py AQUA_O)
-AQUA_O = (187.0, 156.5)   # 2026-12-09 뒤로 옮김 (tools/build_v13_clean.py AQUA_O)
+AQUA_O = (205.0, 156.5)   # 2026-12-16 공동구매 샵 오른쪽 같은 줄로 옮김 (tools/build_v13_clean.py AQUA_O)
+GBUY_O = (187.0, 156.5)   # 공동구매 샵 (2026-12-16, 아쿠아빌라가 있던 자리), 바닥판 12 × 12 m 전체를 막음
+GBUY_BOX = [[GBUY_O[0], GBUY_O[1]], [GBUY_O[0] + 12, GBUY_O[1]], [GBUY_O[0] + 12, GBUY_O[1] + 12], [GBUY_O[0], GBUY_O[1] + 12]]
 AQUA_BOX = [[AQUA_O[0] - 0.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] + 12.2], [AQUA_O[0] - 0.2, AQUA_O[1] + 12.2]]
-AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (192.0, 168.8, 196.0, 177.2)]
+AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (189.0, 168.8, 196.0, 176.0), (203.0, 154.8, 218.9, 170.8), (210.0, 168.8, 214.0, 177.2)]
 PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] + MAP['landscaping'] + MAP['streetFurniture']
                if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in AQUA_CLEAR)}
 # 풀 정리 (2026-12-08): 몬스테라 모두·큰 넓은잎 덤불(0280 이상) 뺌 (tools/build_v13_clean.py plant_gone 과 같은 규칙)
@@ -127,6 +129,9 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-004': (-3.10, 2.60),   # 76.6,128.9 → 73.5,131.5
     'streetlamp-33': (0.00, -6.00),   # 80.0,129.4 → 80.0,123.4 (판 앞을 가리지 않게 길 따라)
     'nature-016': (-4.40, 2.30),   # 79.4,134.2 → 75.0,136.5 (판 왼쪽 아래 글씨를 가리던 야자)
+    'nature-006': (-7.40, 21.40),   # 219.3,164.3 → 211.9,185.7 (2026-12-16 아쿠아빌라 새 자리 앞 수조를 가리던 야자)
+    'nature-018': (0.60, 3.00),   # 222.6,171.8 → 223.2,174.8 (아쿠아빌라 앞마당을 가리던 야자)
+    'streetlamp-26': (-3.30, 0.00),   # 191.2,176.1 → 187.9,176.1 (2026-12-16 공동구매 샵 진입로 자리라 왼쪽으로)
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
 PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
@@ -163,7 +168,7 @@ ARCADE_BOX = [[ARCADE_O[0], ARCADE_O[1]], [ARCADE_O[0] + 8.4, ARCADE_O[1]], [ARC
 fill(d, [{'outer': [[180, 128], [192, 128], [192, 140.6], [180, 140.6]], 'holes': []}], 0)
 fill(d, [{'outer': ARCADE_BOX, 'holes': []}], 1)
 fill(d, [{'outer': PSHOP_BOX, 'holes': []}], 1)
-fill(d, [{'outer': AQUA_BOX, 'holes': []}], 1)
+fill(d, [{'outer': AQUA_BOX, 'holes': []}, {'outer': GBUY_BOX, 'holes': []}], 1)
 # 숙소 길 끝(x 200~)은 잔디로 덮음 → 옛 차단 구역도 걸을 수 있게 (맵 경계 x + y ≤ 400 안쪽만)
 fill(d, [{'outer': [[200, 176.2], [223.6, 176.2], [216.4, 183.4], [200, 183.4]], 'holes': []}], 0)
 rest_ = [o for o in co['obstacles'] if o['id'] == 'restaurant'][0]
@@ -249,9 +254,6 @@ for e in ent:
     portals.append({'id': rid, 'type': 'scene', 'label': name, 'x': x, 'y': y, 'marker': f in mk})
     if f in mk:
         tri.append([rid, x, y, name, f in BLUE])
-# 상점: 스토어와 같은 곳 (스토어 안 '상점' 버튼, 길찾기용)
-st = [p for p in portals if p['id'] == 'rental'][0]
-portals.append({**st, 'id': 'shop', 'label': '상점', 'marker': False})
 # 파트너샵: 스토어 옆 2층 공사 중 건물(shop_2)의 '공사중' 입간판 바로 앞(y+ 1.2m)
 fac = {f['id']: f for f in MAP['facilities']}
 sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'][0]['worldCenterM']
@@ -266,6 +268,10 @@ tri.append(['shop3', pxs, pys, '파트너샵 2', False])
 pxh, pyh = round((AQUA_O[0] + 7.0) * U, 2), round((AQUA_O[1] + 12.2 + 2.6) * U, 2)   # 2026-12-09: 오락실처럼 문 가운데 앞 진입로 위
 portals.append({'id': 'home', 'type': 'scene', 'label': '아쿠아빌라', 'x': pxh, 'y': pyh, 'marker': True})
 tri.append(['home', pxh, pyh, '아쿠아빌라', False])
+# 공동구매 샵 입구 (2026-12-16): 문 가운데(로컬 x 4.1) 앞 진입로 위, 아쿠아빌라 입구와 같은 줄
+pxg, pyg = round((GBUY_O[0] + 4.1) * U, 2), pyh
+portals.append({'id': 'gbuy', 'type': 'scene', 'label': '공동구매 샵', 'x': pxg, 'y': pyg, 'marker': True})
+tri.append(['gbuy', pxg, pyg, '공동구매 샵', False])
 # 오락실 입구 (2026-12-08): 문 가운데(x 186.0) 앞, 계단(~138.9 m)에서 큰 길(~144.9 m)까지 이어진 돌길 가운데
 pxa, pya = round((ARCADE_O[0] + 4.2) * U, 2), round(141.9 * U, 2)
 portals.append({'id': 'arcade', 'type': 'scene', 'label': '오락실', 'x': pxa, 'y': pya, 'marker': True})
