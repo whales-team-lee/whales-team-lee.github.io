@@ -208,7 +208,7 @@ for _ in range(2):
                     g.putpixel((c, r), 0)
                     pool_n[0] += 1
 print('수영장 칸 고침: 물→땅', pool_n[0], '땅→물', pool_n[1])
-# 얕은 바다 (칸 13): 물가에서 20m 안 바다는 걸어 들어갈 수 있음 — 산호 구간까지 (2026-12-03 사용자 요청, tools/build_v13_clean.py 산호 5~19m)
+# 얕은 바다 (칸 13): 물가에서 4m 안 바다만 걸어 들어갈 수 있음 — 산호(4.5m~) 앞까지 (2026-12-16 사용자 요청, 전에는 20m. tools/build_v13_clean.py 산호 5~19m)
 shore = sorted([q for q in sea[0]['outer'] if q[1] > 55])
 def shore_y(x):
     for (x0, y0), (x1, y1) in zip(shore, shore[1:]):
@@ -222,7 +222,7 @@ for r in range(NR):
             xm, ym = (X0 + (c + .5) * CELL) / U, (Y0 + (r + .5) * CELL) / U
             if ym > shore_y(xm) - 1.6:      # 물가 1.6m: 잠기지 않고 서 있음 (물속은 몸을 48.6px 내려 그려 모래 위로 보이므로)
                 g.putpixel((c, r), 0)
-            elif ym > shore_y(xm) - 20:
+            elif ym > shore_y(xm) - 4:
                 g.putpixel((c, r), 13)
                 shallow += 1
 print('얕은 바다 칸', shallow)
