@@ -461,7 +461,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V42</div>
+ <div class="dver">V43</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1396,7 +1396,9 @@ if(RB){const cb=document.getElementById('chBtn');const chLabel=()=>cb.textConten
   document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>startEmo(b.dataset.emo));document.getElementById('sitBtn').onclick=toggleSit}
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
 const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv'),open:false,k:1};
-const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
+const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}
+  /* 2026-12-16 동호회 2채는 이름표가 겹쳐 '동호회' 하나로(두 입구 가운데). 누르면 가까운 쪽 입구로 걸어감 */const cl=out.filter(l=>/^club/.test(l.p.id));if(cl.length>1){cl[0].go=cl.map(l=>[l.p.x,l.p.y]);cl[0].t='동호회';for(const c of ['x','y'])cl[0][c]=cl.reduce((a,l)=>a+l.p[c],0)/cl.length;return out.filter(l=>l===cl[0]||!cl.includes(l))}
+  return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(ground.height*k<innerHeight*.45)k=Math.min(.5,innerHeight*.62/ground.height);MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
 function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);
   for(const o of objs){if(o.src){g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k);continue}const r=O.atlas[o.i];g.drawImage(atlas,r[0],r[1],r[2],r[3],o.x*k,o.y*k,o.w*k,o.h*k)}
@@ -1411,7 +1413,7 @@ MAPV.el.addEventListener('pointerdown',e=>{if(e.target===MAPV.el)closeMap()});
 let mapDown=null;MAPV.cv.addEventListener('pointerdown',e=>{mapDown={x:e.clientX,y:e.clientY}});
 MAPV.cv.addEventListener('pointerup',e=>{if(!mapDown||Math.hypot(e.clientX-mapDown.x,e.clientY-mapDown.y)>10){mapDown=null;return}mapDown=null;const r=MAPV.cv.getBoundingClientRect(),gx=(e.clientX-r.left)/MAPV.k,gy=(e.clientY-r.top)/MAPV.k;
   let hit=null,bd=26;for(const L of MAP_LABELS){const [mx,my]=W2S(L.x,L.y);const d=Math.hypot((mx-gx)*MAPV.k,(my-10/MAPV.k-gy)*MAPV.k);if(d<bd){bd=d;hit=L}}
-  let [wx,wy]=hit?[hit.x,hit.y]:S2W(gx,gy);const p=astar(P.x,P.y,wx,wy);closeMap();
+  let [wx,wy]=hit?(hit.go?hit.go.slice().sort((a,b)=>Math.hypot(a[0]-P.x,a[1]-P.y)-Math.hypot(b[0]-P.x,b[1]-P.y))[0]:[hit.x,hit.y]):S2W(gx,gy);const p=astar(P.x,P.y,wx,wy);closeMap();
   if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null;tapMark={x:wx,y:wy,t:.8};toast(hit?`${hit.t}(으)로 이동해요`:'선택한 곳으로 이동해요')}else toast('그곳으로는 갈 수 없어요')});
 addEventListener('resize',()=>{if(MAPV.open){mapSize();drawMap(performance.now())}});
 function drawPet(o,sx,sy){const m=PETS.sheets[o.sk],im=img[o.sk],s=(o.kind==='dog'?.24:.22)*.7*cam.s*CH.draw_scale/.5;const sdx=Math.cos(o.a)-Math.sin(o.a),sdy=(Math.cos(o.a)+Math.sin(o.a))*R;
