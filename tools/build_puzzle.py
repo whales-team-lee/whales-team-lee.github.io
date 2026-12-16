@@ -1,5 +1,5 @@
 """오락실 퍼즐(WHALES Puzzle V08.6) → whales-puzzle/ (2026-12-09)
-원본: ~/Desktop/프리다이빙리조트-메타버스/원본보관/오락실_퍼즐/WHALES_V086_Final_Project.zip
+원본: 원본보관/오락실_퍼즐/WHALES_V086_Final_Project.zip
       안의 02_Current_Game/WHALES_V086_Play.html (그림 288장이 HTML 안에 들어 있는 20MB 한 파일)
 직접 고치지 말고 이 스크립트에 단계를 추가한다 (deep.html·logbook 과 같은 방식).
 

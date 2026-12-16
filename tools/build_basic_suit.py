@@ -1,5 +1,5 @@
 """기본 사이드패널 슈트 V13 → 게임 슈트 재질 char2/suit/basic_* (2026-12-09)
-원본: ~/Desktop/프리다이빙리조트-메타버스/원본보관/캐릭터_슈트/WHALES_Basic_Suit_Final_V13.zip (풀어서 폴더를 넘김)
+원본: 원본보관/캐릭터_슈트/WHALES_Basic_Suit_Final_V13.zip (풀어서 폴더를 넘김)
 - 바탕 명암: <동작>/Nylon_Shade.png (128 = 기준 밝기) 를 슈트 모양(Original_Mask) 안에만 → basic_<칸>.webp (회색, 나일론 재질과 같은 형식)
 - 패널 자리: <동작>/Panel_Visible_Mask.png → basic_<칸>_panel.webp (흰색, 알파 = 패널)
 - 로고: <동작>/Logo_Layer.png → basic_<칸>_logo.webp (로고 있는 동작만, 흰색 80%)

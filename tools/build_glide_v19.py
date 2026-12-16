@@ -1,5 +1,5 @@
 """글라이드스킨 V19(로고) → 게임 슈트 재질 char2/suit (2026-12-09)
-원본: ~/Desktop/프리다이빙리조트-메타버스/원본보관/캐릭터_슈트/WHALES_GlideSkin_Male_All_V19.zip (풀어서 폴더를 넘김)
+원본: 원본보관/캐릭터_슈트/WHALES_GlideSkin_Male_All_V19.zip (풀어서 폴더를 넘김)
 - 재질: frames/<동작>/Suit.png (V01 원본과 같은 캔버스·마스크) → 게임 칸 좌표로 옮김 → char2/suit/glideskin_<칸>.webp
 - 로고: logos/Front.png·Back.png 를 manifest.json 위치에 놓고 Visibility.png 로 가린 뒤 같은 변환
         → char2/suit/glideskin_<칸>_logo.webp (로고 있는 동작만). 게임은 슈트 색을 입힌 뒤 그 위에 그대로 얹음(색 안 바꿈)
