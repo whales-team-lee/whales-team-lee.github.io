@@ -459,15 +459,15 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="dinv" type="button" data-dact="invite"><i><img src="logbook/icons/buddy.webp" alt=""></i>친구 초대하기</button><hr>
  <button class="di" type="button" data-dact="checkin"><i><img src="logbook/icons/calendar.webp" alt=""></i>오늘 출석 체크</button><hr>
  <button class="di" type="button" data-dact="guide"><i><img src="logbook/icons/book.webp" alt=""></i>이용안내</button>
- <button class="di" type="button" data-dact="controls"><i><img src="logbook/icons/settings.webp" alt=""></i>조작법</button><hr>
- <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/chart.webp" alt=""></i>훈련 도구</button>
+ <button class="di" type="button" data-dact="controls"><i><img src="logbook/icons/m_ctrl.svg" alt=""></i>조작법</button><hr>
+ <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/m_train.svg" alt=""></i>훈련 도구</button>
  <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button><hr>
  <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 바꾸기</button>
  <button class="di" type="button" data-dact="wish"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V46</div>
+ <div class="dver">V47</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -630,8 +630,8 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 const HK={src:{},out:{},cur:null,head:{}};
 const C2V='?v=1216';
 /* 2026-12-16 새 헤어 12종 (WHALES_헤어12종_채색_V01 → tools/build_hair.py): [번호=폴더 이름, 폴더, 이름, 진주 가격(없으면 무료)] */
-const HAIR_FEE=50,C2HAIR={f:[['bob','bob','단발'],['half_up','half_up','반묶음'],['twin_tails','twin_tails','트윈테일'],['long_straight','long_straight','긴 생머리'],['space_buns','space_buns','양갈래 번',HAIR_FEE],['high_bun','high_bun','하이 번',HAIR_FEE],['hush','hush','허쉬컷',HAIR_FEE],['long_wavy','long_wavy','웨이브 롱',HAIR_FEE]],
-  m:[['side_part','side_part','사이드 파트'],['textured_crop','textured_crop','텍스처드 크롭'],['wave_curtain','wave_curtain','웨이브 커튼'],['half_up_bun','half_up_bun','반묶음 번']]};
+const HAIR_FEE=50,C2HAIR={f:[['bob','bob','단발'],['half_up','half_up','반묶음'],['twin_tails','twin_tails','트윈테일'],['long_straight','long_straight','긴 생머리'],['space_buns','space_buns','양갈래 번',HAIR_FEE],['high_bun','high_bun','하이 번',HAIR_FEE],['hush','hush','허쉬컷',HAIR_FEE],['long_wavy','long_wavy','웨이브 롱',HAIR_FEE],['braid','braid','땋은 머리',HAIR_FEE],['ponytail','ponytail','포니테일',HAIR_FEE]],
+  m:[['side_part','side_part','사이드 파트'],['textured_crop','textured_crop','텍스처드 크롭'],['wave_curtain','wave_curtain','웨이브 커튼'],['half_up_bun','half_up_bun','반묶음 번'],['perm','perm','뽀글이 파마',HAIR_FEE],['allback','allback','올백',HAIR_FEE],['pomade','pomade','포마드 리젠트',HAIR_FEE],['wolf','wolf','울프컷',HAIR_FEE],['dread','dread','드레드',HAIR_FEE],['mushroom','mushroom','바가지머리',HAIR_FEE]]};
 const OLDNH={f1:'half_up',f2:'long_straight',f3:'space_buns',f4:'bob',f5:'high_bun',m1:'side_part',m2:'textured_crop',m3:'wave_curtain',m4:'half_up_bun',m5:'side_part'};/* 옛 헤어 번호 → 새 헤어 (브러시 업은 짝이 없어 사이드 파트) */
 const hairOf=id=>[...C2HAIR.f,...C2HAIR.m].find(h=>h[0]===id),hairNeed=id=>{const h=hairOf(id);return h&&h[3]&&!G.own.includes('hair_'+id)?h[3]:0};/* 아직 안 산 유료 헤어면 가격, 아니면 0 */
 if(G.wear.nh==='f3'||G.wear.nh==='f5'){const id='hair_'+OLDNH[G.wear.nh];if(!G.own.includes(id))G.own.push(id)}/* 무료일 때부터 쓰던 양갈래 번·하이 번은 그대로 무료 */
@@ -815,7 +815,7 @@ const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
  club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
- lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:settings'],'|',['훈련 도구','train','','img:chart'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
+ lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],'|',['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요. 곧 열려요!',note:'<div class="q">채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},
