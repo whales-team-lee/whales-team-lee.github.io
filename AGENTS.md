@@ -56,7 +56,7 @@
   - 11-27 버전에서 쓰지 않는 옛 캐릭터 파일 53개(`body_*`, `hair_*`, `look_*`, `sit_*`, `suit_*`, `swim_0~3`, `yoga_0~3`, `player_*`, `gear_*`, `looks.json`, `swimmers.json`)는 최상위에서 삭제함. `rental_bg.jpg`는 스토어(옛 렌탈) 화면 배경이라 유지
   - 전광판 옛 코드(샘플 광고 4종 ADS·옛 광고판 AD_FACE·대형 전광판 사진 bigPhoto)는 2026-12-15 모두 삭제. 전광판 광고 교체 방식은 아래 '전광판' 항목
 - 원본 폴더: `originals/` (README 참고: 기준 몸 작업 재료, 수심 이미지 트레이닝 GPT 원본). 옛 `versions/`·`hair_kit/` 등 안 쓰는 파일은 2026-12-02 정리로 지웠다 (git 기록에서 되살릴 수 있음)
-- 도구 `tools/`: `build_deep.py`(deep.html 만들기), `build_wave.py`, `suit_kit.py`·`suit_layers.py`·`sheet_fit.py`(캐릭터 시트 정리), `guide/`(그림 조작법 패치·캡처 도구, 튜토리얼 결정 전까지 대기)
+- 도구 `tools/`: `build_deep.py`(deep.html 만들기), `build_wave.py`, `guide/`(그림 조작법 패치·캡처 도구, 튜토리얼 결정 전까지 대기)
 - 작업 폴더(이 맥): `~/Desktop/프리다이빙리조트-메타버스/repo`. 푸시는 GitHub 토큰(맥 키체인 저장, 2027-02-25 만료)으로 한다.
 - 주요 파일
   - `index.html` — 게임 본체 (맵, 캐릭터, 건물 화면, NPC 등). **2026-12-02부터 새 맵 V1.3** (옛 11-29 맵은 git 기록 `80cf7b4`의 `index.html`)
