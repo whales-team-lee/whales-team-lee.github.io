@@ -224,9 +224,9 @@ print('얕은 바다 칸', shallow)
 grid =[''.join(chr(48 + v) for v in g.crop((0, r, NC, r + 1)).getdata()) for r in range(NR)]
 
 # 입구: V1.3 입장 스팟 → 게임 방 이름
-ROOM = {'lodging_portal': ('lobby', '안내'), 'classroom': ('classroom', '강의실'), 'shop_gear': ('rental', '스토어'),
+ROOM = {'lodging_portal': ('lobby', '안내소'), 'classroom': ('classroom', '강의실'), 'shop_gear': ('rental', '스토어'),
         'restaurant': ('restaurant', '레스토랑'), 'yoga': ('yoga', '요가장'), 'pool_25m': ('pool50', '레인풀장'),
-        'dive_boat': ('sea', '바다'), 'club_cottage_01': ('club1', '동호회 1'), 'club_cottage_02': ('club2', '동호회 2'),
+        'dive_boat': ('sea', '바다 · 보트'), 'club_cottage_01': ('club1', '동호회 1'), 'club_cottage_02': ('club2', '동호회 2'),
         'snack_bar': ('food', '푸드코트')}
 BLUE = {'pool_25m', 'dive_boat'}
 ent = J(os.path.join(I, 'entrance_points.json'))['entries']
@@ -256,16 +256,16 @@ portals.append({**st, 'id': 'shop', 'label': '상점', 'marker': False})
 fac = {f['id']: f for f in MAP['facilities']}
 sg = [c for c in MAP['constructionEntranceSigns'] if c['facilityId'] == 'shop_2'][0]['worldCenterM']
 px2, py2 = round(sg[0] * U, 2), round((sg[1] + 1.2) * U, 2)
-portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': px2, 'y': py2, 'marker': True})
-tri.append(['shop2', px2, py2, '파트너 샵', False])
+portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너샵 1', 'x': px2, 'y': py2, 'marker': True})
+tri.append(['shop2', px2, py2, '파트너샵 1', False])
 # 레스토랑 맞은편으로 옮긴 공사 중 건물도 같은 파트너샵 화면으로 (2026-12-08). 입구가 오른쪽(x+)이라 '공사중' 입간판 앞(x+ 1.4m)
 pxs, pys = round((PSHOP_SIGN[0] + 1.4) * U, 2), round(PSHOP_SIGN[1] * U, 2)
-portals.append({'id': 'shop2', 'type': 'scene', 'label': '파트너 샵', 'x': pxs, 'y': pys, 'marker': True})
-tri.append(['shop2', pxs, pys, '파트너 샵', False])
+portals.append({'id': 'shop3', 'type': 'scene', 'label': '파트너샵 2', 'x': pxs, 'y': pys, 'marker': True})
+tri.append(['shop3', pxs, pys, '파트너샵 2', False])
 # 아쿠아빌라 = 숙소(개인 홈피) 입구 (2026-12-08): 왼쪽(y+) 문·계단(V022, 맵 x 194.9) 앞 숙소 길 위
 pxh, pyh = round((AQUA_O[0] + 7.0) * U, 2), round((AQUA_O[1] + 12.2 + 2.6) * U, 2)   # 2026-12-09: 오락실처럼 문 가운데 앞 진입로 위
-portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': pxh, 'y': pyh, 'marker': True})
-tri.append(['home', pxh, pyh, '숙소(개인 홈피)', False])
+portals.append({'id': 'home', 'type': 'scene', 'label': '아쿠아빌라', 'x': pxh, 'y': pyh, 'marker': True})
+tri.append(['home', pxh, pyh, '아쿠아빌라', False])
 # 오락실 입구 (2026-12-08): 문 가운데(x 186.0) 앞, 계단(~138.9 m)에서 큰 길(~144.9 m)까지 이어진 돌길 가운데
 pxa, pya = round((ARCADE_O[0] + 4.2) * U, 2), round(141.9 * U, 2)
 portals.append({'id': 'arcade', 'type': 'scene', 'label': '오락실', 'x': pxa, 'y': pya, 'marker': True})
@@ -285,8 +285,8 @@ for e in [e for e in MAP['roadExitBarriers'] if e['id'] != 'exit-south-east']:
     home = False     # 2026-12-08: 숙소(개인 홈피) 입구는 아쿠아빌라 앞 (아래 AQUA_*)
     exitSpots.append({'id': e['id'], 'kind': 'home' if home else 'new', 'x': ex, 'y': ey})
     if home:
-        portals.append({'id': 'home', 'type': 'scene', 'label': '숙소(개인 홈피)', 'x': ex, 'y': ey, 'marker': True})
-        tri.append(['home', ex, ey, '숙소(개인 홈피)', False])
+        portals.append({'id': 'home', 'type': 'scene', 'label': '아쿠아빌라', 'x': ex, 'y': ey, 'marker': True})
+        tri.append(['home', ex, ey, '아쿠아빌라', False])
 
 seats = J(os.path.join(I, 'seating_points.json'))['seats']
 FACE = {'y+': 'down', 'y-': 'up', 'x+': 'right', 'x-': 'left'}
