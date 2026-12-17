@@ -7,7 +7,7 @@
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
 - 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
 더하는 것: 보트 물 그림자 진하게, 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
-사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v022.svg·aqua_villa_shadow_v011.svg 가 있는 폴더> GBUY_SVG=<tools/build_groupbuy.py 출력> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
+사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v022.svg·aqua_villa_shadow_v011.svg 가 있는 폴더> GBUY_SVG=<tools/build_groupbuy.py 출력> BUDDY_SVG=<tools/build_buddy.py 출력> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
   clean.svg 를 로컬 서버에 두고 같은 주소의 페이지 콘솔에서
@@ -466,6 +466,25 @@ _new = (f'<path d="{_wd}" fill="none" stroke="#C0B29D" stroke-width="2" stroke-l
         f'<path id="building-aprons" d="{_ad_}" {_st} stroke="none"/>')
 s = s[:_ps] + _new + s[_pe:]
 print('건물 둘레 돌바닥', list(APRON_BOX))
+
+# 버디 매칭방 (2026-12-17 사용자 결정): 동호회 2채 자리(x 106.75~113.25, y 152.75~167.25 m) 가운데. 동호회는 나중에 동호회 거리로.
+# 그림: tools/build_buddy.py (환경변수 BUDDY_SVG), 그림 원점 = (350, 150). tools/build_v13.py·build_v13_occ.py 의 BUDDY_O 와 같은 값
+# 지붕은 불투명이라, 안에 들어가면 비쳐 보이게 맵 바탕에서는 숨기고(visibility) 게임이 따로 그림. 전체 지도 그림에는 build_v13_occ.py 가 얹음
+BUDDY_O = (106.75, 154.8)
+_bx, _by = _cxy(*BUDDY_O)
+_bv = open(os.environ['BUDDY_SVG'], encoding='utf-8').read()
+_bv = _bv[_bv.index('>', _bv.index('<svg')) + 1:_bv.rindex('</svg>')].replace('<defs></defs>', '')
+_rf = grab_group(_bv, 'buddy-roof')
+_bv = _bv.replace(_rf, f'<g visibility="hidden">{_rf}</g>', 1)
+s = s.replace(grab_group(s, 'placed-club_cottage_01'), f'<g id="placed-buddy" transform="translate({_bx - 350:.2f} {_by - 150:.2f})">{_bv}</g>', 1)
+s = strip_group(s, 'placed-club_cottage_02')
+def _bp(*q):
+    return ' '.join('%.2f,%.2f' % _cxy(BUDDY_O[0] + x, BUDDY_O[1] + y) for x, y in q)
+_bs = (f'<g id="shadow-buddy" opacity="0.17"><polygon points="{_bp((0, 0), (6.7, 0), (6.7, .9), (8.7, .9), (8.7, 9.5), (6.7, 9.5), (6.7, 10.4), (0, 10.4))}" fill="#29402D"/>'
+       f'<polygon points="{_bp((7.14, -.35), (8.3, -.35), (8.3, 1.45), (7.14, 1.45))}" fill="#29402D" opacity=".7"/></g>')
+s = s.replace(grab_group(s, 'shadow-club_cottage_01'), _bs, 1)
+s = strip_group(s, 'shadow-club_cottage_02')
+print('버디 매칭방', BUDDY_O)
 
 # 전광판 하나 더 (2026-12-08 사용자 요청, 12-09 길 건너편 왼쪽 잔디로 옮김): 강의실 왼쪽 옆길(위에서 내려오는 길) 건너편 잔디에, 푸드코트 쪽 전광판(billboard_01, 8×4.5 m)과
 # 같은 크기·같은 그림, 화면 오른쪽(+x)을 보게 좌우 뒤집음. 판은 y 방향(길과 나란히). 걷기 막힘·가림은 tools/build_v13.py·build_v13_occ.py 의 BB09 와 같은 값

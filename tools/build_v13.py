@@ -135,7 +135,14 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
 PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
+# 버디 매칭방 (2026-12-17): 동호회 2채 자리. 안으로 걸어 들어가고 벤치에 앉음 (tools/build_v13_clean.py BUDDY_O, 치수는 tools/build_buddy.py)
+BUDDY_O = (106.75, 154.8)
+_brect = lambda x0, y0, x1, y1: {'outer': [[BUDDY_O[0] + x0, BUDDY_O[1] + y0], [BUDDY_O[0] + x1, BUDDY_O[1] + y0], [BUDDY_O[0] + x1, BUDDY_O[1] + y1], [BUDDY_O[0] + x0, BUDDY_O[1] + y1]], 'holes': []}
+BUDDY_BLOCK = [_brect(.9, 1.2, 1.1, 9.2), _brect(5.4, 1.2, 5.6, 1.4), _brect(5.4, 9.0, 5.6, 9.2), _brect(3.75, 2.05, 4.2, 4.35), _brect(3.75, 5.95, 4.2, 8.25), _brect(7.1, -.3, 7.3, 1.4)]
 for o in co['obstacles']:
+    if o['id'].startswith('club_cottage'):
+        fill(d, o['polygonM'], 0)
+        continue
     if o['id'] == 'exit-south-east':     # 숙소 길은 아쿠아빌라 앞에서 끝남 (2026-12-08), 길 끝 차단대 없음
         continue
     if o['id'] == 'restaurant':      # 레스토랑은 안까지 걸어 들어갈 수 있음 (2026-12-02 사용자 요청)
@@ -168,6 +175,7 @@ ARCADE_BOX = [[ARCADE_O[0], ARCADE_O[1]], [ARCADE_O[0] + 8.4, ARCADE_O[1]], [ARC
 fill(d, [{'outer': [[180, 128], [192, 128], [192, 140.6], [180, 140.6]], 'holes': []}], 0)
 fill(d, [{'outer': ARCADE_BOX, 'holes': []}], 1)
 fill(d, [{'outer': PSHOP_BOX, 'holes': []}], 1)
+fill(d, BUDDY_BLOCK, 4)
 fill(d, [{'outer': AQUA_BOX, 'holes': []}, {'outer': GBUY_BOX, 'holes': []}], 1)
 # 숙소 길 끝(x 200~)은 잔디로 덮음 → 옛 차단 구역도 걸을 수 있게 (맵 경계 x + y ≤ 400 안쪽만)
 fill(d, [{'outer': [[200, 176.2], [223.6, 176.2], [216.4, 183.4], [200, 183.4]], 'holes': []}], 0)
@@ -231,7 +239,7 @@ grid =[''.join(chr(48 + v) for v in g.crop((0, r, NC, r + 1)).getdata()) for r i
 # 입구: V1.3 입장 스팟 → 게임 방 이름
 ROOM = {'lodging_portal': ('lobby', '안내소'), 'classroom': ('classroom', '강의실'), 'shop_gear': ('rental', '스토어'),
         'restaurant': ('restaurant', '레스토랑'), 'yoga': ('yoga', '요가장'), 'pool_25m': ('pool50', '레인풀장'),
-        'dive_boat': ('sea', '바다 · 보트'), 'club_cottage_01': ('club1', '동호회 1'), 'club_cottage_02': ('club2', '동호회 2'),
+        'dive_boat': ('sea', '바다 · 보트'),
         'snack_bar': ('food', '푸드코트')}
 BLUE = {'pool_25m', 'dive_boat'}
 ent = J(os.path.join(I, 'entrance_points.json'))['entries']
@@ -243,8 +251,6 @@ for e in ent:
         continue
     rid, name = ROOM[f]
     at = list(mk[f]['worldCenterM'] if f in mk else e['approachM'])
-    if f.startswith('club_cottage'):     # 동호회 입구는 테라스 계단에 붙어 있어 1m 앞(x+)으로
-        at[0] += 1.0
     # 강의실·레인풀장·요가장 (2026-12-08 사용자 요청): 문 바로 앞 → 들어가는 통로(entry_*)의 가운데
     # 통로는 문(y)에서 y+ 쪽 큰 길까지: 강의실 140~145.5, 레인풀장 139~147.5, 요가장 140~145.5 m
     MID = {'classroom': 142.75, 'pool_25m': 143.25, 'yoga': 142.75}
@@ -276,6 +282,10 @@ tri.append(['gbuy', pxg, pyg, '공동구매 샵', False])
 pxa, pya = round((ARCADE_O[0] + 4.2) * U, 2), round(141.9 * U, 2)
 portals.append({'id': 'arcade', 'type': 'scene', 'label': '오락실', 'x': pxa, 'y': pya, 'marker': True})
 tri.append(['arcade', pxa, pya, '오락실', False])
+# 버디 매칭방 입구 (2026-12-17 사용자 결정: 게시판 앞)
+pxb, pyb = round((BUDDY_O[0] + 8.6) * U, 2), round((BUDDY_O[1] + .55) * U, 2)
+portals.append({'id': 'buddy', 'type': 'scene', 'label': '버디 매칭방', 'x': pxb, 'y': pyb, 'marker': True})
+tri.append(['buddy', pxb, pyb, '버디 매칭방', False])
 flag = MAP['beachActivityFlag']
 photo = {'x': flag['worldCenterM'][0] * U, 'y': flag['worldCenterM'][1] * U, 'r': flag['circleDiameterM'] / 2 * U}
 # 길 끝 안내 (숙소·NEW 맵): 바닥 글씨 자리
@@ -313,6 +323,8 @@ for t in range(1, 5):
         face = ('right' if sxs > 0 else 'left') if abs(sxs) > abs(sys_) else ('down' if sys_ > 0 else 'up')
         stools.append({'id': f'stool-{t}-{s_}', 'x': round(sx_ * U, 3), 'y': round(sy_ * U, 3), 'face': face, 'stool': True})
 bean += stools
+# 버디 매칭방 벤치 2개 × 2명 (2026-12-17): hz = 누르는 자리 높이, sz = 앉은 그림 높이 (게임 z, 1m = 2.5)
+bean += [{'id': f'bench-{i + 1}', 'x': round((BUDDY_O[0] + 4.5) * U, 3), 'y': round((BUDDY_O[1] + y_) * U, 3), 'face': 'down', 'stool': True, 'hz': 2.6, 'sz': .5} for i, y_ in enumerate((2.6, 3.8, 6.3, 7.4))]
 
 yp = fac['yoga']['pavingRectM']        # 요가장 데크 [x, y, w, h] m → [x0, x1, y0, y1] u
 yoga = [yp[0] * U, (yp[0] + yp[2]) * U, yp[1] * U, (yp[1] + yp[3]) * U]
@@ -467,15 +479,15 @@ if os.environ.get('PEB_DIR'):
 # 높이는 V1.3 건물 높이(worldSizeM 등). 뛰어오르는 자리는 건물 앞(y+) 1.2m
 cof = {o['id']: o for o in co['obstacles']}
 roofs = []
-for fid, hm in [('club_cottage_01', 3.44), ('club_cottage_02', 3.44), ('lodging_portal', 3.1), ('restaurant', 3.4), ('shop_gear', 6.78), ('arcade', 7.6), ('pshop', 4.08 * 0.7), ('classroom', 4.6)]:   # 아쿠아빌라 지붕은 물탱크라 고양이가 올라가지 않음
-    pts = {'arcade': ARCADE_BOX, 'pshop': PSHOP_BOX}[fid] if fid in ('arcade', 'pshop') else cof[fid]['polygonM'][0]['outer']
+for fid, hm in [('buddy', 3.09), ('lodging_portal', 3.1), ('restaurant', 3.4), ('shop_gear', 6.78), ('arcade', 7.6), ('pshop', 4.08 * 0.7), ('classroom', 4.6)]:   # 아쿠아빌라 지붕은 물탱크라 고양이가 올라가지 않음
+    pts = {'arcade': ARCADE_BOX, 'pshop': PSHOP_BOX, 'buddy': _brect(.6, .9, 5.9, 9.5)['outer']}[fid] if fid in ('arcade', 'pshop', 'buddy') else cof[fid]['polygonM'][0]['outer']
     x0_, x1_ = min(q[0] for q in pts), max(q[0] for q in pts); y0_, y1_ = min(q[1] for q in pts), max(q[1] for q in pts)
     cxm, cym = (x0_ + x1_) / 2, (y0_ + y1_) / 2
     roofs.append([round(cxm * U, 2), round(cym * U, 2), round(hm * 2.5, 2), round(cxm * U, 2), round((y1_ + 1.2) * U, 2)])
 lob = [p for p in portals if p['id'] == 'lobby'][0]
 out = {'cell': CELL, 'origin': [X0, Y0], 'cols': NC, 'rows': NR, 'grid': grid,
        'proj': {'OX': 2052, 'OY': 4, 'K': 16, 'R': 0.5, 'W': W, 'H': H, 'tile': T, 'tscale': SC, 'tcols': cols, 'trows': rows},
-       'portals': portals, 'tri': tri, 'photo': photo, 'exits': exits, 'exitSpots': exitSpots, 'beanbags': bean, 'mats': mats, 'yoga': yoga, 'npc': npc, 'trash': trash, 'bigTrash': bt, 'pebbles': peb, 'roofs': roofs, 'npcs': [],
+       'portals': portals, 'tri': tri, 'photo': photo, 'exits': exits, 'exitSpots': exitSpots, 'beanbags': bean, 'mats': mats, 'yoga': yoga, 'buddy': [round(v * U, 2) for v in (BUDDY_O[0], BUDDY_O[0] + 6.5, BUDDY_O[1], BUDDY_O[1] + 10.4)], 'npc': npc, 'trash': trash, 'bigTrash': bt, 'pebbles': peb, 'roofs': roofs, 'npcs': [],
        'spawn': {'x': 294, 'y': 326}, 'unitsPerM': U, 'source': 'WHALES Resort V1.3'}
 json.dump(out, open(os.path.join(OUT, 'walk.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 if os.environ.get('GRID_CHECK'): g.point(lambda v: {0: 200, 1: 60, 2: 140, 3: 100, 4: 30, 7: 0}.get(v, 255)).save(os.environ['GRID_CHECK'])

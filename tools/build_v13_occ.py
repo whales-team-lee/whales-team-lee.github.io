@@ -38,8 +38,7 @@ def spec(src, out):
     L = []
     # 건물: 벽 바닥 + 기단(0.25m)
     BLD = {'placed-classroom': 'classroom', 'placed-shop_gear': 'shop_gear',
-           'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2',
-           'placed-club_cottage_01': 'club_cottage_01', 'placed-club_cottage_02': 'club_cottage_02'}
+           'placed-information_kiosk': 'lodging_portal', 'placed-shop_2': 'shop_2'}
     for el, oid in BLD.items():
         L.append({'el': el, 'k': 'bld', 'box': box_of(co[oid]['polygonM'][0]['outer'], 0.25)})
     # 오락실 (2026-12-08, 공사 중 건물 자리): tools/build_v13.py ARCADE_O, 몸 8.4 × 6.5 m
@@ -50,6 +49,12 @@ def spec(src, out):
     # 아쿠아빌라 (2026-12-08): 푸드코트 옆 숙소 길 끝 앞, 땅 기단 187.8~200.2 × 164.4~176.8 m (tools/build_v13.py AQUA_BOX)
     L.append({'el': 'placed-aquavilla', 'k': 'bld', 'box': box_of([[204.8, 156.3], [217.2, 168.7]])})   # 2026-12-16 공동구매 샵 오른쪽 같은 줄
     L.append({'el': 'placed-groupbuy', 'k': 'bld', 'box': box_of([[187.0, 156.5], [199.0, 168.5]])})   # 공동구매 샵 (tools/build_v13.py GBUY_BOX)
+    # 버디 매칭방 (2026-12-17, tools/build_buddy.py 치수): 안으로 걸어 들어가므로 나눔. 지붕은 맵 바탕에 없고 따로 그림. 간판 자리는 벤치로 잡음(앉은 얼굴을 가리지 않게)
+    BO = (106.75, 154.8)
+    for n, k, x0, y0, x1, y1 in (('wall', 'bld', .9, 1.2, 1.1, 9.2), ('bench1', 'tree', 3.73, 2.0, 4.45, 4.4), ('bench2', 'tree', 3.73, 5.9, 4.45, 8.3),
+                                 ('post1', 'tree', 5.4, 1.2, 5.6, 1.4), ('post2', 'tree', 5.4, 9.0, 5.6, 9.2), ('sign', 'tree', 3.73, 3.8, 4.4, 6.6),
+                                 ('roof', 'roof', .6, .9, 5.9, 9.5), ('board', 'tree', 7.1, -.35, 7.3, 1.45)):
+        L.append({'el': 'buddy-' + n, 'k': k, 'box': box_of([[BO[0] + x0, BO[1] + y0], [BO[0] + x1, BO[1] + y1]])})
     fac = {f['id']: f for f in M['facilities']}
     # 레스토랑: 안으로 걸어 들어갈 수 있어 요가장처럼 나눔 (앞기둥·간판 = front, 유리 지붕 = roof, 탁자·의자·주방·뒤기둥 = 작은 물체)
     rb = box_of(co['restaurant']['polygonM'][0]['outer'], 0.25)
@@ -150,6 +155,12 @@ def build(spec_p, boxes_p, imgdir, mapimg):
         src = Image.open(os.path.join(imgdir, f'occ_{i:03d}.webp')).convert('RGBA')
         if o['k'] == 'roof':
             src.save(os.path.join(outdir, name), quality=88, method=6)
+            if o['el'] == 'buddy-roof':     # 맵 바탕에 없는 지붕을 전체 지도 그림에 얹음
+                ovp = os.path.join(ROOT, 'm13', 'overview.webp')
+                ov = Image.open(os.environ.get('OV_PNG', ovp)).convert('RGB')
+                s8 = src.resize((round(src.width / 8), round(src.height / 8)), Image.LANCZOS)
+                ov.paste(s8, (round(x / 4), round(y / 4)), s8)
+                ov.save(ovp, quality=80, method=6)
         else:   # 모양은 물체 그림, 색은 맵 그림
             crop = MAPI.crop((x * 2, y * 2, x * 2 + src.width, y * 2 + src.height)).convert('RGBA')
             crop.putalpha(src.getchannel('A'))
