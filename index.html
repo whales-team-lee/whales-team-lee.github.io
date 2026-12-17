@@ -367,7 +367,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .join{position:fixed;inset:0;z-index:40;background:linear-gradient(#BFE8F7,#FFF6E6);display:grid;place-items:center;padding:20px}.join[hidden]{display:none}
 .join .jc{width:min(calc(100vw - 40px),360px);box-sizing:border-box;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:10px}
 .join .jt{font:900 20px var(--font);color:var(--ink);text-align:center}.join .jd,.join .jn{word-break:keep-all;text-wrap:balance;font-size:12px;color:#6B7A86;text-align:center;margin:0;line-height:1.5}
-.join .jage{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid #B6D6D0;border-radius:12px;background:#EAF9F5;font:800 15px var(--font);color:#123F50;cursor:pointer}.join .jage input{width:22px;height:22px;margin:0;padding:0;accent-color:#008183}.join .jk:disabled{opacity:.45}.join .jp{align-self:center;padding:8px 12px;margin:-6px 0 -10px;font:700 12px var(--font);color:#526F78;text-decoration:underline;text-underline-offset:3px}.join .jk,.join .jg{border:0;border-radius:12px;padding:13px;font:900 15px var(--font);cursor:pointer}.join .jk{background:#FEE500;color:#191919}.join .jg{background:#EEF1F4;color:var(--ink)}
+.join .jage{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid #B6D6D0;border-radius:12px;background:#EAF9F5;font:800 15px var(--font);color:#123F50;cursor:pointer}.join .jage input{width:22px;height:22px;margin:0;padding:0;accent-color:#008183}.join .jk:disabled{opacity:.45}.join .jk.jx{background:#C93F45;color:#fff}.join .jp{border:0;background:none;cursor:pointer;align-self:center;padding:8px 12px;margin:-6px 0 -10px;font:700 12px var(--font);color:#526F78;text-decoration:underline;text-underline-offset:3px}.join .jk,.join .jg{border:0;border-radius:12px;padding:13px;font:900 15px var(--font);cursor:pointer}.join .jk{background:#FEE500;color:#191919}.join .jg{background:#EEF1F4;color:var(--ink)}
 .join .jl{display:flex;flex-direction:column;gap:4px;font:800 13px var(--font);color:var(--ink)}.join input{border:1.5px solid #D6DCE2;border-radius:10px;padding:10px;font:700 15px var(--font);background:#fff;color:#1F2A33;color-scheme:light}
 .join .jsg{display:flex;gap:8px}.join .jsg button{flex:1;border:1.5px solid #D6DCE2;border-radius:10px;background:#fff;color:#1F2A33;padding:10px;font:800 14px var(--font);cursor:pointer}.join .jsg button[aria-pressed=true]{border-color:#5B5BEF;color:#fff;background:#5B5BEF}
 .room{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
@@ -484,7 +484,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V63</div>
+ <div class="dver">V64</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -508,7 +508,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
-<script src="account.js?v=1217"></script>
+<script src="account.js?v=1217b"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -1080,18 +1080,26 @@ function profLock(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date
 function profLeft(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return Math.max(1,Math.ceil((WEEK-(Date.now()-t))/86400000))}
 function profLockMsg(k){return `<p>${k==='nick'?'닉네임':'성별'}은 정한 날부터 1주일 동안 바꿀 수 없어요. <b>${profLeft(k)}일</b> 뒤에 진주 ${k==='nick'?NICK_FEE:GEN_FEE}개로 바꿀 수 있어요.</p>`}
 /* 로그아웃 확인: 첫 화면과 같은 상자. 기록을 서버에 다 저장한 뒤에만 나감 */
-function askLogout(){const el=document.getElementById('join'),c=el.querySelector('.jc');el.hidden=false;c.innerHTML=`<b class="jt">로그아웃할까요?</b><p class="jd" id="loT">기록은 카카오 계정에 저장돼 있어요.</p><button type="button" class="jg" id="loNo">취소</button><button type="button" class="jk" id="loGo" style="background:#FF927E;color:#123F50">로그아웃</button>`;
+function askLogout(){const el=document.getElementById('join'),c=el.querySelector('.jc');el.hidden=false;c.innerHTML=`<b class="jt">로그아웃할까요?</b><p class="jd" id="loT">기록은 카카오 계정에 저장돼 있어요.</p><button type="button" class="jg" id="loNo">취소</button><button type="button" class="jk" id="loGo" style="background:#FF927E;color:#123F50">로그아웃</button><button type="button" class="jp" id="loOut">회원 탈퇴</button>`;
+  document.getElementById('loOut').onclick=askLeave;
   document.getElementById('loNo').onclick=()=>{el.hidden=true};
   document.getElementById('loGo').onclick=async()=>{const b=document.getElementById('loGo'),t=document.getElementById('loT');b.disabled=true;t.textContent='기록을 저장하는 중…';if(await AC.logout())return;b.disabled=false;t.textContent='아직 저장하지 못한 기록이 있어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}}
+/* 회원 탈퇴 (2026-12-17): 확인 칸을 눌러야 탈퇴하기가 눌림. 누르는 즉시 계정과 기록이 지워지고 되돌릴 수 없음 */
+function askLeave(){const el=document.getElementById('join'),c=el.querySelector('.jc');
+  c.innerHTML=`<b class="jt">회원 탈퇴</b><p class="jd" id="lvT">레벨, 진주, 구매한 옷과 헤어, 훈련기록, 로그북, 아쿠아리움이 모두 지워지고 되돌릴 수 없어요.</p><label class="jage"><input type="checkbox" id="lvCk"><span>모두 지워지는 것을 확인했습니다</span></label><button type="button" class="jg" id="lvNo">취소</button><button type="button" class="jk jx" id="lvGo" disabled>탈퇴하기</button>`;
+  const ck=document.getElementById('lvCk'),go=document.getElementById('lvGo'),no=document.getElementById('lvNo'),t=document.getElementById('lvT');ck.onchange=()=>{go.disabled=!ck.checked};no.onclick=()=>{el.hidden=true};
+  go.onclick=async()=>{if(!ck.checked)return;go.disabled=no.disabled=ck.disabled=true;t.textContent='탈퇴하는 중…';if(await AC.leave())return;go.disabled=no.disabled=ck.disabled=false;t.textContent='탈퇴하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}}
 /* 카카오로 넘어가기 전 만 19세 이상 확인 (2026-12-17 사용자 결정). 개인정보를 받기 전에 멈추게 카카오 화면보다 먼저 묻는다. 로그인만 풀린 회원은 묻지 않음 */
 function askKakao(){if(!AC.ok||AC.out){AC.login();return}const el=document.getElementById('join'),c=el.querySelector('.jc'),was=el.hidden;el.hidden=false;
   c.innerHTML=`<b class="jt">카카오로 시작하기</b><label class="jage"><input type="checkbox" id="jAge"><span>만 19세 이상입니다</span></label><p class="jn">만 19세 미만은 비회원으로 둘러볼 수 있어요.</p><button type="button" class="jk" id="jNext" disabled>카카오로 계속하기</button><button type="button" class="jg" id="jBack">뒤로</button><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
   const ck=document.getElementById('jAge'),go=document.getElementById('jNext');ck.onchange=()=>{go.disabled=!ck.checked};
   go.onclick=()=>{if(!ck.checked)return;go.disabled=true;store('ac_adult',new Date().toISOString());AC.login()};
   document.getElementById('jBack').onclick=()=>{if(was)el.hidden=true;else showJoin()}}
+/* 탈퇴가 끝나면 확인 창 (안내 말풍선은 튜토리얼에 가려서) */
+if(AC.bye){const el=document.getElementById('join');el.hidden=false;el.querySelector('.jc').innerHTML=`<b class="jt">${AC.bye}</b><p class="jd">계정과 게임 기록을 모두 지웠어요.<br>카카오 연결은 카카오톡 설정에서 끊을 수 있어요.</p><button type="button" class="jg" id="byeOk">확인</button>`;document.getElementById('byeOk').onclick=()=>{AC.bye='';el.hidden=true;showJoin()}}
 AC.say=toast;if(AC.msg)setTimeout(()=>toast(AC.msg),400);AC.redraw=()=>{drawMenuLang();const el=document.getElementById('join');if(!el.hidden)showJoin()};
 // ---- 첫 화면: 카카오 가입 / 비회원 둘러보기 → 닉네임·성별 만들기
-function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
+function showJoin(){if(!RB||AC.bye)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
   const step2=()=>{if(p.nick){el.hidden=true;return}let g=G.ch==='m'?'m':'f';
     const draw=()=>{el.querySelector('.jc').innerHTML=`<b class="jt">프리다이버 만들기</b><label class="jl">닉네임<input id="jNick" maxlength="12" value="${G.id||''}" placeholder="한글 6자 · 영문 12자까지"></label><div class="jl">성별</div><div class="jsg">${['f','m'].map(x=>`<button type="button" data-jg="${x}" aria-pressed="${g===x}">${x==='f'?'여자':'남자'}</button>`).join('')}</div><p class="jn">닉네임과 성별은 1주일 동안 유지돼요. 이후에는 진주로 바꿀 수 있어요.</p><button type="button" class="jk" id="jGo" style="background:#5B5BEF;color:#fff">입장하기</button>`;
       el.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{const v=document.getElementById('jNick').value;g=b.dataset.jg;draw();document.getElementById('jNick').value=v});

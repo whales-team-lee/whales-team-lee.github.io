@@ -27,3 +27,10 @@ create or replace function public.player_saves_touch() returns trigger language 
 begin new.updated_at = now(); return new; end $$;
 drop trigger if exists player_saves_touch on public.player_saves;
 create trigger player_saves_touch before insert or update on public.player_saves for each row execute function public.player_saves_touch();
+
+-- 회원 탈퇴 (2026-12-17). 로그인한 본인의 계정만 지운다. 기록(player_saves)은 on delete cascade로 함께 지워진다.
+create or replace function public.delete_me() returns void language sql security definer set search_path = '' as $$
+  delete from auth.users where id = (select auth.uid());
+$$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;
