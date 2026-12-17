@@ -1,0 +1,68 @@
+-- 다른 이용자가 맵에 보이기 (2026-12-18). Supabase → SQL Editor에서 한 번 실행한다. docs/supabase_chat.sql을 먼저 실행해 두어야 한다. 다시 실행해도 된다.
+-- 지금 맵에 있는 회원의 자리만 잠깐 담는다. 마지막 소식 뒤 12초가 지나면 남에게 안 보이고, 10분마다 지운다. 지나온 자리는 남기지 않는다.
+-- 여는 날·운영자만 먼저 쓰는 것은 채팅방과 같다(chat_closed). 실시간 메시지(월 한도 있음) 대신 2~5초마다 map_sync를 부른다.
+create unlogged table if not exists public.map_here (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  tag     text not null,                        -- 남에게 보내는 짧은 표시 (chat_tag)
+  nick    text not null,
+  lv      integer not null,
+  look    jsonb not null default '{}',
+  who_at  timestamptz not null,                 -- 닉네임·레벨·차림을 읽어 온 시각
+  x       real not null,
+  y       real not null,
+  st      jsonb not null,                       -- 가는 길, 방향, 동작
+  act_n   integer not null default 0,
+  act_at  timestamptz not null default now(),
+  at      timestamptz not null default now()
+) with (fillfactor = 50);
+alter table public.map_here enable row level security;
+revoke all on public.map_here from anon, authenticated;
+
+-- 화면이 보낸 값에서 숫자만, 정해진 범위로
+create or replace function public.map_num(p jsonb, lo real, hi real) returns real language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(p) = 'number' then greatest(lo::numeric, least(hi::numeric, round((p #>> '{}')::numeric, 2)))::real end $$;
+-- 저장된 게임 기록에서 차림만
+create or replace function public.map_look(p uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare w jsonb; r jsonb; begin
+  select (data->>'wr_wear')::jsonb into w from public.player_saves where user_id = p;
+  select coalesce(jsonb_object_agg(k, w->>k), '{}') into r from unnest(array['g','nh','nhc','sk','ot','sc','pc']) k where (w->>k) ~ '^[a-z0-9_]{1,20}$';
+  return r;
+exception when others then return '{}'; end $$;
+
+-- 내 자리를 알리고, 가까운 다이버 20명의 자리를 받는다
+create or replace function public.map_sync(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my real; s jsonb; pts jsonb; n integer; nk text; begin
+  if me is null then return '{"e":"login"}'; end if;
+  if public.chat_closed(me) then return '{"e":"soon"}'; end if;
+  mx := public.map_num(p->'x', -20, 560); my := public.map_num(p->'y', -20, 560);
+  if mx is null or my is null then return '{"e":"bad"}'; end if;
+  select * into h from public.map_here where user_id = me;
+  if h.at > now() - interval '400 milliseconds' then return '{"e":"fast"}'; end if;
+  -- 닉네임·차림은 1분마다, 바꿨다고 알리면 5초 뒤부터 다시 읽음
+  if h.user_id is null or h.who_at < now() - interval '1 minute' or (p->'f' = 'true' and h.who_at < now() - interval '5 seconds') then
+    b := public.chat_ban(me, 'account'); if b is not null then delete from public.map_here where user_id = me; return jsonb_build_object('e', 'ban'); end if;
+    w := public.chat_who(me); if w.nick is null then return '{"e":"nick"}'; end if;
+    nk := case when public.chat_bad(w.nick) or public.chat_link(w.nick) then '다이버' else w.nick end;
+    insert into public.map_here(user_id, tag, nick, lv, look, who_at, x, y, st) values (me, public.chat_tag(me), nk, w.lv, public.map_look(me), now(), mx, my, '{}')
+      on conflict (user_id) do update set nick = excluded.nick, lv = excluded.lv, look = excluded.look, who_at = now();
+  end if;
+  if jsonb_typeof(p->'w') = 'array' then
+    select jsonb_agg(jsonb_build_array(a, c) order by i) into pts from (select i, public.map_num(e->0, -20, 560) a, public.map_num(e->1, -20, 560) c from jsonb_array_elements(p->'w') with ordinality q(e, i) where i <= 8) z where a is not null and c is not null;
+  end if;
+  s := jsonb_strip_nulls(jsonb_build_object('w', pts, 'r', case when p->'r' = 'true' then 1 end,
+    'd', case when p->>'d' in ('up','down','left','right') then p->>'d' end, 'a', case when p->>'a' in ('sit','clean','wave','ok','v','heart') then p->>'a' end));
+  if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
+  n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
+  update public.map_here set x = mx, y = my, st = s, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;
+  return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('u', q.tag, 'n', q.nick, 'lv', q.lv, 'k', q.look, 'x', q.x, 'y', q.y, 'c', q.act_n, 'g', floor(extract(epoch from now() - q.act_at) * 1000)) || q.st), '[]')
+    from (select * from public.map_here m where m.user_id <> me and m.at > now() - interval '12 seconds'
+        and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = m.user_id)
+      order by (m.x - mx) ^ 2 + (m.y - my) ^ 2 limit 20) q));
+end $$;
+
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'map\_%' loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.s);
+    if f.n = 'map_sync' then execute format('grant execute on function %s to authenticated', f.s); end if;
+  end loop; end $$;
+select cron.schedule('map-clean', '*/10 * * * *', $$delete from public.map_here where at < now() - interval '1 minute'$$);
