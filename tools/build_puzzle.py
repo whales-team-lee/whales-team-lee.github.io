@@ -30,6 +30,9 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 
+# 잠금 이모지 → 메타버스와 같은 그림 아이콘 (2026-12-17)
+rep('<span class="footerNote">🔒</span>', '<span class="footerNote"><img src="../logbook/icons/e_lock.svg" alt="잠김" style="width:18px;height:18px"></span>')
+
 # ---- 1. 그림 나누기
 os.makedirs(A, exist_ok=True)
 for f in os.listdir(A):

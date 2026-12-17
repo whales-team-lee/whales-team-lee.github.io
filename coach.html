@@ -112,7 +112,7 @@ const lv=st=>`${st.name} <span class="lvsub">(${st.sub})</span>`;
 const rows=arr=>(arr||[]).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
 function report(subject){
  /* 2026-12-16 사용자: 이메일은 모두 적어만 둠(누르면 메일 앱이 열리지 않게, 길게 눌러 복사 가능) */
- return `<div class="report">📮 <b>안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?</b><br>알려 주면 확인하고 고칠게!<br><span class="mail" style="user-select:text;-webkit-user-select:text">✉️ ${REPORT_MAIL}</span></div>`}
+ return `<div class="report"><img src="logbook/icons/e_mail.svg" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em"> <b>안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?</b><br>알려 주면 확인하고 고칠게!<br><span class="mail" style="user-select:text;-webkit-user-select:text">${REPORT_MAIL}</span></div>`}
 /* 게임 안 iframe 높이를 내용에 맞추고, 화면 전환 때 맨 위로 */
 function show(html){view.innerHTML=html;try{const f=frameElement;if(f){f.style.height=(view.offsetHeight+8)+"px";const r=parent.document.getElementById("room");if(r)r.scrollTop=0}}catch(e){}window.scrollTo(0,0)}
 function home(){show(`
@@ -125,7 +125,7 @@ function agency(id){const a=AGENCIES.find(x=>x.id===id);show(`
  <div class="say">${esc(a.name)} 과정이야. 단계를 골라 봐.</div>
  <div class="list">${STAGES.map(st=>{const l=a.levels[st.n];
   if(!l)return `<button type="button" class="btn off" disabled><span><span class="nm">해당 단계 없음</span><small>${lv(st)}</small></span><span></span></button>`;
-  return `<button type="button" class="btn" data-ag="${a.id}" data-n="${st.n}"><span><span class="nm">${esc(l.name)}</span><small>${lv(st)}</small></span><span>${l.status==="준비중"?"🕒":"›"}</span></button>`}).join("")}</div>`)}
+  return `<button type="button" class="btn" data-ag="${a.id}" data-n="${st.n}"><span><span class="nm">${esc(l.name)}</span><small>${lv(st)}</small></span><span>${l.status==="준비중"?'<img src="logbook/icons/e_clock.svg" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">':"›"}</span></button>`}).join("")}</div>`)}
 function card(id,n){const a=AGENCIES.find(x=>x.id===id),l=a.levels[n],st=STAGES.find(x=>x.n===n),pending=l.status==="준비중";show(`
  <button type="button" class="back" data-ag="${a.id}">← ${esc(a.name)} 단계 목록</button>
  <div class="card">
