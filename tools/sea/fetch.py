@@ -222,6 +222,11 @@ def vilage(nx, ny, base):
                                                 for k in sorted(hours)]}
 
 
+def has_wave(wx):
+    """파고가 하나라도 0보다 큰가. 육지 칸은 파고가 예보 내내 0으로 온다."""
+    return any(h[7] for h in (wx or {}).get('h', []))
+
+
 # 중기 해상예보 구역 (기상청 중기예보 regId)
 MID_SEA = {
     '서해북부': '12A10000', '서해중부': '12A20000', '서해남부': '12A30000',
@@ -372,10 +377,41 @@ def main():
     grids = {}
     for sp in spots:
         grids.setdefault('%d,%d' % latlon_to_grid(sp['lat'], sp['lon']), []).append(sp['id'])
-    jobs = [g for g in grids if S['wx'].get(g, {}).get('base') != base[0] + base[1]]
+    W = S.setdefault('wave', {})  # 육지 칸 → 파고를 빌려 올 가장 가까운 바다 칸 ('' = 근처에 없음)
+    need = set(grids) | {W[g] for g in grids if W.get(g)}
+    jobs = [g for g in sorted(need) if S['wx'].get(g, {}).get('base') != base[0] + base[1]]
     ok, msg, _ = collect(pool, '단기예보', lambda g: vilage(*map(int, g.split(',')), base), jobs)
     S['wx'].update(ok)
     status['wx'] = f'{msg}, 기준 {base[0]} {base[1]}'
+
+    # 5-1) 파고가 계속 0인 육지 칸: 둘레 3칸(약 15km) 안에서 가장 가까운 바다 칸 찾기 (한 번 찾으면 기억)
+    land = [g for g in grids if g not in W and g in S['wx'] and not has_wave(S['wx'][g])]
+    ring = {}
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            if 0 < i * i + j * j <= 9:
+                ring.setdefault(i * i + j * j, []).append((i, j))
+    incomplete = set()
+    for d2_ in sorted(ring):  # 가까운 칸부터, 찾은 곳은 멈춤
+        near = {g: ['%d,%d' % (int(g.split(',')[0]) + i, int(g.split(',')[1]) + j) for i, j in ring[d2_]]
+                for g in land if g not in W and g not in incomplete}
+        jobs = sorted({n for ns in near.values() for n in ns if S['wx'].get(n, {}).get('base') != base[0] + base[1]})
+        if jobs:
+            ok, _, _ = collect(pool, f'바다 칸 찾기(거리² {d2_})', lambda g: vilage(*map(int, g.split(',')), base), jobs)
+            S['wx'].update(ok)
+            miss = set(jobs) - {g for g, _ in ok}
+            incomplete |= {g for g, ns in near.items() if miss & set(ns)}
+        for g, ns in near.items():
+            hit = next((n for n in ns if has_wave(S['wx'].get(n))), None)
+            if hit and g not in incomplete:
+                W[g] = hit
+    for g in land:
+        if g not in W and g not in incomplete:
+            W[g] = ''
+    if land:
+        log('육지 칸 파고:', ', '.join(f'{grids[g][0]} {g}→{W.get(g, "다음에") or "없음"}' for g in land))
+    use = set(grids) | set(W.values())
+    S['wx'] = {g: v for g, v in S['wx'].items() if g in use}  # 찾느라 받은 칸은 버림
 
     # 6) 중기 해상예보 (06·18시 발표)
     tm = T - timedelta(minutes=30)
@@ -512,6 +548,9 @@ def main():
         g = '%d,%d' % latlon_to_grid(*me)
         if g in S['wx']:
             f['wx'] = S['wx'][g]
+            if not has_wave(f['wx']):  # 육지 칸의 0.0m는 쓰지 않음: 바다 칸 파고로, 없으면 빈 값
+                sea = {h[0]: h[7] for h in S['wx'].get(S['wave'].get(g), {}).get('h', [])}
+                f['wx'] = dict(f['wx'], h=[h[:7] + [sea.get(h[0])] for h in f['wx']['h']])
         reg_id = MID_SEA.get(reg)
         if reg_id in S['mid']:
             f['mid'] = S['mid'][reg_id]
