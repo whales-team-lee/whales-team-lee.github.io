@@ -210,8 +210,8 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 .hcard .hw{text-align:center;word-break:keep-all;margin:12px 0 0;padding:8px 10px;background:#FFF1EC;border:1px solid #F3C7BB;border-radius:11px;color:#A64B3B;font-size:13px;font-weight:700}
 .hcard .hok{margin-top:14px;width:100%;height:44px;border:0;border-radius:11px;background:#FF927E;color:#153D47;font:800 15px var(--font);cursor:pointer}
 .room .hist .hn{font-weight:700;color:var(--lm,#526f78);font-size:12px}.room .hist .hmore{margin:8px 2px 2px;font-size:12px;color:var(--lm,#526f78)}
-.room .ent .tg.sta,.room .ent .tg.co2{background:#FF927E;color:#153D47}.room .ent .tg.o2{background:#008183;color:#fff}.room .ent .tg.yoga{background:#C9F1E8;color:#007C7A}.room .ent .tg.deep{background:#BFD7F2;color:#123F50}.room .ent .tg.mf{background:#FFE3A3;color:#7A4B00}
-.room .tlf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.room .tlf .opt{flex:0 0 auto;min-height:32px!important;height:32px;padding:0 11px!important;font-size:12px!important;border-radius:999px!important}.room .tlf .opt.on{background:#008183!important;color:#fff!important;border-color:#008183!important}
+.room .ent .tg.sta,.room .ent .tg.co2{background:#FF927E;color:#153D47}.room .ent .tg.o2{background:#008183;color:#fff}.room .ent .tg.el,.room .ent .tg.fl,.room .ent .tg.yoga{background:#C9F1E8;color:#007C7A}.room .ent .tg.deep{background:#BFD7F2;color:#123F50}.room .ent .tg.mf{background:#FFE3A3;color:#7A4B00}
+.room .tlf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}.room .tlf button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px 2px 7px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;color:#123F50;font:800 12px var(--font);box-shadow:0 2px 6px #365c4e1f;cursor:pointer}.room .tlf .lbi{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#E3F7F2}.room .tlf .lbi img{width:34px;height:34px;object-fit:contain}.room .tlf button.on{background:#008183;border-color:#008183;color:#fff}.room .aqs.two span{background:#FFFDF8;border:1px solid #B6D6D0}
 
 #ask.lk .ab{grid-template-columns:1fr;justify-items:center}#ask.lk #askNo{width:50%}#askT .lvl{display:block;margin-top:4px;color:#A64B3B}#askT .nq{display:block;margin-top:4px;font:700 14px var(--font);color:#3C5A66}
 iframe.xt{display:block;width:100%;border:0;background:transparent;margin-top:4px}
@@ -499,7 +499,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V66</div>
+ <div class="dver">V67</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1814,14 +1814,14 @@ function tlogAdd(title,phases,el,urges,done,k){const L=jget('wr_tlog',[]),rounds
   L.unshift({k:k||'',t:String(title).replace(/<[^>]*>/g,''),at:Date.now(),el:Math.round(el),rounds,hold,urges,done});store('wr_tlog',JSON.stringify(L.slice(0,100)))}
 function swSessions(){const H='static.stopwatch.session.',it=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(H)){try{const x=JSON.parse(localStorage.getItem(k));if(x&&Array.isArray(x.marks))it.push(x)}catch(e){}}}return it.sort((a,b)=>b.started-a.started)}
 const mm2=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
-const TK={sta:'STATIC 스톱워치',co2:'CO2 테이블',o2:'O2 테이블',tfc:'TFC 성문 컨트롤',yoga:'요가&스트레칭',deep:'수심 이미지 트레이닝'},TKS={sta:'STATIC',co2:'CO2',o2:'O2',tfc:'TFC',yoga:'요가&스트레칭',deep:'수심'};
+const TKS={sta:'STATIC',co2:'CO2',o2:'O2',el:'엠티렁',fl:'풀렁',deep:'수심',tfc:'TFC',yoga:'요가&스트레칭'},TKI=[['','전체','chart.webp'],['sta','STATIC','computer.webp'],['co2','CO2','t_co2.svg'],['o2','O2','t_o2.svg'],['el','엠티렁','t_el.svg'],['fl','풀렁','t_fl.svg'],['deep','수심','t_depth.svg'],['tfc','TFC','t_tfc.svg']];/* 훈련기록 고르기: 훈련 도구와 같은 아이콘·순서 (2026-12-17 사용자) */
 const tlDate=t=>new Date(t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const koTime=d=>{const m=/(\d{4})\.\s*(\d+)\.\s*(\d+)\.\s*(오전|오후)\s*(\d+):(\d+)/.exec(d||'');if(!m)return 0;let h=+m[5]%12;if(m[4]==='오후')h+=12;return new Date(+m[1],m[2]-1,+m[3],h,+m[6]).getTime()};
 function tlogAll(){const out=[];
   for(const x of swSessions())out.push({k:'sta',at:x.started,s:`<b>${mm2(x.duration)}</b> · 호흡충동 ${x.marks.length}회`,d:x.marks.map((v,i)=>`${i+1}번째 <b>${mm2(v)}</b>`)});
   for(const x of jget('wr_tlog',[])){const k=x.k||(/O2/.test(x.t)&&!/CO2/.test(x.t)?'o2':'co2');
     if(k==='mf')continue;/* 마우스필 계산기는 기록 없음 (2026-12-17 사용자), 예전 기록은 숨김 */
-    if(k==='yoga'||k==='tfc')out.push({k,at:x.at,s:`${ESC(x.t)}${x.rounds?' · '+x.rounds+'라운드':''} · ${x.done?'완료':'중단 '+mm2(x.el)}`});
+    if(k==='yoga'||k==='tfc')out.push({k:k==='tfc'?k:/엠티렁/.test(x.t)?'el':/풀렁/.test(x.t)?'fl':k,at:x.at,s:`${x.rounds?x.rounds+'라운드 · ':''}${x.done?'완료':'중단 '+mm2(x.el)}`});
     else out.push({k,at:x.at,s:`${x.rounds}라운드 · ${x.done?'완료':'중단 '+mm2(x.el)} · 호흡충동 ${x.urges}회`})}
   for(const x of jget('depth-rehearsal-records',[]))if(x&&typeof x.summary==='string'){const at=x.at||koTime(x.date||x.summary);out.push({k:'deep',at,s:ESC(x.summary.replace(/^.*?(오전|오후)\s*\d+:\d+(:\d+)?\s*·\s*/,'')),d:x.memo?[ESC(x.memo)]:null})}
   return out.sort((a,b)=>b.at-a.at)}
@@ -1829,10 +1829,10 @@ function tlogRow(x){const top=`<span class="tg ${x.k}">${TKS[x.k]}</span>${x.at?
 /* 각 훈련 도구 아래 '히스토리' (2026-12-15 통일): 같은 모양, 최근 20개. 모든 기록은 아쿠아빌라 › 훈련기록 */
 function histBlock(ks,id){const L=tlogAll().filter(x=>ks.includes(x.k)).slice(0,20);return `<details class="hist" id="${id||'tHist'}" data-ks="${ks.join(',')}"><summary><img class="lic" src="logbook/icons/book.webp" alt="">히스토리 <small class="hn">${L.length}</small></summary>${L.length?L.map(tlogRow).join(''):'<p class="tip0">저장된 기록이 없어요.</p>'}<p class="hmore">모든 훈련 기록은 아쿠아빌라 › 훈련기록에서 볼 수 있어요.</p></details>`}
 window.wrTlogRefresh=()=>{const h=roomEl.querySelector('details.hist[data-ks]');if(!h)return;const o=h.open;h.outerHTML=histBlock(h.dataset.ks.split(','),h.id);const n=roomEl.querySelector('details.hist[data-ks]');if(n)n.open=o};
-function tlogView(f){const A=tlogAll(),best=A.filter(x=>x.k==='sta').reduce((m,x)=>Math.max(m,+(/(\d+):(\d+)/.exec(x.s)||[0,0,0]).slice(1).reduce((a,v)=>a*60+ +v,0)),0),L=f?A.filter(x=>x.k===f):A;
-  return `<div class="q">훈련기록</div><div class="aqs"><span><b>${best?mm2(best):'-'}</b>STA 최고</span><span><b>${A.length}</b>전체 기록</span><span><b>${A.filter(x=>x.at>Date.now()-7*864e5).length}</b>최근 7일</span></div>
-   <div class="tlf"><button type="button" class="opt${f?'':' on'}" data-act="tlogf" data-k="">전체</button>${Object.keys(TK).map(k=>`<button type="button" class="opt${f===k?' on':''}" data-act="tlogf" data-k="${k}">${TKS[k]}</button>`).join('')}</div>
-   ${L.length?L.map(tlogRow).join(''):`<p class="shint">아직 기록이 없어요. ${f?TK[f]+'를 해 보세요.':'훈련 도구를 해 보면 여기에 모여요.'}</p>`}`}
+function tlogView(f){const A=tlogAll(),L=f?A.filter(x=>x.k===f):A;
+  return `<div class="q">훈련기록</div><div class="aqs two"><span><b>${A.length}</b>전체 기록</span><span><b>${A.filter(x=>x.at>Date.now()-7*864e5).length}</b>최근 7일</span></div>
+   <div class="tlf">${TKI.map(([k,n,ic])=>`<button type="button" class="${(f||'')===k?'on':''}" aria-pressed="${(f||'')===k}" data-act="tlogf" data-k="${k}"><span class="lbi"><img src="logbook/icons/${ic}" alt=""></span>${n}</button>`).join('')}</div>
+   ${L.length?L.map(tlogRow).join(''):'<p class="shint" style="text-align:center">아직 기록이 없어요.</p>'}`}
 
 /* ---- 큰 쓰레기: 해변 양 끝에 하나씩(최대 2개). 옆에 멈춰 서면 뒷모습으로 줍기. 혼자 1시간, 여럿이면 협동 가속.
    줍는 동안 다른 화면·CO2/O2 테이블을 해도 계속 진행, 진행도는 날짜가 바뀌어도 유지 ---- */
