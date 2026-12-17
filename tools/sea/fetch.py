@@ -15,6 +15,7 @@
 """
 import json, math, os, sys, time, re, argparse
 import urllib.request, urllib.parse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,16 @@ KEY = os.environ.get('DATA_GO_KR_KEY', '').strip()
 HUB = os.environ.get('KMA_APIHUB_KEY', '').strip()
 LOG = []
 CALLS = {}
+LIMIT = float(os.environ.get('SEA_LIMIT_SEC', 12 * 60))  # 이만큼 받으면 멈추고 받은 것까지 저장, 다음 시간에 이어받기
+START = time.monotonic()
+
+
+class Skip(Exception):
+    """시간이 다 돼서 받지 않음 (실패가 아님)"""
+
+
+def over():
+    return time.monotonic() - START > LIMIT
 
 
 def log(*a):
@@ -41,6 +52,8 @@ def now():
 
 # ---------------------------------------------------------------- HTTP
 def get(url, params, tag, tries=3, raw=False):
+    if over():
+        raise Skip('시간 끝')
     CALLS[tag] = CALLS.get(tag, 0) + 1
     q = urllib.parse.urlencode(params)
     last = None
@@ -59,6 +72,8 @@ def get(url, params, tag, tries=3, raw=False):
             return json.loads(txt)
         except Exception as e:  # noqa
             last = e
+            if over():
+                break
             time.sleep(1.5 * (i + 1))
     raise RuntimeError(f'{tag} 실패: {last}')
 
@@ -252,6 +267,30 @@ def warn_words(lat, lon):
 
 
 # ---------------------------------------------------------------- 실행
+def collect(pool, name, fn, jobs):
+    """여러 건을 함께 받아 성공한 것만 돌려준다. 실패 이유·걸린 시간은 로그에 남긴다."""
+    t0 = time.monotonic()
+
+    def one(j):
+        try:
+            return j, fn(j)
+        except Exception as e:  # noqa
+            return j, e
+    ok, why, skip = [], Counter(), 0
+    for j, r in pool.map(one, jobs):
+        if isinstance(r, Skip):
+            skip += 1
+        elif isinstance(r, Exception):
+            why[str(r)[:160]] += 1
+        else:
+            ok.append((j, r))
+    bad = sum(why.values())
+    log(f'{name}: {len(jobs)}건 중 성공 {len(ok)}, 실패 {bad}, 다음으로 미룸 {skip} ({time.monotonic() - t0:.0f}초)')
+    for m, n in why.most_common(3):
+        log(f'  실패 {n}건: {m}')
+    return ok, f'{len(jobs)}건, 실패 {bad}, 미룸 {skip}', skip
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='out/sea')
@@ -275,62 +314,30 @@ def main():
     out_ll = {}
     pool = ThreadPoolExecutor(6)
 
-    # 1) 물때 고·저조: 15일치, 없는 날만 받기 (첫날은 2475번, 그 뒤로 하루 165번)
-    jobs = [(c, d) for c in codes for d in days15 if d not in S['ext'].get(c, {})]
-    def j_ext(cd):
-        c, d = cd
-        try:
-            return c, d, tide_extrema(c, d)
-        except Exception as e:
-            return c, d, e
-    err = 0
-    for c, d, r in pool.map(j_ext, jobs[:3000]):
-        if isinstance(r, Exception):
-            err += 1
-            if err <= 3:
-                log('물때', c, d, r)
-            continue
-        S['ext'].setdefault(c, {})[d] = r
-    for c in list(S['ext']):  # 지난 날짜 지우기
-        S['ext'][c] = {d: v for d, v in S['ext'][c].items() if d >= today}
-    for c, v in out_ll.items():
-        S['ll'][c] = v
-    status['tide'] = f'{len(jobs)}건 요청, 실패 {err}'
+    # 1) 물때 고·저조: 오늘·내일 먼저 (나머지 날은 맨 끝 10번에서)
+    def fill_ext(name, days):
+        jobs = [(c, d) for d in days for c in codes if d not in S['ext'].get(c, {})]
+        ok, msg, _ = collect(pool, name, lambda j: tide_extrema(*j), jobs)
+        for (c, d), r in ok:
+            S['ext'].setdefault(c, {})[d] = r
+        S['ll'].update(out_ll)
+        return msg
+    status['tide'] = fill_ext('물때(오늘·내일)', days15[:2])
 
     # 2) 조위 곡선: 오늘·내일 (30분 간격)
-    d2 = days15[:2]
-    jobs = [(c, d) for c in codes for d in d2 if d not in S['curve'].get(c, {})]
-    def j_cur(cd):
-        c, d = cd
-        try:
-            return c, d, tide_curve(c, d)
-        except Exception as e:
-            return c, d, e
-    err = 0
-    for c, d, r in pool.map(j_cur, jobs):
-        if isinstance(r, Exception):
-            err += 1
-            if err <= 3:
-                log('곡선', c, d, r)
-            continue
+    jobs = [(c, d) for d in days15[:2] for c in codes if d not in S['curve'].get(c, {})]
+    ok, status['curve'], _ = collect(pool, '곡선', lambda j: tide_curve(*j), jobs)
+    for (c, d), r in ok:
         S['curve'].setdefault(c, {})[d] = r
-    for c in list(S['curve']):
-        S['curve'][c] = {d: v for d, v in S['curve'][c].items() if d >= today}
-    status['curve'] = f'{len(jobs)}건 요청, 실패 {err}'
+    for k in ('ext', 'curve'):  # 지난 날짜 지우기
+        for c in list(S[k]):
+            S[k][c] = {d: v for d, v in S[k][c].items() if d >= today}
 
     # 3) 조위관측소 최신 관측 (DT_ 지점, 매시간)
     dts = [c for c in codes if c.startswith(('DT_', 'IE_'))]
-    def j_obs(c):
-        try:
-            return c, recent('dtRecent', 'GetDTRecentApiService', c, today)
-        except Exception as e:
-            return c, e
-    err = 0
-    for c, r in pool.map(j_obs, dts):
-        if isinstance(r, Exception) or r is None:
-            err += 1
-            if err <= 3 and isinstance(r, Exception):
-                log('관측소', c, r)
+    ok, status['obs'], _ = collect(pool, '관측소', lambda c: recent('dtRecent', 'GetDTRecentApiService', c, today), dts)
+    for c, r in ok:
+        if r is None:
             continue
         prev = S['obs'].get(c, {})
         ser = {t: v for t, v in prev.get('series', [])}
@@ -340,28 +347,18 @@ def main():
         S['obs'][c] = r
         if r.get('lat'):
             S['ll'].setdefault(c, (r['lat'], r['lon'], r.get('name')))
-    status['obs'] = f'{len(dts)}곳, 실패 {err}'
 
     # 4) 해양관측부이 (TW_): 처음 한 번 코드 찾기, 그 뒤 매시간
-    if S['tw_codes'] is None or S.get('tw_scan') != today[:6]:
-        cand = [f'TW_{i:04d}' for i in range(1, 100)]
-    else:
-        cand = S['tw_codes']
-    def j_tw(c):
-        try:
-            return c, recent('twRecent', 'GetTWRecentApiService', c, today)
-        except Exception as e:
-            return c, e
-    found = []
-    for c, r in pool.map(j_tw, cand):
-        if isinstance(r, Exception) or r is None:
-            continue
-        found.append(c)
-        S['buoy'][c] = r
-    if cand is not S['tw_codes']:
-        S['tw_codes'] = found
-        S['tw_scan'] = today[:6]
-    status['buoy'] = f'{len(found)}곳'
+    scan = not S['tw_codes'] or S.get('tw_scan') != today[:6]
+    cand = [f'TW_{i:04d}' for i in range(1, 100)] if scan else S['tw_codes']
+    ok, msg, skip = collect(pool, '해양관측부이', lambda c: recent('twRecent', 'GetTWRecentApiService', c, today), cand)
+    found = [c for c, r in ok if r is not None]
+    S['buoy'].update({c: r for c, r in ok if r is not None})
+    if scan and found:
+        S['tw_codes'] = sorted(set(found) | set(S['tw_codes'] or []))
+        if not skip:  # 끝까지 훑었을 때만 이번 달 찾기를 마친 것으로
+            S['tw_scan'] = today[:6]
+    status['buoy'] = f'{len(found)}곳, 미룸 {skip}'
 
     # 지점 좌표 (조석예보 응답에서 받은 것)
     spots = []
@@ -376,27 +373,16 @@ def main():
     for sp in spots:
         grids.setdefault('%d,%d' % latlon_to_grid(sp['lat'], sp['lon']), []).append(sp['id'])
     jobs = [g for g in grids if S['wx'].get(g, {}).get('base') != base[0] + base[1]]
-    def j_wx(g):
-        try:
-            nx, ny = map(int, g.split(','))
-            return g, vilage(nx, ny, base)
-        except Exception as e:
-            return g, e
-    err = 0
-    for g, r in pool.map(j_wx, jobs):
-        if isinstance(r, Exception):
-            err += 1
-            if err <= 3:
-                log('단기예보', g, r)
-            continue
-        S['wx'][g] = r
-    status['wx'] = f'{len(jobs)}격자, 실패 {err}, 기준 {base[0]} {base[1]}'
+    ok, msg, _ = collect(pool, '단기예보', lambda g: vilage(*map(int, g.split(',')), base), jobs)
+    S['wx'].update(ok)
+    status['wx'] = f'{msg}, 기준 {base[0]} {base[1]}'
 
     # 6) 중기 해상예보 (06·18시 발표)
     tm = T - timedelta(minutes=30)
     tmfc = tm.strftime('%Y%m%d') + ('1800' if tm.hour >= 18 else '0600' if tm.hour >= 6 else '')
     if not tmfc.endswith('00'):
         tmfc = (tm - timedelta(days=1)).strftime('%Y%m%d') + '1800'
+    empty = []
     for name, reg in MID_SEA.items():
         if S['mid'].get(reg, {}).get('tmFc') == tmfc:
             continue
@@ -404,9 +390,17 @@ def main():
             it = kma('MidFcstInfoService', 'getMidSeaFcst', {'regId': reg, 'tmFc': tmfc}, 'mid', rows=10)
             if it:
                 S['mid'][reg] = {'tmFc': tmfc, 'v': it[0]}
+            else:
+                empty.append((name, reg))
         except Exception as e:
             log('중기', name, e)
-    status['mid'] = tmfc
+    status['mid'] = f'{tmfc}, 빈 응답 {len(empty)}'
+    if empty:  # 왜 비었는지 응답 앞부분을 남김
+        try:
+            log('중기 빈 응답', tmfc, [n for n, _ in empty], get(f'{KMA}/MidFcstInfoService/getMidSeaFcst', {
+                'serviceKey': KEY, 'pageNo': 1, 'numOfRows': 10, 'dataType': 'JSON', 'regId': empty[0][1], 'tmFc': tmfc}, 'mid', raw=True)[:300])
+        except Exception as e:
+            log('중기', e)
 
     # 7) 특보 발효 현황 (매시간)
     warn = None
@@ -469,6 +463,9 @@ def main():
             kb = S.get('kb', {})
     status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
 
+    # 10) 물때 나머지 날 (가까운 날부터). 시간이 다 되면 남은 것은 다음 시간에
+    status['tide15'] = fill_ext('물때(3~15일째)', days15[2:])
+
     # ------------------------------------------------ 지점별 파일 쓰기
     obs_ll = {c: (o.get('lat') or S['ll'].get(c, (None,))[0], o.get('lon') or S['ll'].get(c, (None, None))[1])
               for c, o in S['obs'].items()}
@@ -526,7 +523,7 @@ def main():
     json.dump(index, open(os.path.join(a.out, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     S.pop('tw_codes_tmp', None)
     json.dump(S, open(st_path, 'w'), ensure_ascii=False, separators=(',', ':'))
-    log('완료', stamp, json.dumps(status, ensure_ascii=False), 'API 호출', json.dumps(CALLS))
+    log('완료', stamp, f'{time.monotonic() - START:.0f}초', json.dumps(status, ensure_ascii=False), 'API 호출', json.dumps(CALLS))
     with open(os.path.join(a.out, 'log.txt'), 'w') as fh:
         fh.write('\n'.join(LOG[-200:]))
 
