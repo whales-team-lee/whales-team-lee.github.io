@@ -260,7 +260,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 @media (orientation:landscape) and (max-height:500px){#mapv{justify-content:flex-start;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}#mapv .mh{min-height:34px;display:flex;align-items:center;padding:0 80px}#mapv .mapwrap{flex:0 1 auto;min-height:0;max-height:none;scrollbar-width:none}#mapv .mapwrap::-webkit-scrollbar{display:none}#mapv button#mapClose{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px);padding:7px 16px}}
 #mapv .mh{color:#fff;font:700 13px var(--font);text-align:center}
 #mapv button{font:800 14px var(--font);border:0;border-radius:12px;padding:10px 26px;background:#fff;color:var(--ink);cursor:pointer}
-#toast{word-break:keep-all;text-wrap:balance;width:max-content;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translateX(-50%);background:var(--toast);color:#fff;padding:9px 15px;border-radius:14px;font-weight:700;font-size:13px;max-width:calc(100% - 32px);text-align:center;transition:opacity .25s;pointer-events:none;z-index:30}
+#toast{word-break:keep-all;text-wrap:balance;width:max-content;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 52px);transform:translateX(-50%);background:var(--toast);color:#fff;padding:9px 15px;border-radius:14px;font-weight:700;font-size:13px;max-width:calc(100% - 32px);text-align:center;transition:opacity .25s;pointer-events:none;z-index:41}
 .zooms{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 62px);display:flex;flex-direction:column;gap:6px;z-index:4}
 .zoom{width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.38);color:var(--ink);font:900 17px var(--font);cursor:pointer;backdrop-filter:blur(2px)}
 .zoom:focus-visible{outline:2px solid var(--accent)}
@@ -366,8 +366,8 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room .rtt{display:inline-block;margin:0 auto 6px;padding:5px 14px;border-radius:999px;background:#1F2A33;color:#fff;font:900 15px var(--font);letter-spacing:.02em}.room .runner{text-align:center}
 .join{position:fixed;inset:0;z-index:40;background:linear-gradient(#BFE8F7,#FFF6E6);display:grid;place-items:center;padding:20px}.join[hidden]{display:none}
 .join .jc{width:min(calc(100vw - 40px),360px);box-sizing:border-box;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:10px}
-.join .jt{font:900 20px var(--font);color:var(--ink);text-align:center}.join .jd,.join .jn{font-size:12px;color:#6B7A86;text-align:center;margin:0;line-height:1.5}
-.join .jk,.join .jg{border:0;border-radius:12px;padding:13px;font:900 15px var(--font);cursor:pointer}.join .jk{background:#FEE500;color:#191919}.join .jg{background:#EEF1F4;color:var(--ink)}
+.join .jt{font:900 20px var(--font);color:var(--ink);text-align:center}.join .jd,.join .jn{word-break:keep-all;text-wrap:balance;font-size:12px;color:#6B7A86;text-align:center;margin:0;line-height:1.5}
+.join .jage{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid #B6D6D0;border-radius:12px;background:#EAF9F5;font:800 15px var(--font);color:#123F50;cursor:pointer}.join .jage input{width:22px;height:22px;margin:0;padding:0;accent-color:#008183}.join .jk:disabled{opacity:.45}.join .jp{align-self:center;padding:8px 12px;margin:-6px 0 -10px;font:700 12px var(--font);color:#526F78;text-decoration:underline;text-underline-offset:3px}.join .jk,.join .jg{border:0;border-radius:12px;padding:13px;font:900 15px var(--font);cursor:pointer}.join .jk{background:#FEE500;color:#191919}.join .jg{background:#EEF1F4;color:var(--ink)}
 .join .jl{display:flex;flex-direction:column;gap:4px;font:800 13px var(--font);color:var(--ink)}.join input{border:1.5px solid #D6DCE2;border-radius:10px;padding:10px;font:700 15px var(--font);background:#fff;color:#1F2A33;color-scheme:light}
 .join .jsg{display:flex;gap:8px}.join .jsg button{flex:1;border:1.5px solid #D6DCE2;border-radius:10px;background:#fff;color:#1F2A33;padding:10px;font:800 14px var(--font);cursor:pointer}.join .jsg button[aria-pressed=true]{border-color:#5B5BEF;color:#fff;background:#5B5BEF}
 .room{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
@@ -479,11 +479,12 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/m_train.svg" alt=""></i>훈련 도구</button>
  <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button><hr>
  <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 바꾸기</button>
+ <button class="di" type="button" data-dact="acct"><i><img src="logbook/icons/lock.webp" alt=""></i>카카오 로그인</button>
  <button class="di" type="button" data-dact="wish"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V62</div>
+ <div class="dver">V63</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -506,6 +507,8 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
+<script src="vendor/supabase-2.120.1.js"></script>
+<script src="account.js?v=1217"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -514,7 +517,7 @@ const WARN='<span class="wl">어지럽거나 몸이 불편하면 바로 멈추�
 /* 2026-12-15 안내소·☰ 메뉴 한국어⇄English (메뉴 이름·이용안내·조작법). 게임 전체 영어는 나중에 큰 작업으로 */
 let LANG=(()=>{try{return localStorage.getItem('wr_lang')||localStorage.getItem('wr_guide_lang')||'ko'}catch(e){return 'ko'}})()==='en'?'en':'ko';
 const MT={invite:['친구 초대하기','Invite friends'],checkin:['오늘 출석 체크','Daily check-in'],guide:['이용안내','Guide'],controls:['조작법','Controls'],train:['훈련 도구','Training tools'],map:['리조트 지도','Resort map'],rename:['닉네임 바꾸기','Change nickname'],wish:['바라는 점','Wishes'],ad:['광고 문의','Ad inquiries'],notice:['공지사항','Notices'],bug:['버그 신고하기','Report a bug'],shot:['스크린샷','Screenshot']};
-const mt=a=>MT[a]?MT[a][LANG==='en'?1:0]:null;
+const mt=a=>a==='acct'?(AC.uid&&!AC.out?(LANG==='en'?'Log out':'로그아웃'):(LANG==='en'?'Log in with Kakao':'카카오 로그인')):MT[a]?MT[a][LANG==='en'?1:0]:null;
 const langBar=(dact,back)=>`<div class="lgt">${[['ko','KOR'],['en','ENG']].map(([l,n])=>`<button type="button" class="${LANG===l?'on':''}" ${dact?'data-dact':'data-act'}="lang_${l}"${back?` data-back="${back}"`:''}>${n}</button>`).join('')}</div>`;
 (async()=>{
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
@@ -596,7 +599,7 @@ try{
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(!AC.stop)localStorage.setItem(k,v)}catch(e){return null}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const jget=(k,d)=>{try{return JSON.parse(store(k))||d}catch(e){return d}};
 /* 사용법 말풍선(조약돌·시간 쓰레기·큰 쓰레기)은 튜토리얼 중에, 아직 안 해 본 것만 한 번 (2026-12-17, 전의 HINT1 '첫 접속 때만'을 옮김) */
@@ -851,7 +854,7 @@ const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  club1:{en:'CLUB',name:'동호회',bg:'#F1ECFF',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
  club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
- lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],'|',['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
+ lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],'|',['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['카카오 로그인','acct','','img:lock'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요. 곧 열려요!',note:'<div class="q">채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},
@@ -1049,6 +1052,7 @@ addEventListener('storage',e=>{const nm=YHK[e.key];if(!nm)return;let a=[],b=[];t
 /* ☰ 메뉴·안내소 공통 동작 (2026-12-15: 안내소 목록 = ☰ 메뉴 목록). 처리했으면 true */
 function menuAct(a){
   if(a==='map'){openMap();return true}
+  if(a==='acct'){if(AC.uid&&!AC.out)askLogout();else askKakao();return true}/* 카카오 로그인·로그아웃 (account.js) */
   if(a==='train'){roomDoor=null;openRoom('train');return true}/* 훈련 도구 모아보기: 도구에서 뒤로 = 이 목록 */
   if(a==='shot'){capturePhoto();return true}
   if(a==='notice'){openNotice();return true}
@@ -1075,15 +1079,27 @@ const PROF=()=>jget('wr_prof',null)||{};const PROFSET=p=>store('wr_prof',JSON.st
 function profLock(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date.now()-t<WEEK}
 function profLeft(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return Math.max(1,Math.ceil((WEEK-(Date.now()-t))/86400000))}
 function profLockMsg(k){return `<p>${k==='nick'?'닉네임':'성별'}은 정한 날부터 1주일 동안 바꿀 수 없어요. <b>${profLeft(k)}일</b> 뒤에 진주 ${k==='nick'?NICK_FEE:GEN_FEE}개로 바꿀 수 있어요.</p>`}
+/* 로그아웃 확인: 첫 화면과 같은 상자. 기록을 서버에 다 저장한 뒤에만 나감 */
+function askLogout(){const el=document.getElementById('join'),c=el.querySelector('.jc');el.hidden=false;c.innerHTML=`<b class="jt">로그아웃할까요?</b><p class="jd" id="loT">기록은 카카오 계정에 저장돼 있어요.</p><button type="button" class="jg" id="loNo">취소</button><button type="button" class="jk" id="loGo" style="background:#FF927E;color:#123F50">로그아웃</button>`;
+  document.getElementById('loNo').onclick=()=>{el.hidden=true};
+  document.getElementById('loGo').onclick=async()=>{const b=document.getElementById('loGo'),t=document.getElementById('loT');b.disabled=true;t.textContent='기록을 저장하는 중…';if(await AC.logout())return;b.disabled=false;t.textContent='아직 저장하지 못한 기록이 있어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}}
+/* 카카오로 넘어가기 전 만 19세 이상 확인 (2026-12-17 사용자 결정). 개인정보를 받기 전에 멈추게 카카오 화면보다 먼저 묻는다. 로그인만 풀린 회원은 묻지 않음 */
+function askKakao(){if(!AC.ok||AC.out){AC.login();return}const el=document.getElementById('join'),c=el.querySelector('.jc'),was=el.hidden;el.hidden=false;
+  c.innerHTML=`<b class="jt">카카오로 시작하기</b><label class="jage"><input type="checkbox" id="jAge"><span>만 19세 이상입니다</span></label><p class="jn">만 19세 미만은 비회원으로 둘러볼 수 있어요.</p><button type="button" class="jk" id="jNext" disabled>카카오로 계속하기</button><button type="button" class="jg" id="jBack">뒤로</button><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
+  const ck=document.getElementById('jAge'),go=document.getElementById('jNext');ck.onchange=()=>{go.disabled=!ck.checked};
+  go.onclick=()=>{if(!ck.checked)return;go.disabled=true;store('ac_adult',new Date().toISOString());AC.login()};
+  document.getElementById('jBack').onclick=()=>{if(was)el.hidden=true;else showJoin()}}
+AC.say=toast;if(AC.msg)setTimeout(()=>toast(AC.msg),400);AC.redraw=()=>{drawMenuLang();const el=document.getElementById('join');if(!el.hidden)showJoin()};
 // ---- 첫 화면: 카카오 가입 / 비회원 둘러보기 → 닉네임·성별 만들기
-function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;
+function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
   const step2=()=>{if(p.nick){el.hidden=true;return}let g=G.ch==='m'?'m':'f';
     const draw=()=>{el.querySelector('.jc').innerHTML=`<b class="jt">프리다이버 만들기</b><label class="jl">닉네임<input id="jNick" maxlength="12" value="${G.id||''}" placeholder="한글 6자 · 영문 12자까지"></label><div class="jl">성별</div><div class="jsg">${['f','m'].map(x=>`<button type="button" data-jg="${x}" aria-pressed="${g===x}">${x==='f'?'여자':'남자'}</button>`).join('')}</div><p class="jn">닉네임과 성별은 1주일 동안 유지돼요. 이후에는 진주로 바꿀 수 있어요.</p><button type="button" class="jk" id="jGo" style="background:#5B5BEF;color:#fff">입장하기</button>`;
       el.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{const v=document.getElementById('jNick').value;g=b.dataset.jg;draw();document.getElementById('jNick').value=v});
       document.getElementById('jGo').onclick=()=>{const v=(document.getElementById('jNick').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}
         G.id=v;G.ch=g;store('wr_char',g);G.wear.g=g;G.wear.nh='';hkFix(G.wear);const now=Date.now();PROFSET({nick:v,g,nickAt:now,gAt:now});save();applyWear();el.hidden=true;toast(`${v}님, 환영해요!`);if(!store('wr_tut'))tutStart()}};draw()};
-  el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk" id="jKakao">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p>`;
-  document.getElementById('jKakao').onclick=()=>{store('wr_join','kakao');toast('카카오 로그인은 준비중이에요. 지금은 이 기기에 저장돼요')/* 운영전고칠것: 카카오 로그인 연결 */;welcome100();step2()};
+  if(AC.uid){step2();return}/* 로그인은 했고 프리다이버를 아직 안 만든 회원 */
+  el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk" id="jKakao">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
+  document.getElementById('jKakao').onclick=()=>askKakao();
   document.getElementById('jGuest').onclick=()=>{store('wr_join','guest');welcome100();step2()}}
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
 function openShop(){AV.mode='shop';AV.tab='suit';openAvatar()}
@@ -1523,7 +1539,7 @@ function drawOver(over){OCC.length=0;const k=Math.max(.9,Math.min(1.25,cam.s)),f
   for(const [kind,t,sx,sy] of over)if(kind==='say')bubble(t,sx,Math.min(sy,(base.get('npc'+sx)??1e9)+2));
   for(const [t,sx,sy] of PETSAY)bubble(t,sx,sy+4,1,1);PETSAY.length=0}
 /* 지도 화면에서는 안내(토스트)를 내 닉네임 바로 위 말풍선으로. 방·렌탈샵·꾸미기·메뉴가 열려 있으면 화면 위 안내 그대로 */
-function onMap(){const o=id=>{const e=document.getElementById(id);return e&&!e.hidden};return roomEl.hidden&&!o('av')&&!o('drawer')&&!o('mapv')}
+function onMap(){const o=id=>{const e=document.getElementById(id);return e&&!e.hidden};return roomEl.hidden&&!o('av')&&!o('drawer')&&!o('mapv')&&!o('join')}
 function nameTag(t,sx,sy,col){cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min(1.25,cam.s)))}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='bottom';
   cx.lineWidth=3;cx.strokeStyle='rgba(20,30,36,.85)';cx.lineJoin='round';cx.strokeText(t,sx,sy);cx.fillStyle=col||'#FFFFFF';cx.fillText(t,sx,sy);cx.textAlign='start'}
 /* ===== 튜토리얼 Lv1~10 (2026-12-17 사용자): 처음 만든 캐릭터에게만 자동으로 시작. 기본 4단계(차례대로) → Lv1 둘러보기 10곳(원하는 순서) → 레벨이 오를 때마다 새로 열린 곳(TUTS의 l).

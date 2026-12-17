@@ -1,0 +1,62 @@
+/* 카카오 로그인 + 진행 기록 서버 저장 (2026-12-17). 게임은 지금처럼 기기(localStorage)에 쓰고, 회원이면 그 기록을 통째로 Supabase player_saves 한 줄에 맞춘다.
+   - 로그인: 회원 기록이 서버에 있으면 받아 오고, 처음이면 0부터 시작. 그 기기의 비회원 기록은 따로 두었다가 로그아웃하면 되돌림
+   - 저장: 20초마다·화면을 떠날 때, 바뀐 것이 있을 때만. 다른 기기에서 더 새로 저장했으면(rev) 그쪽을 받아 옴
+   - KEY에는 공개 키(publishable/anon)만. service_role 키·카카오 시크릿은 절대 넣지 않는다. 공개 키는 원래 공개용이고 기록은 RLS(docs/supabase.sql)가 지킨다
+   운영전고칠것: 진주·XP를 기기가 계산해 보내므로 고쳐 보낼 수 있음 → 서버에서 검증 */
+(function(){
+const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
+const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
+  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish)$/,/* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
+  MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
+const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
+const keys=()=>{const a=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(MINE.test(k)&&!DEV.test(k))a.push(k)}return a.sort()};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const send=k=>{if(LOCAL.test(k))return false;const m=DAY.exec(k);return !m||m[1]===today()};/* 지난 날짜 기록은 보내지 않음 */
+const pick=f=>{const o={};for(const k of keys())if(f(k))o[k]=g(k);return o};
+const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
+const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
+const wipe=()=>keys().forEach(k=>L.removeItem(k)),put=o=>{for(const k in o)if(MINE.test(k)&&!DEV.test(k)&&typeof o[k]==='string')s(k,o[k])};
+const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout};
+let sb=null,live=false,warned=false,job=Promise.resolve();
+AC.uid=g('ac_uid');
+const reload=()=>{AC.stop=true;location.replace(location.pathname)};/* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
+const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
+function take(row){AC.stop=true;const join=g('wr_join'),pos=g('wr_pos13');wipe();put(row.data);if(join)s('wr_join',join);if(pos)s('wr_pos13',pos);s('ac_rev',row.rev);s('ac_sent',hash(pick(send)));L.removeItem('ac_try');adult();reload()}
+const table=()=>sb.from('player_saves');
+const one=f=>(job=job.then(f,f).catch(()=>false));/* 한 번에 하나씩 */
+async function pull(){const r=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(r.error)return false;
+  if(!r.data){s('ac_rev',0);return true}
+  if(r.data.rev===+g('ac_rev'))return true;
+  const h=hash(r.data.data);if(h===g('ac_try')){s('ac_rev',r.data.rev);s('ac_sent',h);return true}/* 보낸 것이 저장됐는데 답만 못 받은 경우 */
+  take(r.data);return true}
+async function push(){if(!live||AC.stop)return false;const data=pick(send),h=hash(data);if(h===g('ac_sent'))return true;
+  const rev=+g('ac_rev')||0;s('ac_try',h);
+  const r=rev?await table().update({data,rev:rev+1}).eq('user_id',AC.uid).eq('rev',rev).select('rev'):await table().insert({user_id:AC.uid,data,rev:1}).select('rev');
+  if(AC.stop)return false;
+  if(r.error&&r.error.code!=='23505'){if(!warned&&navigator.onLine){warned=true;AC.say('기록을 서버에 저장하지 못했어요.\n잠시 뒤 다시 저장할게요')}return false}
+  if(r.error||!r.data.length){await pull();return false}
+  s('ac_rev',r.data[0].rev);s('ac_sent',h);L.removeItem('ac_try');warned=false;return true}
+async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
+  const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
+  AC.stop=true;if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
+  wipe();['ac_rev','ac_sent','ac_try'].forEach(k=>L.removeItem(k));s('ac_uid',uid);s('wr_join','kakao');
+  if(r.data)take(r.data);else{s('ac_rev',0);adult();reload()}}
+async function login(){if(!AC.ok){AC.say('카카오 로그인은 준비중이에요.');return}
+  const {error}=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}});if(error)AC.say('카카오 로그인을 열지 못했어요.\n잠시 뒤 다시 해 주세요')}
+async function logout(){/* 다 저장한 뒤에만 나감. 못 했으면 false */
+  await one(push);if(AC.stop)return true;if(g('ac_sent')!==hash(pick(send)))return false;
+  AC.stop=true;try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  wipe();let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}put(o);
+  ['ac_uid','ac_rev','ac_sent','ac_try','ac_guest'].forEach(k=>L.removeItem(k));reload();return true}
+if(!AC.ok)return;
+const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');AC.busy=back;
+sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});
+(async()=>{let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;await enter(ses.user.id);return}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
+  if(back){history.replaceState(null,'',location.pathname)}
+  AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live;AC.redraw();
+  if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
+  if(live){await one(pull);one(push)}
+  const tick=()=>{if(live&&!AC.stop)one(push)};setInterval(tick,20000);addEventListener('online',tick);
+  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else one(async()=>{if(await push())await pull()})})})();
+})();
