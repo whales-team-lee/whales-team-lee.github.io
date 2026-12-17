@@ -469,7 +469,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V56</div>
+ <div class="dver">V57</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -662,7 +662,7 @@ const hkList=g=>{const at=h=>G.own.indexOf('hair_'+h[0]);return [...C2HAIR[g==='
 const hkSale=g=>C2HAIR[g==='m'?'m':'f'].filter(h=>h[3]).map(h=>[h[0],h[2],h[3]]);/* 스토어에서 파는 헤어 */
 const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||''].join('|');
 /* 카모 슈트(2026-12-17, V08·레드 V02): 색·무늬·로고가 그림에 들어 있어 색 고르기 없음. [그림 이름, 이름, 진주, 보유 표시]. 만들기 tools/build_camo.py */
-const CAMO={wcamo:['camo','카모 슈트',250,'suit_camo'],wredcamo:['redcamo','레드 카모 슈트',250,'suit_redcamo']},ownCamo=o=>G.own.includes(CAMO[o][3]);
+const CAMO={wcamo:['camo','카모 슈트',350,'suit_camo'],wredcamo:['redcamo','레드 카모 슈트',350,'suit_redcamo']},ownCamo=o=>G.own.includes(CAMO[o][3]);
 const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(OLDNH[w.nh])w.nh=OLDNH[w.nh];if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=C2HAIR[g][0][0];if(!HC2[w.nhc])w.nhc=w.nhc==='grey'?'silver':'dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
   if(w.ot==='nylon'){w.ot='basic';if(!BASC[w.sc])w.sc='black';w.pc='gold'}/* 나일론 슈트는 없앰(2026-12-09): 같은 색 이름이 있으면 바탕색으로 */
@@ -737,12 +737,19 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   hd(hf);x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
-const setOt=(w,o)=>{if(w.ot!==o){if(o==='glide'&&!ownAnyGlide()){toast(`글라이드스킨은 스토어에서 진주 ${GLIDE_FEE}개로 살 수 있어요`);return}w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='basic'){w.sc='black';w.pc='gold'}else{const c=Object.keys(GLIDE).find(ownGlide);if(c&&!ownGlide(w.sc))w.sc=c}}};/* 기본 슈트로 바꾸면 검정·골드부터 */
-const SUITMAT=[['basic','기본'],['glide','글라이드스킨'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
-/* 2026-12-15 글라이드스킨은 스토어에서 진주 10개로 산다 (5색 각각, 영구 소유 G.own 'glide_색'). 기본 슈트만 무료.
-   이미 글라이드스킨을 입고 있던 사람은 그대로 둔다(입고 있던 색은 가진 것으로 봄) */
-const GLIDE_FEE=10,glideId=c=>'glide_'+c,ownGlide=c=>G.own.includes(glideId(c)),ownAnyGlide=()=>Object.keys(GLIDE).some(ownGlide);
-if(G.wear&&G.wear.ot==='glide'&&GLIDE[G.wear.sc]&&!ownGlide(G.wear.sc)){G.own.push(glideId(G.wear.sc));store('wr_own2',JSON.stringify(G.own))}
+const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
+const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
+/* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드스킨 5색 = 무료 기본형. 기본 사이드패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 운영전고칠것: 서버에서 계정당 1번).
+   이미 사이드패널을 입고 있던 기기는 가진 것으로 봄(산 것이 아니라 환급 없음). 처음 차림은 글라이드스킨 */
+const BASIC_FEE=80,COL_FEE=10,ownBasic=()=>G.own.includes('suit_basic'),spBack=()=>ownBasic()&&!store('wr_sprefund');
+if(G.wear.ot==='basic'||G.wear.ot==='nylon'){if(!ownBasic()){G.own.push('suit_basic');store('wr_sprefund','old');store('wr_own2',JSON.stringify(G.own))}}else if(G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
+/* 색 변경 (2026-12-17): 슈트·헤어 공통, 바꾼 색을 저장할 때마다 진주 10(한 번 저장 = 10, 미리보기 무료). 첫 색은 무료 — 산 헤어는 하나마다, 무료 헤어는 다 같이 한 번, 사이드패널 한 번.
+   산 헤어는 하나마다, 무료 헤어는 다 같이 자기 색을 기억함: COL.hc = 저장한 색, COL.used = 첫 색을 이미 쓴 것 */
+const COL=Object.assign({hc:{},used:{}},jget('wr_col',null)||{}),hairB=id=>{const h=hairOf(id);return h&&h[3]?id:'free'},hairCol=(w,id)=>hairB(id)===hairB(w.nh)?w.nhc:COL.hc[hairB(id)]||w.nhc,hairTo=(w,id)=>{w.nhc=hairCol(w,id);w.nh=id};
+function colSeed(){const w=G.wear;COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;store('wr_col',JSON.stringify(COL))}
+function colPlan(w){const ch=[];if(w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');
+  const back=w.ot==='basic'&&spBack()&&(AV.tab==='cloth'||ch.includes('basic'));if(back&&!ch.includes('basic'))ch.push('basic');/* 검정·골드 그대로 저장해도 첫 색 */
+  return{ch,back,fee:ch.some(b=>COL.used[b])?COL_FEE:0,first:ch.some(b=>!COL.used[b])}}
 const suitCols=ot=>CAMO[ot]?[]:ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 const PEARL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="#F4F1EA" stroke="#B9B2A6" stroke-width="1.2"/><circle cx="5.8" cy="5.6" r="1.8" fill="#fff"/></svg>';
 /* 슈트만 (머리·손·발 없이, 2026-12-16): 슈트 색 칸에서 외곽선 두께만큼만 남기고 피부는 지움 → 슈트 크기로 자름 */
@@ -1060,7 +1067,7 @@ function showJoin(){if(!RB)return;const p=PROF();if(p.nick&&store('wr_join'))ret
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
 function openShop(){AV.mode='shop';AV.tab='suit';openAvatar()}
 function confirmGen(ng){document.getElementById('avBody').insertAdjacentHTML('afterbegin',`<div class="tip" style="background:#FFF4E5;border-radius:10px;padding:8px;margin-bottom:6px">성별을 바꾸면 진주 ${GEN_FEE}개를 써요. 산 장비는 그대로이고, 다른 성별 전용 옷은 잠겨요. <button type="button" data-gpay="${ng}" style="margin-left:6px;border:0;border-radius:8px;background:#5B5BEF;color:#fff;font:800 11px var(--font);padding:5px 9px">진주 ${GEN_FEE}개로 변경</button></div>`)}
-function openAvatar(){if(!RB||!window.HKMETA)return;if(AV.mode!=='shop'){AV.mode='av';if(!['skin','cloth','hair','gear'].includes(AV.tab))AV.tab='hair'}const sh=AV.mode==='shop';AV.el.querySelector('.ah b').textContent=sh?'STORE':'꾸미기';AV.gsel=null;AV.el.querySelector('.ah').classList.add('en');AV.el.classList.add('full');AV.el.classList.toggle('shop',sh);document.getElementById('avX').textContent='나가기';/* 2026-12-15 꾸미기도 스토어와 같은 전체 화면 (캐릭터 크기·위쪽 줄·나가기 같음, 내용만 다름) *//* 2026-12-01 상점도 위쪽에 영문 위치명 + 오른쪽 나가기 */document.getElementById('avTabs').innerHTML=(sh?[['suit','슈트'],['hair','헤어'],['mask','마스크'],['fin','핀'],['acc','액세서리']]:[['skin','피부'],['cloth','옷'],['hair','헤어'],['gear','장비']]).map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join('');document.getElementById('avSave').parentNode.hidden=sh;AV.orig=JSON.parse(JSON.stringify(hkFix(G.wear)));AV.try=JSON.parse(JSON.stringify(AV.orig));AV.dir=0;AV.el.hidden=false;P.path=[];avTabs();avDraw()}
+function openAvatar(){if(!RB||!window.HKMETA)return;if(AV.mode!=='shop'){AV.mode='av';if(!['skin','cloth','hair','gear'].includes(AV.tab))AV.tab='hair'}const sh=AV.mode==='shop';AV.el.querySelector('.ah b').textContent=sh?'STORE':'꾸미기';AV.gsel=null;AV.el.querySelector('.ah').classList.add('en');AV.el.classList.add('full');AV.el.classList.toggle('shop',sh);document.getElementById('avX').textContent='나가기';/* 2026-12-15 꾸미기도 스토어와 같은 전체 화면 (캐릭터 크기·위쪽 줄·나가기 같음, 내용만 다름) *//* 2026-12-01 상점도 위쪽에 영문 위치명 + 오른쪽 나가기 */document.getElementById('avTabs').innerHTML=(sh?[['suit','슈트'],['hair','헤어'],['mask','마스크'],['fin','핀'],['acc','액세서리']]:[['skin','피부'],['cloth','옷'],['hair','헤어'],['gear','장비']]).map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join('');document.getElementById('avSave').parentNode.hidden=sh;AV.orig=JSON.parse(JSON.stringify(hkFix(G.wear)));colSeed();AV.try=JSON.parse(JSON.stringify(AV.orig));AV.dir=0;AV.el.hidden=false;P.path=[];avTabs();avDraw()}
 function closeAvatar(){AV.el.hidden=true;AV.mode='av';AV.tab='hair'}
 function avTabs(){document.querySelectorAll('#avTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===AV.tab))}
 const sw2=(attr,v,rgb,on,label)=>`<button class="sw2" type="button" data-${attr}="${v}" aria-pressed="${on}" aria-label="${label}" style="background:rgb(${rgb})"></button>`;
@@ -1069,21 +1076,21 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   if(AV.mode==='shop'){const soon=(n,c)=>Array.from({length:n},()=>`<div class="it"><button class="tile ${c||''}" type="button" disabled aria-label="입고 예정"><em style="position:static;font-size:11px">입고 예정</em></button></div>`).join(''),
       pb=(attr,id,fee,own,n)=>own?`<button class="pb" type="button" disabled>보유</button>`:`<button class="pb" type="button" data-${attr}="${id}" aria-label="${n} 진주 ${fee}개로 사기">${PEARL}${fee}</button>`;
     /* 2026-12-16 사용자: 보조설명 없음(아이템이 없는 칸만), 슈트는 머리 없이 슈트만 크게, 값은 진주 그림 버튼 */
-    if(AV.tab==='suit')h=`<div class="grid">`+Object.keys(GLIDE).map(c=>`<div class="it"><button class="tile st" type="button" data-gtry="${c}" aria-label="${GLIDEN[c]} 글라이드스킨 입어 보기" aria-pressed="${AV.gsel===c}"><i ${avTh({...w,ot:'glide',sc:c},'suit')}></i></button>${pb('gbuy',c,GLIDE_FEE,ownGlide(c),GLIDEN[c]+' 글라이드스킨')}</div>`).join('')+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+soon(1,'st')+`</div>`;
+    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+soon(1,'st')+`</div>`;
     else if(AV.tab==='hair'){const sell=hkSale(w.g);
-      h=sell.length?`<div class="grid">`+sell.map(([id,n,fee])=>`<div class="it"><button class="tile" type="button" data-nh="${id}" aria-label="${n} 해 보기" aria-pressed="${w.nh===id}"><i ${avTh({...w,nh:id},'hair')}></i></button>${pb('hbuy',id,fee,!hairNeed(id),n)}</div>`).join('')+`</div>`:`<p class="tip">${w.g==='m'?'남자':'여자'} 헤어가 곧 진열돼요.</p>`}
+      h=sell.length?`<div class="grid">`+sell.map(([id,n,fee])=>`<div class="it"><button class="tile" type="button" data-nh="${id}" aria-label="${n} 해 보기" aria-pressed="${w.nh===id}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>${pb('hbuy',id,fee,!hairNeed(id),n)}</div>`).join('')+`</div>`:`<p class="tip">${w.g==='m'?'남자':'여자'} 헤어가 곧 진열돼요.</p>`}
     else h=`<div class="grid">`+soon(8)+`</div><p class="tip">새 ${({mask:'마스크가',fin:'핀이',acc:'액세서리가'})[AV.tab]} 곧 진열돼요.</p>`}
   else if(AV.tab==='skin'){sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){
-    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o!=='glide'||ownAnyGlide()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh({...w,ot:o,sc:w.ot===o?w.sc:o==='glide'?Object.keys(GLIDE).find(ownGlide):''},'suit')}></i></button>`).join('')+`</div>`+
+    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+`</div>`+
       (w.ot==='basic'?`<div class="seg" style="margin-top:8px">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
-    {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).filter(([c])=>w.ot!=='glide'||ownGlide(c)).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
+    {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
-      hkList(w.g).filter(([id])=>!hairNeed(id)).map(([id,n])=>`<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i ${avTh({...w,nh:id},'hair')}></i></button>`).join('')+`</div>`;
+      hkList(w.g).filter(([id])=>!hairNeed(id)).map(([id,n])=>`<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>`).join('')+`</div>`;
     sh=Object.keys(HC2).map(c=>sw2('nhc',c,HC2[c],w.nhc===c,HC2N[c])).join('')}
   else h=`<p class="tip">마스크·롱핀 같은 장비는 준비중이에요. 곧 들어와요!</p>`;
   body.innerHTML=h;sw.innerHTML=sh;
-  document.getElementById('avSave').disabled=JSON.stringify(w)===JSON.stringify(AV.orig);
+  {const p=colPlan(w),b=document.getElementById('avSave');b.disabled=JSON.stringify(w)===JSON.stringify(AV.orig)&&!p.back;b.innerHTML=p.fee?`저장 ${PEARL} ${p.fee}`:p.back?`저장 · ${PEARL} ${BASIC_FEE} 돌려받기`:p.first?'저장 · 첫 색 무료':'저장'}
   const key=hkKey(w);AV.pk=key;
   hkBuild(w).then(o=>{if(AV.pk!==key)return;const c=document.getElementById('avCv'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(hkCell(o,'walk',[0,1,3,2][AV.dir],0),0,-17)}).catch(()=>{})}
 document.getElementById('avX').onclick=closeAvatar;
@@ -1091,25 +1098,31 @@ document.getElementById('avUndo').onclick=()=>{AV.try=JSON.parse(JSON.stringify(
 document.getElementById('avL').onclick=()=>{AV.dir=(AV.dir+3)%4;avDraw()};document.getElementById('avR').onclick=()=>{AV.dir=(AV.dir+1)%4;avDraw()};
 document.getElementById('avTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AV.tab=b.dataset.t;if(AV.mode==='shop'){AV.gsel=null;AV.try=JSON.parse(JSON.stringify(AV.orig))}avTabs();avDraw()};
 AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!b.closest('#avBody,#avSw'))return;const w=AV.try;
-  if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}w.g=ng;w.nh='';hkFix(w)}}
-  else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;G.wear.nh=w.nh;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
-  else if(b.dataset.nh)w.nh=b.dataset.nh;else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
-  else if(b.dataset.gbuy){const c=b.dataset.gbuy;if(ownGlide(c))return;AV.gsel=c;w.ot='glide';w.sc=c;avDraw();askBuy(GLIDEN[c]+' 글라이드스킨',GLIDE_FEE,glideId(c));return}
-  else if(b.dataset.hbuy){const id=b.dataset.hbuy;if(!hairNeed(id))return;w.nh=id;avDraw();askBuy(hairOf(id)[2],hairNeed(id),'hair_'+id);return}
+  if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}const ob=w.nh;w.g=ng;w.nh='';hkFix(w);const nb=w.nh;w.nh=ob;hairTo(w,nb)}}
+  else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;hairTo(G.wear,w.nh);w.nhc=G.wear.nhc;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
+  else if(b.dataset.nh)hairTo(w,b.dataset.nh);else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
+  else if(b.dataset.bbuy){if(ownBasic())return;AV.gsel='basic';setOt(w,'basic');avDraw();askBuy('사이드패널 슈트',BASIC_FEE,'suit_basic',store('wr_sprefund')?'':`사고 나서 꾸미기에서 첫 색을 저장하면<br>진주 ${BASIC_FEE}개를 돌려드려요!`);return}
+  else if(b.dataset.hbuy){const id=b.dataset.hbuy;if(!hairNeed(id))return;hairTo(w,id);avDraw();askBuy(hairOf(id)[2],hairNeed(id),'hair_'+id);return}
   else if(b.dataset.cbuy){const o=b.dataset.cbuy;if(ownCamo(o))return;AV.gsel=o;w.ot=o;hkFix(w);avDraw();askBuy(CAMO[o][1],CAMO[o][2],CAMO[o][3]);return}
   else if(b.dataset.ctry)AV.gsel=w.ot=b.dataset.ctry;
-  else if(b.dataset.gtry){const c=b.dataset.gtry;AV.gsel=c;w.ot='glide';w.sc=c}
+  else if(b.dataset.btry){AV.gsel='basic';setOt(w,'basic')}
   else if(b.dataset.ot)setOt(w,b.dataset.ot);else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.pc)w.pc=b.dataset.pc;else if(b.dataset.part)AV.part=b.dataset.part;hkFix(w);avDraw()});
 /* 스토어에서 사기(슈트·헤어): 가운데 확인 창 → 진주를 쓰고 보유 목록(G.own)에 넣음. 입는 것은 꾸미기에서 (2026-12-16) */
-function askBuy(name,fee,own){if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
+function askBuy(name,fee,own,note){if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
   const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',name+' 사기');
-  el.innerHTML=`<div class="hcard"><b class="ht">${name}</b><p class="hs">진주 ${fee}개로 살까요?<br>지금 가진 진주 ${G.gem}개 → ${G.gem-fee}개</p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">사기</button></div></div>`;
+  el.innerHTML=`<div class="hcard"><b class="ht">${name}</b><p class="hs">진주 ${fee}개로 살까요?<br>지금 가진 진주 ${G.gem}개 → ${G.gem-fee}개${note?'<br><span style="font-weight:800;color:#008183">'+note+'</span>':''}</p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">사기</button></div></div>`;
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;if(el.dataset.paid){el.remove();wearNow(own);return}if(G.own.includes(own)||G.gem<fee){el.remove();return}G.gem-=fee;G.own.push(own);save();drawStats();avDraw();
     /* 구매 뒤 바로 적용 (2026-12-17 사용자) */el.dataset.paid='1';el.setAttribute('aria-label',name+' 구매 완료');el.querySelector('.hs').textContent='구매 완료! 바로 적용할까요?';el.querySelector('.hno').textContent='나중에';el.querySelector('.hok').textContent='바로 적용'});document.body.appendChild(el);el.querySelector('.hno').focus()}
 /* 방금 산 것만 지금 차림에 더해 입음 (입어 보던 다른 것은 빼고) */
-function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))w.nh=own.slice(5);else{w.ot=t.ot;w.sc=t.sc;delete w.pc}
-  G.wear=hkFix(w);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));AV.try=JSON.parse(JSON.stringify(G.wear));AV.gsel=null;avDraw()}
-document.getElementById('avSave').onclick=()=>{const w=hkFix(AV.try);G.wear=JSON.parse(JSON.stringify(w));G.ch=w.g;store('wr_char',G.ch);applyWear();AV.orig=JSON.parse(JSON.stringify(G.wear));avDraw();closeAvatar()};
+function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))hairTo(w,own.slice(5));else{w.ot=t.ot;w.sc=t.sc;if(t.pc)w.pc=t.pc;else delete w.pc}
+  G.wear=hkFix(w);applyWear();colSeed();AV.orig=JSON.parse(JSON.stringify(G.wear));AV.try=JSON.parse(JSON.stringify(G.wear));AV.gsel=null;avDraw()}
+document.getElementById('avSave').onclick=()=>{const p=colPlan(hkFix(AV.try));if(!p.fee){avCommit();return}
+  if(G.gem<p.fee){toast(`진주가 ${p.fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
+  const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','색 바꾸기');
+  el.innerHTML=`<div class="hcard"><b class="ht">색 바꾸기</b><p class="hs">진주 ${p.fee}개로 이 색을 저장할까요?<br>지금 가진 진주 ${G.gem}개 → ${G.gem-p.fee}개</p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">저장</button></div></div>`;
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(e.target.closest('.hok')){el.remove();avCommit()}});document.body.appendChild(el);el.querySelector('.hno').focus()};
+function avCommit(){const w=hkFix(AV.try),p=colPlan(w);if(G.gem<p.fee)return;G.gem-=p.fee;for(const b of p.ch)COL.used[b]=1;if(p.back){store('wr_sprefund','1');G.gem+=BASIC_FEE}
+  G.wear=JSON.parse(JSON.stringify(w));G.ch=w.g;store('wr_char',G.ch);applyWear();colSeed();drawStats();AV.orig=JSON.parse(JSON.stringify(G.wear));closeAvatar();if(p.back)toast(`첫 슈트 완성!\n진주 ${BASIC_FEE}을 돌려드려요`)}
 // ===================== 2026-11-24 반영 묶음 =====================
 // ---- 소품·장비·쓰레기 (props.png, 2배 크기로 그려 둠)
 // 해변 쓰레기: 하루 10개, 날짜로 위치 고정, 1개 = 진주 1
