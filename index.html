@@ -525,7 +525,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dRep" type="button" data-dact="chrep" hidden><i><img src="logbook/icons/e_siren.svg" alt=""></i>신고 확인<em></em></button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V71</div>
+ <div class="dver">V72</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -734,7 +734,7 @@ const SKT=[[252,230,210],[253,223,195],[236,190,150],[200,142,98],[146,96,64]],S
 /* ---- 새 캐릭터 (2026-12-08): 슈트 몸 + 두상(SVG) + 헤어 앞·뒤 + 귀를 겹쳐 칸(220×320, 발 305, 서 있는 키 245)을 만든다.
    그림 char2/ (몸·슈트 재질 char2/body·suit, 헤어 char2/hair/성별/스타일/방향/색). 슈트 재질·색 공식은 WHALES_Suit_Material_Code_V01 */
 const HK={src:{},out:{},cur:null,head:{}};
-const C2V='?v=1216';
+const C2V='?v=1218q';
 /* 2026-12-16 새 헤어 12종 (WHALES_헤어12종_채색_V01 → tools/build_hair.py): [번호=폴더 이름, 폴더, 이름, 진주 가격(없으면 무료)] */
 const HAIR_FEE=50,C2HAIR={f:[['bob','bob','단발'],['half_up','half_up','반묶음'],['twin_tails','twin_tails','트윈테일'],['long_straight','long_straight','긴 생머리'],['space_buns','space_buns','양갈래 번',HAIR_FEE],['high_bun','high_bun','하이 번',HAIR_FEE],['hush','hush','허쉬컷',HAIR_FEE],['long_wavy','long_wavy','웨이브 롱',HAIR_FEE],['ponytail','ponytail','포니테일',HAIR_FEE]],
   m:[['side_part','side_part','사이드 파트'],['textured_crop','textured_crop','텍스처드 크롭'],['wave_curtain','wave_curtain','웨이브 커튼'],['half_up_bun','half_up_bun','반묶음 번'],['perm','perm','뽀글이 파마',HAIR_FEE],['allback','allback','올백',HAIR_FEE],['pomade','pomade','포마드 리젠트',HAIR_FEE],['wolf','wolf','울프컷',HAIR_FEE],['dread','dread','드레드',HAIR_FEE],['mushroom','mushroom','바가지머리',HAIR_FEE]]};
