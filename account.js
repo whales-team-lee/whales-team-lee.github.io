@@ -17,7 +17,7 @@ const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
 const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
 const wipe=()=>keys().forEach(k=>L.removeItem(k)),put=o=>{for(const k in o)if(MINE.test(k)&&!DEV.test(k)&&typeof o[k]==='string')s(k,o[k])};
 const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave,
-  me:null,/* 채팅·정지 상태 {ban,adm,rep} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push)};
+  me:null,/* 채팅·정지 상태 {ban,adm,rep,dm} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push)};
 let sb=null,live=false,warned=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname)};/* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
@@ -68,7 +68,7 @@ sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'
   if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
   const look=async()=>{if(!live||AC.stop)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
   if(live){await one(pull);one(push);look()}
-  setInterval(()=>{if(!document.hidden)look()},300000);
+  setInterval(()=>{if(!document.hidden)look()},60000);
   const tick=()=>{if(live&&!AC.stop)one(push)};setInterval(tick,20000);addEventListener('online',tick);
   document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look()}})})();
 })();
