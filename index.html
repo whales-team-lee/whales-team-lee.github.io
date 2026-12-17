@@ -129,6 +129,7 @@ body .btbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,c
 body .btbar[hidden]{display:none}
 body .btbar>span{grid-column:1/-1;font:850 16px var(--font);color:#123F50;text-align:center;padding:0 30px}/* 입장 확인처럼 설명은 위, 버튼은 아래 한 줄 */
 body .btbar button{height:44px;border-radius:11px;background:#C9F1E8;color:#123F50;border:1px solid #16978E;font:800 14px var(--font)}
+body .btbar #btTrain{grid-column:1/-1}
 body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:9px;background:#E5484D;color:#fff;border-color:#E5484D;font:900 14px var(--font)}
 #mapv button#mapClose{background:#FFFDF8;border:1px solid #B6D6D0;color:#123F50;border-radius:11px}
 .room.tt.lbt .sr{background:#FFFDF8}
@@ -196,6 +197,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 8px}.ttl .q{margin:0!important;min-width:0}
 .thelp{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px 0 6px;border:1px solid #B6D6D0;border-radius:999px;background:#FFFDF8;color:#008183;font:800 12px var(--font);cursor:pointer;box-shadow:0 1px 3px #365c4e14}
 .thelp i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#008183;color:#fff;font-style:normal;font-size:13px;line-height:1}
+.lkb::after{content:'🔒';position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:50%;background:#FFFDF8;border:1px solid #9AA4AC;font-size:10px;line-height:16px;text-align:center}/* 아직 안 열린 꾸미기·외치기 버튼 (2026-12-17) */
 .hsheet{position:fixed;inset:0;z-index:60;background:rgba(10,30,40,.42);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
 .hcard{position:relative;width:min(360px,100%);max-height:100%;overflow:auto;background:#FFF8EE;border:2px solid #008183;border-radius:16px;padding:20px 18px 16px;text-align:center;color:#123F50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .hcard .hx{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#E5483D;color:#fff;font-size:15px;cursor:pointer}
@@ -467,7 +469,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V55</div>
+ <div class="dver">V56</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -484,7 +486,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <button type="button" class="shout" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
 <div class="zooms"><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기" hidden></button><button class="zoom" id="zin" type="button" aria-label="확대">+</button><button class="zoom" id="zout" type="button" aria-label="축소">−</button></div>
-<div class="btbar" id="btBar" hidden><span>줍는 동안 훈련해요</span><button type="button" id="btCo2">CO2 테이블</button><button type="button" id="btO2">O2 테이블</button><button type="button" id="btX" class="btx" aria-label="닫기">✕</button></div>
+<div class="btbar" id="btBar" hidden><span>줍는 동안 훈련해요</span><button type="button" id="btTrain">훈련 도구</button><button type="button" id="btX" class="btx" aria-label="닫기">✕</button></div>
 <div class="emotes" id="emotes" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false" aria-label="앉기" title="앉기"><img src="act/sit.webp?v=1216" alt="" draggable="false"></button><button class="emo" type="button" data-emo="wave" aria-label="인사" title="인사"><img src="act/wave.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="ok" aria-label="OK" title="OK"><img src="act/ok.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="v" aria-label="브이" title="브이"><img src="act/v.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="heart" aria-label="하트" title="하트"><img src="act/heart.webp?v=1209" alt="" draggable="false"></button></div>
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
@@ -592,13 +594,14 @@ const G={exp:+(store('wr_exp')||0),gem:+(store('wr_pearl')||0),own:jget('wr_own2
 if(RB){G.wear.g=G.ch==='m'?'m':'f'}
 
 function save(){store('wr_exp',G.exp);store('wr_pearl',G.gem);store('wr_own2',JSON.stringify(G.own));store('wr_wear',JSON.stringify(G.wear));store('wr_id',G.id);store('wr_seen',JSON.stringify(G.seen))}
-/* 게임 레벨 (2026-12-09 docs/진주경제_상점.md): 다음 레벨까지 100+30×(레벨−1) XP, 최대 Lv50 */
-const LV_MAX=50,lvNeed=L=>100+30*(L-1);
+/* 게임 레벨 (2026-12-17 docs/진주경제_상점.md 3장, B안): 최대 Lv99. 다음 레벨까지 Lv1~9 = 100+30×(레벨−1), Lv10부터 = 370+0.5×(레벨−10)² */
+const LV_MAX=99,lvNeed=L=>L<10?100+30*(L-1):Math.round(370+.5*(L-10)**2);
 const lv=()=>{let L=1,x=G.exp;while(L<LV_MAX&&x>=lvNeed(L)){x-=lvNeed(L);L++}return L};
-/* 2026-12-15 레벨별 맵 열기 (사용자 확정 단계표): Lv1 안내소·광장·강의실·요가장·해변·레스토랑·스토어 / Lv2 레인풀장 / Lv3 아쿠아빌라 / Lv4 오락실 / Lv5 전체(바다·보트·동호회·파트너샵·공동구매 샵). 푸드코트는 잠금 없음·입장 스팟 없이 자유롭게 걷고 앉기 (2026-12-15) */
-const LVOPEN={pool50:2,home:3,arcade:4,sea:5,club1:5,club2:5,shop2:5,shop3:5,gbuy:5};/* 입장 스팟 */
-const LVACT={sw:2,co2:2,o2:2,deep:5};/* 훈련 도구 모아보기에서 여는 도구: 있는 장소와 같은 레벨 (STA·CO2·O2 = 레인풀장, 수심 이미지 = 바다) */
-const LVNAME={2:'레인풀장',3:'아쿠아빌라',4:'오락실',5:'바다·동호회·파트너샵·공동구매 샵 — 리조트 전체'};
+/* 2026-12-17 레벨별 열기 = Lv10까지 튜토리얼 (사용자 확정, CLAUDE.md 5장 표). 표에 없는 곳은 Lv1부터. 동호회는 준비중이라 잠금 없음(서버 때 결정) */
+const LVOPEN={rental:2,classroom:3,pool50:4,home:5,gbuy:5,shop2:5,shop3:5,restaurant:6,sea:8,npc_tfc:9,npc_mf:9};/* 입장 스팟·NPC 화면 */
+const LVACT={dress:2,sw:4,co2:4,o2:4,yel:6,gbadd:6,yfl:7,deep:8,tfc:9,mfcalc:9,shout:10};/* 버튼: 꾸미기·훈련 도구(있는 장소와 같은 레벨)·방명록·외치기 */
+const LVNPC={yogat:6,t185:9,mfg:9};/* 열리기 전에는 '🔒 LvN에 열려요' 라고 말하는 NPC */
+const LVNAME={2:'스토어, 꾸미기',3:'강의실',4:'레인풀장',5:'아쿠아빌라, 공동구매 샵, 파트너샵',6:'엠티렁 스트레칭, 레스토랑 채팅방, 방명록',7:'풀렁 스트레칭',8:'바다·보트',9:'185맨, 마필고수',10:'외치기'};
 
 /* 운영전고칠것: 시험용 전체 열기 스위치 — 주소 뒤에 ?open=1 을 붙여 한 번 열면 이 기기에서 레벨 잠금이 모두 풀림(저장 wr_testopen), ?open=0 이면 다시 잠금. 운영 전 이 두 줄과 lvAll 을 지울 것 */
 {const q=new URLSearchParams(location.search).get('open');if(q==='1')store('wr_testopen','1');else if(q==='0')localStorage.removeItem('wr_testopen')}
@@ -606,13 +609,16 @@ const lvAll=()=>store('wr_testopen')==='1';
 /* 운영전고칠것: 시험용 캐릭터는 레벨 10부터 (2026-12-17 사용자). 전체 열기 스위치가 켜진 기기만, XP가 모자랄 때만 채움. 운영 전 지울 것 */
 if(lvAll()&&lv()<10){G.exp=0;for(let L=1;L<10;L++)G.exp+=lvNeed(L);store('wr_exp',G.exp);store('wr_lvseen',10)}
 const lvLock=id=>!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
-const lvMsg=n=>`🔒 Lv${n}부터 열려요`;
-function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);if(!seen){store('wr_lvseen',L);return}if(L<=seen)return;store('wr_lvseen',L);
-  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>toast(`🎉 Lv${L} 달성!${op.length?' '+op.join(' · ')+' 열렸어요':''}`),2200)}
+const lvMsg=n=>`🔒 Lv${n}부터 열려요`,npcLock=id=>!lvAll()&&(LVNPC[id]||1)>lv()?LVNPC[id]:0,npcLine=id=>npcLock(id)?`🔒 Lv${npcLock(id)}에 열려요`:LINES[id];
+/* 운영전고칠것: 졸업 보상은 서버에서 계정당 1번으로 (지금은 기기 기준) */
+function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);let grad='';if(L>=9&&!store('wr_grad')){store('wr_grad','1');G.gem+=100;save();drawStats2();grad='졸업 축하 진주 +100'}/* Lv9 졸업 진주 100, 한 번 (2026-12-17) */
+  if(!seen||L<=seen){if(!seen)store('wr_lvseen',L);if(grad)setTimeout(()=>toast('🎓 '+grad),2200);return}store('wr_lvseen',L);
+  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>toast(`🎉 Lv${L} 달성!${op.length?' '+op.join(' · ')+' 열렸어요':''}${grad?'\n🎓 '+grad:''}`),2200)}
 /* 2026-12-17: 위쪽 Lv·XP·진주 칸이 지도 버튼 밑으로 들어가면 두 줄로 (작은 폰·큰 숫자) */
 function fitStats(){const e=document.getElementById('stats'),m=document.getElementById('mapBtn');e.classList.remove('two');if(m&&m.offsetWidth&&e.offsetWidth&&e.offsetLeft+e.parentNode.offsetLeft+e.offsetWidth>m.offsetLeft-4)e.classList.add('two')}
 addEventListener('resize',fitStats);
-function drawStats(){document.getElementById('stats').innerHTML=`<span><b>Lv ${lv()}</b> · XP ${G.exp}</span><i> · </i><span>진주 ${G.gem}</span>`;fitStats();lvCheck();if(window.__rsStats)window.__rsStats()}
+function drawStats2(){document.getElementById('stats').innerHTML=`<span><b>Lv ${lv()}</b> · XP ${G.exp}</span><i> · </i><span>진주 ${G.gem}</span>`;fitStats();for(const [b,a] of [['faceBtn','dress'],['shoutBtn','shout']])document.getElementById(b).classList.toggle('lkb',!!lvActLock(a))}
+function drawStats(){drawStats2();lvCheck();if(window.__rsStats)window.__rsStats()}
 function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(`${why} · XP +${e}${g?` · 진주 +${g}`:''}`)}
 /* 개인 훈련 (CO2/O2 테이블·요가&스트레칭 등): 회당 진주 1·XP 10, 하루 4회까지 (과훈련 방지) */
 /* 오락실 퍼즐(whales-puzzle/) 진주·XP 연결: 퍼즐이 iframe 안에서 parent.WR_PEARL 을 씀. 퍼즐 진주는 하루 20, 판 성공은 처음 10판만 진주 2·XP 3 */
@@ -906,13 +912,13 @@ function xFit(){const f=roomEl.querySelector('iframe.xt');if(!f)return;roomEl.sc
 function fitPlw(){const f=roomEl.querySelector('iframe.plw,iframe.mf');/* 2026-12-15 마우스필 계산기도 내용 높이에 맞춤 */if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(!f._ro){f._ro=new ResizeObserver(set);f._ro.observe(d.body)}}catch(e){}};f.addEventListener('load',go);go()}
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
 /* 이용안내 (2026-12-03): 건물·NPC·해변 활동. 위쪽 버튼으로 한국어 ⇄ English (선택은 이 기기에 저장) */
-const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥에서 떠서 도는 표식)이나 NPC에게 가까이 가면 들어갈지 물어봐요. 오른쪽 위 지도 버튼으로 전체 지도를 보고, 장소를 누르면 그곳으로 걸어가요. 레벨이 오르면 레인풀장(Lv2)·아쿠아빌라(Lv3)·오락실(Lv4)이 열려요.',
-  b:[['안내소 (왼쪽 아래, 처음 시작하는 곳)','☰ 메뉴와 같은 기능: 출석 체크, 이용안내, 조작법, 훈련 도구, 지도, 닉네임, 바라는 점, 광고 문의, 공지사항, 버그 신고'],['강의실','O·X 퀴즈'],['스토어','슈트·장비 사기 (진주). 산 것은 오른쪽 위 꾸미기 버튼에서 갈아입어요'],['레스토랑','채팅방 (준비중, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','요가&스트레칭: 엠티렁·풀렁 스트레칭, 빈 매트에 앉기'],['레인풀장 (Lv2부터)','STA 스톱워치, CO2·O2 테이블, 세미나 포스터'],['STA 풀','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆, Lv4부터)','웨일스 퍼즐 (타일 3개 맞추기)'],['공사 중 건물 2곳','파트너샵 1·2 (입점 파트너 모집)'],['공동구매 샵 (아쿠아빌라 옆, Lv5부터)','준비중'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트','바다 입장: 바다 트레이닝'],['아쿠아빌라 (Lv3부터)','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록']],
-  n:[['최우수쌤 (강의실 앞)','자격증 과정'],['프다져지 (레인풀장 남쪽)','대회 정보'],['풀장박사 (STA 풀 앞)','다이빙풀 지도'],['마필고수 (해변 보트 길)','마우스필 계산기'],['185맨 (보트 길 왼쪽 해변)','성문 컨트롤'],['요가쌤 (요가장 입구 앞)','요가장 가기'],['로컬다이버 (해변 물가)','오늘의 바다']],
+const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥에서 떠서 도는 표식)이나 NPC에게 가까이 가면 들어갈지 물어봐요. 오른쪽 위 지도 버튼으로 전체 지도를 보고, 장소를 누르면 그곳으로 걸어가요. 레벨이 오르면 Lv10까지 하나씩 열려요.',
+  b:[['안내소 (왼쪽 아래, 처음 시작하는 곳)','☰ 메뉴와 같은 기능: 출석 체크, 이용안내, 조작법, 훈련 도구, 지도, 닉네임, 바라는 점, 광고 문의, 공지사항, 버그 신고'],['강의실 (Lv3부터)','O·X 퀴즈'],['스토어 (Lv2부터)','슈트·장비 사기 (진주). 산 것은 오른쪽 위 꾸미기 버튼에서 갈아입어요'],['레스토랑 (채팅방 Lv6부터)','채팅방 (준비중, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','빈 매트에 앉기, 엠티렁 스트레칭(Lv6부터)·풀렁 스트레칭(Lv7부터)'],['레인풀장 (Lv4부터)','STA 스톱워치, CO2·O2 테이블, 세미나 포스터'],['STA 풀','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆)','웨일스 퍼즐 (타일 3개 맞추기)'],['공사 중 건물 2곳 (Lv5부터)','파트너샵 1·2 (입점 파트너 모집)'],['공동구매 샵 (아쿠아빌라 옆, Lv5부터)','준비중'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트 (Lv8부터)','바다 입장: 바다 트레이닝'],['아쿠아빌라 (Lv5부터)','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록']],
+  n:[['최우수쌤 (강의실 앞)','자격증 과정'],['프다져지 (레인풀장 남쪽)','대회 정보'],['풀장박사 (STA 풀 앞)','다이빙풀 지도'],['마필고수 (해변 보트 길, Lv9부터)','마우스필 계산기'],['185맨 (보트 길 왼쪽 해변, Lv9부터)','성문 컨트롤'],['요가쌤 (요가장 입구 앞, Lv6부터)','요가장 가기'],['로컬다이버 (해변 물가)','오늘의 바다']],
   s:[['해변 쓰레기','하루 10개. 누르면 주워요. 큰 것은 옆에 서 있으면 시간이 지나며 치워져요 (진주)'],['큰 쓰레기','해변 양 끝에 나타나요. 여럿이 함께 치우면 빨라요'],['조약돌 · 조개껍질','하나씩 들어서 해변 원하는 곳에 내려놓아요'],['얕은 바다','산호 앞까지 걸어 들어갈 수 있어요'],['단체사진 스팟 (해변 깃발)','화면 캡처, 공식 단체사진 시간'],['빈백 · 요가 매트','앉으면 파도 소리 (오른쪽 스피커 버튼)']]},
- en:{t:['Buildings','NPCs','Beach & Sea'],tip:'Walk up to an entrance spot (the floating marker on the ground) or an NPC and you will be asked whether to go in. Tap the map button at the top right to see the whole resort, then tap a place to walk there. Leveling up opens the lane pool (Lv2), Aqua Villa (Lv3) and arcade (Lv4).',
-  b:[['Information (bottom left, where you start)','Same as the ☰ menu: check-in, guide, controls, training tools, map, nickname, wishes, ad inquiries, notices, bug report'],['Classroom','O/X quiz'],['STORE','Buy suits and gear with pearls. Change into them with the dress-up button at the top right'],['Restaurant','Chat room (coming soon, enter at the entrance spot). You can walk inside'],['Yoga deck','Yoga & stretching: empty-lung and full-lung stretching, sit on an empty mat'],['Lane pool (from Lv2)','STA stopwatch, CO2/O2 tables, seminar posters'],['STA Pool','Walk straight into the water'],['Arcade (next to the yoga deck, from Lv4)','WHALES Puzzle (match 3 tiles)'],['2 buildings under construction','Partner shops 1 & 2 (looking for partners)'],['Group Buy shop (next to Aqua Villa, from Lv5)','Coming soon'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats','Go out to sea: sea training'],['Aqua Villa (my home, from Lv3)','Find divers, aquarium, logbook, training log']],
-  n:[['Best Instructor (front of classroom)','Certification paths'],['Freediving Judge (south of lane pool)','Competitions'],['Dive Pool Guide (front of STA Pool)','Dive pool map'],['Mouthfill Coach (beach, boat path)','Mouthfill calculator'],['Glottis Coach (beach, left of boat path)','Glottis control'],['Yoga Teacher (front of yoga pavilion)','Go to yoga deck'],['Local Diver (water\'s edge)','Today\'s ocean']],
+ en:{t:['Buildings','NPCs','Beach & Sea'],tip:'Walk up to an entrance spot (the floating marker on the ground) or an NPC and you will be asked whether to go in. Tap the map button at the top right to see the whole resort, then tap a place to walk there. New places open one by one as you level up, until Lv10.',
+  b:[['Information (bottom left, where you start)','Same as the ☰ menu: check-in, guide, controls, training tools, map, nickname, wishes, ad inquiries, notices, bug report'],['Classroom (from Lv3)','O/X quiz'],['STORE (from Lv2)','Buy suits and gear with pearls. Change into them with the dress-up button at the top right'],['Restaurant (chat from Lv6)','Chat room (coming soon, enter at the entrance spot). You can walk inside'],['Yoga deck','Sit on an empty mat, empty-lung stretching (from Lv6), full-lung stretching (from Lv7)'],['Lane pool (from Lv4)','STA stopwatch, CO2/O2 tables, seminar posters'],['STA Pool','Walk straight into the water'],['Arcade (next to the yoga deck)','WHALES Puzzle (match 3 tiles)'],['2 buildings under construction (from Lv5)','Partner shops 1 & 2 (looking for partners)'],['Group Buy shop (next to Aqua Villa, from Lv5)','Coming soon'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats (from Lv8)','Go out to sea: sea training'],['Aqua Villa (my home, from Lv5)','Find divers, aquarium, logbook, training log']],
+  n:[['Best Instructor (front of classroom)','Certification paths'],['Freediving Judge (south of lane pool)','Competitions'],['Dive Pool Guide (front of STA Pool)','Dive pool map'],['Mouthfill Coach (beach, boat path, from Lv9)','Mouthfill calculator'],['Glottis Coach (beach, left of boat path, from Lv9)','Glottis control'],['Yoga Teacher (front of yoga pavilion, from Lv6)','Go to yoga deck'],['Local Diver (water\'s edge)','Today\'s ocean']],
   s:[['Beach trash','10 pieces a day. Tap to pick up. For big pieces, stand next to them until they are cleared (pearls)'],['Large trash','Appears at both ends of the beach. Clean it together to finish faster'],['Pebbles & shells','Pick one up and put it down anywhere on the beach'],['Shallow sea','Walk out into the water up to the edge of the coral'],['Group photo spot (beach flag)','Screen capture, official group photo times'],['Beanbags & yoga mats','Sit to hear the waves (speaker button on the right)']]}};
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">KOR</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">ENG</button></div>`+/* 2026-12-15 언어는 안내소·☰ 메뉴와 같은 값(LANG) */
@@ -988,7 +994,7 @@ function initHud(){if(!RB)return;setTimeout(()=>initShout(),0);setTimeout(showJo
   mb.onclick=()=>{WAVE.muted=!WAVE.muted;store('wr_wave3',WAVE.muted?'1':'0');ml();if(WAVE.muted){WAVE.on=true;waveSet(false)}else{WAVE.on=false}};
   document.getElementById('menuBtn').hidden=false;document.getElementById('faceBtn').hidden=false;fitStats();
   document.getElementById('menuBtn').onclick=()=>{document.getElementById('drawer').hidden=false};
-  document.getElementById('faceBtn').onclick=openAvatar;
+  document.getElementById('faceBtn').onclick=()=>{const k=lvActLock('dress');if(k){toast(lvMsg(k));return}openAvatar()};
 }
 let faceSrc=null;
 function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=document.getElementById('faceCv'),x=c.getContext('2d');x.clearRect(0,0,96,96);
@@ -1132,12 +1138,12 @@ const askEl=document.getElementById('ask');let askTri=null,onTri=null;
 function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.getElementById('askYes');
   q.textContent=t.id==='sea'?'바다 · 보트 탑승':(t.name||'');q.hidden=!q.textContent;y.textContent=t.id==='sea'?'🚤 탑승':'입장';
   if(t.npc&&t.nn){q.innerHTML=`${ESC(t.nn)}${t.line?`<span class="nq">"${ESC(t.line)}"</span>`:''}`;y.textContent=t.btn||'입장'}/* 2026-12-16 NPC 팝업: 별명 + 대사 + [취소][하는 일] */
-  const lk=lvLock(t.id);y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':'취소';if(lk)q.innerHTML=`${ESC(t.id==='sea'?'바다 · 보트 탑승':(t.name||''))}<b class="lvl">🔒 Lv${lk}부터 열려요</b>`;askEl.hidden=false}
+  const nk=t.npc?npcLock(t.npc.id):0,lk=nk||lvLock(t.id);askTri.lk=lk;y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':'취소';if(lk)q.innerHTML=`${ESC(t.id==='sea'?'바다 · 보트 탑승':(t.name||''))}<b class="lvl">🔒 Lv${lk}부터 열려요</b>`;if(nk)q.innerHTML=`${ESC(t.nn)}<span class="nq">"${npcLine(t.npc.id)}"</span>`;askEl.hidden=false}
 // 팝업 기준점에서 멀어지면(지나치면) 자동으로 닫기
 function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,4.4]:t.id==='photo'?[PHOTO.x,PHOTO.y,PHOTO.r+.3]:[t.x,t.y,3]}/* 2026-12-03: 다가가는 거리 2배 (스팟 2.2·NPC 3.4) */
 function hideAsk(){askEl.hidden=true;askTri=null}
 document.getElementById('askNo').onclick=()=>{hideAsk()};
-document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t||lvLock(t.id))return;
+document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t||t.lk)return;
   const door=t.keep?[t.x,t.y]:[t.x+(t.id==='lobby'?0:1.6),t.y+(t.id==='lobby'?1.8:0)];
   if(t.id==='rental')openShop();else if(t.id==='sea'){openRoom('sea',door);roomFromMenu=true;const b=roomEl.querySelector('[data-act="deep"]');if(b)b.click()}/* 2026-12-16 보트 탑승 = 바로 수심 이미지 트레이닝 (뒤로 = 맵) */else openRoom(t.id,door)};
 const PHOTO=W.photo;let inPhoto=false;
@@ -1544,7 +1550,7 @@ function gbList(d){const mine=jget(gbKey(d.n),[]);return [...mine,...d.gb.map(x=
 function openAqua(nick){const me=nick===myNick();let d=DIVERS.find(x=>x.n===nick);if(!d&&me)d={n:nick,lv:Math.max(1,G.lv||1),intro:'나의 아쿠아리움이에요. 훈련 기록이 쌓이면 물고기가 늘어나요.',sta:(()=>{const b=swSessions().reduce((m,x)=>Math.max(m,x.duration||0),0);return b?mm2(b):'-'})(),dives:0,fish:2,gb:[['웨일스다이빙','리조트에 온 걸 환영해요!','11.26']]};if(!d)return;
  const L=gbList(d);
  sub(`<div class="q">${ESC(d.n)}의 아쿠아리움</div><p class="aqi">${ESC(d.intro)}</p>${aquaSVG(d.n,d.fish)}<div class="aqs"><span><b>Lv ${d.lv}</b>레벨</span><span><b>${d.sta}</b>STA 최고</span><span><b>${d.dives}</b>다이브</span></div>
- <h4 class="gbh">방명록 <small>${L.length}</small></h4>${me?'':`<div class="row fsrow gbw"><input id="gbT" maxlength="60" placeholder="따뜻한 한마디를 남겨요 (60자)"><button type="button" class="opt go" data-act="gbadd" data-n="${ESC(d.n)}">남기기</button></div>`}
+ <h4 class="gbh">방명록 <small>${L.length}</small></h4>${me?'':lvActLock('gbadd')?`<p class="shint">${lvMsg(lvActLock('gbadd'))}</p>`:`<div class="row fsrow gbw"><input id="gbT" maxlength="60" placeholder="따뜻한 한마디를 남겨요 (60자)"><button type="button" class="opt go" data-act="gbadd" data-n="${ESC(d.n)}">남기기</button></div>`}
  <ul class="gbl">${L.length?L.map(x=>`<li><b>${ESC(x.w)}</b><span>${ESC(x.t)}</span><em>${ESC(x.d)}${x.ex?' · 예시':''}</em></li>`).join(''):'<li class="none">아직 방명록이 없어요. 첫 글을 남겨 보세요!</li>'}</ul>
  <p class="shint">예시 화면이에요. 방명록은 지금은 이 기기에만 저장돼요.</p>`)}
 
@@ -1589,9 +1595,9 @@ function shoutRender(){const bar=document.getElementById('shoutBar'),tx=document
   const txt=L.slice(0,5).map(x=>x.n+' : '+x.t).join('      ·      ');if(shoutMode!=='idle'||tx.dataset.t!==txt){shoutMode='idle';bar.hidden=false;bar.classList.remove('on');bar.classList.add('idle');tx.dataset.t=txt;tx.textContent=txt;tx.classList.remove('run');void tx.offsetWidth;tx.style.animationDuration=Math.max(10,txt.length*.28)+'s';tx.classList.add('run')}}
 function shoutShow(n,t,ms){shoutAdd(n,t);shoutCur={n,t};shoutT=Date.now()+(ms||SHOUT_MS);shoutMode='';shoutRender()}
 function shoutTick(){if(!shoutCur&&Date.now()>shoutEx){shoutEx=Date.now()+60000;if(Math.random()<.5){const x=SHOUT_EX[Math.floor(Math.random()*SHOUT_EX.length)];shoutShow(x[0],x[1],9000)}}shoutRender()}
-function initShout(){if(!RB)return;document.getElementById('btCo2').onclick=()=>btTable('co2');document.getElementById('btO2').onclick=()=>btTable('o2');document.getElementById('btX').onclick=()=>{btBarOff=P.clean||P.tclean;document.getElementById('btBar').hidden=true};document.body.classList.add('hasShout');const ask=document.getElementById('shoutAsk'),btn=document.getElementById('shoutBtn');btn.hidden=false;document.getElementById('shoutFee').textContent=SHOUT_FEE;
+function initShout(){if(!RB)return;document.getElementById('btTrain').onclick=()=>menuAct('train');/* 2026-12-17 사용자: 치우는 동안 훈련 도구 8개 모두 (☰ 훈련 도구와 같은 목록·레벨 잠금) */document.getElementById('btX').onclick=()=>{btBarOff=P.clean||P.tclean;document.getElementById('btBar').hidden=true};document.body.classList.add('hasShout');const ask=document.getElementById('shoutAsk'),btn=document.getElementById('shoutBtn');btn.hidden=false;document.getElementById('shoutFee').textContent=SHOUT_FEE;
   if(!shoutHist().length){const n=Date.now();store('wr_shouts',JSON.stringify(SHOUT_EX.map((x,i)=>({n:x[0],t:x[1],at:n-(i+1)*60000}))))}shoutEx=Date.now()+20000;
-  btn.onclick=()=>{if(shoutWait())return;ask.hidden=false;const i=document.getElementById('shoutIn');i.value='';setTimeout(()=>i.focus(),50)};
+  btn.onclick=()=>{const k=lvActLock('shout');if(k){toast(lvMsg(k));return}if(shoutWait())return;ask.hidden=false;const i=document.getElementById('shoutIn');i.value='';setTimeout(()=>i.focus(),50)};
   document.getElementById('shoutBar').onclick=()=>btn.onclick();
   document.getElementById('shoutNo').onclick=()=>{ask.hidden=true};
   document.getElementById('shoutGo').onclick=()=>{const t=(document.getElementById('shoutIn').value||'').trim();if(!t){toast('한마디를 적어 주세요');return}if(/시발|씨발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|꺼져|미친놈|미친년/.test(t.replace(/\s/g,''))){toast('욕설·비방은 외칠 수 없어요');return}if(shoutWait()){ask.hidden=true;return}if(G.gem<SHOUT_FEE){ask.hidden=true;toast(`진주가 ${SHOUT_FEE-G.gem}개 모자라서 외칠 수 없어요\n출석·퀴즈로 모아 보세요`);return}G.gem-=SHOUT_FEE;store('wr_shout_at',Date.now());save();drawStats();ask.hidden=true;shoutShow(PROF().nick||G.id,t.slice(0,40));toast(`진주 ${SHOUT_FEE}개로 외쳤어요`)};
@@ -1645,7 +1651,7 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
     if(t.p>=btTime(t)){t.done=true;t.p=btTime(t);t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;
       if(me){const dk='wr_btday_'+today(),dn=+(store(dk)||0),f=btHalf(t)?.5:1;if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward((team?80:60)*f,(30+(team?10:0))*f,(team?'큰 쓰레기를 함께 치웠어요 · 함께 보너스':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`)}}/* 끝나는 순간 옆에 없으면 보상 없음 */
       t.helpers=[];btSave()}}
-  const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff;if(bar.hidden===on)bar.hidden=!on}
+  const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff&&!lvActLock('sw');/* 첫 훈련 도구가 열리기 전(Lv4)에는 막대 없음 */if(bar.hidden===on)bar.hidden=!on}
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 let btBarOff=null;
 /* 2026-12-16 사용자: 게임을 끄지 않고 쓰레기 옆에 있으면 휴대폰에서 다른 앱을 쓰는 동안에도 치우는 것으로 봄 (돌아오면 흐른 시간만큼 채움) */
@@ -1656,7 +1662,6 @@ function btHelper(t){for(const [dx,dy] of BT_HSPOT){const x=t.x+dx,y=t.y+dy;if(!
   const g=Math.random()<.5?'m':'f',hc=Object.keys(C2HCI),pk=a=>a[Math.floor(Math.random()*a.length)],ny=Math.random()<.5;
   return{x,y,ph:Math.random()*2,w:{g,nh:pk(C2HAIR[g])[0],nhc:pk(hc),sk:Math.floor(Math.random()*SKT.length),ot:ny?'basic':'glide',sc:ny?pk(Object.keys(BASC)):pk(Object.keys(GLIDE)),pc:pk(Object.keys(BASC))}}}return null}
 function btLeft(t){const n=(P.clean===t?1:0)+t.helpers.length,sec=Math.ceil((btTime(t)-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
-function btTable(type){roomDoor=null;openRoom('pool50');setTimeout(()=>{const b=document.querySelector(`#room [data-act="${type}"]`);if(b)b.click()},30)}
 /* 2026-12-08: 큰 쓰레기는 그림 전체(그려진 네모 + 여유 8px)를 누르면 치우는 자리(쓰레기 앞 화면 아래쪽)로 걸어감. 두 번 누르면 빠르게
    (전에는 누른 땅 자리로 걸어가서 그림 위쪽을 누르면 쓰레기 뒤에 멈춰 치우기가 시작되지 않았음) */
 function btTap(e){const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,pad=8/cam.s;let hit=null,hd=1e9;
@@ -1720,7 +1725,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     else if(it.t==='bt'){drawBigTrash(it.o,sx,sy,over)}
     else if(it.t==='bh'){drawCleaner(it.o,sx,sy)}
     else if(it.t==='bud'){if(RB)drawHKNPool(it.o,sx,sy)}
-    else if(it.t==='n'){if(it.o.hkw){cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();drawHKN(it.o,'walk',0,it.o.near?0:0,sx,sy)}else if(it.o.fixed||it.o.sheet)drawMfg(it.o,sx,sy);else drawChar('npc_'+it.o.id,it.o,sx,sy,it.o.moving);const nhy=sy-(sy-headY(sy))*(it.o.sc||1);/* 키운 NPC는 이름표·말풍선도 그만큼 위로 */if(NPCROLE[it.o.id])over.push(['npc',NPCROLE[it.o.id][0],sx,nhy-2*cam.s]);if(it.o.near)over.push(['say',LINES[it.o.id]||'안녕하세요!',sx,nhy-14*cam.s])}
+    else if(it.t==='n'){if(it.o.hkw){cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();drawHKN(it.o,'walk',0,it.o.near?0:0,sx,sy)}else if(it.o.fixed||it.o.sheet)drawMfg(it.o,sx,sy);else drawChar('npc_'+it.o.id,it.o,sx,sy,it.o.moving);const nhy=sy-(sy-headY(sy))*(it.o.sc||1);/* 키운 NPC는 이름표·말풍선도 그만큼 위로 */if(NPCROLE[it.o.id])over.push(['npc',NPCROLE[it.o.id][0],sx,nhy-2*cam.s]);if(it.o.near)over.push(['say',npcLine(it.o.id)||'안녕하세요!',sx,nhy-14*cam.s])}
     else if(it.t==='d')drawTrash13(it.o.k.slice(4),sx,sy,it.o,over);
     else if(it.t==='tri')drawTri(it.o,sx,sy,now);
     else if(it.o.kind==='turtle')drawTurtle(it.o,sx,sy);else drawPet(it.o,sx,sy)}
