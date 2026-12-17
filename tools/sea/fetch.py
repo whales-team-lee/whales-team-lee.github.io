@@ -271,6 +271,31 @@ def warn_words(lat, lon):
     return w
 
 
+def kma_wave(T):
+    """기상청 해양기상부이의 파향(WO)·파주기(WP): {지점번호: (방향, 주기)}. 칸 순서는 응답의 제목 줄에서 읽는다."""
+    txt = get('https://apihub.kma.go.kr/api/typ01/url/kma_buoy.php',
+              {'tm': T.strftime('%Y%m%d%H00'), 'stn': 0, 'help': 0, 'authKey': HUB}, 'apihub', raw=True)
+    split = lambda s: [c for c in re.split(r'[,\s]+', s.strip(' #=,\r\n\t')) if c]
+    head, out = None, {}
+    for line in txt.splitlines():
+        c = split(line)
+        if line.lstrip().startswith('#'):
+            if {'STN', 'WO', 'WP'} <= set(c):
+                head = c
+            continue
+        if not head or len(c) != len(head):
+            continue
+        v = dict(zip(head, c))
+        d, w = num(v['WO']), num(v['WP'])
+        d = d if d is not None and 0 <= d <= 360 else None
+        w = w if w is not None and 0 < w < 40 else None
+        if d is not None or w is not None:
+            out[v['STN']] = (d, w)  # 시각 순서라 뒤의 것이 최신
+    if not out:
+        log('부이 파도 방향: 알 수 없는 응답 형식', txt[:300])
+    return out
+
+
 # ---------------------------------------------------------------- 실행
 def collect(pool, name, fn, jobs):
     """여러 건을 함께 받아 성공한 것만 돌려준다. 실패 이유·걸린 시간은 로그에 남긴다."""
@@ -318,6 +343,79 @@ def main():
     global out_ll
     out_ll = {}
     pool = ThreadPoolExecutor(6)
+
+    # 0) 안전 정보 먼저: 특보 → 태풍 → 기상청 부이. 뒤 서버가 느려 시간이 끝나도 이것은 받아 두게 (2026-12-17)
+    # 0-1) 특보 발효 현황 (매시간)
+    warn = None
+    try:
+        it = kma('WthrWrnInfoService', 'getPwnStatus', {}, 'warn', rows=10)
+        if it:
+            v = it[0]
+            warn = {'tmFc': str(v.get('tmFc', '')), 'tmEf': str(v.get('tmEf', '')),
+                    'now': (v.get('t6') or '').strip(), 'pre': (v.get('t7') or '').strip()}
+    except Exception as e:
+        log('특보', e)
+    if warn is None:
+        warn = S.get('warn')
+    else:
+        S['warn'] = warn
+    status['warn'] = 'ok' if warn else '없음'
+
+    # 0-2) 태풍 (최근 3일 발표 중 태풍별 마지막)
+    typh = []
+    try:
+        it = kma('TyphoonInfoService', 'getTyphoonInfo',
+                 {'fromTmFc': (T - timedelta(days=3)).strftime('%Y%m%d'), 'toTmFc': today}, 'typhoon', rows=100)
+        last = {}
+        for v in it:
+            k = str(v.get('typSeq', '')) + '_' + str(v.get('typTm', ''))[:4]
+            if k not in last or str(v.get('tmFc', '')) > str(last[k].get('tmFc', '')):
+                last[k] = v
+        for v in last.values():
+            typh.append({'seq': v.get('typSeq'), 'name': v.get('typName'), 'en': v.get('typEn'),
+                         'tmFc': str(v.get('tmFc', '')), 'tm': str(v.get('typTm', '')),
+                         'lat': num(v.get('typLat')), 'lon': num(v.get('typLon')), 'loc': v.get('typLoc'),
+                         'dir': v.get('typDir'), 'sp': num(v.get('typSp')), 'ps': num(v.get('typPs')),
+                         'ws': num(v.get('typWs')), 'r15': num(v.get('typ15')), 'rem': v.get('rem')})
+        S['typh'] = typh
+        status['typhoon'] = f'{len(typh)}개'
+    except Exception as e:
+        log('태풍', e)
+        typh = S.get('typh', [])
+        status['typhoon'] = '실패(지난 값)'
+
+    # 0-3) 기상청 해양기상부이 (API허브, 있으면)
+    kb = {}
+    if HUB:
+        try:
+            txt = get('https://apihub.kma.go.kr/api/typ01/url/sea_obs.php',
+                      {'tm': T.strftime('%Y%m%d%H00'), 'stn': 0, 'help': 0, 'disp': 1, 'authKey': HUB}, 'apihub', raw=True)
+            js = json.loads(txt) if txt.strip().startswith(('[', '{')) else None
+            rows = js if isinstance(js, list) else (js or {}).get('data') or []
+            for r in rows:
+                nm = str(r.get('STN_KO', '')).strip()
+                if not nm:
+                    continue
+                kb[nm] = {'id': str(r.get('STN_ID') or r.get('STN') or '').strip(), 'lat': num(r.get('LAT')), 'lon': num(r.get('LON')),
+                          't': str(r.get('TM', '')), 'type': r.get('TP'), 'wh': num(r.get('WH')), 'wt': num(r.get('TW')),
+                          'ws': num(r.get('WS')), 'wd': num(r.get('WD')), 'gust': num(r.get('WS_GST')), 'ta': num(r.get('TA'))}
+            if not kb:
+                log('기상청 부이: 알 수 없는 응답 형식', txt[:200])
+            try:  # 파도 방향·주기는 해양기상부이 자료에만 있음. 못 받아도 파고는 그대로 씀
+                wo = kma_wave(T)
+                hit = 0
+                for o in kb.values():
+                    if o['id'] in wo:
+                        o['wo'], o['wp'] = wo[o['id']]
+                        hit += o['wo'] is not None
+                log(f'부이 파도 방향: {hit}곳, 좌표 있는 부이 {sum(o["lat"] is not None for o in kb.values())}/{len(kb)}곳', '' if hit else str(rows[:1])[:300])
+            except Exception as e:
+                log('부이 파도 방향', e)
+            S['kb'] = kb
+        except Exception as e:
+            log('기상청 부이', e)
+            kb = S.get('kb', {})
+    status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
 
     # 1) 물때 고·저조: 오늘·내일 먼저 (나머지 날은 맨 끝 10번에서)
     def fill_ext(name, days):
@@ -438,67 +536,6 @@ def main():
         except Exception as e:
             log('중기', e)
 
-    # 7) 특보 발효 현황 (매시간)
-    warn = None
-    try:
-        it = kma('WthrWrnInfoService', 'getPwnStatus', {}, 'warn', rows=10)
-        if it:
-            v = it[0]
-            warn = {'tmFc': str(v.get('tmFc', '')), 'tmEf': str(v.get('tmEf', '')),
-                    'now': (v.get('t6') or '').strip(), 'pre': (v.get('t7') or '').strip()}
-    except Exception as e:
-        log('특보', e)
-    if warn is None:
-        warn = S.get('warn')
-    else:
-        S['warn'] = warn
-    status['warn'] = 'ok' if warn else '없음'
-
-    # 8) 태풍 (최근 3일 발표 중 태풍별 마지막)
-    typh = []
-    try:
-        it = kma('TyphoonInfoService', 'getTyphoonInfo',
-                 {'fromTmFc': (T - timedelta(days=3)).strftime('%Y%m%d'), 'toTmFc': today}, 'typhoon', rows=100)
-        last = {}
-        for v in it:
-            k = str(v.get('typSeq', '')) + '_' + str(v.get('typTm', ''))[:4]
-            if k not in last or str(v.get('tmFc', '')) > str(last[k].get('tmFc', '')):
-                last[k] = v
-        for v in last.values():
-            typh.append({'seq': v.get('typSeq'), 'name': v.get('typName'), 'en': v.get('typEn'),
-                         'tmFc': str(v.get('tmFc', '')), 'tm': str(v.get('typTm', '')),
-                         'lat': num(v.get('typLat')), 'lon': num(v.get('typLon')), 'loc': v.get('typLoc'),
-                         'dir': v.get('typDir'), 'sp': num(v.get('typSp')), 'ps': num(v.get('typPs')),
-                         'ws': num(v.get('typWs')), 'r15': num(v.get('typ15')), 'rem': v.get('rem')})
-        S['typh'] = typh
-        status['typhoon'] = f'{len(typh)}개'
-    except Exception as e:
-        log('태풍', e)
-        typh = S.get('typh', [])
-        status['typhoon'] = '실패(지난 값)'
-
-    # 9) 기상청 해양기상부이 (API허브, 있으면)
-    kb = {}
-    if HUB:
-        try:
-            txt = get('https://apihub.kma.go.kr/api/typ01/url/sea_obs.php',
-                      {'tm': T.strftime('%Y%m%d%H00'), 'stn': 0, 'help': 0, 'disp': 1, 'authKey': HUB}, 'apihub', raw=True)
-            js = json.loads(txt) if txt.strip().startswith(('[', '{')) else None
-            rows = js if isinstance(js, list) else (js or {}).get('data') or []
-            for r in rows:
-                nm = str(r.get('STN_KO', '')).strip()
-                if not nm:
-                    continue
-                kb[nm] = {'t': str(r.get('TM', '')), 'type': r.get('TP'), 'wh': num(r.get('WH')), 'wt': num(r.get('TW')),
-                          'ws': num(r.get('WS')), 'wd': num(r.get('WD')), 'gust': num(r.get('WS_GST')), 'ta': num(r.get('TA'))}
-            if not kb:
-                log('기상청 부이: 알 수 없는 응답 형식', txt[:200])
-            S['kb'] = kb
-        except Exception as e:
-            log('기상청 부이', e)
-            kb = S.get('kb', {})
-    status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
-
     # 10) 물때 나머지 날 (가까운 날부터). 시간이 다 되면 남은 것은 다음 시간에
     status['tide15'] = fill_ext('물때(3~15일째)', days15[2:])
 
@@ -540,11 +577,20 @@ def main():
             o = dict(S['buoy'][best[1]]); o.pop('series', None)
             o['km'] = round(best[0], 1); o['code'] = best[1]
             f['buoy'] = o
-        # 기상청 부이: 이름이 같은 곳만
-        for nm, o in kb.items():
-            if nm and (nm == sp['name'] or nm in sp['name']):
-                f['kbuoy'] = dict(o, name=nm)
-                break
+        # 기상청 부이: 이름이 같은 곳, 없으면 파고를 잰 가장 가까운 곳 (80km 이내)
+        far = sorted((round(dist(me, (o['lat'], o['lon'])), 1), nm) for nm, o in kb.items()
+                     if o.get('lat') is not None and o.get('lon') is not None)
+        nm = next((n for n, o in kb.items() if n in sp['name'] and o.get('wh') is not None), None)
+        if nm:
+            f['kbuoy'] = dict(kb[nm], name=nm, km=next((d for d, n in far if n == nm), None))
+        else:
+            hit = next(((d, n) for d, n in far if d <= 80 and kb[n].get('wh') is not None), None)
+            if hit:
+                f['kbuoy'] = dict(kb[hit[1]], name=hit[1], km=hit[0])
+        # 파도 방향: 방향을 재는 가장 가까운 부이 (50km 이내)
+        hit = next(((d, n) for d, n in far if d <= 50 and kb[n].get('wo') is not None), None)
+        if hit:
+            f['wdir'] = {'d': kb[hit[1]]['wo'], 'name': hit[1], 'km': hit[0], 't': kb[hit[1]]['t']}
         g = '%d,%d' % latlon_to_grid(*me)
         if g in S['wx']:
             f['wx'] = S['wx'][g]
