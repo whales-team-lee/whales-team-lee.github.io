@@ -1,4 +1,4 @@
--- 레스토랑 채팅방 · 쪽지 · 방명록 · 외치기 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
+-- 레스토랑 채팅방 · 쪽지 · 방명록 · 외치기 · 자격 인증 · 버디 게시판 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다. 함수는 로그인한 회원만 부를 수 있다(비회원 불가).
 -- 보관: 채팅방 대화·외치기 24시간 / 쪽지 30일 / 방명록 글은 지울 때까지 / 처리한 신고 30일 / 정지 기록은 정지가 끝날 때까지. 10분마다 자동으로 지운다.
 create extension if not exists pg_cron;
@@ -112,8 +112,45 @@ create table if not exists public.sh_messages (
 );
 create index if not exists sh_s on public.sh_messages(start_at desc);
 
+-- 자격 인증 (2026-12-18): 회원이 올린 자격증 사진을 운영자가 보고 승인. 사진은 확인하면 바로, 늦어도 30일 뒤 지우고 단체·레벨만 남김
+create table if not exists public.certs (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  st      text not null check (st in ('wait','ok','no')),   -- 마지막 신청: 확인 중 / 승인 / 돌려보냄
+  org     text not null, lvl integer not null,              -- 신청한 단체·레벨
+  img     text check (length(img) <= 1000000),              -- 확인 중일 때만 있음
+  at      timestamptz not null default now(),
+  why     text,
+  done_at timestamptz,
+  ok_org  text, ok_lvl integer, ok_at timestamptz,          -- 승인된 것. 새로 신청해도 확인 전까지 그대로 보임
+  n       integer not null default 1, day date not null default current_date
+);
+create index if not exists certs_w on public.certs(at) where st = 'wait';
+
+-- 버디 게시판 (2026-12-18): 풀장·바다 모임. 마감한 글은 '마감'으로 남고, 모임 날짜가 지나거나 내린 글은 하루 안에 지움
+create table if not exists public.bd_posts (
+  id      bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind    text not null check (kind in ('pool','sea')),
+  day     date not null,
+  tm      time not null,                                                -- 시작
+  te      time not null,                                                -- 종료 (같은 날)
+  region  text not null check (region in ('capital','gangwon','chung','jeolla','gyeong','jeju','abroad')),
+  place   text not null check (char_length(place) between 1 and 30),   -- 풀장 이름 / 바다 장소
+  cur     integer not null default 1 check (cur >= 1),                -- 모인 사람(올린 사람 포함)
+  ppl     integer not null check (ppl between 2 and 10),               -- 모두 몇 명
+  closed  boolean not null default false,
+  min_lv  integer not null check (min_lv between 2 and 5),             -- 이 자격 레벨부터 (5 = 강사)
+  check (cur <= ppl), check (te > tm),
+  body    text not null check (char_length(body) between 1 and 60),
+  at      timestamptz not null default now(),
+  done_at timestamptz,
+  hidden  boolean not null default false
+);
+create index if not exists bd_posts_d on public.bd_posts(day, id) where done_at is null;
+create index if not exists bd_posts_u on public.bd_posts(user_id);
+
 do $$ declare t text; begin
-  foreach t in array array['sh_messages','chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
+  foreach t in array array['bd_posts','certs','sh_messages','chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop; end $$;
@@ -490,10 +527,149 @@ declare me uuid := auth.uid(); m public.sh_messages; c public.chat_cases; h text
   return '{"ok":true}';
 end $$;
 
+-- ── 자격 인증 ──
+-- 모든 회원에게 여는 날 (처리방침의 중요한 변경은 30일 전 공지). 그 전에는 운영자만
+create or replace function public.cert_closed(p uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select now() < timestamptz '2027-01-18 00:00+09' and not public.chat_is_admin(p) $$;
+create or replace function public.cert_me() returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null or public.cert_closed(auth.uid()) then '{"shut":true}'::jsonb else coalesce((select jsonb_build_object('st', c.st, 'o', c.org, 'l', c.lvl, 'why', c.why, 'done', c.done_at,
+    'ok', case when c.ok_org is not null then jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl, 'at', c.ok_at) end) from public.certs c where c.user_id = auth.uid()), '{}') end $$;
+-- 단체마다 레벨 수 (화면의 CERT와 같은 순서, 마지막은 강사)
+create or replace function public.cert_max(p_org text) returns integer language sql immutable set search_path = '' as $$
+  select case p_org when 'aida' then 5 when 'ssi' then 5 when 'padi' then 5 when 'molchanovs' then 4 when 'psa' then 5 when 'cmas' then 5 end $$;
+create or replace function public.cert_send(p_org text, p_lvl integer, p_img text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); c public.certs; begin
+  if me is null then return '{"e":"login"}'; end if;
+  if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
+  if public.cert_closed(me) then return '{"e":"soon"}'; end if;
+  if public.cert_max(p_org) is null or p_lvl is null or p_lvl < 1 or p_lvl > public.cert_max(p_org) then return '{"e":"cpick"}'; end if;
+  if p_img is null or length(p_img) > 1000000 or length(p_img) < 1000 or left(p_img, 23) <> 'data:image/jpeg;base64,' or substr(p_img, 24) ~ '[^A-Za-z0-9+/=]' then return '{"e":"cimg"}'; end if;
+  select * into c from public.certs where user_id = me for update;
+  if c.day = current_date and c.n >= 5 then return '{"e":"cmany"}'; end if;
+  insert into public.certs(user_id, st, org, lvl, img) values (me, 'wait', p_org, p_lvl, p_img)
+    on conflict (user_id) do update set st = 'wait', org = excluded.org, lvl = excluded.lvl, img = excluded.img, at = now(), why = null, done_at = null,
+      n = case when certs.day = current_date then certs.n + 1 else 1 end, day = current_date;
+  return '{"ok":true}';
+end $$;
+-- 신청만 취소(사진 지움) / p_all이면 인증까지 모두 지움
+create or replace function public.cert_del(p_all boolean) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_all then delete from public.certs where user_id = auth.uid(); return; end if;
+  delete from public.certs where user_id = auth.uid() and st = 'wait' and ok_org is null;
+  update public.certs set st = 'ok', org = ok_org, lvl = ok_lvl, img = null, done_at = ok_at where user_id = auth.uid() and st = 'wait';
+end $$;
+-- 얼굴 팝업에서: 그 사람의 승인된 자격만
+create or replace function public.cert_of(p_u text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null or public.cert_closed(auth.uid()) then null else (select jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl) from public.gb_who g join public.certs c on c.user_id = g.user_id where g.tag = p_u and c.ok_org is not null) end $$;
+create or replace function public.cert_clean() returns void language sql security definer set search_path = '' as $$
+  update public.certs set st = 'no', why = 'late', img = null, done_at = now() where st = 'wait' and at < now() - interval '30 days' $$;
+
+-- ── 버디 게시판 ── 글 60자, Lv10부터, 한 사람이 모집 중인 글 2개·하루 5개, 오늘부터 90일 안. 자격 인증을 한 레벨 2 이상만 올림. 글마다 레벨 제한(min_lv). 연락은 쪽지(dm_*).
+-- 인원은 올린 사람이 고침. 다 차거나 마감하면 '마감'
+-- 여는 날은 자격 인증과 같음(cert_closed). 신고는 chat_cases를 같이 쓰고 msg_id는 3000조부터
+create or replace function public.bd_today() returns date language sql stable set search_path = '' as $$ select (now() at time zone 'Asia/Seoul')::date $$;
+create or replace function public.bd_now() returns timestamp language sql stable set search_path = '' as $$ select now() at time zone 'Asia/Seoul' $$;
+-- 단체가 달라도 견줄 수 있게 맞춘 자격 레벨 1~5 (5 = 강사). Molchanovs Wave 1은 레벨 2로 봄. 화면의 bdLv와 같게
+create or replace function public.cert_lv(p_org text, p_lvl integer) returns integer language sql immutable set search_path = '' as $$
+  select case when p_org is null then 0 else p_lvl + case when p_org = 'molchanovs' then 1 else 0 end end $$;
+create or replace function public.bd_open(p uuid, p_not bigint) returns bigint language sql stable security definer set search_path = '' as $$
+  select count(*) from public.bd_posts where user_id = p and id <> p_not and done_at is null and not closed and cur < ppl and day + tm > public.bd_now() $$;
+create or replace function public.bd_list(p_kind text default null, p_region text default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid(); b jsonb; begin
+  if me is null then return '{"e":"login"}'; end if;
+  b := public.chat_ban(me); if b is not null then return jsonb_build_object('ban', b); end if;
+  if public.cert_closed(me) then return '{"e":"bdsoon"}'; end if;
+  return jsonb_build_object('today', public.bd_today(), 'my', coalesce((select public.cert_lv(ok_org, ok_lvl) from public.certs where user_id = me), 0),
+    'l', (select coalesce(jsonb_agg(q.j order by q.x, q.day, q.tm, q.id), '[]') from (
+      select p.closed or p.cur >= p.ppl x, p.day, p.tm, p.id, jsonb_build_object('id', p.id, 'g', p.kind, 'd', p.day, 'h', to_char(p.tm, 'HH24:MI'), 'h2', to_char(p.te, 'HH24:MI'), 'r', p.region, 'p', p.place, 'c', p.cur, 'm', p.ppl, 'q', p.min_lv, 'x', p.closed or p.cur >= p.ppl, 't', p.body, 'me', p.user_id = me, 'u', public.chat_tag(p.user_id),
+        'n', case when w.nick is null or public.chat_bad(w.nick) or public.chat_link(w.nick) then '다이버' else w.nick end, 'lv', w.lv, 'k', w.look, 'ct', jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl)) j
+      from public.bd_posts p join public.certs c on c.user_id = p.user_id and c.ok_org is not null, lateral public.chat_who(p.user_id) w
+      where p.done_at is null and not p.hidden and p.day + p.tm > public.bd_now()
+        and (p_kind is null or p.kind = p_kind) and (p_region is null or p.region = p_region)
+        and public.chat_ban(p.user_id) is null
+        and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = p.user_id)
+        and not exists(select 1 from public.chat_reports r where r.reporter = me and r.msg_id = 3000000000000000 + p.id)
+      order by 1, p.day, p.tm, p.id limit 100) q));
+end $$;
+create or replace function public.bd_post(p_kind text, p_day date, p_time time, p_end time, p_region text, p_place text, p_ppl integer, p_min integer, p_body text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace(coalesce(p_body, ''), '\s+', ' ', 'g')); pl text := btrim(regexp_replace(coalesce(p_place, ''), '\s+', ' ', 'g')); n bigint; begin
+  if me is null then return '{"e":"login"}'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('bd' || me::text, 0));
+  b := public.chat_ban(me); if b is not null then return jsonb_build_object('e', 'ban', 'ban', b); end if;
+  if public.cert_closed(me) then return '{"e":"bdsoon"}'; end if;
+  if p_kind is null or p_kind not in ('pool','sea') then return '{"e":"bdkind"}'; end if;
+  if p_day is null or p_day < public.bd_today() or p_day > public.bd_today() + 90 then return '{"e":"bdday"}'; end if;
+  if p_time is null or p_day + p_time <= public.bd_now() then return '{"e":"bdtime"}'; end if;
+  if p_end is null or date_trunc('minute', p_end) <= date_trunc('minute', p_time) then return '{"e":"bdend"}'; end if;
+  if p_region is null or p_region not in ('capital','gangwon','chung','jeolla','gyeong','jeju','abroad') then return '{"e":"bdreg"}'; end if;
+  if pl = '' or char_length(pl) > 30 then return '{"e":"bdpl"}'; end if;
+  if p_ppl is null or p_ppl not between 2 and 10 then return '{"e":"bdppl"}'; end if;
+  if p_min is null or p_min not between 2 and 5 then return '{"e":"bdmin"}'; end if;
+  if t = '' then return '{"e":"bdbody"}'; end if;
+  if char_length(t) > 60 then return '{"e":"long3"}'; end if;
+  w := public.chat_who(me);
+  if w.nick is null then return '{"e":"nick"}'; end if;
+  if w.lv < 10 and not public.chat_is_admin(me) then return '{"e":"bdlv"}'; end if;
+  if not exists(select 1 from public.certs where user_id = me and ok_org is not null) then return '{"e":"bdcert"}'; end if;
+  if (select public.cert_lv(ok_org, ok_lvl) from public.certs where user_id = me) < 2 then return '{"e":"bdlow"}'; end if;
+  if public.chat_bad(t) or public.chat_bad(pl) then return '{"e":"bad"}'; end if;
+  if public.chat_link(t) or public.chat_link(pl) then return '{"e":"link"}'; end if;
+  if public.bd_open(me, 0) >= 2 then return '{"e":"bdtwo"}'; end if;
+  if (select count(*) from public.bd_posts where user_id = me and at > now() - interval '24 hours') >= 5 then return '{"e":"bdmany"}'; end if;
+  insert into public.bd_posts(user_id, kind, day, tm, te, region, place, ppl, min_lv, body) values (me, p_kind, p_day, date_trunc('minute', p_time), date_trunc('minute', p_end), p_region, pl, p_ppl, p_min, t) returning id into n;
+  return jsonb_build_object('id', n);
+end $$;
+-- 올린 사람이 모인 사람 수를 고치거나 마감·다시 모집
+create or replace function public.bd_set(p_id bigint, p_cur integer, p_closed boolean) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); m public.bd_posts; begin
+  if me is null then return '{"e":"login"}'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('bd' || me::text, 0));
+  if public.chat_ban(me) is not null then return '{"e":"ban"}'; end if;
+  select * into m from public.bd_posts where id = p_id and user_id = me and done_at is null and not hidden and day + tm > public.bd_now() for update;
+  if not found then return '{"e":"bdgone"}'; end if;
+  if p_cur is null or p_closed is null or p_cur < 1 or p_cur > m.ppl then return '{"e":"bdppl"}'; end if;
+  if not p_closed and p_cur < m.ppl and public.bd_open(me, p_id) >= 2 then return '{"e":"bdtwo"}'; end if;
+  update public.bd_posts set cur = p_cur, closed = p_closed where id = p_id;
+  return jsonb_build_object('c', p_cur, 'x', p_closed or p_cur >= m.ppl);
+end $$;
+create or replace function public.bd_done(p_id bigint) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  update public.bd_posts set done_at = now() where id = p_id and user_id = auth.uid() and done_at is null;
+  return case when found then '{"ok":true}'::jsonb else '{"e":"bdgone"}'::jsonb end;
+end $$;
+-- 신고한 사람에게는 바로 안 보임. 서로 다른 3명(운영자는 혼자서도)이 신고하면 모두에게 가림
+create or replace function public.bd_report(p_id bigint, p_reason text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); m public.bd_posts; c public.chat_cases; h text; nk text; tx text; k bigint := 3000000000000000 + p_id; adm boolean := public.chat_is_admin(auth.uid()); begin
+  if me is null or public.chat_ban(me) is not null or public.cert_closed(me) then return '{"e":"ban"}'; end if;
+  if p_reason is null or p_reason not in ('abuse','sex','ad','spam','etc') then return '{"e":"reason"}'; end if;
+  select * into m from public.bd_posts where id = p_id for update;
+  if not found or m.user_id = me then return '{"e":"bdgone"}'; end if;
+  if exists(select 1 from public.chat_reports where msg_id = k and reporter = me) then return '{"ok":true}'; end if;
+  if not adm and (select count(*) from public.chat_reports where reporter = me and at > now() - interval '24 hours') >= 10 then return '{"e":"limit"}'; end if;
+  h := public.chat_hash(m.user_id);
+  nk := coalesce((select w.nick from public.chat_who(m.user_id) w), '다이버');
+  tx := '[' || case m.kind when 'pool' then '풀장' else '바다' end || ' ' || to_char(m.day + m.tm, 'MM.DD HH24:MI') || '] ' || concat_ws(' · ', nullif(m.place, ''), nullif(m.body, ''));
+  insert into public.chat_cases(msg_id, hash, nick, body, said_at, ctx) values (k, h, nk, tx, m.at, jsonb_build_array(jsonb_build_object('id', k, 'n', nk, 't', tx, 'at', m.at)))
+    on conflict (msg_id) do update set ctx = excluded.ctx returning * into c;
+  insert into public.chat_reports(msg_id, reporter, reason) values (k, me, p_reason);
+  if c.act is null and not m.hidden and (adm or (select count(*) from public.chat_reports where msg_id = k) >= 3) then
+    update public.bd_posts set hidden = true where id = p_id;
+    if not adm then
+      perform pg_advisory_xact_lock(hashtextextended('case' || h, 0));
+      update public.chat_cases set hid_at = now() where msg_id = k;
+      if not public.chat_is_admin(m.user_id) and public.chat_due(h) then perform public.chat_autoban(h, nk, p_reason); end if;
+    end if;
+  end if;
+  return '{"ok":true}';
+end $$;
+create or replace function public.bd_clean() returns void language sql security definer set search_path = '' as $$
+  delete from public.bd_posts where day < public.bd_today() or done_at < now() - interval '24 hours' $$;
+
 -- 내 상태: 정지, 운영자인지, 처리 안 한 신고 수, 안 읽은 쪽지 수
 create or replace function public.chat_me() returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('ban', public.chat_ban(auth.uid()), 'adm', public.chat_is_admin(auth.uid()),
     'rep', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.chat_cases where done_at is null) else 0 end,
+    'ct', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.certs where st = 'wait') else 0 end, 'cs', public.cert_me(),
     'dm', case when public.chat_closed(auth.uid()) then 0 else public.dm_unread(auth.uid()) end,
     'gb', case when public.chat_closed(auth.uid()) then 0 else public.gb_new(auth.uid()) end) $$;
 
@@ -582,8 +758,8 @@ begin if not coalesce(public.chat_is_admin(auth.uid()), false) then raise except
 create or replace function public.chat_admin_list() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by q.n desc, q.msg_id), '[]') from (
   select c.msg_id, (select count(*) from public.chat_reports r where r.msg_id = c.msg_id) n, jsonb_build_object('id', c.msg_id, 'n', c.nick, 't', c.body, 'at', c.said_at,
-    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 4000000000000000,
-    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
+    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 3000000000000000, 'bd', c.msg_id >= 3000000000000000 and c.msg_id < 4000000000000000,
+    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.bd_posts p where p.id = c.msg_id - 3000000000000000), false) or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
     'ctx', case when exists(select 1 from public.chat_messages m where m.id = c.msg_id) then public.chat_ctx(c.msg_id) else c.ctx end,
     'past', (select count(*) from public.chat_cases o where o.hash = c.hash and o.msg_id <> c.msg_id and o.act is distinct from 'clear'),
     'ban', (select jsonb_build_object('kind', b.kind, 'auto', b.auto, 'until', case when b.until = 'infinity' then null else b.until end) from public.chat_bans b where b.hash = c.hash and b.until > now() order by (b.kind = 'account') desc limit 1),
@@ -606,6 +782,7 @@ declare c public.chat_cases; rs text; u timestamptz; begin
   update public.chat_messages set hidden = (p_act <> 'clear') where id = p_msg;
   update public.gb_messages set hidden = (p_act <> 'clear') where id = p_msg - 2000000000000000;
   update public.sh_messages set hidden = (p_act <> 'clear') where id = p_msg - 1000000000000000;
+  update public.bd_posts set hidden = (p_act <> 'clear') where id = p_msg - 3000000000000000;
   update public.chat_cases set done_at = now(), act = p_act where msg_id = p_msg;
   -- 문제없음으로 바뀌어 자동 정지 기준에 안 맞으면 자동 정지도 풀림
   if p_act = 'clear' and not public.chat_due(c.hash) then
@@ -617,6 +794,28 @@ begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(jsonb_
 create or replace function public.chat_admin_unban(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); delete from public.chat_bans where id = p_id; end $$;
 
+create or replace function public.cert_admin_list(p_ok boolean default false) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by q.o), '[]') from (
+  select case when p_ok then -extract(epoch from c.ok_at) else extract(epoch from c.at) end o, jsonb_build_object('u', public.chat_tag(c.user_id), 'n', coalesce(w.nick, '다이버'), 'lv', w.lv, 'k', w.look, 'o', c.org, 'l', c.lvl, 'at', c.at,
+    'ok', case when c.ok_org is not null then jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl, 'at', c.ok_at) end) j
+  from public.certs c, lateral public.chat_who(c.user_id) w where case when p_ok then c.ok_org is not null else c.st = 'wait' end order by 1 limit 100) q); end $$;
+create or replace function public.cert_admin_img(p_u text) returns text language plpgsql stable security definer set search_path = '' as $$
+begin perform public.chat_need_admin(); return (select img from public.certs where st = 'wait' and public.chat_tag(user_id) = p_u); end $$;
+-- p_act: ok 승인 / no 돌려보내기 / cancel 승인 취소. p_at = 화면에서 본 신청 시각(그사이 사진을 바꿨으면 처리하지 않음). 처리하면 사진을 바로 지움
+create or replace function public.cert_admin_act(p_u text, p_act text, p_at timestamptz default null, p_why text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.chat_need_admin();
+  if p_act = 'ok' then
+    update public.certs set st = 'ok', ok_org = org, ok_lvl = lvl, ok_at = now(), done_at = now(), img = null, why = null where st = 'wait' and at = p_at and public.chat_tag(user_id) = p_u;
+  elsif p_act = 'no' and p_why in ('blur','name','level','card','etc') then
+    update public.certs set st = 'no', why = p_why, done_at = now(), img = null where st = 'wait' and at = p_at and public.chat_tag(user_id) = p_u;
+  elsif p_act = 'cancel' then
+    update public.certs set st = case when st = 'wait' then 'wait' else 'no' end, why = case when st = 'wait' then null else 'cancel' end, done_at = case when st = 'wait' then null else now() end, ok_org = null, ok_lvl = null, ok_at = null where ok_org is not null and public.chat_tag(user_id) = p_u;
+  else return '{"e":"act"}'; end if;
+  if not found then return '{"e":"cold"}'; end if;
+  return '{"ok":true}';
+end $$;
+
 -- 계정이 정지된 동안에는 게임 기록도 저장할 수 없게 (본인 것만 묻는 함수)
 create or replace function public.account_ok() returns boolean language sql stable security definer set search_path = '' as $$
   select public.chat_ban(auth.uid(), 'account') is null $$;
@@ -627,13 +826,15 @@ create policy "account ok update" on public.player_saves as restrictive for upda
 
 -- 부를 수 있는 함수만 회원에게 열기
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'chat\_%' or p.proname like 'dm\_%' or p.proname like 'gb\_%' or p.proname like 'sh\_%' or p.proname = 'account_ok') loop
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'chat\_%' or p.proname like 'dm\_%' or p.proname like 'gb\_%' or p.proname like 'sh\_%' or p.proname like 'cert\_%' or p.proname like 'bd\_%' or p.proname = 'account_ok') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n in ('chat_me','chat_poll','chat_old','chat_send','chat_report','chat_block','chat_blocked','chat_unblock','chat_admin_list','chat_admin_act','chat_admin_bans','chat_admin_unban','account_ok',
       'dm_send','dm_list','dm_open','dm_delete','dm_block','dm_set_off','dm_report','dm_report_who',
-      'gb_search','gb_open','gb_write','gb_delete','gb_report','gb_set_off','sh_send','sh_poll','sh_report') then
+      'gb_search','gb_open','gb_write','gb_delete','gb_report','gb_set_off','sh_send','sh_poll','sh_report',
+      'bd_list','bd_post','bd_set','bd_done','bd_report',
+      'cert_me','cert_send','cert_del','cert_of','cert_admin_list','cert_admin_img','cert_admin_act') then
       execute format('grant execute on function %s to authenticated', f.s); end if;
   end loop; end $$;
 
 -- 10분마다 지난 것 지우기
-select cron.schedule('chat-clean', '*/10 * * * *', 'select public.chat_clean()');
+select cron.schedule('chat-clean', '*/10 * * * *', 'select public.chat_clean(); select public.cert_clean(); select public.bd_clean()');
