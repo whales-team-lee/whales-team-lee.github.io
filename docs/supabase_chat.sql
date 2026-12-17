@@ -1,6 +1,6 @@
--- 레스토랑 채팅방 · 쪽지 · 방명록 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
+-- 레스토랑 채팅방 · 쪽지 · 방명록 · 외치기 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다. 함수는 로그인한 회원만 부를 수 있다(비회원 불가).
--- 보관: 채팅방 대화 24시간 / 쪽지 30일 / 방명록 글은 지울 때까지 / 처리한 신고 30일 / 정지 기록은 정지가 끝날 때까지. 10분마다 자동으로 지운다.
+-- 보관: 채팅방 대화·외치기 24시간 / 쪽지 30일 / 방명록 글은 지울 때까지 / 처리한 신고 30일 / 정지 기록은 정지가 끝날 때까지. 10분마다 자동으로 지운다.
 create extension if not exists pg_cron;
 
 create table if not exists public.chat_messages (
@@ -98,8 +98,22 @@ create table if not exists public.chat_admins (user_id uuid primary key referenc
 create table if not exists public.chat_salt (one boolean primary key default true check (one), salt text not null);
 insert into public.chat_salt(salt) values (gen_random_uuid()::text || gen_random_uuid()::text) on conflict do nothing;
 
+-- 외치기 (2026-12-18): 맵 위 줄에 모두에게 보이는 한마디. 하나가 15초씩, 겹치면 차례로
+create table if not exists public.sh_messages (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  nick       text not null,
+  lv         integer not null,
+  look       jsonb not null default '{}',
+  body       text not null check (char_length(body) between 1 and 40),
+  hidden     boolean not null default false,
+  start_at   timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists sh_s on public.sh_messages(start_at desc);
+
 do $$ declare t text; begin
-  foreach t in array array['chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
+  foreach t in array array['sh_messages','chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop; end $$;
@@ -147,6 +161,7 @@ create or replace function public.chat_link(p text) returns boolean language sql
   select lower(p) ~ '(https?:|www\.|[a-z0-9가-힣-]\.(com|net|org|kr|io|me|gg|ly|co|shop|xyz|link|site|app|info|biz|top|tv)($|[^a-z])|01[016789][^0-9가-힣a-z]{0,3}[0-9]{3,4}[^0-9가-힣a-z]{0,3}[0-9]{4})' $$;
 create or replace function public.chat_clean() returns void language sql security definer set search_path = '' as $$
   delete from public.chat_messages where created_at < now() - interval '24 hours';
+  delete from public.sh_messages where created_at < now() - interval '24 hours';
   delete from public.dm_messages where created_at < now() - interval '30 days';
   delete from public.gb_messages g using public.chat_cases c where g.hidden and c.msg_id = 2000000000000000 + g.id and c.done_at < now() - interval '30 days';
   delete from public.chat_cases where done_at < now() - interval '30 days';
@@ -167,11 +182,12 @@ create or replace function public.chat_closed(p uuid) returns boolean language s
 
 -- ── 회원이 부르는 함수 ──
 -- ── 쪽지 (2026-12-17) ── 회원끼리 1:1, 200자, 30일 보관. 모르는 사람에게는 첫 쪽지 1통만, 상대가 답하면 계속. 신고는 chat_cases를 같이 쓰고 msg_id가 음수면 쪽지.
--- 화면이 보내는 짧은 표시(u)로 상대를 찾음: 최근 채팅방에서 말한 사람, 쪽지를 주고받은 사람, 내 방명록에 쓴 사람, 지금 맵에 있는 사람(docs/supabase_map.sql을 실행한 뒤)만
+-- 화면이 보내는 짧은 표시(u)로 상대를 찾음: 최근 채팅방에서 말한 사람, 쪽지를 주고받은 사람, 내 방명록에 쓴 사람, 외친 사람, 지금 맵에 있는 사람(docs/supabase_map.sql을 실행한 뒤)만
 create or replace function public.dm_find(p_me uuid, p_u text) returns uuid language plpgsql stable security definer set search_path = '' as $$
 declare r uuid; begin
   select x.id into r from (select user_id id from public.chat_messages where created_at > now() - interval '24 hours'
-    union select sender from public.dm_messages where recipient = p_me union select recipient from public.dm_messages where sender = p_me union select writer from public.gb_messages where owner = p_me) x
+    union select sender from public.dm_messages where recipient = p_me union select recipient from public.dm_messages where sender = p_me union select writer from public.gb_messages where owner = p_me
+    union select user_id from public.sh_messages where not hidden and created_at > now() - interval '24 hours') x
   where x.id <> p_me and public.chat_tag(x.id) = p_u limit 1;
   if r is null and to_regclass('public.map_here') is not null then select user_id into r from public.map_here where tag = p_u and user_id <> p_me and at > now() - interval '10 minutes'; end if;
   return r;
@@ -415,6 +431,65 @@ declare me uuid := auth.uid(); g public.gb_messages; c public.chat_cases; h text
   return '{"ok":true}';
 end $$;
 
+-- ── 외치기 ── 40자, Lv10부터, 한 사람이 5분에 한 번, 기다리는 외침은 최대 5개. 진주 5는 게임이 보내진 뒤에 뺌. 신고는 chat_cases를 같이 쓰고 msg_id는 1000조부터
+create or replace function public.sh_send(p_body text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace(coalesce(p_body, ''), '\s+', ' ', 'g')); l timestamptz; st timestamptz; n bigint; begin
+  if me is null then return '{"e":"login"}'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('shout', 0));
+  b := public.chat_ban(me); if b is not null then return jsonb_build_object('e', 'ban', 'ban', b); end if;
+  if public.chat_closed(me) then return '{"e":"soon"}'; end if;
+  if t = '' then return '{"e":"empty"}'; end if;
+  if char_length(t) > 40 then return '{"e":"long4"}'; end if;
+  w := public.chat_who(me);
+  if w.nick is null then return '{"e":"nick"}'; end if;
+  if w.lv < 10 and not public.chat_is_admin(me) then return '{"e":"shlv"}'; end if;
+  if public.chat_bad(t) then return '{"e":"bad"}'; end if;
+  if public.chat_link(t) then return '{"e":"link"}'; end if;
+  select max(created_at) into l from public.sh_messages where user_id = me;
+  if l > now() - interval '5 minutes' then return jsonb_build_object('e', 'shwait', 's', ceil(extract(epoch from l + interval '5 minutes' - now()))); end if;
+  if (select count(*) from public.sh_messages where not hidden and start_at > now()) >= 5 then return '{"e":"full"}'; end if;
+  st := greatest(now(), (select max(start_at) + interval '15 seconds' from public.sh_messages where not hidden));
+  insert into public.sh_messages(user_id, nick, lv, look, body, start_at)
+    values (me, case when public.chat_bad(w.nick) or public.chat_link(w.nick) then '다이버' else w.nick end, w.lv, w.look, t, st) returning id into n;
+  return jsonb_build_object('id', n, 'in', ceil(extract(epoch from st - now())));
+end $$;
+-- 최근 30분 동안의 외침. g = 시작한 지 몇 밀리초(음수면 차례를 기다리는 중), gone = 가려진 것
+create or replace function public.sh_poll(p_after bigint default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid(); b jsonb; begin
+  if me is null then return '{"e":"login"}'; end if;
+  b := public.chat_ban(me); if b is not null then return jsonb_build_object('ban', b); end if;
+  if public.chat_closed(me) then return '{"e":"soon"}'; end if;
+  return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'u', public.chat_tag(q.user_id), 'n', q.nick, 'lv', q.lv, 'k', q.look, 't', q.body, 'me', q.user_id = me, 'g', floor(extract(epoch from now() - q.start_at) * 1000)) order by q.id), '[]')
+      from (select * from public.sh_messages m where not m.hidden and m.start_at > now() - interval '30 minutes' and m.id > coalesce(p_after, 0)
+        and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = m.user_id)
+        and not exists(select 1 from public.chat_reports r where r.reporter = me and r.msg_id = 1000000000000000 + m.id)
+        order by m.id desc limit 20) q),
+    'gone', (select coalesce(jsonb_agg(id), '[]') from public.sh_messages where hidden and start_at > now() - interval '30 minutes'));
+end $$;
+-- 신고한 사람에게는 바로 안 보임. 서로 다른 3명(운영자는 혼자서도)이 신고하면 모두에게 가림
+create or replace function public.sh_report(p_id bigint, p_reason text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); m public.sh_messages; c public.chat_cases; h text; k bigint := 1000000000000000 + p_id; adm boolean := public.chat_is_admin(auth.uid()); begin
+  if me is null or public.chat_ban(me) is not null or public.chat_closed(me) then return '{"e":"ban"}'; end if;
+  if p_reason is null or p_reason not in ('abuse','sex','ad','spam','etc') then return '{"e":"reason"}'; end if;
+  select * into m from public.sh_messages where id = p_id for update;
+  if not found or m.user_id = me then return '{"e":"none"}'; end if;
+  if exists(select 1 from public.chat_reports where msg_id = k and reporter = me) then return '{"ok":true}'; end if;
+  if not adm and (select count(*) from public.chat_reports where reporter = me and at > now() - interval '24 hours') >= 10 then return '{"e":"limit"}'; end if;
+  h := public.chat_hash(m.user_id);
+  insert into public.chat_cases(msg_id, hash, nick, body, said_at, ctx) values (k, h, m.nick, m.body, m.created_at, jsonb_build_array(jsonb_build_object('id', k, 'n', m.nick, 't', m.body, 'at', m.created_at)))
+    on conflict (msg_id) do update set ctx = excluded.ctx returning * into c;
+  insert into public.chat_reports(msg_id, reporter, reason) values (k, me, p_reason);
+  if c.act is null and not m.hidden and (adm or (select count(*) from public.chat_reports where msg_id = k) >= 3) then
+    update public.sh_messages set hidden = true where id = p_id;
+    if not adm then
+      perform pg_advisory_xact_lock(hashtextextended('case' || h, 0));
+      update public.chat_cases set hid_at = now() where msg_id = k;
+      if not public.chat_is_admin(m.user_id) and public.chat_due(h) then perform public.chat_autoban(h, m.nick, p_reason); end if;
+    end if;
+  end if;
+  return '{"ok":true}';
+end $$;
+
 -- 내 상태: 정지, 운영자인지, 처리 안 한 신고 수, 안 읽은 쪽지 수
 create or replace function public.chat_me() returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('ban', public.chat_ban(auth.uid()), 'adm', public.chat_is_admin(auth.uid()),
@@ -507,8 +582,8 @@ begin if not coalesce(public.chat_is_admin(auth.uid()), false) then raise except
 create or replace function public.chat_admin_list() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by q.n desc, q.msg_id), '[]') from (
   select c.msg_id, (select count(*) from public.chat_reports r where r.msg_id = c.msg_id) n, jsonb_build_object('id', c.msg_id, 'n', c.nick, 't', c.body, 'at', c.said_at,
-    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 4000000000000000,
-    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
+    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 4000000000000000,
+    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
     'ctx', case when exists(select 1 from public.chat_messages m where m.id = c.msg_id) then public.chat_ctx(c.msg_id) else c.ctx end,
     'past', (select count(*) from public.chat_cases o where o.hash = c.hash and o.msg_id <> c.msg_id and o.act is distinct from 'clear'),
     'ban', (select jsonb_build_object('kind', b.kind, 'auto', b.auto, 'until', case when b.until = 'infinity' then null else b.until end) from public.chat_bans b where b.hash = c.hash and b.until > now() order by (b.kind = 'account') desc limit 1),
@@ -530,6 +605,7 @@ declare c public.chat_cases; rs text; u timestamptz; begin
   end if;
   update public.chat_messages set hidden = (p_act <> 'clear') where id = p_msg;
   update public.gb_messages set hidden = (p_act <> 'clear') where id = p_msg - 2000000000000000;
+  update public.sh_messages set hidden = (p_act <> 'clear') where id = p_msg - 1000000000000000;
   update public.chat_cases set done_at = now(), act = p_act where msg_id = p_msg;
   -- 문제없음으로 바뀌어 자동 정지 기준에 안 맞으면 자동 정지도 풀림
   if p_act = 'clear' and not public.chat_due(c.hash) then
@@ -551,11 +627,11 @@ create policy "account ok update" on public.player_saves as restrictive for upda
 
 -- 부를 수 있는 함수만 회원에게 열기
 do $$ declare f record; begin
-  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'chat\_%' or p.proname like 'dm\_%' or p.proname like 'gb\_%' or p.proname = 'account_ok') loop
+  for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'chat\_%' or p.proname like 'dm\_%' or p.proname like 'gb\_%' or p.proname like 'sh\_%' or p.proname = 'account_ok') loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n in ('chat_me','chat_poll','chat_old','chat_send','chat_report','chat_block','chat_blocked','chat_unblock','chat_admin_list','chat_admin_act','chat_admin_bans','chat_admin_unban','account_ok',
       'dm_send','dm_list','dm_open','dm_delete','dm_block','dm_set_off','dm_report','dm_report_who',
-      'gb_search','gb_open','gb_write','gb_delete','gb_report','gb_set_off') then
+      'gb_search','gb_open','gb_write','gb_delete','gb_report','gb_set_off','sh_send','sh_poll','sh_report') then
       execute format('grant execute on function %s to authenticated', f.s); end if;
   end loop; end $$;
 
