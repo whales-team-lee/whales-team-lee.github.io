@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<!-- 로컬다이버 오늘의 바다 (V59, 2026-12-17). 자료: 깃허브 자동 실행(.github/workflows/sea-data.yml, tools/sea/fetch.py)이 1시간마다 data 브랜치 sea/에 저장 → 여기서 읽음. 예시 수치 없음 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로컬다이버 · 오늘의 바다</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap');
+*{box-sizing:border-box}
+html{color-scheme:light;background:transparent}
+body{margin:0;font:15px/1.45 'Noto Sans KR',-apple-system,'Apple SD Gothic Neo',sans-serif;color:#123F50}
+main{max-width:540px;margin:0 auto;padding:2px 2px 24px;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #008183;outline-offset:2px}
+.card{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:11px;box-shadow:0 2px 6px #365c4e1f}
+.num{color:#008183;font-weight:900;font-variant-numeric:tabular-nums}
+small,.src{font-size:11px;color:#526F78}
+
+/* 예시 배지 */
+.demo{display:flex;justify-content:center;margin:0 0 8px}
+.demo span{font-size:11px;font-weight:800;color:#9A4B3E;background:#FFE7E1;border:1px solid #F3B8AC;border-radius:30px;padding:2px 10px}
+
+/* 검색 줄 */
+.find{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+.search{min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px}
+.search input{flex:1;min-width:0;border:0;background:transparent;font-size:15px}
+.search input::placeholder{color:#7C979D}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.iconbtn img{width:26px;height:26px}
+.results{margin-top:6px;overflow:hidden}
+.results button{display:flex;justify-content:space-between;width:100%;padding:11px 12px;border:0;border-top:1px solid #DCE9E3;background:transparent;text-align:left}
+.results button:first-child{border-top:0}
+.results em{font-style:normal;font-size:12px;color:#526F78}
+
+/* 즐겨찾기 칩 */
+.favs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.favs button{flex:none;height:34px;padding:0 12px;border-radius:30px;border:1px solid #B6D6D0;background:#FFFDF8;font-size:13px;font-weight:700}
+.favs button.on{background:#008183;border-color:#008183;color:#fff}
+.favs .near{border-style:dashed}
+
+/* 지점 머리 */
+.place{display:flex;align-items:center;gap:8px;margin:14px 2px 2px}
+.place h1{font-size:21px;font-weight:900;letter-spacing:-.5px;margin:0;flex:1;min-width:0}
+.star{width:38px;height:38px;border:0;background:transparent;padding:0}
+.star img{width:30px;height:30px}
+.sub{margin:0 2px 8px;font-size:12px;color:#526F78}
+
+/* 특보 */
+.alert{display:flex;align-items:center;gap:8px;padding:9px 12px;margin:0 0 10px;border-radius:11px;background:#FFE7E1;border:1px solid #F3B8AC;color:#8E2F22;font-size:13px;font-weight:700}
+.alert b{flex:none;background:#E0412B;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+
+/* 탭 */
+.tabs{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1.15fr;gap:4px;padding:4px;margin:0 0 10px}
+.tabs button{height:38px;padding:0;white-space:nowrap;border:0;border-radius:8px;background:transparent;font-weight:800;font-size:14px;color:#526F78}
+.tabs button[aria-selected=true]{background:#008183;color:#fff}
+
+/* 날짜 이동 */
+.days{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;margin:0 0 8px}
+.days button{height:38px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;font-weight:800}
+.days button:disabled{opacity:.35;cursor:default}
+.days strong{text-align:center;font-size:15px}
+
+/* 물때 */
+.tide{padding:12px 10px 8px}
+.extrema{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:2px}
+.extrema label{display:block;font-size:12px;font-weight:700;color:#526F78}
+.extrema .t{display:block;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.extrema .hi .t{color:#E0612E}.extrema .lo .t{color:#1B78B8}
+.extrema .h{display:block;font-size:12px;color:#526F78}
+.tide svg{display:block;width:100%;height:110px;margin-top:6px}
+.next{text-align:right;font-size:12px;color:#526F78;margin:2px 2px 0}
+.next b{color:#008183}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.stat{padding:10px 12px}
+.stat label{display:block;font-size:12px;font-weight:700;color:#526F78}
+.stat .num{font-size:20px}
+.stat .u{font-size:12px;color:#526F78;font-weight:700;margin-left:2px}
+.stat p{margin:2px 0 0;font-size:12px;color:#526F78}
+
+/* 날씨 (3시간) */
+.hours{display:flex;flex-direction:column;gap:6px}
+.hour{display:grid;grid-template-columns:38px 44px 1fr auto;align-items:center;gap:8px;padding:10px 12px}
+.hour .time{font-weight:900;font-size:16px}
+.hour .sky{font-size:26px;text-align:center;line-height:1}
+.hour .sky small{display:block;font-size:10px;line-height:1.2;margin-top:2px}
+.hour dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px}
+.hour dt{color:#526F78;white-space:nowrap}
+@media (max-width:370px){.hour{gap:6px;padding:10px}.hour dl{gap:1px 6px}.hour dl+dl{grid-template-columns:auto;text-align:center}}
+.hour dd{white-space:nowrap;margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.arrow{display:inline-block;color:#008183}
+
+/* 바다예보 */
+.fc{padding:0;overflow:hidden;margin-bottom:6px}
+.fc h3{margin:0;padding:8px 12px;font-size:14px;background:#E3F7F2;border-bottom:1px solid #B6D6D0}
+.fc .r{display:grid;grid-template-columns:44px 1fr 1fr 1fr;align-items:center;gap:6px;padding:10px 12px;font-size:14px}
+.fc .r+.r{border-top:1px solid #DCE9E3}
+.fc .r span:first-child{font-weight:800;color:#526F78}
+.fc .r b{font-variant-numeric:tabular-nums}
+
+/* 수온 */
+.temp{padding:14px 14px 10px;background:linear-gradient(160deg,#0B5B5C,#16978E);color:#fff;border:0}
+.temp label{font-size:13px;font-weight:700;color:#C9F1E8}
+.temp .big{font-size:46px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.temp .big span{font-size:20px}
+.temp p{margin:2px 0 0;font-size:12px;color:#C9F1E8}
+.temp svg{display:block;width:100%;height:70px;margin-top:8px}
+
+/* 물흐름 */
+.flow{padding:6px 10px}
+.flow .r{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;padding:4px 0;font-size:13px}
+.flow .r.today{font-weight:900}
+.flow .bar{position:relative;height:24px;border-radius:6px;background:#EEF4F1;overflow:hidden}
+.flow .bar i{position:absolute;inset:0 auto 0 0;background:#16978E;border-radius:6px}
+.flow .bar.peak i{background:#FF927E}
+.flow .bar span{position:relative;display:flex;justify-content:space-between;height:100%;align-items:center;padding:0 8px;font-weight:800;font-size:12px;color:#123F50}
+
+footer{margin-top:12px;font-size:11px;line-height:1.6;color:#526F78;text-align:center}
+.toast{position:fixed;z-index:5;left:50%;top:56px;transform:translateX(-50%);background:#123F50;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.typh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border-radius:11px;background:#FFF1D6;border:1px solid #F0C873;color:#6B4A00;font-size:13px;line-height:1.5}
+.typh b{font-size:14px}.typh .ic{font-size:22px;line-height:1}
+.msg{word-break:keep-all;padding:14px;text-align:center;color:#526F78;font-size:14px;margin:10px 0}
+.alert{flex-wrap:wrap}.alert span{flex:1;min-width:0}
+.pre{margin:-4px 0 10px;padding:7px 12px;border-radius:11px;background:#FFF8E6;border:1px solid #F0D79B;color:#7A5A12;font-size:12px}
+.stale{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#9A4B3E;background:#FFE7E1;border-radius:6px;padding:0 6px}
+.none{padding:14px;text-align:center;color:#526F78;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div id="typh" class="typh" hidden></div>
+  <div id="msg" class="msg card" hidden></div>
+
+  <div class="find">
+    <label class="search card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#008183" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="지역·해변·항구 검색" autocomplete="off" aria-label="지점 검색"></label>
+    <button id="gps" class="iconbtn card" aria-label="내 위치 주변 지점"><img src="logbook/icons/gps.webp" alt=""></button>
+  </div>
+  <div id="results" class="results card" hidden></div>
+  <div id="favs" class="favs" aria-label="즐겨찾기와 근처 지점"></div>
+
+  <div class="place"><h1 id="name"></h1><button id="star" class="star" aria-pressed="false" aria-label="즐겨찾기"><img id="starImg" src="logbook/icons/star_off.webp" alt=""></button></div>
+  <p class="sub" id="station"></p>
+  <div id="alert" class="alert" hidden><b>발효중</b><span id="alertText"></span></div>
+  <div id="pre" class="pre" hidden></div>
+
+  <div class="tabs card" role="tablist">
+    <button role="tab" data-t="tide" aria-selected="true">물때</button>
+    <button role="tab" data-t="wx" aria-selected="false">날씨</button>
+    <button role="tab" data-t="fc" aria-selected="false">바다예보</button>
+    <button role="tab" data-t="temp" aria-selected="false">수온</button>
+    <button role="tab" data-t="flow" aria-selected="false">물흐름</button>
+  </div>
+
+  <section id="view"></section>
+  <footer id="src"></footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(()=>{
+/* 자료 위치: data 브랜치 (깃허브 자동 실행이 1시간마다 갱신). ?data=주소 는 내 컴퓨터(localhost) 시험에서만 */
+const BASE=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('data'))||'https://raw.githubusercontent.com/whales-team-lee/whales-team-lee.github.io/data/sea/';
+const DEFAULT='DT_0091'; /* 포항 */
+const IMG={on:'logbook/icons/star_on.webp',off:'logbook/icons/star_off.webp'};
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const KST=9*3600e3;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':(+v).toFixed(d);
+
+let IDX=null,SPOTS=[],byId=()=>null,spot=null,ST=null,near=[];
+let favs=store.get('wr_sea_favs',[]);
+let tab='tide',day=0;
+const cache={};
+
+/* ---------- 날짜·천문 ---------- */
+const kst=t=>new Date(t+KST);
+function dayStartUTC(off){const n=kst(Date.now());return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+off)-KST}
+function dkey(off){const d=kst(dayStartUTC(off));return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')}
+function dateLabel(off){const d=kst(dayStartUTC(off));return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 ('+'일월화수목금토'[d.getUTCDay()]+')'+(off===0?' · 오늘':off===1?' · 내일':'')}
+function hhmm(t){const d=kst(t);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')}
+/* 삭(새달) 시각 — Meeus 근사식. 한국 음력은 삭이 든 날(한국 시각)이 1일 */
+function newMoon(k){const T=k/1236.85,r=Math.PI/180;let JDE=2451550.09766+29.530588861*k+.00015437*T*T;const M=(2.5534+29.1053567*k)*r,Mp=(201.5643+385.81693528*k+.0107582*T*T)*r,F=(160.7108+390.67050284*k-.0016118*T*T)*r,Om=(124.7746-1.56375588*k)*r,E=1-.002516*T;
+ JDE+=-.4072*Math.sin(Mp)+.17241*E*Math.sin(M)+.01608*Math.sin(2*Mp)+.01039*Math.sin(2*F)+.00739*E*Math.sin(Mp-M)-.00514*E*Math.sin(Mp+M)+.00208*E*E*Math.sin(2*M)-.00111*Math.sin(Mp-2*F)-.00057*Math.sin(Mp+2*F)+.00056*E*Math.sin(2*Mp+M)-.00042*Math.sin(3*Mp)+.00042*E*Math.sin(M+2*F)+.00038*E*Math.sin(M-2*F)-.00024*E*Math.sin(2*Mp-M)-.00017*Math.sin(Om);
+ return (JDE-2440587.5)*864e5-69e3/* TT→UT 대략 */}
+function lunarDay(t){const k0=Math.floor((t-Date.UTC(2000,0,6,18,14))/(29.530588861*864e5));const d=x=>{const z=kst(x);return Date.UTC(z.getUTCFullYear(),z.getUTCMonth(),z.getUTCDate())};for(let k=k0+1;k>=k0-1;k--){const nm=newMoon(k);if(d(nm)<=d(t))return Math.round((d(t)-d(nm))/864e5)+1}return 1}
+const MUL=['무시','1물','2물','3물','4물','5물','6물','7물','8물','9물','10물','11물','12물','13물','조금'];
+const mulName=t=>MUL[((lunarDay(t)-9)%15+15)%15]; /* 7물때식: 음력 8·23일 조금, 9·24일 무시 */
+function sun(s,off){const d0=kst(dayStartUTC(off));const base=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate());const N=Math.floor((base-Date.UTC(d0.getUTCFullYear(),0,0))/864e5);const r=Math.PI/180,g=2*Math.PI/365*(N-1);const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(s.lat*r)*Math.cos(dec))-Math.tan(s.lat*r)*Math.tan(dec))/r;return [base+(720-4*(s.lon+ha)-eq)*6e4,base+(720-4*(s.lon-ha)-eq)*6e4]}
+const DIRS=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+const dirName=d=>d==null?'':DIRS[Math.round(d/22.5)%16];
+const arrow=d=>d==null?'':'<span class="arrow" style="transform:rotate('+(d+180)+'deg)" aria-hidden="true">↑</span>';
+const EN={N:'북',NNE:'북북동',NE:'북동',ENE:'동북동',E:'동',ESE:'동남동',SE:'남동',SSE:'남남동',S:'남',SSW:'남남서',SW:'남서',WSW:'서남서',W:'서',WNW:'서북서',NW:'북서',NNW:'북북서'};
+const parseT=s=>{s=String(s||'').replace(/\D/g,'');if(s.length<12)return null;return Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12))-KST};
+const ago=t=>t==null?null:(Date.now()-t)/36e5;
+
+/* ---------- 자료 받기 ---------- */
+async function J(path){const r=await fetch(BASE+path+(BASE.startsWith('http')?'?t='+Math.floor(Date.now()/6e5):''),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function loadSpot(id){if(!cache[id])cache[id]=await J('st/'+id+'.json');return cache[id]}
+
+/* ---------- 화면 ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('show'),2200)}
+function msg(m){const e=$('#msg');e.hidden=!m;e.textContent=m||''}
+function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function chips(){const box=$('#favs');box.replaceChildren();const list=[...favs.filter(byId).map(id=>({s:byId(id)})),...near.filter(n=>!favs.includes(n.s.id))];for(const it of list){const b=document.createElement('button');b.textContent=(it.d!=null?'📍 ':'★ ')+it.s.name+(it.d!=null?' · '+(it.d<10?it.d.toFixed(1):Math.round(it.d))+'km':'');if(it.d!=null)b.classList.add('near');if(spot&&it.s.id===spot.id)b.classList.add('on');b.onclick=()=>go(it.s);box.append(b)}box.hidden=!list.length}
+async function go(s){spot=s;day=0;store.set('wr_sea_last',s.id);$('#results').hidden=true;$('#q').value='';ST=null;head();chips();$('#view').innerHTML='<div class="card none">불러오는 중…</div>';try{ST=await loadSpot(s.id)}catch(e){ST=null}if(spot!==s)return;render()}
+function head(){$('#name').textContent=spot.name;const f=favs.includes(spot.id);$('#star').setAttribute('aria-pressed',f);$('#starImg').src=f?IMG.on:IMG.off;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===tab);
+ /* 특보: 발효 중인 특보 줄 가운데 이 지점의 바다 구역·도 이름이 든 줄만 */
+ const words=(ST&&ST.words)||[];const lines=String(IDX?.warn?.now||'').split(/\n/).map(x=>x.replace(/^\s*o\s*/,'').trim()).filter(x=>x&&x!=='없음');
+ const hit=lines.filter(l=>{const [,area=l]=l.split(':');return words.some(w=>area.includes(w))});
+ $('#alert').hidden=!hit.length;$('#alertText').innerHTML=hit.map(esc).join('<br>');
+ const pre=String(IDX?.warn?.pre||'').split(/\n/).map(x=>x.trim()).filter(x=>/^o/.test(x)&&words.some(w=>x.includes(w)));
+ $('#pre').hidden=!pre.length;$('#pre').textContent=pre.length?'예비특보 · '+pre.map(x=>x.replace(/^o\s*/,'')).join(' / '):'';
+ const on=ST&&ST.obs?(byId(ST.obs.code)?.name||ST.obs.name):'';const st=on?on+' 관측소'+(ST.obs.km>=1?' '+ST.obs.km+'km':''):'';$('#station').textContent=st?'가까운 관측소 · '+st:'';}
+function dayNav(max){return '<div class="days"><button data-d="-1" '+(day<=0?'disabled':'')+' aria-label="이전 날">‹</button><strong>'+dateLabel(day)+'</strong><button data-d="1" '+(day>=max?'disabled':'')+' aria-label="다음 날">›</button></div>'}
+const none=t=>'<div class="card none">'+t+'</div>';
+function svgLine(vals,W,H,stroke,fill){const xs=vals.map((v,i)=>[i,v]).filter(p=>p[1]!=null);if(xs.length<2)return '';const lo=Math.min(...xs.map(p=>p[1])),hi=Math.max(...xs.map(p=>p[1]));const n=vals.length-1;const y=v=>H-6-(v-lo)/(hi-lo||1)*(H-12);const d=xs.map((p,k)=>(k?'L':'M')+(p[0]/n*W).toFixed(1)+','+y(p[1]).toFixed(1)).join('');return {d,y,lo,hi,fillPath:fill?d+'L'+(xs.at(-1)[0]/n*W).toFixed(1)+','+H+'L'+(xs[0][0]/n*W).toFixed(1)+','+H+'Z':''}}
+
+function viewTide(){const k=dkey(day),ex=(ST.ext||{})[k];if(!ex||!ex.length)return dayNav(6)+none('이 날의 물때 자료가 아직 없어요.');
+ const a=dayStartUTC(day);const T=e=>a+(+e[0].slice(0,2)*60+ +e[0].slice(2))*6e4;
+ let vals=(ST.curve||{})[k];
+ if(!vals||vals.filter(v=>v!=null).length<10){/* 곡선 자료가 없는 날: 고·저조 사이를 코사인으로 이어 그림 */const pts=ex.map(e=>[T(e),e[1]]);vals=[];for(let i=0;i<48;i++){const t=a+i*18e5;let j=pts.findIndex(p=>p[0]>t);if(j<=0){vals.push(j===0?pts[0][1]:pts.at(-1)[1]);continue}const [t0,h0]=pts[j-1],[t1,h1]=pts[j];vals.push(h0+(h1-h0)*(1-Math.cos(Math.PI*(t-t0)/(t1-t0)))/2)}}
+ const W=320,H=100,L=svgLine(vals,W,H);let marker='';
+ if(day===0&&L){const i=(Date.now()-a)/18e5;const x=(i/47*W).toFixed(1);const i0=Math.floor(i),f=i-i0;const v=vals[i0]!=null&&vals[i0+1]!=null?vals[i0]*(1-f)+vals[i0+1]*f:null;marker='<line x1="'+x+'" x2="'+x+'" y1="0" y2="'+H+'" stroke="#FF927E" stroke-width="2" stroke-dasharray="3 3"/>'+(v!=null?'<circle cx="'+x+'" cy="'+L.y(v).toFixed(1)+'" r="5" fill="#FF927E" stroke="#fff" stroke-width="2"/>':'')}
+ let next='';if(day===0){const all=[...ex.map(e=>[T(e),e[2]]),...(((ST.ext||{})[dkey(1)])||[]).map(e=>[dayStartUTC(1)+(+e[0].slice(0,2)*60+ +e[0].slice(2))*6e4,e[2]])];const nx=all.find(e=>e[0]>Date.now());if(nx){const m=Math.round((nx[0]-Date.now())/6e4);next='<p class="next">다음 '+(nx[1]?'만조':'간조')+' <b>'+hhmm(nx[0])+'</b> · '+Math.floor(m/60)+'시간 '+m%60+'분 남음</p>'}}
+ const [sr,ss]=sun(ST,day);const ld=lunarDay(a+43200e3);const hs=ex.map(e=>e[1]);const range=Math.max(...hs)-Math.min(...hs);
+ return dayNav(Math.min(6,Object.keys(ST.ext).length-1))+'<div class="card tide"><div class="extrema">'+ex.map(e=>'<div class="'+(e[2]?'hi':'lo')+'"><label>'+(e[2]?'만조':'간조')+'</label><span class="t">'+e[0].slice(0,2)+':'+e[0].slice(2)+'</span><span class="h">'+e[1]+' cm</span></div>').join('')+'</div>'
+ +(L?'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+L.fillPath+'" fill="#C9F1E8"/><path d="'+L.d+'" fill="none" stroke="#16978E" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'+marker+'</svg>':'')+next+'</div>'
+ +'<div class="grid3"><div class="card stat"><label>물때</label><span class="num">'+mulName(a+43200e3)+'</span><p>음력 '+ld+'일</p></div><div class="card stat"><label>조차</label><span class="num">'+range+'</span><span class="u">cm</span></div><div class="card stat"><label>월령</label><span class="num">'+(ld-1)+'</span><span class="u">일</span></div></div>'
+ +'<div class="grid2"><div class="card stat"><label>일출</label><span class="num">'+hhmm(sr)+'</span></div><div class="card stat"><label>일몰</label><span class="num">'+hhmm(ss)+'</span></div></div>'}
+
+const SKY=(sky,pty)=>pty==1?['🌧️','비']:pty==2?['🌨️','비/눈']:pty==3?['❄️','눈']:pty==4?['🌦️','소나기']:sky==1?['☀️','맑음']:sky==3?['⛅','구름많음']:sky==4?['☁️','흐림']:['·',''];
+function wxRows(){const h=(ST.wx&&ST.wx.h)||[];return h.map(r=>({k:r[0],t:parseT(r[0]),TMP:r[1],SKY:r[2],PTY:r[3],POP:r[4],WSD:r[5],VEC:r[6],WAV:r[7]}))}
+function viewWx(){const rows=wxRows();if(!rows.length)return dayNav(0)+none('날씨 예보를 아직 받지 못했어요.');const k=dkey(day);const days=[...new Set(rows.map(r=>r.k.slice(0,8)))].filter(d=>d>=dkey(0));const max=Math.max(0,days.length-1);
+ const list=rows.filter(r=>r.k.slice(0,8)===k&&+r.k.slice(8,10)%3===0&&(day>0||r.t+3*36e5>Date.now()));
+ if(!list.length)return dayNav(max)+none('이 날의 예보가 없어요.');
+ return dayNav(max)+'<div class="hours">'+list.map(w=>{const s=SKY(w.SKY,w.PTY);return '<div class="card hour"><span class="time">'+w.k.slice(8,10)+'시</span><span class="sky">'+s[0]+'<small>'+s[1]+'</small></span><dl><dt>기온</dt><dd>'+fmt(w.TMP,0)+'°</dd><dt>바람</dt><dd>'+arrow(w.VEC)+' '+dirName(w.VEC)+' '+fmt(w.WSD)+'m/s</dd><dt>강수</dt><dd>'+fmt(w.POP,0)+'%</dd></dl><dl><dt>파고</dt><dd>'+(w.WAV==null?'—':fmt(w.WAV)+'m')+'</dd></dl></div>'}).join('')+'</div>'}
+function viewFc(){const rows=wxRows();const out=[];const circ=a=>{const v=a.filter(x=>x!=null);if(!v.length)return null;const s=v.reduce((p,d)=>[p[0]+Math.sin(d*Math.PI/180),p[1]+Math.cos(d*Math.PI/180)],[0,0]);return (Math.atan2(s[0],s[1])*180/Math.PI+360)%360};
+ const rng=(a,d=1)=>{const v=a.filter(x=>x!=null);if(!v.length)return '—';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?fmt(lo,d):fmt(lo,d)+'~'+fmt(hi,d)};
+ const mode=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((p,q)=>q[1]-p[1])[0]?.[0]};
+ let lastShort=-1;for(let d=0;d<5;d++){const k=dkey(d);const part=(h0,h1)=>rows.filter(r=>r.k.slice(0,8)===k&&+r.k.slice(8,10)>=h0&&+r.k.slice(8,10)<h1);const ps=[['오전',part(6,12)],['오후',part(12,18)]].filter(p=>p[1].length);if(!ps.length)continue;lastShort=d;
+  out.push('<div class="card fc"><h3>'+dateLabel(d)+'</h3>'+ps.map(([n,r])=>{const sk=SKY(+mode(r.map(x=>x.SKY)),Math.max(...r.map(x=>x.PTY||0)));const v=circ(r.map(x=>x.VEC));return '<div class="r"><span>'+n+'</span><span>'+sk[0]+' '+sk[1]+'</span><span>'+arrow(v)+' '+dirName(v)+'<br><b>'+rng(r.map(x=>x.WSD))+'</b> m/s</span><span>파고<br><b>'+rng(r.map(x=>x.WAV))+'</b> m</span></div>'}).join('')+'</div>')}
+ const mid=ST.mid;if(mid&&mid.v){const base=parseT(mid.tmFc);for(let n=3;n<=7;n++){const v=mid.v;const wa=v['wf'+n+'Am'],wp=v['wf'+n+'Pm'];if(!wa&&!wp)continue;const t=base+n*864e5;const off=Math.round((t-dayStartUTC(0))/864e5);if(off<=lastShort||off<1)continue;
+  const wh=(a,b)=>a==null&&b==null?'—':(a===b?fmt(a):fmt(a)+'~'+fmt(b));out.push('<div class="card fc"><h3>'+dateLabel(off)+' · 중기예보</h3><div class="r"><span>오전</span><span>'+esc(wa||'—')+'</span><span></span><span>파고<br><b>'+wh(v['wh'+n+'AAm'],v['wh'+n+'BAm'])+'</b> m</span></div><div class="r"><span>오후</span><span>'+esc(wp||'—')+'</span><span></span><span>파고<br><b>'+wh(v['wh'+n+'APm'],v['wh'+n+'BPm'])+'</b> m</span></div></div>')}}
+ return out.length?out.join(''):none('바다예보를 아직 받지 못했어요.')}
+function obsAge(t){const h=ago(Date.parse(String(t).replace(' ','T')+':00+09:00'));return h!=null&&h>3?'<span class="stale">관측 지연</span>':''}
+function viewTemp(){let h='';const o=ST.obs;
+ if(o&&o.wt!=null){const ser=(o.series||[]).map(x=>x[1]);const W=320,H=60,L=svgLine(ser,W,H);const lo=Math.min(...ser),hi=Math.max(...ser);const d=ser.length>1?+(o.wt-ser[0]).toFixed(1):null;
+  h+='<div class="card temp"><label>현재 수온 '+obsAge(o.t)+'</label><div class="big">'+fmt(o.wt)+'<span>°C</span></div><p>'+(d==null?'':(d<0?'▼ ':'▲ +')+d+'°C · ')+'최근 '+ser.length+'시간 최저 '+fmt(lo)+' / 최고 '+fmt(hi)+'</p>'+(L?'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+L.d+'" fill="none" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>':'')+'<p>'+esc(byId(o.code)?.name||o.name)+' 관측소 · '+esc(o.t)+' 관측</p></div>'}
+ else h+=none('가까운 관측소의 수온 자료가 없어요.');
+ if(o){h+='<div class="grid2">'+(o.tide!=null?'<div class="card stat"><label>현재 조위</label><span class="num">'+fmt(o.tide,0)+'</span><span class="u">cm</span></div>':'')+(o.ta!=null?'<div class="card stat"><label>기온</label><span class="num">'+fmt(o.ta)+'</span><span class="u">°C</span></div>':'')+(o.ws!=null?'<div class="card stat"><label>바람</label><span class="num">'+fmt(o.ws)+'</span><span class="u">m/s</span><p>'+arrow(o.wd)+' '+dirName(o.wd)+(o.gust!=null?' · 돌풍 '+fmt(o.gust):'')+'</p></div>':'')+(o.pa!=null?'<div class="card stat"><label>기압</label><span class="num">'+fmt(o.pa,0)+'</span><span class="u">hPa</span></div>':'')+'</div>'}
+ const bs=[];if(ST.kbuoy&&ST.kbuoy.wh!=null)bs.push(['기상청 '+ST.kbuoy.name+' 부이',ST.kbuoy.wh,null,ST.kbuoy.wt,String(ST.kbuoy.t).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$1-$2-$3 $4:$5')]);
+ if(ST.buoy&&ST.buoy.wh!=null)bs.push([ST.buoy.name+' 해양관측부이 · '+ST.buoy.km+'km',ST.buoy.wh,ST.buoy.wp,ST.buoy.wt,ST.buoy.t]);
+ h+=bs.length?bs.map(b=>'<div class="card stat" style="margin-top:6px"><label>부이 실측 파고 '+obsAge(b[4])+'</label><span class="num">'+fmt(b[1])+'</span><span class="u">m</span>'+(b[2]!=null?'<span style="margin-left:12px" class="num">'+fmt(b[2])+'</span><span class="u">초</span>':'')+(b[3]!=null?'<span style="margin-left:12px" class="num">'+fmt(b[3])+'</span><span class="u">°C</span>':'')+'<p>'+esc(b[0])+' · '+esc(b[4])+'</p></div>').join(''):'<div class="card none" style="margin-top:6px">가까운 부이 실측 파고가 없어요.</div>';
+ return h}
+function viewFlow(){const ks=Object.keys(ST.ext||{}).sort().filter(k=>k>=dkey(0)).slice(0,15);if(!ks.length)return none('물흐름 자료가 아직 없어요.');
+ const R=ks.map(k=>{const hs=ST.ext[k].map(e=>e[1]);return hs.length?Math.max(...hs)-Math.min(...hs):0});const mx=Math.max(...R)||1;let h='';
+ ks.forEach((k,i)=>{const t=Date.UTC(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8),3);const d=kst(t);const v=Math.round(R[i]/mx*100);h+='<div class="r'+(i?'':' today')+'"><span>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' ('+'일월화수목금토'[d.getUTCDay()]+')</span><div class="bar'+(v>=95?' peak':'')+'"><i style="width:'+Math.max(v,6)+'%"></i><span><span>'+mulName(t)+'</span><span>'+R[i]+'cm</span></span></div></div>'});
+ return '<div class="card flow">'+h+'</div><p class="src" style="margin:6px 2px 0">막대는 하루 조차(가장 높은 물과 낮은 물의 차이)를 15일 중 가장 큰 날 기준으로 나타낸 값이에요.</p>'}
+const SRC={tide:'국립해양조사원 조석예보 · 일출·일몰은 계산값',wx:'기상청 단기예보',fc:'기상청 단기예보 · 중기 해상예보',temp:'국립해양조사원 조위관측소·해양관측부이 · 기상청 해양기상부이',flow:'국립해양조사원 조석예보로 계산'};
+function render(){head();chips();if(!ST){$('#view').innerHTML=none('이 지점의 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');$('#src').textContent='';return}
+ $('#view').innerHTML={tide:viewTide,wx:viewWx,fc:viewFc,temp:viewTemp,flow:viewFlow}[tab]();
+ for(const b of $('#view').querySelectorAll('.days button'))b.onclick=()=>{day=Math.max(0,day+ +b.dataset.d);render()};
+ const up=Date.parse(String(IDX.updated).replace(' ','T')+':00+09:00');const late=ago(up)>3;
+ $('#src').innerHTML='자료: '+SRC[tab]+(tab==='wx'&&ST.wx?' (발표 '+ST.wx.base.slice(8,10)+':'+ST.wx.base.slice(10,12)+')':'')+'<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')+' · 공공누리 제1유형'}
+function typhoon(){const box=$('#typh');const list=(IDX.typhoon||[]).filter(t=>{const tm=parseT(t.tmFc);return tm&&ago(tm)<30});if(!list.length){box.hidden=true;return}
+ box.hidden=false;box.innerHTML='<span class="ic">🌀</span><div>'+list.map(t=>'<b>태풍 제'+esc(t.seq)+'호 '+esc(t.name||'')+'</b><br>'+esc(t.loc||'')+(t.lat!=null?' (북위 '+fmt(t.lat)+'° 동경 '+fmt(t.lon)+'°)':'')+'<br>중심기압 '+fmt(t.ps,0)+'hPa · 최대풍속 '+fmt(t.ws,0)+'m/s'+(t.dir?' · '+(EN[t.dir]||esc(t.dir))+'쪽으로 '+fmt(t.sp,0)+'km/h':'')+'<br><small>기상청 '+String(t.tmFc).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$2/$3 $4:$5')+' 발표</small>').join('<hr style="border:0;border-top:1px solid #F0C873;margin:6px 0">')+'</div>'}
+
+/* 탭 */
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{tab=b.dataset.t;day=0;render()};
+$('#star').onclick=()=>{if(!spot)return;const i=favs.indexOf(spot.id);if(i<0){favs.push(spot.id);toast('즐겨찾기에 넣었어요')}else{favs.splice(i,1);toast('즐겨찾기에서 뺐어요')}store.set('wr_sea_favs',favs);head();chips()};
+$('#q').oninput=e=>{const q=e.target.value.trim().replace(/\s/g,'');const box=$('#results');if(!q){box.hidden=true;return}const hit=SPOTS.filter(s=>s.name.replace(/\s/g,'').includes(q)).slice(0,8);box.replaceChildren();if(!hit.length){const p=document.createElement('div');p.style.cssText='padding:11px 12px;font-size:13px;color:#526F78';p.textContent='찾는 지점이 없어요';box.append(p)}for(const s of hit){const b=document.createElement('button');b.innerHTML='<span></span><em></em>';b.firstChild.textContent=s.name;b.lastChild.textContent=s.id.startsWith('DT_')?'조위관측소':'예보지점';b.onclick=()=>go(s);box.append(b)}box.hidden=false};
+function locate(auto){if(!navigator.geolocation){if(!auto)toast('이 기기에서는 위치를 쓸 수 없어요');return}navigator.geolocation.getCurrentPosition(p=>{const me={lat:p.coords.latitude,lon:p.coords.longitude};near=SPOTS.map(s=>({s,d:km(me,s)})).sort((x,y)=>x.d-y.d).slice(0,4);if(auto)go(near[0].s);else{chips();toast('가까운 지점: '+near[0].s.name)}},()=>{if(!auto)toast('위치를 못 받아서 지금 지점을 그대로 보여줘요')},{timeout:8000,maximumAge:6e5})}
+$('#gps').onclick=()=>locate(false);
+
+(async()=>{
+ $('#view').innerHTML='<div class="card none">불러오는 중…</div>';
+ try{IDX=await J('index.json')}catch(e){msg('바다 정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');$('#view').innerHTML='';document.querySelector('.tabs').hidden=true;$('#star').style.display='none';return}
+ SPOTS=IDX.spots||[];const map=new Map(SPOTS.map(s=>[s.id,s]));byId=id=>map.get(id);
+ favs=favs.filter(byId);typhoon();
+ const last=store.get('wr_sea_last',null);
+ await go(byId(last)||byId(DEFAULT)||SPOTS[0]);
+ if(!last||!byId(last))locate(true); /* 처음이면 위치를 묻고, 거부·PC면 포항 그대로 */
+})();
+})();
+</script>
+</body>
+</html>

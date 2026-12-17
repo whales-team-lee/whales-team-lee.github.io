@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""로컬다이버 '오늘의 바다' 자료 수집 (V59, 2026-12-17)
+
+깃허브 자동 실행(.github/workflows/sea-data.yml)이 1시간마다 돌린다.
+결과는 data 브랜치의 sea/ 폴더에 쓴다:
+  sea/index.json        지점 목록·특보·태풍·갱신 시각
+  sea/st/<지점코드>.json  지점별 물때·관측·부이·예보
+  sea/state.json        다음 실행 때 다시 쓰는 저장분(호출 수를 줄이려고)
+
+인증키는 환경변수로만 받는다 (코드·로그에 남기지 않음):
+  DATA_GO_KR_KEY   공공데이터포털 일반 인증키(Decoding)
+  KMA_APIHUB_KEY   기상청 API허브 인증키 (없으면 기상청 부이는 건너뜀)
+
+표준 라이브러리만 쓴다.
+"""
+import json, math, os, sys, time, re, argparse
+import urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEY = os.environ.get('DATA_GO_KR_KEY', '').strip()
+HUB = os.environ.get('KMA_APIHUB_KEY', '').strip()
+LOG = []
+CALLS = {}
+
+
+def log(*a):
+    s = ' '.join(str(x) for x in a)
+    for k in (KEY, HUB):  # 혹시라도 키가 로그에 섞이지 않게
+        if k:
+            s = s.replace(k, '***').replace(urllib.parse.quote(k, safe=''), '***')
+    LOG.append(s)
+    print(s, flush=True)
+
+
+def now():
+    return datetime.now(KST)
+
+
+# ---------------------------------------------------------------- HTTP
+def get(url, params, tag, tries=3, raw=False):
+    CALLS[tag] = CALLS.get(tag, 0) + 1
+    q = urllib.parse.urlencode(params)
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url + '?' + q, headers={'User-Agent': 'whales-resort-sea/1.0'})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                body = r.read()
+            txt = body.decode('utf-8', 'replace')
+            if raw:
+                return txt
+            if txt.lstrip().startswith('<'):
+                # 공공데이터포털 게이트웨이 오류는 XML로 옴
+                m = re.search(r'<returnAuthMsg>([^<]+)|<resultMsg>([^<]+)|<errMsg>([^<]+)', txt)
+                raise RuntimeError('XML 응답: ' + (next(g for g in m.groups() if g) if m else txt[:120]))
+            return json.loads(txt)
+        except Exception as e:  # noqa
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise RuntimeError(f'{tag} 실패: {last}')
+
+
+def items(js):
+    """응답 안의 item 목록을 찾아 돌려준다 (기관마다 감싸는 모양이 조금씩 달라서)."""
+    def walk(o):
+        if isinstance(o, dict):
+            hdr = o.get('header')
+            if isinstance(hdr, dict) and str(hdr.get('resultCode', '00')) not in ('00', '0', '03', '3'):
+                raise RuntimeError(f"결과코드 {hdr.get('resultCode')} {hdr.get('resultMsg')}")
+            if 'item' in o:
+                it = o['item']
+                return it if isinstance(it, list) else [it]
+            for v in o.values():
+                r = walk(v)
+                if r is not None:
+                    return r
+        return None
+    r = walk(js)
+    return r or []
+
+
+def num(v):
+    try:
+        if v in (None, '', '-', 'null'):
+            return None
+        f = float(v)
+        if f <= -90 and f != -90:  # -99, -999 같은 결측값
+            return None
+        return f
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- 국립해양조사원 (1192136)
+KHOA = 'https://apis.data.go.kr/1192136'
+
+
+def khoa(path, op, code, day=None, minute=None, rows=300):
+    p = {'serviceKey': KEY, 'type': 'json', 'obsCode': code, 'pageNo': 1, 'numOfRows': rows}
+    if day:
+        p['reqDate'] = day
+    if minute:
+        p['min'] = minute
+    return items(get(f'{KHOA}/{path}/{op}', p, path))
+
+
+def tide_extrema(code, day):
+    out = []
+    for it in khoa('tideFcstHghLw', 'GetTideFcstHghLwApiService', code, day):
+        t = (it.get('predcDt') or '')[:16]
+        h = num(it.get('predcTdlvVl'))
+        se = int(num(it.get('extrSe')) or 0)
+        if t and h is not None:
+            out.append([t[11:16].replace(':', ''), round(h), 1 if se in (1, 3) else 0])
+        if it.get('lat') and it.get('lot'):
+            out_ll[code] = (num(it['lat']), num(it['lot']), it.get('obsvtrNm'))
+    out.sort()
+    return out
+
+
+def tide_curve(code, day):
+    vals = {}
+    for it in khoa('tideFcstTime', 'GetTideFcstTimeApiService', code, day, 30):
+        t = (it.get('predcDt') or '')
+        h = num(it.get('tdlvHgt'))
+        if len(t) >= 16 and h is not None:
+            vals[t[11:16]] = round(h)
+    # 00:00 ~ 23:30, 30분 간격 48개 (없는 칸은 None)
+    return [vals.get(f'{h:02d}:{m:02d}') for h in range(24) for m in (0, 30)]
+
+
+def recent(path, op, code, day):
+    """관측소·부이 최신 관측: 그날 1시간 간격 자료 중 마지막 값 + 시간별 수온."""
+    rows = khoa(path, op, code, day, 60)
+    rows = [r for r in rows if r.get('obsrvnDt')]
+    rows.sort(key=lambda r: r['obsrvnDt'])
+    if not rows:
+        return None
+    last = rows[-1]
+    o = {'t': last['obsrvnDt'][:16]}
+    for k_src, k in (('wtem', 'wt'), ('bscTdlvHgt', 'tide'), ('artmp', 'ta'), ('atmpr', 'pa'), ('wspd', 'ws'),
+                     ('wndrct', 'wd'), ('maxMmntWspd', 'gust'), ('wvhgt', 'wh'), ('wvpd', 'wp'),
+                     ('slntQty', 'sal'), ('slnty', 'sal')):
+        v = num(last.get(k_src))
+        if v is not None:
+            o[k] = v
+    o['series'] = [[r['obsrvnDt'][:16], num(r.get('wtem'))] for r in rows if num(r.get('wtem')) is not None]
+    if last.get('lat') and last.get('lot'):
+        o['lat'], o['lon'] = num(last['lat']), num(last['lot'])
+    o['name'] = last.get('obsvtrNm')
+    return o
+
+
+# ---------------------------------------------------------------- 기상청 (1360000)
+KMA = 'https://apis.data.go.kr/1360000'
+
+
+def kma(svc, op, params, tag, rows=1000):
+    p = {'serviceKey': KEY, 'pageNo': 1, 'numOfRows': rows, 'dataType': 'JSON'}
+    p.update(params)
+    return items(get(f'{KMA}/{svc}/{op}', p, tag))
+
+
+def latlon_to_grid(lat, lon):
+    """기상청 단기예보 격자(LCC) 변환."""
+    RE, GRID, SLAT1, SLAT2, OLON, OLAT, XO, YO = 6371.00877, 5.0, 30.0, 60.0, 126.0, 38.0, 43, 136
+    D = math.pi / 180
+    re_ = RE / GRID
+    s1, s2, olon, olat = SLAT1 * D, SLAT2 * D, OLON * D, OLAT * D
+    sn = math.log(math.cos(s1) / math.cos(s2)) / math.log(math.tan(math.pi * .25 + s2 * .5) / math.tan(math.pi * .25 + s1 * .5))
+    sf = math.tan(math.pi * .25 + s1 * .5) ** sn * math.cos(s1) / sn
+    ro = re_ * sf / math.tan(math.pi * .25 + olat * .5) ** sn
+    ra = re_ * sf / math.tan(math.pi * .25 + lat * D * .5) ** sn
+    th = lon * D - olon
+    th = (th + math.pi) % (2 * math.pi) - math.pi
+    th *= sn
+    return int(ra * math.sin(th) + XO + .5), int(ro - ra * math.cos(th) + YO + .5)
+
+
+def vilage_base(t):
+    """가장 최근에 발표된 단기예보 기준시각 (02,05,...,23시, 발표 후 15분 여유)."""
+    t = t - timedelta(minutes=15)
+    hs = [2, 5, 8, 11, 14, 17, 20, 23]
+    h = max([x for x in hs if x <= t.hour], default=None)
+    if h is None:
+        t = t - timedelta(days=1)
+        h = 23
+    return t.strftime('%Y%m%d'), f'{h:02d}00'
+
+
+def vilage(nx, ny, base):
+    rows = kma('VilageFcstInfoService_2.0', 'getVilageFcst',
+               {'base_date': base[0], 'base_time': base[1], 'nx': nx, 'ny': ny}, 'vilage', rows=1200)
+    keep = {'TMP', 'SKY', 'PTY', 'POP', 'WSD', 'VEC', 'WAV', 'PCP', 'REH'}
+    hours = {}
+    for r in rows:
+        c = r.get('category')
+        if c not in keep:
+            continue
+        k = f"{r.get('fcstDate')}{r.get('fcstTime')}"
+        v = r.get('fcstValue')
+        hours.setdefault(k, {})[c] = num(v) if c not in ('PCP',) else v
+    return {'base': base[0] + base[1], 'h': [[k] + [hours[k].get(c) for c in ('TMP', 'SKY', 'PTY', 'POP', 'WSD', 'VEC', 'WAV')]
+                                                for k in sorted(hours)]}
+
+
+# 중기 해상예보 구역 (기상청 중기예보 regId)
+MID_SEA = {
+    '서해북부': '12A10000', '서해중부': '12A20000', '서해남부': '12A30000',
+    '남해서부': '12B10000', '남해동부': '12B20000', '제주도': '12B10500',
+    '동해남부': '12C10000', '동해중부': '12C20000', '동해북부': '12C30000',
+}
+
+
+def sea_region(lat, lon):
+    """지점이 속한 큰 바다 구역 (예보·특보 연결용, 대략적인 경계)."""
+    if lat < 33.75:
+        return '제주도'
+    if lon >= 128.95 or (lat >= 35.9 and lon >= 128.3):
+        return '동해중부' if lat >= 37.0 else '동해남부'
+    if lat <= 35.0 and lon >= 126.3:
+        return '남해동부' if lon >= 127.65 else '남해서부'
+    if lat >= 37.7 and lon < 126.2:
+        return '서해북부'
+    return '서해중부' if lat >= 36.0 else '서해남부'
+
+
+# 특보 문장에서 지점과 맞춰 볼 낱말 (도 이름 + 바다 구역)
+PROVINCE = [
+    ('강원', lambda la, lo: lo >= 128.3 and la >= 37.0), ('경북', lambda la, lo: lo >= 129.0 and 35.85 <= la < 37.1),
+    ('울산', lambda la, lo: 35.3 <= la < 35.85 and lo >= 129.2), ('부산', lambda la, lo: 34.9 <= la < 35.4 and 128.7 <= lo < 129.35),
+    ('경남', lambda la, lo: 34.5 <= la < 35.3 and 127.6 <= lo < 128.9), ('전남', lambda la, lo: 33.9 <= la < 35.4 and 125.0 <= lo < 127.8),
+    ('전북', lambda la, lo: 35.4 <= la < 36.0 and lo < 127.0), ('충남', lambda la, lo: 36.0 <= la < 37.0 and lo < 127.0),
+    ('경기', lambda la, lo: 37.0 <= la < 37.8 and 126.2 <= lo < 127.0), ('인천', lambda la, lo: 37.0 <= la and lo < 126.75),
+    ('제주', lambda la, lo: la < 33.75), ('울릉', lambda la, lo: lo > 130.5),
+]
+
+
+# 특보 문장은 '경상북도(포항)'처럼 긴 이름으로 온다 (앞바다 이름은 '경북남부앞바다'처럼 짧음) → 둘 다 찾기
+FULL = {'경북': '경상북도', '경남': '경상남도', '전북': '전라북도', '전남': '전라남도', '충남': '충청남도'}
+
+
+def warn_words(lat, lon):
+    w = [sea_region(lat, lon)]
+    for p, f in PROVINCE:
+        if f(lat, lon):
+            w += [p] + ([FULL[p]] if p in FULL else [])
+    return w
+
+
+# ---------------------------------------------------------------- 실행
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', default='out/sea')
+    ap.add_argument('--mock', help='모의 응답 폴더 (검수용)')
+    a = ap.parse_args()
+    if not KEY and not a.mock:
+        log('DATA_GO_KR_KEY 없음 — 중단')
+        sys.exit(1)
+    os.makedirs(os.path.join(a.out, 'st'), exist_ok=True)
+    st_path = os.path.join(a.out, 'state.json')
+    S = json.load(open(st_path)) if os.path.exists(st_path) else {}
+    S.setdefault('ll', {}); S.setdefault('ext', {}); S.setdefault('curve', {}); S.setdefault('obs', {})
+    S.setdefault('buoy', {}); S.setdefault('tw_codes', None); S.setdefault('wx', {}); S.setdefault('mid', {})
+    status = {}
+    T = now()
+    today = T.strftime('%Y%m%d')
+    days15 = [(T + timedelta(days=i)).strftime('%Y%m%d') for i in range(15)]
+    stations = json.load(open(os.path.join(HERE, 'tide_stations.json')))
+    codes = [s['code'] for s in stations]
+    global out_ll
+    out_ll = {}
+    pool = ThreadPoolExecutor(6)
+
+    # 1) 물때 고·저조: 15일치, 없는 날만 받기 (첫날은 2475번, 그 뒤로 하루 165번)
+    jobs = [(c, d) for c in codes for d in days15 if d not in S['ext'].get(c, {})]
+    def j_ext(cd):
+        c, d = cd
+        try:
+            return c, d, tide_extrema(c, d)
+        except Exception as e:
+            return c, d, e
+    err = 0
+    for c, d, r in pool.map(j_ext, jobs[:3000]):
+        if isinstance(r, Exception):
+            err += 1
+            if err <= 3:
+                log('물때', c, d, r)
+            continue
+        S['ext'].setdefault(c, {})[d] = r
+    for c in list(S['ext']):  # 지난 날짜 지우기
+        S['ext'][c] = {d: v for d, v in S['ext'][c].items() if d >= today}
+    for c, v in out_ll.items():
+        S['ll'][c] = v
+    status['tide'] = f'{len(jobs)}건 요청, 실패 {err}'
+
+    # 2) 조위 곡선: 오늘·내일 (30분 간격)
+    d2 = days15[:2]
+    jobs = [(c, d) for c in codes for d in d2 if d not in S['curve'].get(c, {})]
+    def j_cur(cd):
+        c, d = cd
+        try:
+            return c, d, tide_curve(c, d)
+        except Exception as e:
+            return c, d, e
+    err = 0
+    for c, d, r in pool.map(j_cur, jobs):
+        if isinstance(r, Exception):
+            err += 1
+            if err <= 3:
+                log('곡선', c, d, r)
+            continue
+        S['curve'].setdefault(c, {})[d] = r
+    for c in list(S['curve']):
+        S['curve'][c] = {d: v for d, v in S['curve'][c].items() if d >= today}
+    status['curve'] = f'{len(jobs)}건 요청, 실패 {err}'
+
+    # 3) 조위관측소 최신 관측 (DT_ 지점, 매시간)
+    dts = [c for c in codes if c.startswith(('DT_', 'IE_'))]
+    def j_obs(c):
+        try:
+            return c, recent('dtRecent', 'GetDTRecentApiService', c, today)
+        except Exception as e:
+            return c, e
+    err = 0
+    for c, r in pool.map(j_obs, dts):
+        if isinstance(r, Exception) or r is None:
+            err += 1
+            if err <= 3 and isinstance(r, Exception):
+                log('관측소', c, r)
+            continue
+        prev = S['obs'].get(c, {})
+        ser = {t: v for t, v in prev.get('series', [])}
+        ser.update({t: v for t, v in r['series']})
+        cut = (T - timedelta(hours=25)).strftime('%Y-%m-%d %H:%M')
+        r['series'] = sorted([[t, v] for t, v in ser.items() if t >= cut])
+        S['obs'][c] = r
+        if r.get('lat'):
+            S['ll'].setdefault(c, (r['lat'], r['lon'], r.get('name')))
+    status['obs'] = f'{len(dts)}곳, 실패 {err}'
+
+    # 4) 해양관측부이 (TW_): 처음 한 번 코드 찾기, 그 뒤 매시간
+    if S['tw_codes'] is None or S.get('tw_scan') != today[:6]:
+        cand = [f'TW_{i:04d}' for i in range(1, 100)]
+    else:
+        cand = S['tw_codes']
+    def j_tw(c):
+        try:
+            return c, recent('twRecent', 'GetTWRecentApiService', c, today)
+        except Exception as e:
+            return c, e
+    found = []
+    for c, r in pool.map(j_tw, cand):
+        if isinstance(r, Exception) or r is None:
+            continue
+        found.append(c)
+        S['buoy'][c] = r
+    if cand is not S['tw_codes']:
+        S['tw_codes'] = found
+        S['tw_scan'] = today[:6]
+    status['buoy'] = f'{len(found)}곳'
+
+    # 지점 좌표 (조석예보 응답에서 받은 것)
+    spots = []
+    for s in stations:
+        ll = S['ll'].get(s['code'])
+        if ll and ll[0] and ll[1]:
+            spots.append({'id': s['code'], 'name': s['name'], 'lat': round(ll[0], 4), 'lon': round(ll[1], 4)})
+
+    # 5) 단기예보: 지점 격자별, 기준시각이 바뀌었을 때만
+    base = vilage_base(T)
+    grids = {}
+    for sp in spots:
+        grids.setdefault('%d,%d' % latlon_to_grid(sp['lat'], sp['lon']), []).append(sp['id'])
+    jobs = [g for g in grids if S['wx'].get(g, {}).get('base') != base[0] + base[1]]
+    def j_wx(g):
+        try:
+            nx, ny = map(int, g.split(','))
+            return g, vilage(nx, ny, base)
+        except Exception as e:
+            return g, e
+    err = 0
+    for g, r in pool.map(j_wx, jobs):
+        if isinstance(r, Exception):
+            err += 1
+            if err <= 3:
+                log('단기예보', g, r)
+            continue
+        S['wx'][g] = r
+    status['wx'] = f'{len(jobs)}격자, 실패 {err}, 기준 {base[0]} {base[1]}'
+
+    # 6) 중기 해상예보 (06·18시 발표)
+    tm = T - timedelta(minutes=30)
+    tmfc = tm.strftime('%Y%m%d') + ('1800' if tm.hour >= 18 else '0600' if tm.hour >= 6 else '')
+    if not tmfc.endswith('00'):
+        tmfc = (tm - timedelta(days=1)).strftime('%Y%m%d') + '1800'
+    for name, reg in MID_SEA.items():
+        if S['mid'].get(reg, {}).get('tmFc') == tmfc:
+            continue
+        try:
+            it = kma('MidFcstInfoService', 'getMidSeaFcst', {'regId': reg, 'tmFc': tmfc}, 'mid', rows=10)
+            if it:
+                S['mid'][reg] = {'tmFc': tmfc, 'v': it[0]}
+        except Exception as e:
+            log('중기', name, e)
+    status['mid'] = tmfc
+
+    # 7) 특보 발효 현황 (매시간)
+    warn = None
+    try:
+        it = kma('WthrWrnInfoService', 'getPwnStatus', {}, 'warn', rows=10)
+        if it:
+            v = it[0]
+            warn = {'tmFc': str(v.get('tmFc', '')), 'tmEf': str(v.get('tmEf', '')),
+                    'now': (v.get('t6') or '').strip(), 'pre': (v.get('t7') or '').strip()}
+    except Exception as e:
+        log('특보', e)
+    if warn is None:
+        warn = S.get('warn')
+    else:
+        S['warn'] = warn
+    status['warn'] = 'ok' if warn else '없음'
+
+    # 8) 태풍 (최근 3일 발표 중 태풍별 마지막)
+    typh = []
+    try:
+        it = kma('TyphoonInfoService', 'getTyphoonInfo',
+                 {'fromTmFc': (T - timedelta(days=3)).strftime('%Y%m%d'), 'toTmFc': today}, 'typhoon', rows=100)
+        last = {}
+        for v in it:
+            k = str(v.get('typSeq', '')) + '_' + str(v.get('typTm', ''))[:4]
+            if k not in last or str(v.get('tmFc', '')) > str(last[k].get('tmFc', '')):
+                last[k] = v
+        for v in last.values():
+            typh.append({'seq': v.get('typSeq'), 'name': v.get('typName'), 'en': v.get('typEn'),
+                         'tmFc': str(v.get('tmFc', '')), 'tm': str(v.get('typTm', '')),
+                         'lat': num(v.get('typLat')), 'lon': num(v.get('typLon')), 'loc': v.get('typLoc'),
+                         'dir': v.get('typDir'), 'sp': num(v.get('typSp')), 'ps': num(v.get('typPs')),
+                         'ws': num(v.get('typWs')), 'r15': num(v.get('typ15')), 'rem': v.get('rem')})
+        S['typh'] = typh
+        status['typhoon'] = f'{len(typh)}개'
+    except Exception as e:
+        log('태풍', e)
+        typh = S.get('typh', [])
+        status['typhoon'] = '실패(지난 값)'
+
+    # 9) 기상청 해양기상부이 (API허브, 있으면)
+    kb = {}
+    if HUB:
+        try:
+            txt = get('https://apihub.kma.go.kr/api/typ01/url/sea_obs.php',
+                      {'tm': T.strftime('%Y%m%d%H00'), 'stn': 0, 'help': 0, 'disp': 1, 'authKey': HUB}, 'apihub', raw=True)
+            js = json.loads(txt) if txt.strip().startswith(('[', '{')) else None
+            rows = js if isinstance(js, list) else (js or {}).get('data') or []
+            for r in rows:
+                nm = str(r.get('STN_KO', '')).strip()
+                if not nm:
+                    continue
+                kb[nm] = {'t': str(r.get('TM', '')), 'type': r.get('TP'), 'wh': num(r.get('WH')), 'wt': num(r.get('TW')),
+                          'ws': num(r.get('WS')), 'wd': num(r.get('WD')), 'gust': num(r.get('WS_GST')), 'ta': num(r.get('TA'))}
+            if not kb:
+                log('기상청 부이: 알 수 없는 응답 형식', txt[:200])
+            S['kb'] = kb
+        except Exception as e:
+            log('기상청 부이', e)
+            kb = S.get('kb', {})
+    status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
+
+    # ------------------------------------------------ 지점별 파일 쓰기
+    obs_ll = {c: (o.get('lat') or S['ll'].get(c, (None,))[0], o.get('lon') or S['ll'].get(c, (None, None))[1])
+              for c, o in S['obs'].items()}
+    def dist(a, b):
+        R, r = 6371, math.pi / 180
+        x = math.sin((b[0] - a[0]) * r / 2) ** 2 + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2
+        return 2 * R * math.asin(math.sqrt(x))
+    stamp = T.strftime('%Y-%m-%d %H:%M')
+    for sp in spots:
+        c = sp['id']
+        me = (sp['lat'], sp['lon'])
+        reg = sea_region(*me)
+        f = {'id': c, 'name': sp['name'], 'lat': sp['lat'], 'lon': sp['lon'], 'region': reg,
+             'updated': stamp, 'ext': S['ext'].get(c, {}), 'curve': S['curve'].get(c, {})}
+        # 가까운 관측소 (60km 이내)
+        best = None
+        for oc, ll in obs_ll.items():
+            if ll[0] is None:
+                continue
+            dd = dist(me, ll)
+            if dd <= 60 and (best is None or dd < best[0]):
+                best = (dd, oc)
+        if best:
+            o = dict(S['obs'][best[1]])
+            o['km'] = round(best[0], 1); o['code'] = best[1]
+            f['obs'] = o
+        # 가까운 해양관측부이 (80km 이내)
+        best = None
+        for bc, o in S['buoy'].items():
+            if o.get('lat') is None:
+                continue
+            dd = dist(me, (o['lat'], o['lon']))
+            if dd <= 80 and (best is None or dd < best[0]):
+                best = (dd, bc)
+        if best:
+            o = dict(S['buoy'][best[1]]); o.pop('series', None)
+            o['km'] = round(best[0], 1); o['code'] = best[1]
+            f['buoy'] = o
+        # 기상청 부이: 이름이 같은 곳만
+        for nm, o in kb.items():
+            if nm and (nm == sp['name'] or nm in sp['name']):
+                f['kbuoy'] = dict(o, name=nm)
+                break
+        g = '%d,%d' % latlon_to_grid(*me)
+        if g in S['wx']:
+            f['wx'] = S['wx'][g]
+        reg_id = MID_SEA.get(reg)
+        if reg_id in S['mid']:
+            f['mid'] = S['mid'][reg_id]
+        f['words'] = warn_words(*me)
+        json.dump(f, open(os.path.join(a.out, 'st', c + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+
+    index = {'updated': stamp, 'spots': spots, 'warn': warn, 'typhoon': typh, 'status': status,
+             'calls': CALLS, 'source': '국립해양조사원 · 기상청 (공공누리 제1유형)'}
+    json.dump(index, open(os.path.join(a.out, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    S.pop('tw_codes_tmp', None)
+    json.dump(S, open(st_path, 'w'), ensure_ascii=False, separators=(',', ':'))
+    log('완료', stamp, json.dumps(status, ensure_ascii=False), 'API 호출', json.dumps(CALLS))
+    with open(os.path.join(a.out, 'log.txt'), 'w') as fh:
+        fh.write('\n'.join(LOG[-200:]))
+
+
+out_ll = {}
+if __name__ == '__main__':
+    main()

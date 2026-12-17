@@ -1,0 +1,58 @@
+# 로컬다이버 '오늘의 바다' 자료 자동 갱신 (V59, 2026-12-17)
+# 1시간마다 공공데이터를 받아 data 브랜치의 sea/ 폴더에 저장한다.
+# 게임(sea.html)은 raw.githubusercontent.com/.../data/sea/... 를 읽는다.
+# 인증키: 저장소 Settings → Secrets and variables → Actions
+#   DATA_GO_KR_KEY (공공데이터포털, 일반 인증키 Decoding) · KMA_APIHUB_KEY (기상청 API허브)
+name: sea-data
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # 매시 17분 (UTC 기준이지만 매시간이라 상관없음)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sea-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 코드 받기 (main)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/sea
+
+      - name: 지난 자료 받기 (data 브랜치, 없으면 새로)
+        run: |
+          # 따로 받는다: worktree는 위 sparse-checkout(tools/sea만)을 물려받아 sea/가 비어, 매시간 처음부터 다시 받게 됨
+          # data 브랜치가 있는데 못 받으면 여기서 멈춤 (처음부터 다시 받아 하루 한도를 넘기지 않게)
+          URL="https://github.com/${{ github.repository }}.git"
+          HEADS=$(git ls-remote --heads "$URL" data)
+          if [ -n "$HEADS" ]; then
+            git clone -q --depth 1 --branch data "$URL" out
+            test -f out/sea/state.json
+          else
+            mkdir -p out && echo 'data 브랜치 없음 — 처음 실행'
+          fi
+
+      - name: 자료 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          KMA_APIHUB_KEY: ${{ secrets.KMA_APIHUB_KEY }}
+        run: python3 tools/sea/fetch.py --out out/sea
+
+      - name: data 브랜치에 저장 (커밋 하나만 남김)
+        run: |
+          cd out
+          git init -q 2>/dev/null || true
+          rm -rf .git && git init -q -b data
+          git config user.name 'sea-data bot'
+          git config user.email 'sea-data@users.noreply.github.com'
+          git add -A
+          git commit -qm "sea data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
