@@ -112,6 +112,25 @@
 #drawer .di i{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:50%}
 #drawer .di:active{background:#E3F7F2}
 #drawer hr{border-top-color:#DCE9E3}
+/* 레스토랑 채팅방 (2026-12-17) */
+#room.chat:not([hidden]){display:flex;flex-direction:column;overflow:hidden;bottom:auto!important;height:var(--vvh,var(--dvh,100dvh));transform:translateY(var(--vvt,0px));padding:calc(env(safe-area-inset-top,0px) + 58px) 12px calc(env(safe-area-inset-bottom,0px) + 8px)!important}#room.chat.kb{padding-bottom:8px!important}
+.ch1{flex:none;display:flex;align-items:center;gap:6px;width:100%;max-width:620px;margin:0 auto 6px;color:#123F50}.ch1>b{font:850 17px var(--font)}.ch1>span{font:700 12px var(--font);color:#526f78}.ch1>i{flex:1}.ch1 button{height:32px;padding:0 10px;border:1px solid #B6D6D0;border-radius:999px;background:#FFFDF8;color:#008183;font:800 12px var(--font);cursor:pointer;white-space:nowrap}.ch1 button[hidden]{display:none}
+.room .ch1 em,.di em{font-style:normal;display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:#E5484D!important;color:#fff!important;font:800 11px/18px var(--font)!important;text-align:center}.room .ch1 em:empty,.di em:empty{display:none}
+.chl{flex:1;min-height:0;width:100%;max-width:620px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px 2px 8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chday{margin:8px auto 10px;width:max-content;padding:3px 12px;border-radius:999px;background:#DDF3EE;color:#526f78;font:700 11px var(--font)}.chnone{margin:40px 0;text-align:center;color:#526f78;font-size:14px}.chold{display:block;margin:0 auto 8px;height:32px;padding:0 14px;border:1px solid #B6D6D0;border-radius:999px;background:#FFFDF8;color:#008183;font:800 12px var(--font)}
+.chm{display:flex;gap:8px;margin-top:10px;align-items:flex-start}.chm.sm{margin-top:3px}.chm>div{min-width:0;max-width:calc(100% - 46px)}.chm>div>b{display:flex;align-items:center;gap:5px;margin:0 0 3px;font:800 12px var(--font);color:#123F50}.chm b small{font:700 11px var(--font);color:#7A8F95}.chm .op{font-style:normal;padding:1px 6px;border-radius:6px;background:#008183;color:#fff;font-size:10px}
+.chfc{flex:none;width:38px;height:38px;padding:0;border:1.5px solid #B6D6D0;border-radius:50%;background:#E3F7F2 center/contain no-repeat;cursor:pointer}.chfc.no{height:0;border-color:transparent;visibility:hidden}
+.chb{display:flex;align-items:flex-end;gap:5px}.chb p{margin:0!important;min-width:0;padding:8px 11px;border:1px solid #B6D6D0;border-radius:4px 14px 14px 14px;background:#FFFDF8;color:#123F50;font:500 15px/1.4 var(--font);word-break:keep-all;overflow-wrap:anywhere}.chb time{flex:none;font:600 10px var(--font);color:#7A8F95;white-space:nowrap}
+.chm.me{justify-content:flex-end}.chm.me>div{max-width:84%}.chm.me .chb{flex-direction:row-reverse}.chm.me p{background:#BCEEE7;border-color:#9ADDD3;border-radius:14px 4px 14px 14px}
+.chnew{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 66px);height:34px;padding:0 16px;border:0;border-radius:999px;background:#008183;color:#fff;font:800 13px var(--font);box-shadow:0 3px 10px #0003;z-index:2}.chnew[hidden]{display:none}
+.chf{flex:none;display:flex;gap:6px;width:100%;max-width:620px;margin:6px auto 0}.chf input{flex:1;min-width:0;height:46px;padding:0 14px;border:1.5px solid #B6D6D0;border-radius:12px;background:#fff;color:#123F50;font:500 16px var(--font);outline-color:#008183}.chf button{flex:none;height:46px;padding:0 15px;border:1px solid #E87867;border-radius:12px;background:#FF927E;color:#153D47;font:850 15px var(--font);cursor:pointer}
+.chmsg{margin:10px 0;padding:22px 16px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;text-align:center;color:#123F50}.chmsg b{font:850 16px var(--font)}.chmsg p{margin:8px 0 0!important;font-size:14px;line-height:1.6}.chbtn{width:100%;height:46px;border:1px solid #E87867;border-radius:11px;background:#FF927E;color:#153D47;font:850 15px var(--font)}
+.hcard.chs button{display:block;width:100%;height:44px;margin-top:8px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;color:#123F50;font:800 15px var(--font);cursor:pointer}.hcard.chs button.nn{background:#EAF9F5}.hcard.chs button.go{background:#FF927E;border-color:#E87867}.hcard.chs button.rd{background:#E5484D;border-color:#C93F45;color:#fff}.hcard.chs button:disabled{opacity:.5}.hcard.chs .ht{margin:2px 0 10px}.chq{margin:0 0 4px!important;padding:8px 10px;border-radius:9px;background:#EAF9F5;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.chrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.chrow small{display:block;margin-top:3px;color:#526f78;font-size:12px}.chrow button,.chact button{height:38px;padding:0 10px;border:1px solid #B6D6D0;border-radius:10px;background:#EAF9F5;color:#123F50;font:800 13px var(--font);cursor:pointer;white-space:nowrap}
+.chtab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}.chtab button{height:40px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;color:#123F50;font:800 14px var(--font)}.chtab button[aria-pressed=true]{background:#008183;border-color:#008183;color:#fff}
+.chh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.chh small{color:#526f78;font-size:12px}.chtg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.cht{padding:2px 8px;border-radius:7px;background:#E3F7F2;color:#007C7A;font:800 11px var(--font)}.cht.hid,.cht.chat{background:#FFE3A3;color:#7A4B00}.cht.account{background:#E5484D;color:#fff}
+.chctx{padding:6px;border-radius:9px;background:#F4F8F1}.chctx p{margin:0!important;padding:4px 6px;font-size:13px;line-height:1.4;color:#526f78;overflow-wrap:anywhere}.chctx p.on{border-radius:7px;background:#FFE0D8;color:#123F50;font-weight:700}.chwhy{margin:8px 2px!important;font-size:12px;line-height:1.5}.chact{display:grid;grid-template-columns:1fr 1fr;gap:6px}.chact [data-k=chat]{background:#FFE3A3;border-color:#E5C271}.chact [data-k=account]{background:#FF927E;border-color:#E87867}
+#menuBtn{position:relative}#menuBtn.rep::after{content:attr(data-n);position:absolute;top:-5px;right:-5px;min-width:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#E5484D;color:#fff;font:800 11px/18px var(--font)}
 #drawer .dver{color:#526F78}
 /* 프다져지 화면: 로그북 테마 (2026-12-09) */
 .room.tt.lbt .cmp{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:11px;color:#123F50!important}
@@ -497,9 +516,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dOut" type="button" data-dact="acct" hidden><i><img src="logbook/icons/lock.webp" alt=""></i>카카오 로그인</button>
  <button class="di" type="button" data-dact="wish"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점</button>
  <button class="di" type="button" data-dact="ad"><i><img src="logbook/icons/ad.svg" alt=""></i>광고 문의</button>
+ <button class="di" id="dRep" type="button" data-dact="chrep" hidden><i><img src="logbook/icons/e_siren.svg" alt=""></i>신고 확인<em></em></button>
  <div class="dbot"><hr><button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button><button class="di" type="button" data-dact="bug"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고하기</button>
  <button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V67</div>
+ <div class="dver">V68</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -524,7 +544,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
-<script src="account.js?v=1217b"></script>
+<script src="account.js?v=1217c"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -639,7 +659,7 @@ const LV_MAX=99,lvNeed=L=>L<10?100+30*(L-1):Math.round(370+.5*(L-10)**2);
 const lv=()=>{let L=1,x=G.exp;while(L<LV_MAX&&x>=lvNeed(L)){x-=lvNeed(L);L++}return L};
 /* 2026-12-17 레벨별 열기 = Lv10까지 튜토리얼 (사용자 확정, CLAUDE.md 5장 표). 표에 없는 곳은 Lv1부터. 동호회는 준비중이라 잠금 없음(서버 때 결정) */
 const LVOPEN={rental:2,classroom:3,pool50:4,home:5,gbuy:5,shop2:5,shop3:5,restaurant:6,sea:8,npc_tfc:9,npc_mf:9};/* 입장 스팟·NPC 화면 */
-const LVACT={dress:2,sw:4,co2:4,o2:4,yel:6,gbadd:6,yfl:7,deep:8,tfc:9,mfcalc:9,shout:10};/* 버튼: 꾸미기·훈련 도구(있는 장소와 같은 레벨)·방명록·외치기 */
+const LVACT={dress:2,sw:4,co2:4,o2:4,yel:6,gbadd:6,chat:6,yfl:7,deep:8,tfc:9,mfcalc:9,shout:10};/* 버튼: 꾸미기·훈련 도구(있는 장소와 같은 레벨)·방명록·외치기 */
 const LVNPC={yogat:6,t185:9,mfg:9};/* 열리기 전에는 '🔒 LvN에 열려요' 라고 말하는 NPC */
 const LVNAME={2:'스토어, 꾸미기',3:'강의실',4:'레인풀장',5:'아쿠아빌라, 공동구매 샵, 파트너샵',6:'엠티렁 스트레칭, 레스토랑 채팅방, 방명록',7:'풀렁 스트레칭',8:'바다·보트',9:'185맨, 마필고수',10:'외치기'};
 
@@ -906,7 +926,7 @@ const ROOMS={
  club2:{en:'CLUB',name:'동호회',bg:'#FFF8DC',d:'동호회(길드) 공간은 준비중이에요.',a:[],lb:1},
  lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],'|',['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],'|',['닉네임 바꾸기','rename','','img:memo'],['카카오 로그인','acct','','img:lock'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],'|',['공지사항','notice','','img:notice.svg'],['버그 신고하기','bug','','img:bug.svg']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
- restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요. 곧 열려요!',note:'<div class="q">채팅방 이용 규칙</div><ul><li>대화 내용은 저장되지 않아요.</li><li>욕설·비방은 금지예요.</li><li>같은 말 반복(도배)은 금지예요.</li></ul>',a:[],foot:['채팅방 입장하기',null],lb:1},
+ restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>카카오 회원만 이용할 수 있어요.</li><li>욕설·비방, 광고, 같은 말 반복(도배)은 금지예요.</li><li>불편한 말은 길게 눌러 신고하거나 차단해 주세요.</li><li>규칙을 어기면 채팅이나 계정이 정지될 수 있어요.</li><li>대화는 24시간 뒤에 지워져요.</li></ul>',a:[],foot:['채팅방 입장하기','chat'],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},
  shop3:{en:'PARTNER SHOP 2',name:'파트너샵 2',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},/* 2026-12-16 파트너샵 1(스토어 옆)·2(레스토랑 맞은편) 나눔, 화면은 같음 */
  gbuy:{en:'GROUP BUY',name:'공동구매 샵',bg:'#F3EEE6',d:'공동구매 샵은 준비중이에요.',a:[],lb:1},/* 2026-12-16 공동구매 샵 건물 (아쿠아빌라 왼쪽 옆) */
@@ -939,7 +959,7 @@ function head(k){const r=ROOMS[k];return NFACE[k]?`<div class="rsub nh">${nface(
 function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카드: 아이콘 · 제목 · 한 줄 설명 · › */
   const I=!ic?'':ic.startsWith('img:')?`<span class="lbi"><img src="logbook/icons/${ic.slice(4).includes('.')?ic.slice(4):ic.slice(4)+'.webp'}" alt=""></span>`:`<span class="lbi lbb b${ic.slice(2).toLowerCase()}">${ic.slice(2)}</span>`;
   return `${I}<span class="lbtx"><b>${t}</b>${ex||d?`<small>${ex||d}</small>`:''}</span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
-function openRoom(k,door){
+function openRoom(k,door){roomEl.classList.remove('chat','kb');
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중이에요.' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중이에요.')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1217" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1217" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 바로가기 화면·local.html은 보관 */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1217k" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${xFrame('tfc.html','TFC 성문 컨트롤')}${histBlock(['tfc'])}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;xFit();tfcWatch();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}<iframe class="mf" src="mf.html?v=1217b" title="마우스필 계산기"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;fitPlw();return}
@@ -995,17 +1015,17 @@ function fitPlw(){const f=roomEl.querySelector('iframe.plw,iframe.mf');/* 2026-1
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
 /* 이용안내 (2026-12-03): 건물·NPC·해변 활동. 위쪽 버튼으로 한국어 ⇄ English (선택은 이 기기에 저장) */
 const GUIDE={ko:{t:['건물','NPC','해변 · 바다'],tip:'입장 스팟(바닥에서 떠서 도는 표식)이나 NPC에게 가까이 가면 들어갈지 물어봐요. 오른쪽 위 지도 버튼으로 전체 지도를 보고, 장소를 누르면 그곳으로 걸어가요. 레벨이 오르면 Lv10까지 하나씩 열려요.',
-  b:[['안내소 (왼쪽 아래, 처음 시작하는 곳)','☰ 메뉴와 같은 기능: 출석 체크, 이용안내, 조작법, 훈련 도구, 지도, 닉네임, 바라는 점, 광고 문의, 공지사항, 버그 신고'],['강의실 (Lv3부터)','O·X 퀴즈'],['스토어 (Lv2부터)','슈트·장비 사기 (진주). 산 것은 오른쪽 위 꾸미기 버튼에서 갈아입어요'],['레스토랑 (채팅방 Lv6부터)','채팅방 (준비중, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','빈 매트에 앉기, 엠티렁 스트레칭(Lv6부터)·풀렁 스트레칭(Lv7부터)'],['레인풀장 (Lv4부터)','STA 스톱워치, CO2·O2 테이블, 세미나 포스터'],['STA 풀','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆)','웨일스 퍼즐 (타일 3개 맞추기)'],['공사 중 건물 2곳 (Lv5부터)','파트너샵 1·2 (입점 파트너 모집)'],['공동구매 샵 (아쿠아빌라 옆, Lv5부터)','준비중'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트 (Lv8부터)','바다 입장: 바다 트레이닝'],['아쿠아빌라 (Lv5부터)','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록']],
+  b:[['안내소 (왼쪽 아래, 처음 시작하는 곳)','☰ 메뉴와 같은 기능: 출석 체크, 이용안내, 조작법, 훈련 도구, 지도, 닉네임, 바라는 점, 광고 문의, 공지사항, 버그 신고'],['강의실 (Lv3부터)','O·X 퀴즈'],['스토어 (Lv2부터)','슈트·장비 사기 (진주). 산 것은 오른쪽 위 꾸미기 버튼에서 갈아입어요'],['레스토랑 (채팅방 Lv6부터)','다이버들과 함께 쓰는 채팅방 (카카오 회원만, 입장 스팟에서 입장). 안으로 걸어 들어갈 수 있어요'],['요가장','빈 매트에 앉기, 엠티렁 스트레칭(Lv6부터)·풀렁 스트레칭(Lv7부터)'],['레인풀장 (Lv4부터)','STA 스톱워치, CO2·O2 테이블, 세미나 포스터'],['STA 풀','물에 바로 들어갈 수 있어요'],['오락실 (요가장 옆)','웨일스 퍼즐 (타일 3개 맞추기)'],['공사 중 건물 2곳 (Lv5부터)','파트너샵 1·2 (입점 파트너 모집)'],['공동구매 샵 (아쿠아빌라 옆, Lv5부터)','준비중'],['동호회 2채','길드 (준비중)'],['푸드코트','의자에 앉아 쉬기'],['보트 (Lv8부터)','바다 입장: 바다 트레이닝'],['아쿠아빌라 (Lv5부터)','프리다이버 찾기, 아쿠아리움, 로그북, 훈련기록']],
   n:[['최우수쌤 (강의실 앞)','자격증 과정'],['프다져지 (레인풀장 남쪽)','대회 정보'],['풀장가이드 (STA 풀 앞)','다이빙풀 지도'],['마필고수 (해변 왼쪽 4번째 배너 앞, Lv9부터)','마우스필 계산기'],['185맨 (해변 왼쪽 2번째 배너 앞, Lv9부터)','성문 컨트롤'],['요가쌤 (요가장 입구 앞, Lv6부터)','요가장 가기'],['로컬다이버 (해변 물가)','오늘의 바다']],
   s:[['해변 쓰레기','하루 10개. 누르면 주워요. 큰 것은 옆에 서 있으면 시간이 지나며 치워져요 (진주)'],['큰 쓰레기','해변 양 끝에 나타나요. 여럿이 함께 치우면 빨라요'],['조약돌 · 조개껍질','하나씩 들어서 해변 원하는 곳에 내려놓아요'],['얕은 바다','산호 앞까지 걸어 들어갈 수 있어요'],['단체사진 스팟 (해변 깃발)','화면 캡처, 공식 단체사진 시간'],['빈백 · 요가 매트','앉으면 파도 소리 (오른쪽 스피커 버튼)']]},
  en:{t:['Buildings','NPCs','Beach & Sea'],tip:'Walk up to an entrance spot (the floating marker on the ground) or an NPC and you will be asked whether to go in. Tap the map button at the top right to see the whole resort, then tap a place to walk there. New places open one by one as you level up, until Lv10.',
-  b:[['Information (bottom left, where you start)','Same as the ☰ menu: check-in, guide, controls, training tools, map, nickname, wishes, ad inquiries, notices, bug report'],['Classroom (from Lv3)','O/X quiz'],['STORE (from Lv2)','Buy suits and gear with pearls. Change into them with the dress-up button at the top right'],['Restaurant (chat from Lv6)','Chat room (coming soon, enter at the entrance spot). You can walk inside'],['Yoga deck','Sit on an empty mat, empty-lung stretching (from Lv6), full-lung stretching (from Lv7)'],['Lane pool (from Lv4)','STA stopwatch, CO2/O2 tables, seminar posters'],['STA Pool','Walk straight into the water'],['Arcade (next to the yoga deck)','WHALES Puzzle (match 3 tiles)'],['2 buildings under construction (from Lv5)','Partner shops 1 & 2 (looking for partners)'],['Group Buy shop (next to Aqua Villa, from Lv5)','Coming soon'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats (from Lv8)','Go out to sea: sea training'],['Aqua Villa (my home, from Lv5)','Find divers, aquarium, logbook, training log']],
+  b:[['Information (bottom left, where you start)','Same as the ☰ menu: check-in, guide, controls, training tools, map, nickname, wishes, ad inquiries, notices, bug report'],['Classroom (from Lv3)','O/X quiz'],['STORE (from Lv2)','Buy suits and gear with pearls. Change into them with the dress-up button at the top right'],['Restaurant (chat from Lv6)','Chat room for all divers (Kakao members only, enter at the entrance spot). You can walk inside'],['Yoga deck','Sit on an empty mat, empty-lung stretching (from Lv6), full-lung stretching (from Lv7)'],['Lane pool (from Lv4)','STA stopwatch, CO2/O2 tables, seminar posters'],['STA Pool','Walk straight into the water'],['Arcade (next to the yoga deck)','WHALES Puzzle (match 3 tiles)'],['2 buildings under construction (from Lv5)','Partner shops 1 & 2 (looking for partners)'],['Group Buy shop (next to Aqua Villa, from Lv5)','Coming soon'],['2 club cottages','Guilds (coming soon)'],['Food court','Sit on a stool and rest'],['Boats (from Lv8)','Go out to sea: sea training'],['Aqua Villa (my home, from Lv5)','Find divers, aquarium, logbook, training log']],
   n:[['Best Instructor (front of classroom)','Certification paths'],['Freediving Judge (south of lane pool)','Competitions'],['Dive Pool Guide (front of STA Pool)','Dive pool map'],['Mouthfill Coach (beach, 4th banner from left, from Lv9)','Mouthfill calculator'],['Glottis Coach (beach, 2nd banner from left, from Lv9)','Glottis control'],['Yoga Teacher (front of yoga pavilion, from Lv6)','Go to yoga deck'],['Local Diver (water\'s edge)','Today\'s ocean']],
   s:[['Beach trash','10 pieces a day. Tap to pick up. For big pieces, stand next to them until they are cleared (pearls)'],['Large trash','Appears at both ends of the beach. Clean it together to finish faster'],['Pebbles & shells','Pick one up and put it down anywhere on the beach'],['Shallow sea','Walk out into the water up to the edge of the coral'],['Group photo spot (beach flag)','Screen capture, official group photo times'],['Beanbags & yoga mats','Sit to hear the waves (speaker button on the right)']]}};
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">KOR</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">ENG</button></div>`+/* 2026-12-15 언어는 안내소·☰ 메뉴와 같은 값(LANG) */
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}<button type="button" class="opt" data-act="tutre" style="width:100%;margin-top:14px">${l==='en'?'Start the tutorial again':'튜토리얼 처음부터 다시 보기'}</button>`}
-function sub(html){const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
+function sub(html){roomEl.classList.remove('chat','kb');const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
 let roomFromMenu=false;function closeRoom(){roomFromMenu=false;stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */roomOpen=null}
 let quizState=null;
 let QB=null;
@@ -1026,6 +1046,7 @@ function startQuiz(l){const d=qDay();const lv=l==='r'?Math.floor(Math.random()*5
   quizState={lv,qs:shuffle(pool).slice(0,5),i:0,right:0};showQuiz()}
 roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;if(lvActLock(a)){toast(lvMsg(lvActLock(a)));return}/* 2026-12-15 레벨별 열기 */
   if(roomOpen==='lobby'&&menuAct(a))return;/* 안내소 = ☰ 메뉴 */
+  if(roomOpen==='restaurant'&&chatAct(a,b))return;
   if(a==='exit'){closeRoom();if(roomDoor){P.x=roomDoor[0];P.y=roomDoor[1];P.dir='down';P.path=[];P.last=cell(W.grid,P.x,P.y);P.cool=1.5}return}
   if(a==='home'){if(roomFromMenu){closeRoom();return}openRoom(roomOpen);return}/* 메뉴에서 연 화면은 뒤로 = 맵으로 */
   tutAct(a,b);if(a==='tutre'){closeRoom();tutStart();return}
@@ -1071,6 +1092,111 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='ans'){const s=quizState,ans=s.qs[s.i][2],ok=(b.dataset.v==='1')===ans;b.classList.add(ok?'ok':'no');if(ok)s.right++;roomEl.querySelectorAll('[data-act=ans]').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ans)x.classList.add('ok')});b.classList.add('pick');const ex=document.getElementById('oxEx');ex.className=ok?'okc':'noc';ex.innerHTML=`<span class="oxv">${qEn()?(ok?'Correct!':'Wrong'):(ok?'정답!':'오답')}</span><span class="oxt"></span>`;ex.querySelector('.oxt').textContent=qEn()&&s.qs[s.i][5]?s.qs[s.i][5]:s.qs[s.i][3];s.i++;setTimeout(()=>{if(!roomEl.hidden&&roomOpen==='classroom')showQuiz()},3200)/* 2026-12-15: 해설 보는 중 방을 나가면 다음 문제를 그리지 않음 (나갔다 오면 이어서) */}
   else if(a==='mat'){closeRoom();const fm=freeMats(),m=fm[Math.floor(Math.random()*fm.length)];const p=astar(P.x,P.y,m[0],m[1]);if(p){P.path=p;P.onArrive=()=>{P.dir='down';P.x=m[0];P.y=m[1];P.sit={z:DECKZ,kind:'mat'}}}}
 });
+/* ===== 레스토랑 채팅방 (2026-12-17 사용자): 카카오 회원만, 24시간 보관, 길게 눌러 신고·차단, 운영자는 '신고 확인'에서 정지.
+   규칙(욕설·링크·도배·신고 3명·정지)은 모두 서버 함수(docs/supabase_chat.sql)가 판단하고 화면은 부르기만 함. 새 말은 3초마다 받고 2분 동안 조용하면 8초마다 */
+const CHT={m:[],tok:0,last:0,quiet:0,on:0,fail:0,more:false,sending:false};
+const CHR={abuse:'욕설·비방',sex:'성적인 말',ad:'광고·사기',spam:'도배',etc:'기타'},CHK={chat:'채팅 정지',account:'계정 정지'};
+const CHE={bad:'욕설은 보낼 수 없어요',link:'링크와 전화번호는 보낼 수 없어요',dup:'같은 말은 1분 뒤에 다시 보낼 수 있어요',fast:'너무 빨라요. 잠시 뒤에 보내 주세요',long:'100자까지 보낼 수 있어요',level:'Lv6부터 보낼 수 있어요',nick:'기록을 저장하는 중이에요. 잠시 뒤 다시 보내 주세요',limit:'신고는 하루 10번까지 할 수 있어요',none:'이미 지워진 말이에요',admin:'운영자는 정지할 수 없어요'};
+const chErr=r=>toast(CHE[r&&r.e]||'연결이 안 돼요. 잠시 뒤 다시 해 주세요');
+const chTime=s=>{const d=new Date(s),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+const chDay=s=>{const d=new Date(s);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+const banWhen=b=>b.until?`${chDay(b.until)} ${chTime(b.until)}까지`:'영구 정지';
+async function chRpc(n,a){try{const r=await AC.rpc(n,a);if(r.error)return{err:r.error.code||'net'};return{d:r.data}}catch(e){return{err:'net'}}}
+/* 얼굴: 머리와 앞모습만 받아서 그림(차림 전체를 만들지 않음). 같은 얼굴은 한 번만 */
+const CHF={};
+function chFace(k){const w=hkFix({...(k||{}),sk:+(k&&k.sk),ot:'glide',sc:'purple'});if(!Object.prototype.hasOwnProperty.call(C2HCI,w.nhc))w.nhc='dbrown';const key=[w.g,w.nh,w.nhc,w.sk].join('_');
+  if(CHF[key]&&CHF[key].u)return `data-cf="${key}" style="background-image:url(${CHF[key].u})"`;
+  if(!CHF[key]){const b=c2k('standF'),h=C2HAIR[w.g].find(x=>x[0]===w.nh),H=n=>hkLoad(`char2/hair/${w.g==='m'?'male':'female'}/${h[1]}/front/${C2HCI[w.nhc]}/${n}.webp${C2V}`);
+    CHF[key]=Promise.all([c2Head(w.sk,w.g),hkLoad('char2/body/'+b+'.webp'+C2V),hkLoad('char2/suit/glideskin_'+b+'.webp'+C2V),H('face_behind'),H('face_front'),hkLoad('char2/ear_front.webp'+C2V)]).then(r=>{
+      const o={w,mat:'glideskin',head:r[0],body:{[b]:r[1]},lay:{[b]:r[2]},hair:{front:[r[3],r[4]]},ear:{front:c2Skin(r[5],SKT[w.sk])},cells:{},tops:{}},cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),c=document.createElement('canvas'),x=c.getContext('2d');
+      c.width=c.height=96;x.imageSmoothingQuality='high';x.drawImage(cell,42,299-t,136,136,0,0,96,96);CHF[key].u=c.toDataURL();document.querySelectorAll(`[data-cf="${key}"]`).forEach(el=>{el.style.backgroundImage=`url(${CHF[key].u})`})}).catch(()=>{delete CHF[key]})}
+  return `data-cf="${key}"`}
+function chSheet(html,label){const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);el.innerHTML=`<div class="hcard chs">${html}</div>`;roomEl.appendChild(el);return el}
+/* 들어가기 */
+function chatSub(html,back){sub(html);roomEl.querySelector('.rx.back').dataset.act=back||'home'}
+const chMsg=(t,d)=>`<div class="q">채팅방</div><div class="chmsg"><b>${t}</b>${d?`<p>${d}</p>`:''}</div>`;
+const chBan=b=>chMsg(b.kind==='account'?'계정이 정지되었어요':'채팅 이용이 정지되었어요',`${banWhen(b)}<br>이유: ${CHR[b.reason]||CHR.etc}<br>문의: attack6035@naver.com`);
+/* 모든 회원에게 여는 날 (2026-12-17 사용자). 그 전에는 운영자만 — 회원은 서버(chat_closed)가 판단함 */
+const CHO=Date.parse('2026-12-25T00:00+09:00'),chSoon=()=>chMsg('12월 25일에 열려요','카카오 회원이면 누구나 들어올 수 있어요.');
+async function openChat(){CHT.tok++;if(!acIn()&&Date.now()<CHO){chatSub(chSoon());return}
+  if(!acIn()){chatSub(chMsg('카카오 회원만 이용할 수 있어요','서로 안심하고 대화하기 위해서예요.')+'<button type="button" class="kkb" data-act="chlogin"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>');return}
+  const tok=CHT.tok;chatSub(chMsg('들어가는 중…'));await AC.sync();/* 닉네임·레벨을 서버에 먼저 맞춤 */
+  const r=await chRpc('chat_poll',{});if(tok!==CHT.tok||roomOpen!=='restaurant'||roomEl.hidden)return;
+  if(r.err){chatSub(r.err==='PGRST202'?chMsg('준비중이에요.'):chMsg('채팅방에 들어가지 못했어요','인터넷 연결을 확인해 주세요.')+'<button type="button" class="chbtn" data-act="chat">다시 들어가기</button>');return}
+  if(r.d.ban){chatSub(chBan(r.d.ban));return}
+  if(r.d.e==='soon'){chatSub(chSoon());return}
+  chatSub(`<div class="ch1"><b>채팅방</b><span id="chOn"></span><i></i><button type="button" data-act="chrep" id="chRep" hidden>신고 확인<em></em></button><button type="button" data-act="chblk">차단 목록</button></div><div class="chl" id="chL" aria-live="polite"></div><button type="button" class="chnew" id="chNew" data-act="chdown" hidden>새 메시지 ↓</button><form class="chf" id="chF"><input id="chI" maxlength="100" placeholder="메시지 입력" aria-label="메시지 입력" autocomplete="off" enterkeyhint="send"><button type="submit">보내기</button></form>`);
+  roomEl.classList.add('chat');chFit();CHT.m=[];CHT.last=0;CHT.quiet=Date.now();CHT.fail=0;CHT.more=r.d.msgs.length>=100;chTake(r.d,true);
+  const f=document.getElementById('chF');f.onsubmit=e=>{e.preventDefault();chSend()};f.querySelector('button').onpointerdown=e=>e.preventDefault();/* 보내도 자판이 내려가지 않게 */
+  f.querySelector('button').onmousedown=e=>e.preventDefault();
+  const L=document.getElementById('chL');L.addEventListener('scroll',()=>{chHoldEnd();if(chEnd())document.getElementById('chNew').hidden=true},{passive:true});
+  chLoop(tok)}
+const chEnd=()=>{const L=document.getElementById('chL');return !L||L.scrollHeight-L.scrollTop-L.clientHeight<60};
+const chLive=tok=>tok===CHT.tok&&!!document.getElementById('chL')&&!roomEl.hidden;
+function chLoop(tok){clearTimeout(CHT.t);CHT.t=setTimeout(async()=>{if(!chLive(tok)||document.hidden)return;await chPoll(tok);if(chLive(tok))chLoop(tok)},Date.now()-CHT.quiet>12e4?8000:3000)}
+async function chPoll(tok){const r=await chRpc('chat_poll',CHT.last?{p_after:CHT.last}:{});if(!chLive(tok))return;
+  if(r.err){if(++CHT.fail>1)document.getElementById('chOn').textContent='다시 연결하는 중…';return}CHT.fail=0;
+  if(r.d.ban){CHT.tok++;chatSub(chBan(r.d.ban));return}
+  if(CHT.last&&r.d.msgs.length>=100){CHT.m=[];CHT.more=true}/* 오래 떠나 있어 사이가 비면 새로 채움 */chTake(r.d)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&chLive(CHT.tok)){const t=CHT.tok;clearTimeout(CHT.t);chPoll(t).then(()=>{if(chLive(t))chLoop(t)})}});
+function chTake(d,first){const have=new Set(CHT.m.map(x=>x.id)),add=d.msgs.filter(x=>!have.has(x.id)),gone=new Set(d.gone||[]),n0=CHT.m.length;CHT.m=CHT.m.filter(x=>!gone.has(x.id));
+  const on=document.getElementById('chOn');on.textContent=d.on?`${d.on}명`:'';
+  const rp=document.getElementById('chRep');rp.hidden=d.rep==null;if(d.rep!=null){rp.querySelector('em').textContent=d.rep||'';AC.me={...AC.me,adm:true,rep:d.rep};drawRep()}
+  if(!add.length&&CHT.m.length===n0&&!first)return;
+  if(add.length){CHT.quiet=Date.now();CHT.m=CHT.m.concat(add).sort((a,b)=>a.id-b.id).slice(-600);CHT.last=Math.max(CHT.last,...add.map(x=>x.id))}
+  const end=first||chEnd()||add.some(x=>x.me);chDraw();const L=document.getElementById('chL');if(end)L.scrollTop=L.scrollHeight;else if(add.length)document.getElementById('chNew').hidden=false}
+function chDraw(){const L=document.getElementById('chL');if(!L)return;const top=L.scrollTop;let h=CHT.more?'<button type="button" class="chold" data-act="chold">이전 대화 보기</button>':'',p=null,day='';
+  if(!CHT.m.length)h='<p class="chnone">아직 대화가 없어요. 첫 인사를 남겨 보세요.</p>';
+  CHT.m.forEach((x,i)=>{const d=chDay(x.at),nx=CHT.m[i+1],t=chTime(x.at);if(d!==day){h+=`<div class="chday">${d}</div>`;day=d;p=null}
+    const same=p&&p.u===x.u&&p.n===x.n&&chTime(p.at)===t,tm=nx&&nx.u===x.u&&nx.n===x.n&&chTime(nx.at)===t&&chDay(nx.at)===d?'':`<time>${t}</time>`;p=x;
+    h+=x.me?`<div class="chm me${same?' sm':''}"><div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div>`
+      :`<div class="chm${same?' sm':''}" data-id="${x.id}">${same?'<i class="chfc no"></i>':`<button type="button" class="chfc" data-act="chwho" data-id="${x.id}" aria-label="${ESC(x.n)} 신고·차단" ${chFace(x.k)}></button>`}<div>${same?'':`<b>${ESC(x.n)}${x.adm?'<em class="op">운영자</em>':''}<small>Lv${+x.lv}</small></b>`}<div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div></div>`});
+  L.innerHTML=h;L.scrollTop=top}
+async function chOld(){const L=document.getElementById('chL');if(!CHT.m.length)return;const r=await chRpc('chat_old',{p_before:CHT.m[0].id});if(r.err||!L.isConnected){if(r.err)chErr();return}CHT.more=r.d.length>=50;const have=new Set(CHT.m.map(x=>x.id)),b=L.scrollHeight-L.scrollTop;CHT.m=r.d.filter(x=>!have.has(x.id)).concat(CHT.m);chDraw();L.scrollTop=L.scrollHeight-b}
+async function chSend(){const I=document.getElementById('chI'),t=I.value.trim(),tok=CHT.tok;if(!t||CHT.sending)return;CHT.sending=true;I.value='';
+  const r=await chRpc('chat_send',{p_body:t});CHT.sending=false;if(!chLive(tok))return;
+  if(r.err||r.d.e){if(!I.value)I.value=t;if(r.d&&r.d.e==='ban'){CHT.tok++;chatSub(chBan(r.d.ban));return}if(r.d&&r.d.e==='nick')AC.sync();chErr(r.d);return}
+  clearTimeout(CHT.t);await chPoll(tok);if(chLive(tok))chLoop(tok)}
+/* 휴대폰 자판이 올라오면 보이는 높이에 맞춤 */
+function chFit(){if(!roomEl.classList.contains('chat'))return;const v=window.visualViewport,P=document.documentElement.classList.contains('port'),end=chEnd();
+  if(v&&!P){roomEl.style.setProperty('--vvh',v.height+'px');roomEl.style.setProperty('--vvt',v.offsetTop+'px');roomEl.classList.toggle('kb',innerHeight-v.height>120)}else{roomEl.style.removeProperty('--vvh');roomEl.style.removeProperty('--vvt');roomEl.classList.remove('kb')}
+  if(end){const L=document.getElementById('chL');if(L)L.scrollTop=L.scrollHeight}}
+if(window.visualViewport){visualViewport.addEventListener('resize',chFit);visualViewport.addEventListener('scroll',chFit)}addEventListener('resize',chFit);
+/* 길게 누르기(또는 얼굴 누르기) → 신고·차단 */
+let chHT=0,chHP=null;const chHoldEnd=()=>{clearTimeout(chHT);chHT=0};
+roomEl.addEventListener('pointerdown',e=>{const m=e.target.closest('.chm[data-id]');chHoldEnd();if(!m||e.target.closest('.chfc'))return;chHP=[e.clientX,e.clientY];chHT=setTimeout(()=>chWho(+m.dataset.id),450)});
+roomEl.addEventListener('pointermove',e=>{if(chHT&&chHP&&Math.hypot(e.clientX-chHP[0],e.clientY-chHP[1])>8)chHoldEnd()});for(const n of ['pointerup','pointercancel','pointerleave'])roomEl.addEventListener(n,chHoldEnd);
+roomEl.addEventListener('contextmenu',e=>{const m=e.target.closest('.chm[data-id]');if(!m)return;e.preventDefault();chHoldEnd();chWho(+m.dataset.id)});
+function chWho(id){const x=CHT.m.find(v=>v.id===id);if(!x||roomEl.querySelector('.hsheet'))return;const q=`<p class="chq">${ESC(x.t)}</p>`,el=chSheet('',x.n+' 신고·차단'),c=el.firstChild,
+    first=()=>{c.innerHTML=`<b class="ht">${ESC(x.n)}</b>${q}<button type="button" data-w="rep">신고하기</button><button type="button" data-w="blk">차단하기</button><button type="button" data-w="no" class="nn">취소</button>`};first();
+  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const w=b.dataset.w;
+    if(w==='no')el.remove();else if(w==='back')first();
+    else if(w==='rep')c.innerHTML=`<b class="ht">신고하는 이유</b>${q}${Object.keys(CHR).map(k=>`<button type="button" data-r="${k}">${CHR[k]}</button>`).join('')}<button type="button" data-w="back" class="nn">뒤로</button>`;
+    else if(w==='blk')c.innerHTML=`<b class="ht">${ESC(x.n)}님을 차단할까요?</b><p class="hs">이 사람의 말이 나에게만 안 보여요. 상대에게는 알리지 않아요.</p><button type="button" data-w="blk2" class="go">차단하기</button><button type="button" data-w="back" class="nn">뒤로</button>`;
+    else{c.querySelectorAll('button').forEach(z=>z.disabled=true);const rp=b.dataset.r,r=rp?await chRpc('chat_report',{p_msg:id,p_reason:rp}):await chRpc('chat_block',{p_msg:id});el.remove();if(r.err||r.d.e){chErr(r.d);return}
+      const end=chEnd();CHT.m=CHT.m.filter(v=>rp?v.id!==id:v.u!==r.d.u);chDraw();if(end){const L=document.getElementById('chL');if(L)L.scrollTop=L.scrollHeight}toast(rp?'신고했어요':'차단했어요')}})}
+async function chBlocks(){CHT.tok++;const tok=CHT.tok;chatSub('<div class="q">차단 목록</div><div id="chX"><p class="shint">불러오는 중…</p></div>','chat');const r=await chRpc('chat_blocked');const X=document.getElementById('chX');if(tok!==CHT.tok||!X)return;
+  X.innerHTML=r.err?'<p class="shint">불러오지 못했어요.</p>':r.d.length?r.d.map(x=>`<div class="lc chrow"><b>${ESC(x.n)}</b><button type="button" data-act="chunb" data-u="${ESC(x.u)}">차단 풀기</button></div>`).join(''):'<p class="shint" style="text-align:center">차단한 사람이 없어요.</p>'}
+/* 운영자: 신고 확인 · 정지 목록. 권한은 서버가 확인함(chat_need_admin) */
+function drawRep(){const m=AC.me||{},n=m.adm?+m.rep||0:0,d=document.getElementById('dRep'),b=document.getElementById('menuBtn');d.hidden=!m.adm;d.querySelector('em').textContent=n||'';b.classList.toggle('rep',n>0);b.dataset.n=n>99?'99+':n||''}
+async function chAdmin(tab){CHT.tok++;const tok=CHT.tok,bans=tab==='bans';chatSub(`<div class="q">신고 확인</div><div class="chtab"><button type="button" data-act="chrep" aria-pressed="${!bans}">신고</button><button type="button" data-act="chbans" aria-pressed="${bans}">정지 목록</button></div><div id="chX"><p class="shint">불러오는 중…</p></div>`,'chat');
+  const r=await chRpc(bans?'chat_admin_bans':'chat_admin_list'),X=document.getElementById('chX');if(tok!==CHT.tok||!X)return;if(r.err){X.innerHTML='<p class="shint">불러오지 못했어요.</p>';return}
+  if(bans){X.innerHTML=r.d.length?r.d.map(b=>`<div class="lc chrow"><div><b>${ESC(b.n)}</b> <span class="cht ${b.kind}">${CHK[b.kind]}</span>${b.auto?' <span class="cht">자동</span>':''}<small>${banWhen(b)} · ${CHR[b.reason]||''}</small></div><button type="button" data-act="chunban" data-id="${b.id}">정지 풀기</button></div>`).join(''):'<p class="shint" style="text-align:center">정지된 사람이 없어요.</p>';return}
+  AC.me={...AC.me,adm:true,rep:r.d.length};drawRep();CHT.cs=r.d;
+  X.innerHTML=r.d.length?r.d.map(c=>{const g={};c.rep.forEach(v=>g[v.r]=(g[v.r]||0)+1);
+    return `<div class="lc chcase"><div class="chh"><b>${ESC(c.n)}</b><small>${chDay(c.at)} ${chTime(c.at)}</small></div><div class="chtg">${c.hid?'<span class="cht hid">가려짐</span>':'<span class="cht">보이는 중</span>'}${c.past?`<span class="cht">지난 신고 ${c.past}번</span>`:''}${c.ban?`<span class="cht ${c.ban.kind}">${CHK[c.ban.kind]} 중${c.ban.auto?' (자동)':''}</span>`:''}</div>
+     <div class="chctx">${c.ctx.map(v=>`<p${v.id===c.id?' class="on"':''}><b>${ESC(v.n)}</b> ${ESC(v.t)}</p>`).join('')}</div><p class="chwhy"><b>${Object.keys(g).map(k=>CHR[k]+' '+g[k]).join(' · ')}</b><br>신고한 사람: ${[...new Set(c.rep.map(v=>ESC(v.n)))].join(', ')}</p>
+     <div class="chact"><button type="button" data-act="chdo" data-id="${c.id}" data-k="clear">문제없음</button><button type="button" data-act="chdo" data-id="${c.id}" data-k="hide">말만 가리기</button><button type="button" data-act="chdo" data-id="${c.id}" data-k="chat">채팅 정지</button><button type="button" data-act="chdo" data-id="${c.id}" data-k="account">계정 정지</button></div></div>`}).join(''):'<p class="shint" style="text-align:center">확인할 신고가 없어요.</p>'}
+function chDo(id,k){const c=(CHT.cs||[]).find(v=>v.id===id);if(!c)return;const go=async d=>{const r=await chRpc('chat_admin_act',{p_msg:id,p_act:k,p_days:d});if(r.err||r.d.e){chErr(r.d);chAdmin();return}toast(k==='clear'?'문제없음으로 처리했어요':k==='hide'?'말을 가렸어요':`${c.n}님을 ${d?d+'일':'영구'} 정지했어요`);chAdmin()};
+  if(!CHK[k]){go(null);return}
+  const el=chSheet(`<b class="ht">${ESC(c.n)} ${CHK[k]}</b><p class="hs">${k==='chat'?'채팅방만 막히고 게임은 그대로 할 수 있어요.':'카카오 로그인한 계정 전체가 막혀요. 기록은 지워지지 않아요.'}</p>${(k==='chat'?[1,7,0]:[7,30,0]).map(d=>`<button type="button" data-d="${d}"${d?'':' class="rd"'}>${d?d+'일':'영구'}</button>`).join('')}<button type="button" class="nn">취소</button>`,CHK[k]);
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.remove();if(b.dataset.d!=null)go(+b.dataset.d)})}
+function chatAct(a,b){
+  if(a==='chat')openChat();else if(a==='chlogin')askKakao();else if(a==='chrep')chAdmin();else if(a==='chbans')chAdmin('bans');else if(a==='chblk')chBlocks();else if(a==='chwho')chWho(+b.dataset.id);else if(a==='chold')chOld();
+  else if(a==='chdown'){const L=document.getElementById('chL');L.scrollTop=L.scrollHeight;b.hidden=true}
+  else if(a==='chunb'){b.disabled=true;chRpc('chat_unblock',{p_u:b.dataset.u}).then(r=>{if(r.err)chErr();chBlocks()})}
+  else if(a==='chunban'){b.disabled=true;chRpc('chat_admin_unban',{p_id:+b.dataset.id}).then(r=>{if(r.err)chErr();else toast('정지를 풀었어요');chAdmin('bans')})}
+  else if(a==='chdo')chDo(+b.dataset.id,b.dataset.k);else return false;return true}
 // ---- 메뉴 · 얼굴 버튼 · 프리다이버 꾸미기
 const AV={el:document.getElementById('av'),tab:'hair',dir:0,try:null,orig:null,thumbs:null,ids:null,ot:null};
 function initHud(){if(!RB)return;setTimeout(()=>initShout(),0);setTimeout(showJoin,50);const mb=document.getElementById('muteBtn');const SPON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5q2.5 3.5 0 7M19 6q4.5 6 0 12"/></svg>',SPOFF='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';const ml=()=>{mb.innerHTML=WAVE.muted?SPOFF:SPON;mb.setAttribute('aria-label',WAVE.muted?'소리 켜기':'소리 끄기')};ml();
@@ -1106,6 +1232,7 @@ function menuAct(a){
   if(a==='map'){openMap();return true}
   if(a==='acct'){if(AC.uid&&!AC.out)askLogout();else askKakao();return true}/* 카카오 로그인·로그아웃 (account.js) */
   if(a==='train'){roomDoor=null;openRoom('train');return true}/* 훈련 도구 모아보기: 도구에서 뒤로 = 이 목록 */
+  if(a==='chrep'){roomDoor=null;openRoom('restaurant');chAdmin();return true}/* 운영자만 보이는 버튼 */
   if(a==='shot'){capturePhoto();return true}
   if(a==='notice'){openNotice();return true}
   if(a==='bug'){openBug();return true}
@@ -1149,9 +1276,11 @@ function askKakao(){if(!AC.ok||AC.out){AC.login();return}const el=document.getEl
   document.getElementById('jBack').onclick=()=>{if(was)el.hidden=true;else showJoin()}}
 /* 탈퇴가 끝나면 확인 창 (안내 말풍선은 튜토리얼에 가려서) */
 if(AC.bye){const el=document.getElementById('join');el.hidden=false;el.querySelector('.jc').innerHTML=`<b class="jt">${AC.bye}</b><p class="jd">계정과 게임 기록을 모두 지웠어요.<br>카카오 연결은 카카오톡 설정에서 끊을 수 있어요.</p><button type="button" class="jg" id="byeOk">확인</button>`;document.getElementById('byeOk').onclick=()=>{AC.bye='';el.hidden=true;showJoin()}}
-AC.say=toast;if(AC.msg)setTimeout(()=>toast(AC.msg),400);AC.redraw=()=>{drawMenuLang();const el=document.getElementById('join');if(!el.hidden)showJoin()};
+/* 계정이 정지된 사람: 로그인 대신 기간과 이유를 보여 줌 (2026-12-17) */
+if(AC.banned){const el=document.getElementById('join'),b=AC.banned;el.hidden=false;el.querySelector('.jc').innerHTML=`<b class="jt">계정이 정지되었어요</b><p class="jd">${banWhen(b)}<br>이유: ${CHR[b.reason]||CHR.etc}<br>문의: attack6035@naver.com</p><p class="jn">기록은 그대로 남아 있어요.</p><button type="button" class="jg" id="bnOk">확인</button>`;document.getElementById('bnOk').onclick=()=>{AC.banned=null;el.hidden=true;showJoin()}}
+AC.say=toast;if(AC.msg)setTimeout(()=>toast(AC.msg),400);AC.redraw=()=>{drawMenuLang();drawRep();const el=document.getElementById('join');if(!el.hidden)showJoin()};
 // ---- 첫 화면: 카카오 가입 / 비회원 둘러보기 → 닉네임·성별 만들기
-function showJoin(){if(!RB||AC.bye)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
+function showJoin(){if(!RB||AC.bye||AC.banned)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
   const step2=()=>{if(p.nick){el.hidden=true;return}let g=G.ch==='m'?'m':'f';
     const draw=()=>{el.querySelector('.jc').innerHTML=`<b class="jt">프리다이버 만들기</b><label class="jl">닉네임<input id="jNick" maxlength="12" value="${G.id||''}" placeholder="한글 6자 · 영문 12자까지"></label><div class="jl">성별</div><div class="jsg">${['f','m'].map(x=>`<button type="button" data-jg="${x}" aria-pressed="${g===x}">${x==='f'?'여자':'남자'}</button>`).join('')}</div><p class="jn">닉네임과 성별은 1주일 동안 유지돼요. 이후에는 진주로 바꿀 수 있어요.</p><button type="button" class="jk" id="jGo" style="background:#5B5BEF;color:#fff">입장하기</button>`;
       el.querySelectorAll('[data-jg]').forEach(b=>b.onclick=()=>{const v=document.getElementById('jNick').value;g=b.dataset.jg;draw();document.getElementById('jNick').value=v});
@@ -1634,7 +1763,7 @@ const TUTS=[
  {id:'shop2',l:5,n:'파트너샵 1',d:'입점 준비중',t:'파트너샵 1 위치를 봐 두세요',room:'shop2',at:tutTri('shop2')},
  {id:'shop3',l:5,n:'파트너샵 2',d:'입점 준비중',t:'파트너샵 2 위치를 봐 두세요',room:'shop3',at:tutTri('shop3')},
  tutTool(6,'yel','엠티렁 스트레칭','yel','yel',tutTri('yoga')),
- {id:'rest',l:6,n:'레스토랑 채팅방',d:'준비중',t:'레스토랑 위치를 봐 두세요',room:'restaurant',at:tutTri('restaurant')},
+ {id:'rest',l:6,n:'레스토랑 채팅방',d:'다이버들과 대화하기',t:'레스토랑에 들어가 보세요',room:'restaurant',at:tutTri('restaurant')},
  {id:'gb',l:6,n:'방명록',d:'아쿠아빌라 › 프리다이버 찾기',t:'아쿠아빌라에서 프리다이버를 찾아 방명록을 남겨요',act:'fsearch',at:tutTri('home')},
  tutTool(7,'yfl','풀렁 스트레칭','yfl','yfl',tutTri('yoga')),
  tutTool(8,'deep','수심 이미지 트레이닝','deep','deep',tutTri('sea')),
@@ -1768,7 +1897,8 @@ function drawHKN(o,nm,row,f,sx,sy){if(!window.HKMETA)return null;if(!o.hk){if(!o
   const [cw,ch]=[220,320],sc=NCS(),im=hkCell(o.hk,nm,row,f);cx.drawImage(im,0,0,cw,ch,sx-cw*sc/2,sy-NC.feet*sc,cw*sc,ch*sc);return sy-hkTop(o.hk,nm,row,f)*sc}
 
 /* ---- 공지사항 · 버그 신고 · 바라는 점 (예시: 이 기기에만 저장) ---- */
-const NOTICES=[  ['2026.12.01','렌탈샵 → 스토어','렌탈샵이 스토어가 되었어요. 슈트는 기본으로 입을 수 있어요. 바라는 점·광고 문의는 왼쪽 위 메뉴에서도 할 수 있어요.'],
+const NOTICES=[  ['2026.12.17','12월 25일, 채팅방이 열려요','레스토랑 채팅방을 카카오 회원 모두에게 열어요. 이에 맞춰 개인정보 처리방침도 12월 25일부터 바뀌어요. 채팅방 대화는 24시간 뒤에 지워지고, 신고된 대화는 처리 후 30일까지 보관해요. 자세한 내용은 개인정보 처리방침에서 볼 수 있어요.'],/* 실제 공지: 지우지 않음 */
+ ['2026.12.01','렌탈샵 → 스토어','렌탈샵이 스토어가 되었어요. 슈트는 기본으로 입을 수 있어요. 바라는 점·광고 문의는 왼쪽 위 메뉴에서도 할 수 있어요.'],
  ['2026.11.26','렌탈 슈트 2종 추가','색을 고를 수 있는 기본 슈트와 무늬 슈트를 렌탈샵에서 빌릴 수 있어요.'],
  ['2026.11.26','MY HOME 아쿠아리움·방명록','닉네임으로 다른 프리다이버의 아쿠아리움을 구경하고 방명록을 남길 수 있어요.'],
  ['2026.11.26','STA 풀 · 수영장 새 소식','CO2·O2 테이블 라운드 표시, 스톱워치 바로 시작, 수영장 다이버들이 들어왔어요.'],

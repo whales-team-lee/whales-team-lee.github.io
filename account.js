@@ -16,9 +16,10 @@ const pick=f=>{const o={};for(const k of keys())if(f(k))o[k]=g(k);return o};
 const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
 const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
 const wipe=()=>keys().forEach(k=>L.removeItem(k)),put=o=>{for(const k in o)if(MINE.test(k)&&!DEV.test(k)&&typeof o[k]==='string')s(k,o[k])};
-const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave};
+const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave,
+  me:null,/* 채팅·정지 상태 {ban,adm,rep} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push)};
 let sb=null,live=false,warned=false,job=Promise.resolve();
-AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye')}catch(e){}
+AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname)};/* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
 function take(row){AC.stop=true;const join=g('wr_join'),pos=g('wr_pos13');wipe();put(row.data);if(join)s('wr_join',join);if(pos)s('wr_pos13',pos);s('ac_rev',row.rev);s('ac_sent',hash(pick(send)));L.removeItem('ac_try');adult();reload()}
@@ -54,15 +55,20 @@ async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회�
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   wipe();let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}put(o);
   ['ac_uid','ac_rev','ac_sent','ac_try','ac_guest','ac_adult'].forEach(k=>L.removeItem(k));reload()}
+/* 계정 정지 (2026-12-17): 정지됐으면 안내할 내용을 남기고 로그아웃. 서버 기록은 그대로. 확인을 못 했으면(인터넷 끊김 등) 막지 않음 — 저장은 서버가 막음(account_ok) */
+async function status(){try{const r=await sb.rpc('chat_me');if(!r.error)AC.me=r.data}catch(e){}return AC.me&&AC.me.ban&&AC.me.ban.kind==='account'?AC.me.ban:null}
+async function kick(b){AC.stop=true;try{sessionStorage.setItem('ac_ban',JSON.stringify(b))}catch(e){}if(AC.uid){await clear();return}try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_adult');reload()}
 if(!AC.ok)return;
 const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');AC.busy=back;
 sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});
 (async()=>{let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
-  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;await enter(ses.user.id);return}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
+  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);return}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
   if(back){history.replaceState(null,'',location.pathname)}
   AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live;AC.redraw();
   if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
-  if(live){await one(pull);one(push)}
+  const look=async()=>{if(!live||AC.stop)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
+  if(live){await one(pull);one(push);look()}
+  setInterval(()=>{if(!document.hidden)look()},300000);
   const tick=()=>{if(live&&!AC.stop)one(push)};setInterval(tick,20000);addEventListener('online',tick);
-  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else one(async()=>{if(await push())await pull()})})})();
+  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look()}})})();
 })();
