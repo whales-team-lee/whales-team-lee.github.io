@@ -23,7 +23,7 @@ small,.src{font-size:11px;color:#526F78}
 .demo span{font-size:11px;font-weight:800;color:#9A4B3E;background:#FFE7E1;border:1px solid #F3B8AC;border-radius:30px;padding:2px 10px}
 
 /* 검색 줄 */
-.find{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}
 .search{min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px}
 .search input{flex:1;min-width:0;border:0;background:transparent;font-size:15px}
 .search input::placeholder{color:#7C979D}
@@ -33,6 +33,18 @@ small,.src{font-size:11px;color:#526F78}
 .results button{display:flex;justify-content:space-between;width:100%;padding:11px 12px;border:0;border-top:1px solid #DCE9E3;background:transparent;text-align:left}
 .results button:first-child{border-top:0}
 .results em{font-style:normal;font-size:12px;color:#526F78}
+
+/* 전국 지도 (2026-12-18 사용자): 검색 옆 지도 버튼으로 펼침, 지점을 누르면 닫히고 그 바다를 보여 줌 */
+.iconbtn[aria-expanded=true]{background:#CDEFE7;border-color:#008183}
+.kmap{position:relative;margin-top:6px;aspect-ratio:7/8;overflow:hidden;background:#DDF1F3}
+.kmap svg.k{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.kmap .ld{fill:#FFFDF8;stroke:#9DBDB6;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.kmap text{font-family:inherit;text-anchor:middle;pointer-events:none}
+.kmap .sn{fill:#7FAEB5;font-size:13px;font-weight:700;letter-spacing:3px}
+.kmap .nm{fill:#123F50;font-size:12px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.kmap .ct{fill:#fff;font-size:12px;font-weight:800}
+.kmap .pn{cursor:pointer;outline-offset:3px}.kmap .pn circle{fill:#008183;stroke:#fff;stroke-width:2}.kmap .pn.on circle{fill:#E5674F}
+.kz{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}.kz button{width:40px;height:40px;padding:0;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;color:#008183;font-size:22px;font-weight:800;line-height:1}.kz button:disabled{opacity:.45}
 
 /* 즐겨찾기 칩 */
 .favs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px;scrollbar-width:none}
@@ -110,9 +122,11 @@ footer{word-break:keep-all;margin-top:12px;font-size:11px;line-height:1.6;color:
 
   <div class="find">
     <label class="search card"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#008183" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="지역·해변·항구 검색" autocomplete="off" aria-label="지점 검색"></label>
+    <button id="mapb" class="iconbtn card" aria-label="전국 지도에서 고르기" aria-expanded="false"><img src="icon_map.webp" alt=""></button>
     <button id="gps" class="iconbtn card" aria-label="내 위치 주변 지점"><img src="logbook/icons/gps.webp" alt=""></button>
   </div>
   <div id="results" class="results card" hidden></div>
+  <div id="kmap" class="kmap card" hidden><svg class="k" role="group" aria-label="전국 바다 지점"></svg><div class="kz"><button id="kin" aria-label="지도 확대">+</button><button id="kout" aria-label="지도 축소">−</button></div></div>
   <div id="favs" class="favs" aria-label="즐겨찾기와 근처 지점"></div>
 
   <div class="place"><h1 id="name"></h1><span id="nowwx" class="nowwx" hidden></span><span id="won" class="won" hidden>발효중</span><button id="star" class="star" aria-pressed="false" aria-label="즐겨찾기"><img id="starImg" src="logbook/icons/star_off.webp" alt=""></button></div>
@@ -173,7 +187,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function msg(m){const e=$('#msg');e.hidden=!m;e.textContent=m||''}
 function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function chips(){const box=$('#favs');box.replaceChildren();const list=[...favs.filter(byId).map(id=>({s:byId(id)})),...near.filter(n=>!favs.includes(n.s.id))];for(const it of list){const b=document.createElement('button');b.innerHTML=EM(it.d!=null?'pin':'star_on.webp')+' ';b.append(it.s.name+(it.d!=null?' · '+(it.d<10?it.d.toFixed(1):Math.round(it.d))+'km':''));if(it.d!=null)b.classList.add('near');if(spot&&it.s.id===spot.id)b.classList.add('on');b.onclick=()=>go(it.s);box.append(b)}box.hidden=!list.length}
-async function go(s){spot=s;day=0;store.set('wr_sea_last',s.id);$('#results').hidden=true;$('#q').value='';$('#alert').open=false;ST=null;head();chips();$('#view').innerHTML='<div class="card none">불러오는 중…</div>';try{ST=await loadSpot(s.id)}catch(e){ST=null}if(spot!==s)return;render()}
+async function go(s){spot=s;day=0;store.set('wr_sea_last',s.id);$('#results').hidden=true;$('#q').value='';KM.show(false);$('#alert').open=false;ST=null;head();chips();$('#view').innerHTML='<div class="card none">불러오는 중…</div>';try{ST=await loadSpot(s.id)}catch(e){ST=null}if(spot!==s)return;render()}
 const warnLines=()=>String(IDX?.warn?.now||'').split(/\n/).map(x=>x.replace(/^\s*o\s*/,'').trim()).filter(x=>x&&x!=='없음');
 const warnHit=words=>warnLines().filter(l=>{const [,area=l]=l.split(':');return (words||[]).some(w=>area.includes(w))});
 function head(){$('#name').textContent=spot.name;const f=favs.includes(spot.id);$('#star').setAttribute('aria-pressed',f);$('#starImg').src=f?IMG.on:IMG.off;
@@ -246,13 +260,53 @@ function render(){head();chips();const nw=$('#nowwx');nw.hidden=true;if(!ST){$('
  const hd=$('.hourd');if(hd)hd.ontoggle=()=>{hopen=hd.open};
  const up=Date.parse(String(IDX.updated).replace(' ','T')+':00+09:00'),late=ago(up)>3,o=ST.obs,w=waveObs(),q=[];
  /* 잰 곳은 여기에만 한 번 */if(day===0){if(o&&(o.wt!=null||o.ws!=null))q.push((o.wt!=null&&o.ws!=null?'수온·바람 ':o.wt!=null?'수온 ':'바람 ')+(byId(o.code)?.name||o.name)+(o.km>=1?' '+Math.round(o.km)+'km':''));if(w&&w.v!=null)q.push('파고 '+w.n);if(w&&w.dn)q.push('파도 방향 '+w.dn)}
- $('#src').innerHTML=(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
+ $('#src').innerHTML=(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)<br>지도: 통계청 SGIS (공공누리 제1유형) · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener" style="color:inherit">vuski/admdongkor</a> (CC BY 4.0)<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
 function typhoon(){const box=$('#typh');const list=(IDX.typhoon||[]).filter(t=>{const tm=parseT(t.tmFc);return tm&&ago(tm)<30});if(!list.length){box.hidden=true;return}
  box.hidden=false;box.innerHTML='<span class="ic">'+EM('typhoon')+'</span><div>'+list.map(t=>'<b>태풍 제'+esc(t.seq)+'호 '+esc(t.name||'')+'</b><br>'+esc(t.loc||'')+(t.lat!=null?' (북위 '+fmt(t.lat)+'° 동경 '+fmt(t.lon)+'°)':'')+'<br>중심기압 '+fmt(t.ps,0)+'hPa · 최대풍속 '+fmt(t.ws,0)+'m/s'+(t.dir?' · '+(EN[t.dir]||esc(t.dir))+'쪽으로 '+fmt(t.sp,0)+'km/h':'')+'<br><small>기상청 '+String(t.tmFc).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$2/$3 $4:$5')+' 발표</small>').join('<hr style="border:0;border-top:1px solid #F0C873;margin:6px 0">')+'</div>'}
 
+/* ---------- 전국 지도 ---------- 모양 korea.json(풀장가이드와 같은 자료). 겹치는 지점은 숫자로 묶고, 누르면 그곳을 크게 */
+const KM=(()=>{const box=$('#kmap'),svg=box.querySelector('svg'),NS='http://www.w3.org/2000/svg',GAP=36,MAX=45;
+ const pt=(lon,lat)=>[(lon-127.7)*81,(38.8-lat)*100],el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+ let land=null,names,pins,w=0,h=0,sc=1,base=1,c=[0,0],hc=c,G=[],raf=0;const P=new Map();let mv=0,g0=null,K;
+ const fitTo=(q,pad,max)=>{const x=q.map(p=>p[0]),y=q.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),d=Math.min(...y),e=Math.max(...y);sc=Math.min(max,(w-pad*2)/Math.max(1,b-a),(h-pad*2)/Math.max(1,e-d));c=[(a+b)/2,(d+e)/2]};
+ const home=()=>{fitTo([pt(124.5,38.65),pt(131.95,32)],14,MAX);base=sc;hc=c};
+ function size(){const r=svg.getBoundingClientRect();if(!r.width)return;const first=!w,was=base;w=r.width;h=r.height;const k=sc,o=c;home();if(!first&&k>was*1.05){sc=Math.max(base,k);c=o}draw()}
+ const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+ function draw(){if(!land||!w)return;sc=Math.min(MAX,Math.max(base,sc));/* 전체가 보이는 범위 밖으로는 밀리지 않게 → 다 줄이면 늘 가운데 */c=[w,h].map((n,i)=>{const m=(n/base-n/sc)/2;return Math.min(hc[i]+m,Math.max(hc[i]-m,c[i]))});
+  svg.setAttribute('viewBox',[c[0]-w/sc/2,c[1]-h/sc/2,w/sc,h/sc].map(v=>v.toFixed(3)).join(' '));
+  /* 묶기: 지금 보는 곳 → 즐겨찾기 → 조위관측소 순서로 자리를 잡고, 가까운 지점은 그 자리에 들어감 */
+  G=[];const rank=s=>spot&&s.id===spot.id?0:favs.includes(s.id)?1:s.id.startsWith('DT_')?2:3,L=SPOTS.map(s=>({s,p:pt(s.lon,s.lat)})).sort((a,b)=>rank(a.s)-rank(b.s));
+  const D2=(q,it)=>Math.hypot(q.p[0]-it.p[0],q.p[1]-it.p[1]);for(const it of L)if(!G.some(q=>D2(q,it)<GAP/sc))G.push({p:it.p,a:[it]});
+  for(const it of L){let t=G[0];for(const q of G)if(D2(q,it)<D2(t,it))t=q;if(t.a[0]!==it)t.a.push(it)}/* 자리를 다 잡은 뒤 가장 가까운 표시로 */
+  names.replaceChildren();pins.replaceChildren();
+  for(const [n,lo,la] of [['서해',125.35,36.6],['동해',130.15,37.9],['남해',128.4,33.95]]){const p=pt(lo,la);el('text',{class:'sn',transform:'translate('+p+') scale('+1/sc+')'},names).textContent=n}
+  const R=[],X=q=>[(q.p[0]-c[0])*sc+w/2,(q.p[1]-c[1])*sc+h/2];for(const q of G){const [x,y]=X(q);q.x=x;q.y=y;R.push([x-12,y-12,x+12,y+12])}
+  for(const q of G){if(q.x<-20||q.y<-20||q.x>w+20||q.y>h+20)continue;const n=q.a.length,s=q.a[0].s,on=spot&&q.a.some(i=>i.s.id===spot.id),g=el('g',{class:'pn'+(on?' on':''),transform:'translate('+q.p+') scale('+1/sc+')',role:'button',tabindex:0,'aria-label':n>1?s.name+' 근처 지점 '+n+'곳 크게 보기':s.name},pins);
+   el('circle',{r:n>1?12:8},g);if(n>1)el('text',{class:'ct',y:4.3},g).textContent=n;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(q)}};
+   /* 이름은 다른 표시·이름과 겹치지 않을 때만 (아래 → 위 → 오른쪽 → 왼쪽) */
+   if(n===1||on){const t=n===1?s.name:spot.name,tw=t.length*11.5/2+3,o=n>1?13:9;for(const [dx,dy] of [[0,o+13],[0,-o-5],[o+tw+2,4],[-o-tw-2,4]]){const b=[q.x+dx-tw,q.y+dy-11,q.x+dx+tw,q.y+dy+3];if(b[0]<2||b[2]>w-2||b[1]<2||b[3]>h-2||R.some(r=>r!==R[G.indexOf(q)]&&b[0]<r[2]&&b[2]>r[0]&&b[1]<r[3]&&b[3]>r[1]))continue;R.push(b);el('text',{class:'nm',x:dx,y:dy},g).textContent=t;break}}}
+  if(KM.me){const p=pt(KM.me.lon,KM.me.lat);el('circle',{cx:p[0],cy:p[1],r:6/sc,fill:'#2F80ED',stroke:'#fff','stroke-width':2.5/sc,'pointer-events':'none'},pins)}
+  $('#kin').disabled=sc>=MAX;$('#kout').disabled=sc<=base*1.001}
+ function pick(q){if(q.a.length===1){go(q.a[0].s);return}const was=sc;fitTo(q.a.map(i=>i.p),46,MAX);if(sc<was*1.5)sc=Math.min(MAX,was*1.5);draw()}
+ function zoom(m,x=w/2,y=h/2){const o=[c[0]+(x-w/2)/sc,c[1]+(y-h/2)/sc],k=Math.min(MAX,Math.max(base,sc*m));c=[o[0]-(x-w/2)/k,o[1]-(y-h/2)/k];sc=k;later()}
+ const at=e=>{const r=svg.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]},two=()=>{const [a,b]=[...P.values()];return {d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+ svg.onpointerdown=e=>{if(e.button)return;if(!P.size)mv=0;P.set(e.pointerId,at(e));try{svg.setPointerCapture(e.pointerId)}catch{}g0=P.size===2?two():null;if(P.size>1)mv=99;K=at(e)};
+ svg.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const b=at(e);P.set(e.pointerId,b);if(P.size===2&&g0){const n=two();c=[c[0]-(n.x-g0.x)/sc,c[1]-(n.y-g0.y)/sc];zoom(n.d/g0.d,n.x,n.y);g0=n;return}
+  if(P.size>1)return;mv=Math.max(mv,Math.hypot(b[0]-K[0],b[1]-K[1]));if(mv>7){c=[c[0]-(b[0]-a[0])/sc,c[1]-(b[1]-a[1])/sc];later()}};
+ const end=e=>{if(!P.delete(e.pointerId))return;g0=null;if(e.type!=='pointerup'||mv>7||P.size)return;const [x,y]=at(e);let t=null,m=26;for(const q of G){const d=Math.hypot((q.p[0]-c[0])*sc+w/2-x,(q.p[1]-c[1])*sc+h/2-y);if(d<m){m=d;t=q}}if(t)pick(t)};
+ svg.onpointerup=svg.onpointercancel=end;
+ svg.addEventListener('wheel',e=>{e.preventDefault();const p=at(e);zoom(e.deltaY<0?1.2:1/1.2,...p)},{passive:false});
+ $('#kin').onclick=()=>zoom(1.7);$('#kout').onclick=()=>zoom(1/1.7);new ResizeObserver(()=>{if(!box.hidden)size()}).observe(box);
+ async function show(v){if(v&&!SPOTS.length)return;$('#mapb').setAttribute('aria-expanded',v);if(box.hidden===!v)return;box.hidden=!v;if(!v)return;$('#results').hidden=true;
+  if(!land){try{const r=await fetch('korea.json?v=1218');if(!r.ok)throw 0;land=(await r.json()).land}catch{box.hidden=true;$('#mapb').setAttribute('aria-expanded',false);toast('지도를 불러오지 못했어요');return}
+   const g=el('g',{},svg);for(const [n,d] of land)el('path',{class:'ld',d,'fill-rule':'evenodd'},g);names=el('g',{},svg);pins=el('g',{},svg)}
+  size()}
+ $('#mapb').onclick=()=>show(box.hidden);
+ return {show,me:null,toMe(){if(box.hidden||!w)return;fitTo([pt(this.me.lon,this.me.lat),...near.map(n=>pt(n.s.lon,n.s.lat))],50,MAX);draw()}}})();
+
 $('#star').onclick=()=>{if(!spot)return;const i=favs.indexOf(spot.id);if(i<0){favs.push(spot.id);toast('즐겨찾기에 넣었어요')}else{favs.splice(i,1);toast('즐겨찾기에서 뺐어요')}store.set('wr_sea_favs',favs);head();chips()};
-$('#q').oninput=e=>{const q=e.target.value.trim().replace(/\s/g,'');const box=$('#results');if(!q){box.hidden=true;return}const hit=SPOTS.filter(s=>s.name.replace(/\s/g,'').includes(q)).slice(0,8);box.replaceChildren();if(!hit.length){const p=document.createElement('div');p.style.cssText='padding:11px 12px;font-size:13px;color:#526F78';p.textContent='찾는 지점이 없어요';box.append(p)}for(const s of hit){const b=document.createElement('button');b.innerHTML='<span></span><em></em>';b.firstChild.textContent=s.name;b.lastChild.textContent=s.id.startsWith('DT_')?'조위관측소':'예보지점';b.onclick=()=>go(s);box.append(b);if(warnLines().length)loadSpot(s.id).then(f=>{if(warnHit(f.words).length){const w=document.createElement('span');w.className='won';w.textContent='발효중';b.firstChild.append(w)}}).catch(()=>{})}box.hidden=false};
-function locate(auto){if(!navigator.geolocation){if(!auto)toast('이 기기에서는 위치를 쓸 수 없어요');return}navigator.geolocation.getCurrentPosition(p=>{const me={lat:p.coords.latitude,lon:p.coords.longitude};near=SPOTS.map(s=>({s,d:km(me,s)})).sort((x,y)=>x.d-y.d).slice(0,4);if(auto)go(near[0].s);else{chips();toast('가까운 지점: '+near[0].s.name)}},()=>{if(!auto)toast('위치를 못 받아서 지금 지점을 그대로 보여줘요')},{timeout:8000,maximumAge:6e5})}
+$('#q').oninput=e=>{const q=e.target.value.trim().replace(/\s/g,'');const box=$('#results');if(q)KM.show(false);if(!q){box.hidden=true;return}const hit=SPOTS.filter(s=>s.name.replace(/\s/g,'').includes(q)).slice(0,8);box.replaceChildren();if(!hit.length){const p=document.createElement('div');p.style.cssText='padding:11px 12px;font-size:13px;color:#526F78';p.textContent='찾는 지점이 없어요';box.append(p)}for(const s of hit){const b=document.createElement('button');b.innerHTML='<span></span><em></em>';b.firstChild.textContent=s.name;b.lastChild.textContent=s.id.startsWith('DT_')?'조위관측소':'예보지점';b.onclick=()=>go(s);box.append(b);if(warnLines().length)loadSpot(s.id).then(f=>{if(warnHit(f.words).length){const w=document.createElement('span');w.className='won';w.textContent='발효중';b.firstChild.append(w)}}).catch(()=>{})}box.hidden=false};
+function locate(auto){if(!navigator.geolocation){if(!auto)toast('이 기기에서는 위치를 쓸 수 없어요');return}navigator.geolocation.getCurrentPosition(p=>{const me={lat:p.coords.latitude,lon:p.coords.longitude};KM.me=me;near=SPOTS.map(s=>({s,d:km(me,s)})).sort((x,y)=>x.d-y.d).slice(0,4);if(auto)go(near[0].s);else{chips();KM.toMe();toast('가까운 지점: '+near[0].s.name)}},()=>{if(!auto)toast('위치를 못 받아서 지금 지점을 그대로 보여줘요')},{timeout:8000,maximumAge:6e5})}
 $('#gps').onclick=()=>locate(false);
 
 (async()=>{
