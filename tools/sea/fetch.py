@@ -296,6 +296,71 @@ def kma_wave(T):
     return out
 
 
+# ---------------------------------------------------------------- 기상청 지역파랑모델 해구별 예보 (API허브, 2026-12-19)
+RW = 'https://apihub.kma.go.kr/api/typ06/url/marine_%s_zone.php'
+UTC = timezone.utc
+
+
+def rw_rows(txt):
+    """해구 예보 응답 → [{칸 이름(소문자): 값}]. JSON·CSV·빈칸 구분 모두 받아 본다."""
+    t = txt.strip()
+    if t.startswith(('[', '{')):
+        js = json.loads(t)
+        if isinstance(js, dict):
+            js = next((v for v in js.values() if isinstance(v, list)), [])
+        return [{str(k).lower(): v for k, v in r.items()} for r in js if isinstance(r, dict)]
+    split = lambda x: [c for c in re.split(r'[,\s]+', x.strip(' #=,\r\n\t')) if c]
+    head, out = None, []
+    for line in t.splitlines():
+        c = split(line)
+        lc = [x.lower() for x in c]
+        if 'wvdr' in lc and 'lat_lb' in lc:
+            head = lc
+            continue
+        if line.lstrip().startswith('#') or not head or len(c) != len(head):
+            continue
+        out.append(dict(zip(head, c)))
+    return out
+
+
+def rw_get(kind, fc, ef, lz, sz=None):
+    q = {'tma_fc': fc, 'tma_ef': ef, 'Lzone': lz, 'disp': 1, 'help': 1, 'authKey': HUB}
+    if sz is not None:
+        q['Szone'] = sz
+    txt = get(RW % kind, q, 'rww3', raw=True)
+    rows = rw_rows(txt)
+    if not rows:
+        raise RuntimeError('알 수 없는 응답: ' + re.sub(r'\s+', ' ', txt)[:200])
+    out = {}
+    for r in rows:
+        try:
+            k = str(int(float(r['lzone']))) + ('-' + str(int(float(r['szone']))) if sz is not None else '')
+            lat = [num(r.get(x)) for x in ('lat_lb', 'lat_lt', 'lat_rt', 'lat_rb')]
+            lon = [num(r.get(x)) for x in ('lon_lb', 'lon_lt', 'lon_rt', 'lon_rb')]
+        except Exception:
+            continue
+        if None in lat or None in lon:
+            continue
+        d, p, h = num(r.get('wvdr')), num(r.get('wvprd_max')), num(r.get('wh_sig'))
+        out[k] = [min(lat), max(lat), min(lon), max(lon),
+                  round(d) if d is not None and 0 <= d <= 360 else None,
+                  round(p, 1) if p is not None and 0 < p < 40 else None,
+                  round(h, 2) if h is not None and 0 <= h < 30 else None]
+    return out
+
+
+def rw_fcs(T):
+    """가장 최근 발표(00·12 UTC)부터 거꾸로 3개"""
+    u = T.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+    u = u.replace(hour=u.hour - u.hour % 12)
+    return [(u - timedelta(hours=12 * i)).strftime('%Y%m%d%H') for i in range(3)]
+
+
+def rw_efs(fc):
+    b = datetime.strptime(fc, '%Y%m%d%H')
+    return [(b + timedelta(hours=h)).strftime('%Y%m%d%H') for h in range(0, 76, 3)]
+
+
 # ---------------------------------------------------------------- 실행
 def collect(pool, name, fn, jobs):
     """여러 건을 함께 받아 성공한 것만 돌려준다. 실패 이유·걸린 시간은 로그에 남긴다."""
@@ -319,6 +384,91 @@ def collect(pool, name, fn, jobs):
     for m, n in why.most_common(3):
         log(f'  실패 {n}건: {m}')
     return ok, f'{len(jobs)}건, 실패 {bad}, 미룸 {skip}', skip
+
+
+def rw_step(S, T, pool, status):
+    """S['rw'] = 다 받은 발표 하나, S['rw_new'] = 받는 중인 새 발표"""
+    done = S.get('rw', {}).get('fc', '')
+    new = S.get('rw_new')
+    if not new or new['fc'] <= done:
+        new = None
+        for fc in rw_fcs(T):  # 최신 발표가 아직 안 나왔으면 그 앞 발표
+            if fc <= done:
+                break
+            try:
+                L = rw_get('large', fc, fc, 0)
+            except Skip:
+                raise
+            except Exception as e:
+                log('파랑 예보', fc, e)
+                L = {}
+            if any(v[4] is not None for v in L.values()):
+                new = {'fc': fc, 'L': {fc: L}, 'S': {}}
+                break
+    if not new:
+        status['rww3'] = f'새 발표 없음 (지금 {done or "없음"})'
+        return
+    S['rw_new'] = new
+    efs = rw_efs(new['fc'])
+    ok, m1, _ = collect(pool, '파랑 대해구', lambda ef: rw_get('large', new['fc'], ef, 0), [e for e in efs if e not in new['L']])
+    new['L'].update(ok)
+    # 지점 둘레(0.2°)에 걸친 대해구만 소해구로 받음, 한 번에 40개까지
+    first = new['L'][efs[0]]
+    spots = [ll for ll in S['ll'].values() if ll and ll[0] and ll[1]]
+    lz = sorted({k for k, v in first.items() for la, lo, *_ in spots
+                 if v[0] - .2 <= la <= v[1] + .2 and v[2] - .2 <= lo <= v[3] + .2}, key=int)
+    chunks = [','.join(lz[i:i + 40]) for i in range(0, len(lz), 40)]
+    jobs = [(ef, c) for ef in efs for c in chunks if f'{ef}|{c}' not in new['S']]
+    ok, m2, _ = collect(pool, '파랑 소해구', lambda j: rw_get('small', new['fc'], j[0], j[1], 0), jobs)
+    for (ef, c), r in ok:
+        new['S'][f'{ef}|{c}'] = r
+    left = [e for e in efs if e not in new['L']] + [j for j in [(ef, c) for ef in efs for c in chunks] if f'{j[0]}|{j[1]}' not in new['S']]
+    if left:
+        status['rww3'] = f'{new["fc"]} 받는 중 (남은 {len(left)}건) / 대해구 {m1} / 소해구 {m2}'
+        return
+    sm = {}
+    for key, r in new['S'].items():
+        sm.setdefault(key.split('|')[0], {}).update(r)
+    keep = set(lz)  # 저장 크기를 줄이려고 지점 둘레 대해구만 남김
+    S['rw'] = {'fc': new['fc'], 'L': {e: {k: v for k, v in z.items() if k in keep} for e, z in new['L'].items()}, 'S': sm, 'map': {}}
+    S.pop('rw_new', None)
+    status['rww3'] = f'{new["fc"]} 완료, 대해구 {len(first)}칸 중 {len(keep)}칸, 소해구 {len(sm.get(efs[0], {}))}칸'
+    log('파랑 예보:', status['rww3'])
+
+
+def rw_spot(S, code, me, dist):
+    """지점이 든 소해구 → 15km 안의 가까운 소해구 → 지점이 든 대해구 → 40km 안의 가까운 대해구. 고른 칸은 기억"""
+    rw = S.get('rw')
+    if not rw:
+        return None
+    efs = rw_efs(rw['fc'])
+    M = rw.setdefault('map', {})
+    if code not in M:
+        def pick(z, near):
+            ok = {k: v for k, v in z.items() if v[4] is not None}
+            inn = [k for k, v in ok.items() if v[0] <= me[0] <= v[1] and v[2] <= me[1] <= v[3]]
+            if inn:
+                return inn[0], 0
+            c = sorted((dist(me, ((v[0] + v[1]) / 2, (v[2] + v[3]) / 2)), k) for k, v in ok.items())
+            return (c[0][1], c[0][0]) if c and c[0][0] <= near else (None, None)
+        k, d = pick(rw['S'].get(efs[0], {}), 15)
+        src = 's'
+        if not k:
+            k, d = pick(rw['L'].get(efs[0], {}), 40)
+            src = 'l'
+        M[code] = [src, k, round(d, 1)] if k else ''
+    m = M[code]
+    if not m:
+        return None
+    src, k, d = m
+    Z = rw['S'] if src == 's' else rw['L']
+    h = []
+    for ef in efs:
+        v = Z.get(ef, {}).get(k)
+        if v:
+            t = datetime.strptime(ef, '%Y%m%d%H').replace(tzinfo=UTC).astimezone(KST).strftime('%Y%m%d%H')
+            h.append([t, v[6], v[5], v[4]])
+    return {'fc': rw['fc'], 'src': src, 'zone': k, 'km': d, 'h': h} if h else None
 
 
 def main():
@@ -416,6 +566,16 @@ def main():
             log('기상청 부이', e)
             kb = S.get('kb', {})
     status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
+
+    # 0-4) 파도 방향·주기 예보 (기상청 지역파랑모델, 해구별). 새 발표가 나왔을 때만 받음, 못 다 받으면 다음 시간에 이어서
+    if HUB:
+        try:
+            rw_step(S, T, pool, status)
+        except Exception as e:
+            log('파랑 예보', e)
+            status['rww3'] = '실패'
+    else:
+        status['rww3'] = '키 없음'
 
     # 1) 물때 고·저조: 오늘·내일 먼저 (나머지 날은 맨 끝 10번에서)
     def fill_ext(name, days):
@@ -591,6 +751,9 @@ def main():
         hit = next(((d, n) for d, n in far if d <= 50 and kb[n].get('wo') is not None), None)
         if hit:
             f['wdir'] = {'d': kb[hit[1]]['wo'], 'name': hit[1], 'km': hit[0], 't': kb[hit[1]]['t']}
+        rw = rw_spot(S, c, me, dist)
+        if rw:
+            f['rw'] = rw
         g = '%d,%d' % latlon_to_grid(*me)
         if g in S['wx']:
             f['wx'] = S['wx'][g]
@@ -602,6 +765,13 @@ def main():
             f['mid'] = S['mid'][reg_id]
         f['words'] = warn_words(*me)
         json.dump(f, open(os.path.join(a.out, 'st', c + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+
+    rw = S.get('rw')
+    if rw and not rw.get('pruned') and len(rw.get('map', {})) >= len(spots):  # 칸을 다 고른 뒤에는 쓰는 칸만 남김 (저장 크기)
+        use = {(m[0], m[1]) for m in rw['map'].values() if m}
+        for src, key in (('s', 'S'), ('l', 'L')):
+            rw[key] = {e: {k: v for k, v in z.items() if (src, k) in use} for e, z in rw[key].items()}
+        rw['pruned'] = 1
 
     index = {'updated': stamp, 'spots': spots, 'warn': warn, 'typhoon': typh, 'status': status,
              'calls': CALLS, 'source': '국립해양조사원 · 기상청 (공공누리 제1유형)'}

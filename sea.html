@@ -93,7 +93,7 @@ small,.src{font-size:11px;color:#526F78}
 .tide .tm{font-size:14px;font-weight:900}.tide .hi.tm{fill:#C94A17}.tide .lo.tm{fill:#1B6FA8}
 /* 시간대별 바다 */
 .hrs{padding:2px 10px;font-variant-numeric:tabular-nums}
-.hrs div{display:grid;grid-template-columns:46px minmax(0,1.2fr) minmax(0,1.35fr) 54px;align-items:center;gap:4px;min-height:44px;font-size:15px;font-weight:800;text-align:center}
+.hrs div{display:grid;grid-template-columns:46px minmax(0,1.2fr) minmax(0,1.35fr) 62px;align-items:center;gap:4px;min-height:44px;font-size:15px;font-weight:800;text-align:center}
 .hrs.nw div{grid-template-columns:46px minmax(0,1fr) minmax(0,1.2fr)}.hrs.md div{grid-template-columns:46px minmax(0,1fr) 78px}
 .hrs div+div{border-top:1px solid #DCE9E3}.hrs .h{min-height:32px;font-size:12px;font-weight:700;color:#526F78}
 .hrs span:first-child{text-align:left}.hrs small{display:block;font-size:11px;font-weight:700;line-height:1.2}.hrs img{width:24px!important;height:24px!important;vertical-align:-6px!important;margin-right:3px}
@@ -228,6 +228,9 @@ function tideCard(E){const a=dayStartUTC(day),k=dkey(day),list=E.filter(e=>!e[3]
  if(nl!=null)s+='<rect x="'+(nl-15).toFixed(1)+'" y="100" width="30" height="15" rx="7.500" fill="#FF927E"/><text x="'+nl.toFixed(1)+'" y="111" style="fill:#153D47;font-weight:900">지금</text>';
  return '<h2 class="sec">물때<span><b>'+mulName(a+43200e3)+'</b> · 물 높이 차이 <b>'+range+'cm</b></span></h2><div class="card tide"><svg viewBox="0 0 '+W+' 117" role="img" aria-label="'+list.map(e=>(e[2]?'만조 ':'간조 ')+hhmm(e[0])+' '+e[1]+'cm').join(', ')+'">'+s+'</svg></div>'}
 /* 잰 값이 없으면 지금 시각 예보 값을 '예상'으로 */
+/* 파도 방향·간격 예보 (기상청 지역파랑모델 해구별, 3시간 간격 3일). 부이가 없거나 앞으로의 시간에만 씀 (2026-12-19) */
+const rwRows=()=>((ST.rw&&ST.rw.h)||[]).map(r=>({k:r[0],t:parseT(r[0]+'00'),d:r[3],p:r[2]}));
+function rwNow(){const R=rwRows().filter(x=>x.t<=Date.now()).at(-1);return R&&ago(R.t)<3?R:null}
 function nowRow(){const R=wxRows().filter(x=>x.t<=Date.now()).at(-1);return R&&ago(R.t)<3?R:null}
 /* 잰 파고: 이름이 같은 기상청 부이, 아니면 두 기관 부이 가운데 가까운 곳. 파도 방향은 그것을 재는 기상청 부이에서 (50km 이내) */
 function waveObs(){const at=x=>String(x).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$1-$2-$3 $4:$5'),km=x=>x>=1?' '+Math.round(x)+'km':'',k=ST.kbuoy&&ST.kbuoy.wh!=null?ST.kbuoy:null,b=ST.buoy&&ST.buoy.wh!=null?ST.buoy:null,D=ST.wdir;let w=null;
@@ -237,13 +240,14 @@ function nowCard(E){const o=ST.obs,f=nowRow(),w=waveObs(),c=[],box=(l,n,u,p)=>c.
  const nx=E.find(e=>e[0]>Date.now());if(nx)box('지금 물',nx[2]?'<span class="num up">↑ 밀물</span>':'<span class="num dn">↓ 썰물</span>');
  if(o&&o.wt!=null)box('수온 '+obsAge(o.t),num(fmt(o.wt)),'°C');
  if(o&&o.ws!=null)box('바람 '+obsAge(o.t),num(fmt(o.ws)),'m/s',arrow(o.wd)+' '+dirName(o.wd)+(o.gust!=null?' · 돌풍 '+fmt(o.gust):''));else if(f&&f.WSD!=null)box('예상 바람',num(fmt(f.WSD)),'m/s',arrow(f.VEC)+' '+dirName(f.VEC));
- const wd=w&&w.d!=null?arrow(w.d)+' '+dirName(w.d):'';if(w&&w.v!=null)box('파고 '+obsAge(w.t),num(fmt(w.v)),'m',[wd,w.p!=null?'간격 '+fmt(w.p)+'초':''].filter(Boolean).join(' · '));else if(f&&f.WAV!=null)box('예상 파고',num(fmt(f.WAV)),'m',wd);else if(wd)box('파도 방향',num(wd));
+ const m=rwNow(),pre=w&&w.v!=null?'예상 ':'',wd=w&&w.d!=null?arrow(w.d)+' '+dirName(w.d):m&&m.d!=null?pre+arrow(m.d)+' '+dirName(m.d):'',wp=w&&w.p!=null?'간격 '+fmt(w.p)+'초':m&&m.p!=null?(w&&w.d!=null?pre:'')+'간격 '+fmt(m.p)+'초':'',wl=[wd,wp].filter(Boolean).join(' · ');
+ if(w&&w.v!=null)box('파고 '+obsAge(w.t),num(fmt(w.v)),'m',wl);else if(f&&f.WAV!=null)box('예상 파고',num(fmt(f.WAV)),'m',wl);else if(wd)box(w&&w.d!=null?'파도 방향':'예상 파도 방향',num(wd),'',wp);
  return c.length?'<h2 class="sec">지금 바다</h2><div class="now">'+c.join('')+'</div>':''}
 const midIcon=s=>/소나기/.test(s)?'shower':/비.*눈|눈.*비/.test(s)?'sleet':/눈/.test(s)?'snow':/비/.test(s)?'rain':/맑음/.test(s)?'sun':/구름많/.test(s)?'suncloud':'cloud';
 let hopen=false;/* 처음은 접어 둠, 펼치면 날짜를 넘겨도 그대로 (2026-12-17 사용자) */
 function hourCard(){const k=dkey(day),all=wxRows().filter(x=>x.k.slice(0,8)===k),H=s=>'<details class="card hourd"'+(hopen?' open':'')+'><summary>시간대별 바다<i aria-hidden="true"></i></summary><div class="hrs'+s;
- if(all.length>=6||day===0){const L=all.filter(x=>+x.k.slice(8,10)%3===0&&x.t>Date.now());if(!L.length)return '';const wv=L.some(x=>x.WAV!=null);
-  return H(wv?'':' nw')+'"><div class="h"><span>시간</span><span>날씨</span><span>바람 m/s</span>'+(wv?'<span>파고 m</span>':'')+'</div>'+L.map(x=>{const s=SKY(x.SKY,x.PTY);return '<div><span>'+x.k.slice(8,10)+'시</span><span aria-label="'+s[1]+' '+fmt(x.TMP,0)+'도">'+s[0]+fmt(x.TMP,0)+'°'+(x.PTY>0?'<small>'+s[1]+' '+fmt(x.POP,0)+'%</small>':'')+'</span><span>'+arrow(x.VEC)+' '+dirName(x.VEC)+' '+fmt(x.WSD)+'</span>'+(wv?'<span>'+(x.WAV==null?'–':fmt(x.WAV))+'</span>':'')+'</div>'}).join('')+'</div></details>'}
+ if(all.length>=6||day===0){const L=all.filter(x=>+x.k.slice(8,10)%3===0&&x.t>Date.now());if(!L.length)return '';const RW=Object.fromEntries(rwRows().map(x=>[x.k,x])),rw=x=>RW[x.k.slice(0,10)],wv=L.some(x=>x.WAV!=null||rw(x));
+  return H(wv?'':' nw')+'"><div class="h"><span>시간</span><span>날씨</span><span>바람 m/s</span>'+(wv?'<span>파고 m</span>':'')+'</div>'+L.map(x=>{const s=SKY(x.SKY,x.PTY);return '<div><span>'+x.k.slice(8,10)+'시</span><span aria-label="'+s[1]+' '+fmt(x.TMP,0)+'도">'+s[0]+fmt(x.TMP,0)+'°'+(x.PTY>0?'<small>'+s[1]+' '+fmt(x.POP,0)+'%</small>':'')+'</span><span>'+arrow(x.VEC)+' '+dirName(x.VEC)+' '+fmt(x.WSD)+'</span>'+(wv?'<span>'+(r=>(r&&r.d!=null?arrow(r.d):'')+(x.WAV==null?'–':fmt(x.WAV))+(r&&r.p!=null?'<small>'+fmt(r.p)+'초</small>':''))(rw(x))+'</span>':'')+'</div>'}).join('')+'</div></details>'}
  /* 3시간 예보가 끝난 뒤는 중기 해상예보 (오전·오후, 8일째부터 하루 하나) */
  const m=ST.mid,v=m&&m.v,b=m&&parseT(m.tmFc);if(!v||!b)return '';let n=0;for(let i=3;i<=10;i++)if(Math.floor((b+i*864e5-dayStartUTC(0))/864e5)===day)n=i;if(!n)return '';
  const wh=(x,y)=>x==null&&y==null?'–':x===y||y==null?fmt(x):fmt(x)+'~'+fmt(y),R=[['오전',v['wf'+n+'Am'],v['wh'+n+'AAm'],v['wh'+n+'BAm']],['오후',v['wf'+n+'Pm'],v['wh'+n+'APm'],v['wh'+n+'BPm']],['하루',v['wf'+n],v['wh'+n+'A'],v['wh'+n+'B']]].filter(x=>x[1]);
@@ -260,7 +264,7 @@ function render(){head();chips();const nw=$('#nowwx');nw.hidden=true;if(!ST){$('
  const hd=$('.hourd');if(hd)hd.ontoggle=()=>{hopen=hd.open};
  const up=Date.parse(String(IDX.updated).replace(' ','T')+':00+09:00'),late=ago(up)>3,o=ST.obs,w=waveObs(),q=[];
  /* 잰 곳은 여기에만 한 번 */if(day===0){if(o&&(o.wt!=null||o.ws!=null))q.push((o.wt!=null&&o.ws!=null?'수온·바람 ':o.wt!=null?'수온 ':'바람 ')+(byId(o.code)?.name||o.name)+(o.km>=1?' '+Math.round(o.km)+'km':''));if(w&&w.v!=null)q.push('파고 '+w.n);if(w&&w.dn)q.push('파도 방향 '+w.dn)}
- $('#src').innerHTML=(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)<br>지도: 통계청 SGIS (공공누리 제1유형) · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener" style="color:inherit">vuski/admdongkor</a> (CC BY 4.0)<br>해수욕장 위치: 해양수산부 (공공데이터포털)<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
+ $('#src').innerHTML=(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)'+(ST.rw?'<br>파도 방향·간격 예보: 기상청 지역파랑모델':'')+'<br>지도: 통계청 SGIS (공공누리 제1유형) · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener" style="color:inherit">vuski/admdongkor</a> (CC BY 4.0)<br>해수욕장 위치: 해양수산부 (공공데이터포털)<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
 function typhoon(){const box=$('#typh');const list=(IDX.typhoon||[]).filter(t=>{const tm=parseT(t.tmFc);return tm&&ago(tm)<30});if(!list.length){box.hidden=true;return}
  box.hidden=false;box.innerHTML='<span class="ic">'+EM('typhoon')+'</span><div>'+list.map(t=>'<b>태풍 제'+esc(t.seq)+'호 '+esc(t.name||'')+'</b><br>'+esc(t.loc||'')+(t.lat!=null?' (북위 '+fmt(t.lat)+'° 동경 '+fmt(t.lon)+'°)':'')+'<br>중심기압 '+fmt(t.ps,0)+'hPa · 최대풍속 '+fmt(t.ws,0)+'m/s'+(t.dir?' · '+(EN[t.dir]||esc(t.dir))+'쪽으로 '+fmt(t.sp,0)+'km/h':'')+'<br><small>기상청 '+String(t.tmFc).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$2/$3 $4:$5')+' 발표</small>').join('<hr style="border:0;border-top:1px solid #F0C873;margin:6px 0">')+'</div>'}
 
