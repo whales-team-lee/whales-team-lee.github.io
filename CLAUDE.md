@@ -75,17 +75,16 @@
 - 주요 파일
   - `index.html` — 게임 본체 (맵, 캐릭터, 건물 화면, NPC 등). **2026-12-02부터 새 맵 V1.3** (옛 11-29 맵은 git 기록 `80cf7b4`의 `index.html`)
   - `m13/` — 새 맵 데이터: 맵 조각 `tiles/`, 전체 보기 `overview.webp`, 걷기 칸·입구·NPC·쓰레기·조약돌 `walk.json`, 가림 물체 `objects.json`·`occ/`, 쓰레기 `trash/`, 조약돌·조개껍질 `peb/`
-  - `v13.html` — 예전 시험판 주소. 첫 화면으로 넘김
   - 옛 맵 파일(`objects.json`·`walk.json`·`ground.jpg`·`atlas.png`·`props.*`·`kit_*`·`win_*`·`hd/`)과 `tools/classroom.html`·`tools/build_v13_page.py`는 2026-12-03 지웠다 (git 기록에 있음). 수영하는 사람 그림 `swim_*.webp`는 2026-12-17 지움(git 기록에 있음)
   - `npc_*.png` — 건물·NPC 화면 배경
   - `char2/` — **새 캐릭터(2026-12-08)**: 슈트 몸 `body/`, 슈트 재질 그림 `suit/`(기본 사이드패널 `basic_*`·글라이드스킨, `suit.json`), 헤어 `hair/성별/스타일/방향/색/`(여 8종·남 4종 × 11색, `tools/build_hair.py`), 두상 `head.svg`, 귀, 프레임 정보 `meta.json`. 옛 `hair3/`는 2026-12-09 지움
   - `chars.json` — 캐릭터 데이터
   - `quiz.json` — OX 문제은행 (2026-12-15부터 Lv0~4 499문항, 10장. 옛 'Lv1~4 각 70, 총 280'은 지난 내용)
-  - `sw/` — STA 스톱워치 음성, `wave.m4a` — 파도 소리 (사용자 직접 제작, 158초 무한반복. 원본에서 `tools/build_wave.py`로 끝·처음 2초를 겹쳐 만듦. 예전 `wave.mp3`는 쓰지 않음)
+  - 훈련 도구 음성 (V81, 모두 AI 음성): `deepv/judge_f·judge_m·coach_f·coach_m/`(수심 이미지 트레이닝), `swv/coach_f·coach_m/`(STATIC·CO2·O2·TFC), `yogav/ko/`(엠티렁·풀렁). 옛 `sw/`는 지움. `wave.m4a` — 파도 소리 (사용자 직접 제작, 158초 무한반복. 원본에서 `tools/build_wave.py`로 끝·처음 2초를 겹쳐 만듦. 예전 `wave.mp3`는 쓰지 않음)
   - `whales-puzzle/` — **오락실 웨일스 퍼즐**(V08.6, 2026-12-09). 원본 `원본보관/오락실_퍼즐/WHALES_V086_Final_Project.zip`의 `02_Current_Game/WHALES_V086_Play.html`에서 `tools/build_puzzle.py`로 만든다(직접 고치지 말고 스크립트에 단계 추가). 그림 198장은 `whales-puzzle/a/`로 나눔. 바꿔 넣는 새 그림은 `tools/puzzle_art/`에 두고 스크립트가 끼움(스테이지 실패 V02 4장, 타임어택 스톱워치·미발견 생물 자물쇠 물고기 아이콘, 2026-12-09). 오락실에서 `?mode=normal`로 열고, 진주·레벨은 메타버스 것(`window.WR_PEARL`, 하루 기록 `wr_pz_날짜`), 메타버스 복귀 버튼은 오락실 첫 화면으로(`WR_PUZZLE_EXIT`). 퍼즐 상점 하트 5·되돌리기 2·섞기 3·지우개 5·폭탄 8, 아쿠아리움 단계 가격·발견 종 수는 진주경제 문서대로. 퍼즐 진주는 하루 20(판 성공 처음 10판 진주 2·XP 3, 그 밖의 퍼즐 진주도 같은 20 안에서). **2026-12-17: 오락실 합산 상한(진주 40·XP 60) 안에 들어감, 5장**. **난이도 곡선**(2026-12-09 사용자 확정): 1~10단계 거의 다 깸 · 11~100단계 서서히 어려워짐(자동 풀이 95%→60%) · 100단계 뒤 약 60%, 끝자리 1 단계(101·111…)는 쉬운 숨 돌리기 판(약 92%). 판 규칙은 원본 그대로, 단계마다 씨앗 번호를 골라 맞춤(`tools/puzzle_salts.txt`, 다시 고를 때 `tools/puzzle_curve.html`)
   - `logbook/` — 로그북 (2026-12-09, 아쿠아빌라 '로그북' 버튼). 입력칸을 누를 때 화면 자동 확대 막음(`maximum-scale=1`, 게임 `index.html`도 같음, 2026-12-15). GPT 원본 `WHALES_Cute_Marine_V05.html`에서 `tools/build_logbook.py`로 만든다(직접 고치지 말고 스크립트에 고칠 점 추가). 기기 안 저장 `wr_logbook`, 예시 기록 없음, STA는 타임만, 하루 로그 삭제, 공개 설정은 서버 작업 때까지 숨김
-  - `local.html` — 로컬다이버(바다 날씨), `pools.html` — 다이빙풀 안내
-  - `marine-data.json`, `animals.json`, `pets.json`, `nc.json` — 해양생물·동물·기타 데이터
+  - `sea.html` — 로컬다이버(바다 날씨), `pools.html` — 다이빙풀 안내
+  - `animals.json`, `pets.json`, `nc.json` — 해양생물·동물·기타 데이터
 - 기획서 원본: 기획서 v2 (Claude 문서) → 필요하면 `docs/`에 마크다운으로 보관
 - 캐릭터 규격: `docs/캐릭터시트_지침서.md`
 
@@ -660,3 +659,12 @@
   - 진행 화면과 알림 시간표에 누구 목소리인지 표시(`wTag`): 심판 청록 · 코치 산호 · 기계음 회색. 말 이름 앞에 '코치 ·' 글자는 쓰지 않음.
   - Five~One은 대회 카운트다운과 수면 앞 5~1 m에 같은 녹음을 씀(둘을 다른 목소리로 하려면 녹음을 더 해야 함).
   - V79 뒤로 시험본은 저장소 `index.html` 작업본을 직접 고치고 `demo.js`만 넣어 `site/lg`로 복사해 만듦(예전 t78 `build.py`는 V78 전 기준이라 더 쓰지 않음).
+- 2026-12-18 **(V81) 훈련 도구 음성 녹음 교체 · 정리**
+  - 음성은 모두 받은 AI 녹음. 대사 목록 `docs/음성_전체목록.md`, 원본 zip은 `원본보관/소리/`. 변환은 `python3 -I tools/build_deepv.py <풀어 놓은 폴더>`(심판·코치, 앞뒤 빈 소리 자르기·-1 dB·m4a), 요가는 맨 뒤에 `ko`(영어판은 `en` → `yogav/en/`, 영어 작업 때).
+  - 수심 이미지 트레이닝: `deepv/세트/이름.m4a`, 못 받으면 기기 음성(`dvSay`). 옛 소리 `deepv/old.json`·`DV_READY` 없앰.
+  - STATIC·CO2·O2·TFC: `swPlay` → `swv/coach_성별/`(이름표 `SWV`, Breathe만 `deepv/coach_성별/breathe`). 도구 위 '음성 여자/남자' 토글 하나(`swVHTML`·`swVBind`, 저장 `wr_swc.vg`, 처음 여자). TFC 기계 음성 예비는 없앰(모든 말이 녹음).
+  - 엠티렁·풀렁: 요가 선생님 녹음 하나(Supertonic 2 · Emily), 한국어 글 → 파일 이름표 `YGV`, 시작할 때 16개 미리 받음, 못 받으면 기기 음성(`ygTts`).
+  - **AI 음성 표시 (사용자 결정)**: 음성이 나오는 도구 7개(`AIV`)의 사용법 창 맨 아래 '안내 음성은 AI로 만든 음성입니다.' — Supertonic 라이선스가 기계로 만든 것임을 밝히라고 함. 음성 도구를 새로 넣으면 `AIV`에 더할 것. 심판·코치 녹음을 만든 서비스의 약관은 아직 확인 못 함.
+  - `wr_swc`는 STATIC·테이블·TFC가 함께 쓰므로 저장할 때 늘 합쳐 쓸 것(덮어쓰면 다른 값이 지워져 시간이 NaN이 됐음).
+  - 지운 것(git 기록에 있음): `sw/`, `deepv/old.json`, `local.html`·`marine-data.json`, `v13.html`, 글자 배지 카드(`lbCard`는 그림 아이콘만), 안 쓰는 CSS(`.lbb`·`.tsub`·`.dno`·`.aqua`), 옛 기록 고쳐 주기(옛 헤어 번호 `OLDNH`·나일론 슈트·땋은 머리 환불·옛 회색 머리색·`wr_guide_lang`·옛 외침·예시 방명록 지우기), 바라는 점 예시 글. 사이드패널을 사지 않고 입고 있으면 글라이드스킨으로 돌아감.
+  - 남은 정리: 훈련 도구 테마 세 겹(오션 클린·미니멀 화이트 위에 로그북)을 로그북 하나로 — 화면 확인이 필요해 따로.
