@@ -1,64 +1,105 @@
 {
  "dog": [
-  "dog_a",
-  "dog_b"
+  "dog_white",
+  "dog_yellow",
+  "dog_baduki"
  ],
  "cat": [
-  "cat_grey",
+  "cat_gray",
+  "cat_black",
   "cat_cheese"
  ],
  "sheets": {
-  "dog_a": {
-   "img": "dog_a.png",
-   "fw": 200,
-   "fh": 170,
-   "ground_y": 160,
+  "dog_white": {
+   "img": "pets/dog_white.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
    "rows": [
     "down",
     "left",
     "right",
-    "up"
+    "up",
+    "sit"
    ],
-   "frames": 4
+   "frames": 4,
+   "sc": 0.281
   },
-  "cat_grey": {
-   "img": "cat_grey.png",
-   "fw": 200,
-   "fh": 170,
-   "ground_y": 160,
+  "dog_yellow": {
+   "img": "pets/dog_yellow.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
    "rows": [
     "down",
     "left",
     "right",
-    "up"
+    "up",
+    "sit"
    ],
-   "frames": 4
+   "frames": 4,
+   "sc": 0.281
   },
-  "dog_b": {
-   "img": "dog_b.png",
-   "fw": 200,
-   "fh": 170,
-   "ground_y": 160,
+  "dog_baduki": {
+   "img": "pets/dog_baduki.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
    "rows": [
     "down",
     "left",
     "right",
-    "up"
+    "up",
+    "sit"
    ],
-   "frames": 4
+   "frames": 4,
+   "sc": 0.281
+  },
+  "cat_gray": {
+   "img": "pets/cat_gray.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up",
+    "sit"
+   ],
+   "frames": 4,
+   "sc": 0.235
+  },
+  "cat_black": {
+   "img": "pets/cat_black.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up",
+    "sit"
+   ],
+   "frames": 4,
+   "sc": 0.235
   },
   "cat_cheese": {
-   "img": "cat_cheese.png",
-   "fw": 200,
-   "fh": 170,
-   "ground_y": 160,
+   "img": "pets/cat_cheese.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
    "rows": [
     "down",
     "left",
     "right",
-    "up"
+    "up",
+    "sit"
    ],
-   "frames": 4
+   "frames": 4,
+   "sc": 0.235
   }
- }
+ },
+ "_note": "2026-12-19 새 동물 그림(원본보관/동물/pets_all_png). 450칸을 150칸으로 줄임(tools 없이 swift). sc = 옛 그림과 같은 키가 되게 맞춘 배율, 줄 sit = 멈췄을 때"
 }

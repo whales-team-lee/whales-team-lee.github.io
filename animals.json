@@ -24,11 +24,11 @@
   "ground_y": 56
  },
  "turtle": {
-  "img": "turtle.png",
+  "img": "pets/turtle.png",
   "frames": 4,
   "rows": 1,
-  "fw": 120,
-  "fh": 86,
-  "ground_y": 70
+  "fw": 150,
+  "fh": 150,
+  "ground_y": 133
  }
 }

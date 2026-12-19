@@ -577,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V95</div>
+ <div class="dver">V96</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -716,11 +716,11 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=43','m13/objects.json?v=17','chars.json','animals.json?v=1125m','pets.json'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=43','m13/objects.json?v=17','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
-  const ims=await Promise.all(names.map(n=>IMG(n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
+  const ims=await Promise.all(names.map(n=>IMG(PETS.sheets[n]?PETS.sheets[n].img+'?v=1219':n==='turtle'?'pets/turtle.png?v=1219':n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){document.getElementById('load').textContent='파일을 불러오지 못했습니다. 새로고침해 주세요.';return}
 document.getElementById('load').hidden=true;
 // ---------- saved progress (this device only)
@@ -2358,7 +2358,7 @@ const A=[];
 const SHORE13={};function shoreY(x){const k=Math.round(x);if(k in SHORE13)return SHORE13[k];let prev=7,r=null;for(let y=0;y<480;y+=.5){const c=cell(W.grid,k,y);if(c===0&&(prev===3||prev===13)){r=y;break}prev=c}return SHORE13[k]=r}
 /* 개·고양이는 모래까지만 (2026-12-16): 물가 1.6m는 바다인데 걷는 칸(0)이라 따로 막음. 물가선에서 0.5m 안쪽부터 */const petLand=(x,y)=>{if(!okLand(x,y))return false;const sh=shoreY(x);return sh===null||y>sh+4.2};
 function spawnPet(kind,sk){for(let i=0;i<2000;i++){const x=rnd(W.origin[0],W.origin[0]+W.cols*W.cell),y=rnd(W.origin[1],W.origin[1]+W.rows*W.cell);if(petLand(x,y)){A.push({kind,sk,x,y,a:rnd(0,6.28),v:kind==='dog'?1.4:.9,mode:'walk',t:rnd(2,5),ph:0});return}}}
-spawnPet('dog',PETS.dog[0]);spawnPet('dog',PETS.dog[1]);spawnPet('dog',PETS.dog[0]);spawnPet('cat',PETS.cat[0]);spawnPet('cat',PETS.cat[1]);spawnPet('cat',PETS.cat[0]);
+PETS.dog.forEach(k=>spawnPet('dog',k));PETS.cat.forEach(k=>spawnPet('cat',k));/* 2026-12-19 6종 한 마리씩 */
 function spawnBird(edge){const L=Math.random()<.5;A.push({kind:'gull',sx:edge===false?rnd(0,ground.width):(L?-60:ground.width+60),sy:rnd(60,ground.height*.8),vx:(L?1:-1)*rnd(80,130),bob:rnd(0,6),alt:rnd(70,130),ph:rnd(0,4)})}
 for(let i=0;i<8;i++)spawnBird(false);
 /* 바다거북 (2026-12-03 새 맵): 바다에서 해변으로 올라와 모래밭을 거닐다 다시 바다로 들어감. 최대 2마리 */
@@ -2456,8 +2456,8 @@ MAPV.cv.addEventListener('pointerup',e=>{if(!mapDown||Math.hypot(e.clientX-mapDo
   let [wx,wy]=hit?(hit.go?hit.go.slice().sort((a,b)=>Math.hypot(a[0]-P.x,a[1]-P.y)-Math.hypot(b[0]-P.x,b[1]-P.y))[0]:[hit.x,hit.y]):S2W(gx,gy);const p=astar(P.x,P.y,wx,wy);closeMap();
   if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=true;P.onArrive=null;tapMark={x:wx,y:wy,t:.8};}else toast('그곳으로는 갈 수 없어요')});
 addEventListener('resize',()=>{if(MAPV.open){mapSize();drawMap(performance.now());mapCenter()}});
-function drawPet(o,sx,sy){const m=PETS.sheets[o.sk],im=img[o.sk],s=(o.kind==='dog'?.24:.22)*.7*cam.s*CH.draw_scale/.5;const sdx=Math.cos(o.a)-Math.sin(o.a),sdy=(Math.cos(o.a)+Math.sin(o.a))*R;
-  const row=o.mode!=='walk'?0:(Math.abs(sdx)>Math.abs(sdy)?(sdx<0?1:2):(sdy>0?0:3)),f=o.mode!=='walk'?0:Math.floor(o.ph)%4;
+function drawPet(o,sx,sy){const m=PETS.sheets[o.sk],im=img[o.sk],s=(m.sc||(o.kind==='dog'?.24:.22))*.7*cam.s*CH.draw_scale/.5;const sdx=Math.cos(o.a)-Math.sin(o.a),sdy=(Math.cos(o.a)+Math.sin(o.a))*R;
+  const row=o.mode!=='walk'?(m.rows[4]==='sit'?4:0):(Math.abs(sdx)>Math.abs(sdy)?(sdx<0?1:2):(sdy>0?0:3)),f=o.mode!=='walk'?0:Math.floor(o.ph)%4;
   cx.fillStyle='rgba(0,0,0,.16)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();cx.drawImage(im,f*m.fw,row*m.fh,m.fw,m.fh,sx-m.fw*s/2,sy-m.ground_y*s,m.fw*s,m.fh*s);
   const now=performance.now();if(Math.hypot(o.x-P.x,o.y-P.y)<2.6&&!(o.nx>now)){o.sayU=now+1800;o.nx=now+6000}
   if(o.sayU>now)PETSAY.push([o.kind==='dog'?'멍!멍!':'야옹~',sx,sy-m.ground_y*s])}/* 말풍선은 다른 말풍선과 겹치지 않게 맨 뒤에 한꺼번에 그림 */
