@@ -574,7 +574,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V90</div>
+ <div class="dver">V91</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -599,7 +599,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
-<script src="account.js?v=1217d"></script>
+<script src="account.js?v=1219"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -624,7 +624,10 @@ const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)thr
 const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){const ov=await IMG('m13/overview.webp?v=16');return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
+async function G13(p){let ov=await IMG('m13/overview.webp?v=16');
+  /* 전체 지도·작은 바탕 그림에도 공동구매 광고판 덮개(정사각형 판)를 얹음 (2026-12-19). 맵을 다시 만들면 지울 것 */
+  try{const cov=await IMG('m13/gbuy_front.svg?v=1219'),c=document.createElement('canvas'),k=ov.width/p.W;c.width=ov.width;c.height=ov.height;const x=c.getContext('2d');x.drawImage(ov,0,0);x.drawImage(cov,2628*k,5250*k,800*k,650*k);ov=c}catch(e){}
+  return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
     const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=21'}

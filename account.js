@@ -6,8 +6,9 @@
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
-  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish)$/,/* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
-  MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
+  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|whales:(art:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
+/* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
+  MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-|whales:)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
 const keys=()=>{const a=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(MINE.test(k)&&!DEV.test(k))a.push(k)}return a.sort()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -22,7 +23,7 @@ let sb=null,live=false,warned=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname)};/* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
-function take(row){AC.stop=true;const join=g('wr_join'),pos=g('wr_pos13');wipe();put(row.data);if(join)s('wr_join',join);if(pos)s('wr_pos13',pos);s('ac_rev',row.rev);s('ac_sent',hash(pick(send)));L.removeItem('ac_try');adult();reload()}
+function take(row){AC.stop=true;const join=g('wr_join'),pos=g('wr_pos13'),mc=Object.keys(row.data||{}).some(k=>k.startsWith('whales:'))?[]:keys().filter(k=>k.startsWith('whales:')).map(k=>[k,g(k)]);/* 2026-12-19 마린커넥트 기록(whales:)을 저장 대상에 넣음: 서버 기록에 아직 없으면 이 기기 것을 지우지 않고 둠 */wipe();put(row.data);mc.forEach(([k,v])=>s(k,v));if(join)s('wr_join',join);if(pos)s('wr_pos13',pos);s('ac_rev',row.rev);s('ac_sent',hash(pick(send)));L.removeItem('ac_try');adult();reload()}
 const table=()=>sb.from('player_saves');
 const one=f=>(job=job.then(f,f).catch(()=>false));/* 한 번에 하나씩 */
 async function pull(){const r=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(r.error)return false;
