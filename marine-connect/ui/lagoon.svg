@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 820" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#acfff1"/><stop offset=".48" stop-color="#52dcef"/><stop offset=".9" stop-color="#50c6ed"/><stop offset="1" stop-color="#97ecef"/></linearGradient>
+<linearGradient id="ray" x2="0" y2="1"><stop stop-color="white" stop-opacity=".46"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<g id="reef" fill="none" stroke-linecap="round"><path stroke="#21b9af" stroke-width="15" d="M15 817Q50 780 19 715M8 794Q-3 785 4 759M28 775Q51 765 54 738"/><path stroke="#ff9d9c" stroke-width="12" d="M45 824Q75 790 75 755M65 799Q43 803 42 778M69 786Q93 785 97 766M76 773Q62 770 61 763"/></g>
+</defs>
+<rect width="420" height="820" fill="url(#sea)"/>
+<path fill="url(#ray)" d="M62 0H104L0 430V153ZM127 0H143L69 420H14ZM163 0H217L330 500H130ZM252 0H276L420 305V473Z"/>
+<path fill="#fff" opacity=".55" d="M0 0H420V23Q364 8 316 25T206 26T90 31T0 25Z"/>
+<path fill="none" stroke="white" stroke-width="3" opacity=".65" d="M0 22Q53 55 116 31T246 32T374 22T440 30"/>
+<path fill="#3cb8db" opacity=".52" d="M0 644Q68 646 65 710Q114 701 134 764Q235 777 280 743Q301 690 358 702Q372 630 420 644V820H0"/>
+<path fill="#fff1c5" d="M0 769Q130 816 247 789T420 774V820H0"/>
+<use href="#reef"/><use href="#reef" transform="translate(420 0) scale(-1 1)"/>
+<path fill="#fff9e5" d="M0 807Q93 780 204 803T420 793V820H0"/>
+</svg>
