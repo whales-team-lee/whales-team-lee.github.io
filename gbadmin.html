@@ -71,6 +71,10 @@ input:disabled,select:disabled,textarea:disabled{background:#F1F3F2;color:#7B8C9
 #toast.on{opacity:1}
 .arch{margin-top:6px;font-size:13px}.arch summary{cursor:pointer;color:var(--m);font-weight:700}
 .arch button{display:block;border:0;background:none;color:var(--a);padding:4px 0;cursor:pointer;text-align:left}
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{padding:10px 0;border-bottom:1px solid #DCE9E3}.list li:last-child{border-bottom:0}
+.li1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.li1 span{color:var(--m);font-size:12px}.li1 .r{margin-left:auto}.li2{font-size:13px;margin-top:3px}.li2.dim{color:var(--m);font-size:12px}.list .row{margin-top:8px}
+.who1{margin-top:12px;padding:10px 12px;border-radius:11px;background:#E3F7F2;border:1px solid #16978E;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.who1 b{font:900 16px var(--font)}.who1 span{color:var(--m);font-size:13px}
+.gstate{margin:10px 0}.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--m);cursor:pointer}.chk input{width:18px;height:18px;accent-color:#008183}.sel{-webkit-user-select:all;user-select:all;letter-spacing:1px}
 @media (max-width:560px){
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--l);background:#FFFDF8f2;scrollbar-width:none}
@@ -122,7 +126,7 @@ async function boot(){
 }
 async function load(){D=await rpc('gbuy_admin_all');const w=$('waitN');w.hidden=!D.wait;w.textContent=D.wait||'';if(sel&&!D.items.find(x=>x.id===sel))sel=null;if(!sel){const f=D.items.find(x=>!x.arch);sel=f?f.id:null}}
 const cur=()=>D.items.find(x=>x.id===sel);
-function draw(){const m=$('main');if(tab==='gift'){m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">구매코드로 찾기 · 주문번호 신청 · 지급 기록은 다음 단계에서 만들어요.'+(D.wait?'<br>기다리는 주문번호 신청 '+D.wait+'건':'')+'</div>';return}
+function draw(){const m=$('main');if(tab==='gift'){drawGift();return}
   const live=D.items.filter(x=>!x.arch),arch=D.items.filter(x=>x.arch);
   let h='<h2>공동구매</h2><div class="slots">';
   for(let s=1;s<=3;s++){const g=live.find(x=>x.slot===s);
@@ -216,6 +220,54 @@ function bind(g){const m=$('main');
       await load();draw();toast(n+'장 올렸어요')}catch(e){fail(e)}finally{busy=false}}};
   up('upPhoto','photo');up('upDetail','detail');
 }
+
+/* ===== 사은품 지급 (개발지침서 5-4): 구매코드로 찾기 · 주문번호 신청 · 단계 달성 일괄 지급 · 지급 기록 ===== */
+const GE={nocode:'일치하는 캐릭터가 없어요',have:'이미 이 공동구매의 사은품을 받은 사람이에요',nogift:'지금 줄 수 있는 사은품이 없어요 (켜진 사은품·달성 단계 확인)',none:'회수할 사은품이 없어요',cold:'이미 처리된 신청이에요'};
+Object.assign(ERR,GE);
+let F={find:null,fgb:null,claims:[],call:false,grants:[],ggb:'',gst:'all',gq:''};
+const giftName=it=>{const f=GIFT_ITEMS.find(x=>x[0]===it);return f?f[1]:it};
+const gbOpts=(v,all)=>(all?'<option value="">모든 공동구매</option>':'')+D.items.map(g=>`<option value="${g.id}"${String(v)===String(g.id)?' selected':''}>${esc(g.title)}${g.arch?' (지난)':''} · ${STN[g.st]}</option>`).join('');
+async function loadGift(){const[c,r]=await Promise.all([rpc('gbuy_admin_claims',{p_all:F.call}),rpc('gbuy_admin_grants',{p_gb:F.ggb?+F.ggb:null,p_st:F.gst})]);F.claims=c||[];F.grants=r||[]}
+async function drawGift(){const m=$('main');m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">불러오는 중…</div>';try{await loadGift()}catch(e){fail(e);return}if(tab!=='gift')return;renderGift()}
+function renderGift(){const m=$('main'),f=F.find;if(F.fgb==null&&D.items.length)F.fgb=(D.items.find(x=>!x.arch)||D.items[0]).id;
+  const got=f&&f.got.includes(+F.fgb);
+  let h=`<h2>사은품 지급</h2>
+  <div class="card"><h3>구매코드로 찾기 <small>주문서의 '구매코드' 칸 · 대소문자 상관없음</small></h3>
+    <div class="row"><input type="text" id="fCode" maxlength="8" autocomplete="off" placeholder="예: 4821K" value="${f?esc(f.code):''}" style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:900"><button type="button" class="btn" id="fFind">찾기</button></div>
+    ${f?`<div class="who1"><b>${esc(f.nick)}</b><span>게임 Lv${+f.lv||1} · ${esc(f.code)}</span></div>
+      <label class="f" style="margin-top:10px">공동구매<select id="fGb">${gbOpts(F.fgb)}</select></label>
+      <p class="gstate">${got?'<span class="tag">이 공동구매 사은품을 받고 있어요</span>':'<span class="tag ready">아직 받지 않았어요</span>'}</p>
+      <div class="row"><button type="button" class="btn go" id="fGive"${got?' disabled':''}>지급</button><button type="button" class="btn no" id="fTake"${got?'':' disabled'}>회수 (반품)</button></div>`:''}</div>`;
+  const wait=F.claims.filter(c=>c.st==='wait');
+  h+=`<div class="card"><h3>주문번호 신청 <small>구매코드를 빠뜨린 사람 · 스마트스토어 주문 내역과 맞춰 보고 처리</small></h3>
+    <label class="chk"><input type="checkbox" id="cAll"${F.call?' checked':''}> 처리한 신청도 보기</label>
+    ${F.claims.length?`<ul class="list">${F.claims.map(c=>`<li><div class="li1"><b>${esc(c.nick)}</b><span>Lv${+c.lv||1} · ${esc(c.code||'코드 없음')}</span><span class="r">${kstText(c.at)}</span></div>
+      <div class="li2">${esc(c.title)}</div><div class="li2">주문번호 <b class="sel">${esc(c.order)}</b></div>
+      ${c.st==='wait'?`<div class="row"><button type="button" class="btn go sm" data-cok="${c.id}">지급</button><button type="button" class="btn no sm" data-cno="${c.id}">거절</button></div>`:`<div class="li2"><span class="tag${c.st==='ok'?'':' failed'}">${c.st==='ok'?'지급함':'거절함'}</span> ${c.done?kstText(c.done):''}</div>`}</li>`).join('')}</ul>`:`<p class="empty-note" style="padding:12px">${F.call?'신청이 없어요':'기다리는 신청이 없어요'}</p>`}</div>`;
+  const tiered=D.items.filter(g=>g.gift.some(x=>x.t!=null&&x.on));
+  h+=`<div class="card"><h3>단계 달성 일괄 지급 <small>구매 수가 단계에 닿으면, 이미 사은품을 받은 사람 모두에게 새 단계 사은품을 한꺼번에 줘요</small></h3>
+    ${tiered.length?`<ul class="list">${tiered.map(g=>`<li><div class="li1"><b>${esc(g.title)}</b><span class="r">${g.q}개 구매</span></div><div class="li2">${g.gift.filter(x=>x.t!=null&&x.on).map(x=>`${x.t}개 ${g.q>=x.t?'달성':'미달'} · ${esc(giftName(x.it))}`).join(' / ')}</div>
+      <div class="row"><button type="button" class="btn sm" data-all="${g.id}">한꺼번에 지급</button></div></li>`).join('')}</ul>`:'<p class="empty-note" style="padding:12px">단계 사은품이 있는 공동구매가 없어요</p>'}</div>`;
+  const q=F.gq.trim().toUpperCase(),rows=F.grants.filter(r=>!q||[r.nick,r.code,r.ref].some(v=>String(v||'').toUpperCase().includes(q)));
+  h+=`<div class="card"><h3>지급 기록 <small>최근 500건 · 1년 뒤 자동 삭제</small></h3>
+    <div class="grid"><label class="f">공동구매<select id="gGb">${gbOpts(F.ggb,1)}</select></label><label class="f">상태<select id="gSt">${[['all','전체'],['on','지급 중'],['off','회수됨']].map(([k,n])=>`<option value="${k}"${F.gst===k?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="f w">찾기<input type="text" id="gQ" value="${esc(F.gq)}" placeholder="닉네임 · 구매코드 · 주문번호"></label></div>
+    ${rows.length?`<ul class="list">${rows.map(r=>`<li><div class="li1"><b>${esc(r.nick)}</b><span>Lv${+r.lv||1} · ${r.src==='code'?'코드 '+esc(r.ref):'주문번호 '+esc(r.ref)}</span><span class="r">${r.off?'<span class="tag failed">회수됨</span>':'<span class="tag">지급 중</span>'}</span></div>
+      <div class="li2">${esc(r.title)} · ${r.t!=null?r.t+'개 달성 ':'기본 '}${esc(giftName(r.it))}</div><div class="li2 dim">지급 ${kstText(r.at)}${r.off?' · 회수 '+kstText(r.off):''}</div></li>`).join('')}</ul>`:'<p class="empty-note" style="padding:12px">기록이 없어요</p>'}</div>`;
+  m.innerHTML=h;bindGift()}
+const gact=async(fn,ok)=>{if(busy)return;busy=true;try{await fn();await load();await loadGift();if(tab==='gift')renderGift();if(ok)toast(ok)}catch(e){fail(e)}finally{busy=false}};
+function bindGift(){const m=$('main');
+  const find=async()=>{const c=$('fCode').value.trim().toUpperCase();if(!/^[0-9]{4}[A-Z]$/.test(c))return toast('구매코드는 숫자 4자리 + 영문 1자예요');try{F.find=await rpc('gbuy_admin_find',{p_code:c});renderGift()}catch(e){F.find=null;renderGift();$('fCode').value=c;fail(e)}};
+  $('fFind').onclick=find;$('fCode').onkeydown=e=>{if(e.key==='Enter')find()};
+  const fg=$('fGb');if(fg)fg.onchange=()=>{F.fgb=+fg.value;renderGift()};
+  const gv=$('fGive');if(gv)gv.onclick=()=>gact(async()=>{const r=await rpc('gbuy_admin_give',{p_gb:+F.fgb,p_code:F.find.code});F.find=await rpc('gbuy_admin_find',{p_code:F.find.code});toast(`사은품 ${r.n}개를 지급했어요`)});
+  const tk=$('fTake');if(tk)tk.onclick=()=>{if(!confirm(`${F.find.nick}의 이 공동구매 사은품을 모두 회수할까요? (반품 처리)`))return;gact(async()=>{await rpc('gbuy_admin_take',{p_gb:+F.fgb,p_code:F.find.code});F.find=await rpc('gbuy_admin_find',{p_code:F.find.code})},'회수했어요')};
+  $('cAll').onchange=e=>{F.call=e.target.checked;gact(()=>Promise.resolve())};
+  m.querySelectorAll('[data-cok]').forEach(b=>b.onclick=()=>gact(async()=>{const r=await rpc('gbuy_admin_claim_act',{p_claim:+b.dataset.cok,p_ok:true});toast(`지급했어요 (사은품 ${r.n}개)`)}));
+  m.querySelectorAll('[data-cno]').forEach(b=>b.onclick=()=>{if(!confirm('이 신청을 거절할까요?'))return;gact(()=>rpc('gbuy_admin_claim_act',{p_claim:+b.dataset.cno,p_ok:false}),'거절했어요')});
+  m.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{if(!confirm('이 공동구매 사은품을 받고 있는 사람 모두에게 새 단계 사은품을 줄까요?'))return;gact(async()=>{const r=await rpc('gbuy_admin_give_all',{p_gb:+b.dataset.all});toast(r.n?`사은품 ${r.n}개를 더 지급했어요`:'새로 줄 사은품이 없어요')})});
+  $('gGb').onchange=e=>{F.ggb=e.target.value;gact(()=>Promise.resolve())};$('gSt').onchange=e=>{F.gst=e.target.value;gact(()=>Promise.resolve())};
+  $('gQ').oninput=e=>{F.gq=e.target.value;const p=e.target.selectionStart;renderGift();const g=$('gQ');g.focus();g.setSelectionRange(p,p)}}
 /* 사진 줄이기: 상품 사진은 긴 쪽 1080, 상세는 가로 1000·세로 3000씩 나눔. JPG, 한 장 1MB 아래가 될 때까지 화질을 낮춤 */
 async function shrink(file,kind){
   const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 읽지 못했어요'));i.src=u});
