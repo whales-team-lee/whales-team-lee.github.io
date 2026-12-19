@@ -545,16 +545,16 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #menuBtn svg path{stroke:#0B3A3F}
 #stats.lvchip{background:#fff!important;color:#123F50!important;box-shadow:0 2px 8px rgba(10,30,40,.25)!important}#stats.lvchip b{color:#0E5E8C!important}#stats .xpb{background:#DCEBE8!important}/* Lv 칸도 흰 바탕 (2026-12-19 사용자) */
 #mapBtn img,#bgmBtn img,#shoutBtn img{width:34px!important;height:34px!important;display:block;pointer-events:none}
-#bgmBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 156px);z-index:6;width:44px;height:44px;padding:0;border-radius:12px;display:grid;place-items:center;box-sizing:border-box;margin:0;min-width:0;cursor:pointer;pointer-events:auto}#bgmBtn[hidden]{display:none}
+#stats:not(.two){gap:6px!important}#stats:not(.two) .xpb{width:40px!important}/* 390 폰에서 진주까지 한 줄 (2026-12-19) *//* 2026-12-19 사용자: 배경음악은 ☰ 메뉴 KOR/ENG 줄 오른쪽 */.dlrow{display:flex;align-items:center;justify-content:space-between;padding-right:18px}.dlrow .dlang{flex:1}#bgmBtn{flex:none;margin-bottom:10px!important;width:44px;height:44px;padding:0;border-radius:12px;display:grid;place-items:center;box-sizing:border-box;margin:0;min-width:0;cursor:pointer;pointer-events:auto}#bgmBtn[hidden]{display:none}
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
 <div id="load"><div class="ld"><b>리조트에 입장 중…</b></div></div>
-<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/pin.webp" alt="" width="34" height="34" draggable="false"></button><button class="chip mapbtn" id="bgmBtn" type="button" aria-label="배경음악 켜기"><img src="logbook/icons/m_bgm_off.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button></div>
+<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/pin.webp" alt="" width="34" height="34" draggable="false"></button></div>
 <button class="shoutbtn" id="shoutBtn" type="button" aria-label="외치기" hidden><img src="logbook/icons/m_shout.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button><button class="facebtn" id="faceBtn" type="button" aria-label="꾸미기" hidden><canvas id="faceCv" width="96" height="96"></canvas></button>
 <div class="drawer" id="drawer" hidden role="dialog" aria-label="메뉴"><div class="dbg" data-dact="close"></div><div class="dpan">
  <div class="dh"><b id="gameName">웨일스리조트</b><button class="dx" type="button" data-dact="close" aria-label="닫기">×</button></div>
- <div class="dlang" id="dLang"></div>
+ <div class="dlrow"><div class="dlang" id="dLang"></div><button id="bgmBtn" type="button" aria-label="배경음악 켜기"><img src="logbook/icons/m_bgm_off.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button></div>
  <button class="kkb" id="dKakao" type="button" data-dact="acct"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>
  <button class="dinv" type="button" data-dact="invite"><i><img src="logbook/icons/buddy.webp" alt=""></i>친구 초대하기</button>
  <button class="di" id="dDm" type="button" data-dact="dm"><i><img src="logbook/icons/m_mail.svg" alt=""></i>쪽지함<em></em></button>
@@ -577,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V96</div>
+ <div class="dver">V97</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -613,9 +613,10 @@ const WARN='<span class="wl">어지럽거나 몸이 불편하면 바로 멈추�
 let LANG=(()=>{try{return localStorage.getItem('wr_lang')||'ko'}catch(e){return 'ko'}})()==='en'?'en':'ko';
 const MT={invite:['친구 초대하기','Invite friends'],checkin:['오늘 출석 체크','Daily check-in'],guide:['이용안내','Guide'],controls:['조작법','Controls'],train:['훈련 도구','Training tools'],map:['리조트 지도','Resort map'],dm:['쪽지함','Messages'],cert:['자격 인증','Certification'],rename:['닉네임 바꾸기','Change nickname'],wish:['바라는 점','Wishes'],ad:['광고 문의','Ad inquiries'],notice:['공지사항','Notices'],bug:['버그 신고하기','Report a bug'],shot:['스크린샷','Screenshot']};
 /* ===== 게임 전체 영어 (2026-12-19 사용자 '전체 영어 진행'): 코드 속 한국어는 그대로 두고, ENG이면 영어 표(lang_en.js의 KE·KEP)에서 바꿔 보여 줌.
-   K('글') = 영어(표에 없으면 그대로 두고 K.miss에 모음). 화면(HTML) 글자·placeholder·aria-label은 kObs가 저절로 바꾸고, 맵 위 글씨(캔버스)는 toast·bubble·nameTag·emText가 K를 부름.
+   KT('글') = 영어(표에 없으면 그대로 두고 K.miss에 모음). 화면(HTML) 글자·placeholder·aria-label은 kObs가 저절로 바꾸고, 맵 위 글씨(캔버스)는 toast·bubble·nameTag·emText가 K를 부름.
    새 글을 넣으면 lang_en.js에 한 줄 더할 것. 사람이 쓴 글(채팅·닉네임 등)을 담는 칸은 class "nok"를 붙이면 바꾸지 않음 */
 const KHAN=/[가-힣]/;
+window.KT=t=>window.K(t);/* 영어 바꾸기는 KT로 부름 — 지도 계산의 K(숫자, const {OX,OY,K,R})가 같은 이름이라 가려짐 (2026-12-19) */
 function K(t){if(LANG!=='en'||typeof t!=='string'||!KHAN.test(t))return t;const s=t.trim(),E=window.KE||{};let r=E[s];
   if(r==null)for(const [re,f] of (window.KEP||[])){if(re.test(s)){r=s.replace(re,f);break}}
   if(r==null&&s.includes('\n'))r=s.split('\n').map(K).join('\n');
@@ -623,14 +624,14 @@ function K(t){if(LANG!=='en'||typeof t!=='string'||!KHAN.test(t))return t;const 
   return t.match(/^\s*/)[0]+r+t.match(/\s*$/)[0]}
 const KO=new WeakMap(),KOA=new WeakMap(),KA=['placeholder','aria-label','title'],KSKIP='script,style,textarea,.nok';
 function kText(n){const p=n.parentElement;if(!p||p.closest(KSKIP))return;const v=n.nodeValue;
-  if(LANG==='en'){if(!KHAN.test(v))return;const e=K(v);if(e!==v){KO.set(n,[v,e]);n.nodeValue=e}}
+  if(LANG==='en'){if(!KHAN.test(v))return;const e=KT(v);if(e!==v){KO.set(n,[v,e]);n.nodeValue=e}}
   else{const o=KO.get(n);if(o){if(v===o[1])n.nodeValue=o[0];KO.delete(n)}}}
 function kAttr(el){if(!el.getAttribute)return;for(const a of KA){const v=el.getAttribute(a);if(v==null)continue;let m=KOA.get(el);
-  if(LANG==='en'){if(!KHAN.test(v))continue;const e=K(v);if(e!==v){if(!m)KOA.set(el,m={});m[a]=[v,e];el.setAttribute(a,e)}}
+  if(LANG==='en'){if(!KHAN.test(v))continue;const e=KT(v);if(e!==v){if(!m)KOA.set(el,m={});m[a]=[v,e];el.setAttribute(a,e)}}
   else if(m&&m[a]){if(v===m[a][1])el.setAttribute(a,m[a][0]);delete m[a]}}}
 function kWalk(r){if(!r)return;if(r.nodeType===3){kText(r);return}if(r.nodeType!==1||(r.closest&&r.closest('script,style,.nok')))return;kAttr(r);/* textarea는 글은 두고 placeholder만 바꿈 */
   const w=document.createTreeWalker(r,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeType===3)kText(n);else kAttr(n)}}
-function kAll(){document.documentElement.lang=LANG;kWalk(document.body);document.title=K(GAME_NAME)}
+function kAll(){document.documentElement.lang=LANG;kWalk(document.body);document.title=KT(GAME_NAME)}
 const kObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(kWalk);else if(m.type==='characterData')kText(m.target);else kAttr(m.target)}});
 kObs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:KA});
 const mt=a=>a==='acct'?(AC.uid&&!AC.out?(LANG==='en'?'Log out':'로그아웃'):(LANG==='en'?'Log in with Kakao':'카카오 로그인')):MT[a]?MT[a][LANG==='en'?1:0]:null;
@@ -638,7 +639,7 @@ const mt=a=>a==='acct'?(AC.uid&&!AC.out?(LANG==='en'?'Log out':'로그아웃'):(
 const EMK={'🔒':'lock','🎉':'party','🎓':'grad','🚨':'siren','🚤':'boat'},EMR=/(🔒|🎉|🎓|🚨|🚤)/;
 const EMI=h=>String(h).split(EMR).map(s=>EMK[s]?`<img src="logbook/icons/e_${EMK[s]}.svg" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">`:s).join('');
 const EMC={};for(const k in EMK){const i=new Image(),go=n=>{i.onerror=()=>{if(n<3)setTimeout(()=>go(n+1),800*(n+1))};i.src=`logbook/icons/e_${EMK[k]}.svg${n?'?r='+n:''}`};go(0);EMC[k]=i}
-function emText(c,t,x,y){t=K(t);if(!EMR.test(t)){c.fillText(t,x,y);return}const fs=parseFloat(/([\d.]+)px/.exec(c.font)[1])*1.3;let X=x-c.measureText(t).width/2;c.textAlign='left';for(const s of t.split(EMR)){if(!s)continue;const w=c.measureText(s).width,i=EMK[s]&&EMC[s];if(!i)c.fillText(s,X,y);else if(i.complete&&i.naturalWidth)c.drawImage(i,X+(w-fs)/2,y-fs/2-.5,fs,fs);X+=w}c.textAlign='center'}
+function emText(c,t,x,y){t=KT(t);if(!EMR.test(t)){c.fillText(t,x,y);return}const fs=parseFloat(/([\d.]+)px/.exec(c.font)[1])*1.3;let X=x-c.measureText(t).width/2;c.textAlign='left';for(const s of t.split(EMR)){if(!s)continue;const w=c.measureText(s).width,i=EMK[s]&&EMC[s];if(!i)c.fillText(s,X,y);else if(i.complete&&i.naturalWidth)c.drawImage(i,X+(w-fs)/2,y-fs/2-.5,fs,fs);X+=w}c.textAlign='center'}
 const acIn=()=>!!(AC.uid&&!AC.out);
 const langBar=(dact,back)=>`<div class="lgt">${[['ko','KOR'],['en','ENG']].map(([l,n])=>`<button type="button" class="${LANG===l?'on':''}" ${dact?'data-dact':'data-act'}="lang_${l}"${back?` data-back="${back}"`:''}>${n}</button>`).join('')}</div>`;
 (async()=>{
@@ -756,9 +757,9 @@ const lvMsg=n=>`🔒 Lv${n}부터 열려요`,npcLock=id=>!lvAll()&&(LVNPC[id]||1
 /* 운영전고칠것: 졸업 보상은 서버에서 계정당 1번으로 (지금은 기기 기준) */
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);let grad='';if(L>=9&&!store('wr_grad')){store('wr_grad','1');G.gem+=100;save();drawStats2();grad='졸업 축하 선물'}/* Lv9 졸업 진주 100, 한 번 (2026-12-17) */
   if(!seen||L<=seen){if(!seen)store('wr_lvseen',L);if(grad)setTimeout(()=>lvUp(0,'',grad),2200);return}store('wr_lvseen',L);
-  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(K(LVNAME[k]));setTimeout(()=>lvUp(L,op.join(' · '),grad),2200)}
+  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(KT(LVNAME[k]));setTimeout(()=>lvUp(L,op.join(' · '),grad),2200)}
 /* 2026-12-17: 위쪽 Lv·XP·진주 칸이 지도 버튼 밑으로 들어가면 두 줄로 (작은 폰·큰 숫자) */
-function fitStats(){const e=document.getElementById('stats'),b=document.getElementById('bgmBtn'),m=b&&b.offsetWidth?b:document.getElementById('mapBtn');e.classList.remove('two');if(m&&m.offsetWidth&&e.offsetWidth&&e.offsetLeft+e.parentNode.offsetLeft+e.offsetWidth>m.offsetLeft-4)e.classList.add('two')}
+function fitStats(){const e=document.getElementById('stats'),m=document.getElementById('mapBtn');e.classList.remove('two');if(m&&m.offsetWidth&&e.offsetWidth&&e.offsetLeft+e.parentNode.offsetLeft+e.offsetWidth>m.offsetLeft-4)e.classList.add('two')}
 addEventListener('resize',fitStats);
 /* 위쪽 칸은 '보여 주는 값' SH로 그림: 진주·XP가 늘면(어디서 늘든) 획득 효과가 도착한 뒤에 숫자와 게이지가 오름. 줄어든 것은 바로 (2026-12-17) */
 let SH=null,gPend=null,gWhy='',gQuiet=false;
@@ -982,7 +983,7 @@ addEventListener('resize',resize);resize();
 let zoomK=Math.min(vw,vh)<700?.75:.9;/* 2026-12-18 사용자: 들어오면 캐릭터와 건물이 함께 보이게 (전에는 1.2) */const setZoom=k=>{zoomK=Math.max(Math.max(vw/ground.width,vh/ground.height),Math.min(2.6,k))};
 document.getElementById('zin').onclick=()=>setZoom(zoomK*1.2);document.getElementById('zout').onclick=()=>setZoom(zoomK/1.2);
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomK*(e.deltaY<0?1.1:.9))},{passive:false});
-const toastEl=document.getElementById('toast');let toastT=0,toastTx='';function toast(t){t=K(t);toastTx=t;toastEl.innerHTML=EMI(ESC(t));toastEl.hidden=false;toastEl.style.opacity=1;toastT=3.2}
+const toastEl=document.getElementById('toast');let toastT=0,toastTx='';function toast(t){t=KT(t);toastTx=t;toastEl.innerHTML=EMI(ESC(t));toastEl.hidden=false;toastEl.style.opacity=1;toastT=3.2}
 // ---------- path finding
 function astar(sx,sy,tx,ty){
   const C=W.cols,Rr=W.rows,ix=x=>Math.floor((x-W.origin[0])/W.cell),iy=y=>Math.floor((y-W.origin[1])/W.cell);
@@ -2472,7 +2473,7 @@ function bwrap(text,max){const W1=t=>cx.measureText(t).width,fold=(part,mx)=>{co
   for(const part of String(text).split('\n')){let L=fold(part,max);if(L.length>1)for(let m=max-8;m>60;m-=8){const k=fold(part,m);if(k.length>L.length)break;L=k}res.push(...L)}return res}
 const BWC=new Map();if(document.fonts)document.fonts.addEventListener('loadingdone',()=>BWC.clear());/* 줄바꿈은 글·글씨 크기마다 한 번만 계산 */
 function bplace(x,y,w,h){for(let n=0;n<10;n++){const o=OCC.find(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]);if(!o)break;y=o[1]-h-2}return y}
-function bubble(text,sx,sy,al,small){text=K(text);const fs=Math.round((small?10:12)*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
+function bubble(text,sx,sy,al,small){text=KT(text);const fs=Math.round((small?10:12)*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
   const key=fs+'|'+max+'|'+text;let c=BWC.get(key);if(!c){const L=bwrap(text,max);c=[L,Math.max(...L.map(l=>cx.measureText(l).width))];if(BWC.size>60)BWC.clear();BWC.set(key,c)}
   const [L,tw]=c,p=small?9:13,lh=fs+5,h=L.length*lh+(small?7:13),r=Math.min(15,h/2),tl=small?6:9,w=Math.max(tw+2*p,2*r+18),fx=d=>Math.max(6,Math.min(vw-w-6,sx-w/2+d)),y0=sy-h-tl-5,free=d=>bplace(fx(d),y0,w,h+tl+3)===y0,x=fx(small?([0,-24,24,-40,40,-60,60,-85,85].find(free)||0):0),/* 동물 말풍선은 위 대신 옆으로 비킴 */y=Math.max(6,bplace(x,sy-h-tl-5,w,h+tl+3)),b=y+h,tx=Math.max(x+r+8,Math.min(x+w-r-8,sx)),q=new Path2D();
   OCC.push([x,y,w,h+tl]);
@@ -2488,7 +2489,7 @@ function drawOver(over){OCC.length=0;const k=Math.max(.9,Math.min(1.25,cam.s)),f
   for(const [t,sx,sy] of PETSAY)bubble(t,sx,sy+4,1,1);PETSAY.length=0}
 /* 지도 화면에서는 안내(토스트)를 내 닉네임 바로 위 말풍선으로. 방·렌탈샵·꾸미기·메뉴가 열려 있으면 화면 위 안내 그대로 */
 function onMap(){const o=id=>{const e=document.getElementById(id);return e&&!e.hidden};return roomEl.hidden&&!o('av')&&!o('drawer')&&!o('mapv')&&!o('join')}
-function nameTag(t,sx,sy,col){t=K(t);cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min(1.25,cam.s)))}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='bottom';
+function nameTag(t,sx,sy,col){t=KT(t);cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min(1.25,cam.s)))}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='bottom';
   cx.lineWidth=3;cx.strokeStyle='rgba(20,30,36,.85)';cx.lineJoin='round';cx.strokeText(t,sx,sy);cx.fillStyle=col||'#FFFFFF';cx.fillText(t,sx,sy);cx.textAlign='start'}
 /* ===== 튜토리얼 Lv1~10 (2026-12-17 사용자): 처음 만든 캐릭터에게만 자동으로 시작. 기본 4단계(차례대로) → Lv1 둘러보기 10곳(원하는 순서) → 레벨이 오를 때마다 새로 열린 곳(TUTS의 l).
    훈련 도구는 사용법을 보면 끝(숨 참기를 시키지 않음).
@@ -2929,7 +2930,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   drawCarry13();drawTire13();for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}drawOver(over);tutArrow(now);
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
-  if(RB)yogaTick();if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));const mb=document.getElementById('muteBtn');if(mb.hidden===sitWave){mb.hidden=!sitWave;}waveSet(sitWave)}{const bb=document.getElementById('bgmBtn'),mp=document.getElementById('mapBtn');if(bb&&bb.hidden!==mp.hidden){bb.hidden=mp.hidden;fitStats()}}bgmSync();
+  if(RB)yogaTick();if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));const mb=document.getElementById('muteBtn');if(mb.hidden===sitWave){mb.hidden=!sitWave;}waveSet(sitWave)}bgmSync();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 })();
