@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """공동구매 샵(GROUP BUY) 건물 그림 — 맵 규격(2:1 디메트릭, 1m = 가로 32·세로 16·높이 40px)으로 코드로 그림 (2026-12-16)
 디자인 원본: 원본보관/건물/group_buy_shop.svg (바닥선 22.3도라 맵과 안 맞아, 늘리지 않고 치수를 정해 새로 그림)
-  python3 -I tools/build_groupbuy.py <출력.svg>
+  python3 -I tools/build_groupbuy.py <출력.svg> [<광고판 덮개.svg>]
+  덮개(2026-12-19 V89): 광고판 자리만 잘라 낸 그림 → m13/gbuy_front.svg. 맵 조각에는 옛 세로 판(1.4×1.9 m)이 그려져 있어서,
+  맵을 다시 만들기 전까지 게임이 그 위에 이 덮개를 얹고 정사각형 판(1.4×1.4 m)에 공동구매 사진을 그림(index.html GBAD)
 좌표: x → 화면 오른쪽 아래, y → 화면 왼쪽 아래, z 위. 원점 = 바닥판 뒤쪽 모서리. 그림 안 원점 픽셀 = (ORX, ORY)
 바닥판 12×12m(아쿠아빌라와 같음), 건물 x 0.3~7.9, y 0.3~10.1. 문은 +y 면, 하역장 3칸은 +x 면
 """
@@ -51,10 +53,13 @@ poly([sd(Y0, BZ), sd(Y1, BZ), sd(Y1, EZ), sd(Y0, EZ)], 'none', INK, 1.4)
 def mtx(F, a, c, side): px, py = P(*F(a, c)); return f'matrix(1 {-.5 if side else .5} 0 1 {px:.2f} {py:.2f})'
 R(fr, .75, 7.45, 3.3, 4.12, '#23292b'); R(fr, .75, 7.45, 3.22, 3.32, '#e8a92c', INK, .6); R(fr, .86, 7.34, 3.4, 4.03, '#2f383b', '#475256', .8)
 out.append(f'<g transform="{mtx(fr, MX, 3.52, 0)}"><text x="0" y="0" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-weight="900" font-size="24" textLength="172" lengthAdjust="spacingAndGlyphs" fill="#fff">GROUP BUY</text></g>')
-# 광고판 2칸 (비어 있음)
-for i, (a, b) in enumerate(((.75, 2.35), (5.85, 7.45))):
-    out.append(f'<g id="front-ad-panel-{i+1}">'); R(fr, a, b, .85, 2.95, '#2b3336'); R(fr, a + .1, b - .1, .95, 2.85, '#e6e5df', '#6d7577', .8)
-    poly([fr(a + .1, 2.85), fr(a + .55, 2.85), fr(a + .1, 2.2)], '#f4f3ef', 'none', 0); out.append('</g>')
+# 광고판 2칸: 안쪽 면 1.4×1.4 m 정사각형 (공동구매 지침서 V01 8번, 2026-12-19). 사진은 게임이 안쪽 면에 그림
+PANEL_X = ((.75, 2.35), (5.85, 7.45)); PANEL_Z = (.92, 2.52)      # 바깥 틀. 안쪽 면 = 틀에서 .1 m 안
+OLD_Z = (.85, 2.95)                                                # 옛 세로 판 바깥 틀 (덮개가 가리는 자리)
+for i, (a, b) in enumerate(PANEL_X):
+    z0, z1 = PANEL_Z
+    out.append(f'<g id="front-ad-panel-{i+1}">'); R(fr, a, b, z0, z1, '#2b3336'); R(fr, a + .1, b - .1, z0 + .1, z1 - .1, '#e6e5df', '#6d7577', .8)
+    poly([fr(a + .1, z1 - .1), fr(a + .55, z1 - .1), fr(a + .1, z1 - .65)], '#f4f3ef', 'none', 0); out.append('</g>')
 # 유리문
 R(fr, 2.7, 5.5, .4, 3.08, '#2b3336', INK, 1.3); R(fr, 2.82, 5.38, .42, 2.96, '#aeb6b7', INK, .8)
 for a, b in ((2.92, 4.05), (4.15, 5.28)):
@@ -158,3 +163,8 @@ for y, yy in ((b0, b0 + w), (b1 - w, b1)): poly([(a0, y, rz(a0)), (MX, y, rz(MX)
 line([(MX, b0, rz(MX)), (MX, b1, rz(MX))], INK, 1.3)
 open(sys.argv[1], 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{VW}" height="{VH}" viewBox="0 0 {VW} {VH}"><g id="groupbuy">' + '\n'.join(out) + '</g></svg>')
 print('그림', sys.argv[1], len(out))
+if len(sys.argv) > 2:      # 광고판 덮개: 옛 판 자리(+.04 m)만 남긴 같은 그림
+    cl = ''.join(f'<polygon points="{f([P(*fr(a - .04, z)) for z in (OLD_Z[0] - .04,)] + [P(*fr(b + .04, OLD_Z[0] - .04)), P(*fr(b + .04, OLD_Z[1] + .04)), P(*fr(a - .04, OLD_Z[1] + .04))])}"/>' for a, b in PANEL_X)
+    open(sys.argv[2], 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{VW}" height="{VH}" viewBox="0 0 {VW} {VH}"><defs><clipPath id="gbad">{cl}</clipPath></defs><g clip-path="url(#gbad)">' + '\n'.join(out) + '</g></svg>')
+    # 게임이 사진을 그리는 안쪽 면: 그림 안 픽셀 (왼쪽 위 점 · 가로 1 m · 세로 1 m 벡터는 32,16 / 0,40)
+    print('덮개', sys.argv[2], [[round(v, 2) for v in P(*fr(a + .1, PANEL_Z[1] - .1))] for a, b in PANEL_X], 'size', round(PANEL_Z[1] - PANEL_Z[0] - .2, 2))
