@@ -1,0 +1,231 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>공동구매 관리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<!-- 공동구매 관리자 화면 (2026-12-19, 개발지침서 V01 5장). 게임 메뉴에는 없음. 게임에서 카카오로 로그인한 운영자(chat_admins)만 쓸 수 있고, 막는 것은 서버(docs/supabase_gbuy.sql)가 한다.
+     공개 키(publishable)만 씀. 진주는 여기 어디에도 없음. -->
+<style>
+:root{--k:#123F50;--m:#526F78;--l:#B6D6D0;--a:#008183;--c:#FF927E;--r:#E5484D;--card:#FFFDF8;--font:'Noto Sans KR',system-ui,-apple-system,sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#BCEEE7 0,#FFF8EE 260px) fixed;color:var(--k);font:500 14px/1.5 var(--font)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:200px 1fr;min-height:100dvh}
+nav{padding:18px 12px;border-right:1px solid var(--l);background:#FFFDF8cc}
+nav h1{font:900 17px var(--font);margin:0 4px 14px}
+nav button{display:block;width:100%;text-align:left;padding:10px 12px;margin:0 0 6px;border:1px solid transparent;border-radius:11px;background:none;font-weight:700;cursor:pointer}
+nav button.on{background:#C9F1E8;border-color:#16978E}
+nav button em{font-style:normal;background:var(--r);color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
+nav .who{margin-top:18px;color:var(--m);font-size:12px;padding:0 4px}
+main{padding:18px;max-width:900px;width:100%}
+h2{font:900 18px var(--font);margin:4px 0 12px}
+h3{font:900 15px var(--font);margin:0 0 10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+h3 small{font:500 12px var(--font);color:var(--m)}
+.card{background:var(--card);border:1px solid var(--l);border-radius:11px;box-shadow:0 2px 4px #365c4e14;padding:14px;margin:0 0 12px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.slot{background:var(--card);border:1px solid var(--l);border-radius:11px;padding:10px;cursor:pointer;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.slot.on{border:2px solid var(--a);padding:9px}
+.slot.empty{align-items:center;justify-content:center;color:var(--a);font-weight:700;border-style:dashed}
+.slot b{font:900 14px var(--font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slot small{color:var(--m)}.slot .tag{align-self:flex-start}
+.tag{display:inline-block;font:700 11px var(--font);padding:1px 8px;border-radius:99px;background:#E3F7F2;color:#0B5B5C;border:1px solid #16978E}
+.tag.ready{background:#EEF0F3;color:#526F78;border-color:#C9D3D8}.tag.reached{background:#FFF1B8;color:#7A5A00;border-color:#E8C95A}
+.tag.closed,.tag.shipped{background:#E6ECF5;color:#2D4B7A;border-color:#9DB3D6}.tag.failed{background:#FFE3DB;color:#A64B3B;border-color:#F3C7BB}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.grid .w{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}
+label.f span{color:var(--m);font-weight:500;font-size:12px}
+input[type=text],input[type=url],input[type=number],input[type=datetime-local],input[type=date],select,textarea{width:100%;border:1px solid var(--l);border-radius:10px;background:#fff;padding:9px 10px;min-height:42px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border:2px solid var(--a);padding:8px 9px}
+input:disabled,select:disabled,textarea:disabled{background:#F1F3F2;color:#7B8C91}
+.lock{display:flex;align-items:center;gap:6px;font-size:12px;color:#A64B3B;background:#FFF1EC;border:1px solid #F3C7BB;border-radius:10px;padding:6px 10px;margin:0 0 10px}
+.lock img{width:16px;height:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--l);background:#EAF9F5;font-weight:700;cursor:pointer}
+.btn.go{background:var(--c);border-color:#E87867;color:#153D47}
+.btn.no{background:#fff;color:var(--r);border-color:#F3C7BB}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.imgs.det{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+.im{position:relative;border:1px solid var(--l);border-radius:10px;overflow:hidden;background:#fff}
+.im img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.imgs.det .im img{aspect-ratio:auto;max-height:180px;object-fit:contain}
+.im .n{position:absolute;left:4px;top:4px;background:#123F50cc;color:#fff;border-radius:6px;font:700 11px var(--font);padding:0 6px}
+.im .ops{display:flex;justify-content:space-between;padding:3px}
+.im .ops button{border:0;background:#EAF9F5;border-radius:7px;width:28px;height:28px;cursor:pointer;font-weight:900}
+.im .ops button.x{background:#FFE3DB;color:var(--r)}
+.drop{display:block;border:1px dashed var(--a);border-radius:11px;padding:12px;text-align:center;color:var(--a);font-weight:700;cursor:pointer;background:#F6FCFA}
+.gifts li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #DCE9E3}
+.gifts{list-style:none;margin:0 0 8px;padding:0}
+.gifts li b{min-width:76px}
+.pv{margin:10px 0 0;padding:10px 12px;border-radius:11px;background:#E3F7F2;border:1px solid #16978E;font-weight:700}
+.pv .bar{height:10px;border-radius:99px;background:#D6F3EE;margin-top:6px;overflow:hidden}.pv .bar i{display:block;height:100%;background:var(--a)}
+.news{list-style:none;padding:0;margin:8px 0 0}.news li{padding:8px 0;border-bottom:1px solid #DCE9E3;white-space:pre-wrap}.news small{display:block;color:var(--m)}
+.empty-note{color:var(--m);text-align:center;padding:30px 10px}
+.gate{max-width:420px;margin:12vh auto;padding:0 14px;text-align:center}
+.gate .card{padding:24px}
+.gate a{color:var(--a);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#123F50;color:#fff;padding:10px 16px;border-radius:11px;font-weight:700;z-index:30;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.arch{margin-top:6px;font-size:13px}.arch summary{cursor:pointer;color:var(--m);font-weight:700}
+.arch button{display:block;border:0;background:none;color:var(--a);padding:4px 0;cursor:pointer;text-align:left}
+@media (max-width:560px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--l);background:#FFFDF8f2;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav h1{display:none}nav .who{display:none}
+  nav button{width:auto;white-space:nowrap;margin:0;flex:none}
+  main{padding:12px}
+  .slots{grid-template-columns:1fr}
+  .slot{min-height:0}
+  .grid{grid-template-columns:1fr}
+}
+</style></head><body>
+<div id="gate" class="gate"><div class="card">불러오는 중…</div></div>
+<div id="app" class="app" hidden>
+  <nav><h1>공동구매 관리</h1><button type="button" data-tab="gb" class="on">공동구매</button><button type="button" data-tab="gift">사은품 지급<em id="waitN" hidden></em></button><div class="who" id="who"></div></nav>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status"></div>
+<script src="vendor/supabase-2.120.1.js"></script>
+<script>
+(function(){
+const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
+const sb=window.supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});/* 게임(account.js)과 같은 로그인을 씀 */
+const PUB=URL_+'/storage/v1/object/public/gbuy/';
+/* 게임 사은품으로 고를 수 있는 아이템 (2026-12-19: 아직 없음 — 공동구매가 들어오면 그림과 함께 한 줄씩 더함). [아이템 이름, 화면 이름] */
+const GIFT_ITEMS=[];
+const ST=[['ready','준비중'],['open','진행중'],['reached','달성'],['closed','마감'],['shipped','발송 완료'],['failed','미달 환불']];
+const STN=Object.fromEntries(ST);
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(+n||0).toLocaleString('ko-KR')+'원';
+let D={items:[],wait:0},sel=null,tab='gb',busy=false;
+const toast=(t)=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const ERR={locked:'주문이 시작된 뒤에는 바꿀 수 없어요',slot:'그 칸에는 이미 공동구매가 있어요',value:'입력한 값을 확인해 주세요',gone:'이미 없어진 공동구매예요',five:'상품 사진은 5장까지예요',base:'기본 사은품은 하나만 둘 수 있어요',three:'단계 사은품은 3개까지예요'};
+async function rpc(n,a){const{data,error}=await sb.rpc(n,a||{});if(error)throw error;if(data&&data.e){const e=new Error(ERR[data.e]||data.e);e.code=data.e;throw e}return data}
+const fail=e=>{console.error(e);toast(e&&e.code==='42501'?'운영자만 할 수 있어요':(e&&e.message)||'잠시 뒤 다시 해 주세요')};
+/* 한국 시각 ↔ 입력칸 */
+const kst=t=>{if(!t)return'';const d=new Date(new Date(t).getTime()+9*3600e3);return d.toISOString().slice(0,16)};
+const fromKst=v=>v?v+':00+09:00':null;
+const kstText=t=>{const s=kst(t);return s?s.slice(5,10).replace('-','.')+' '+s.slice(11):''};
+
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){$('gate').innerHTML='<div class="card"><h2>공동구매 관리</h2><p>먼저 <a href="index.html">게임</a>에서 카카오로 로그인한 뒤<br>이 주소를 다시 열어 주세요.</p></div>';return}
+  try{await load()}catch(e){
+    $('gate').innerHTML=e&&e.code==='42501'?'<div class="card"><h2>공동구매 관리</h2><p>운영자 계정만 열 수 있어요.</p></div>':'<div class="card"><h2>공동구매 관리</h2><p>불러오지 못했어요. 잠시 뒤 새로 고쳐 주세요.</p></div>';return}
+  $('gate').hidden=true;$('app').hidden=false;
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  draw();
+}
+async function load(){D=await rpc('gbuy_admin_all');const w=$('waitN');w.hidden=!D.wait;w.textContent=D.wait||'';if(sel&&!D.items.find(x=>x.id===sel))sel=null;if(!sel){const f=D.items.find(x=>!x.arch);sel=f?f.id:null}}
+const cur=()=>D.items.find(x=>x.id===sel);
+function draw(){const m=$('main');if(tab==='gift'){m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">구매코드로 찾기 · 주문번호 신청 · 지급 기록은 다음 단계에서 만들어요.'+(D.wait?'<br>기다리는 주문번호 신청 '+D.wait+'건':'')+'</div>';return}
+  const live=D.items.filter(x=>!x.arch),arch=D.items.filter(x=>x.arch);
+  let h='<h2>공동구매</h2><div class="slots">';
+  for(let s=1;s<=3;s++){const g=live.find(x=>x.slot===s);
+    h+=g?`<button type="button" class="slot${g.id===sel?' on':''}" data-sel="${g.id}"><span class="tag ${g.st}">${STN[g.st]}</span><b>${esc(g.title)}</b><small>${g.q}개 구매 · 목표 ${g.tq}개</small></button>`
+      :`<button type="button" class="slot empty${sel==='new'+s?' on':''}" data-new="${s}">+ 새 공동구매</button>`}
+  h+='</div>';
+  if(arch.length)h+=`<details class="arch card"><summary>지난 공동구매 ${arch.length}개</summary>${arch.map(g=>`<button type="button" data-sel="${g.id}">${esc(g.title)} · ${STN[g.st]}</button>`).join('')}</details>`;
+  const g=cur();
+  if(String(sel).startsWith('new'))h+=formHTML(null,+String(sel).slice(3));
+  else if(g)h+=formHTML(g,g.slot);
+  else h+='<div class="card empty-note">위에서 공동구매를 고르거나 새로 만드세요.</div>';
+  m.innerHTML=h;
+  m.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=+b.dataset.sel;draw()});
+  m.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{sel='new'+b.dataset.new;draw()});
+  bind(g);
+}
+function formHTML(g,slot){
+  const lk=g&&g.started,v=(k,d='')=>g?esc(g[k]==null?d:g[k]):d,dis=lk?' disabled':'';
+  let h=`<div class="card"><h3>기본 정보 <small>언제든 고칠 수 있어요</small></h3><div class="grid">
+    <label class="f w">상품명<input type="text" id="fTitle" maxlength="60" value="${v('title')}"></label>
+    <label class="f w">스마트스토어 마케팅 링크<span>https:// 로 시작. 비워 두면 손님 화면의 바로구매가 '준비중'이 돼요</span><input type="url" id="fUrl" value="${v('url')}" placeholder="https://"></label>
+    <label class="f w">옵션<span>쉼표로 나눠요 (예: 블랙, 블루). 안내용이고 실제 선택은 스마트스토어 주문서에서 해요</span><input type="text" id="fOpt" value="${g?esc((g.opt||[]).join(', ')):''}"></label>
+    <label class="f w">스토리<textarea id="fStory" maxlength="2000">${v('story')}</textarea></label></div></div>
+  <div class="card"><h3>진행 설정 <small>주문이 시작되면 잠겨요</small></h3>${lk?'<p class="lock"><img src="logbook/icons/e_lock.svg" alt="">주문이 시작돼 잠겼어요</p>':''}<div class="grid">
+    <label class="f">정가 (원)<input type="number" id="fLp" min="0" inputmode="numeric" value="${v('lp')}"${dis}></label>
+    <label class="f">공동구매가 (원)<input type="number" id="fP" min="0" inputmode="numeric" value="${v('p')}"${dis}></label>
+    <label class="f">목표 수량<input type="number" id="fTq" min="1" inputmode="numeric" value="${v('tq')}"${dis}></label>
+    <label class="f">최대 수량<span>비우면 무제한</span><input type="number" id="fMq" min="1" inputmode="numeric" value="${v('mq')}"${dis}></label>
+    <label class="f">주문 시작 (한국 시각)<input type="datetime-local" id="fOs" value="${g?kst(g.os):''}"${dis}></label>
+    <label class="f">주문 마감 (한국 시각)<input type="datetime-local" id="fOe" value="${g?kst(g.oe):''}"${dis}></label>
+    <label class="f">발송 예정일<input type="date" id="fSd" value="${v('sd')}"${dis}></label>
+    <label class="f">발주·입고 기간<span>예: 약 2~3주</span><input type="text" id="fLead" maxlength="30" value="${v('lead')}"></label></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn go" id="fSave">${g?'저장':'공동구매 만들기'}</button>${g?'':`<small style="color:var(--m)">${slot}번 칸에 만들어요. 만든 뒤에 사진·사은품을 넣을 수 있어요</small>`}</div></div>`;
+  if(!g)return h;
+  const ph=g.img.filter(i=>i.k==='photo'),dt=g.img.filter(i=>i.k==='detail');
+  h+=`<div class="card"><h3>상품 사진 <small>1:1 · 최대 5장 · 1번이 썸네일</small></h3><div class="imgs">${ph.map((i,n)=>imgHTML(i,n,ph.length)).join('')}</div>
+    ${ph.length<5?'<label class="drop">사진 올리기 (1080 × 1080 권장)<input type="file" id="upPhoto" accept="image/*" multiple hidden></label>':''}</div>
+  <div class="card"><h3>상세페이지 <small>세로 이미지 · 가로 860~1000 · 길면 3000px씩 자동으로 나눠요</small></h3><div class="imgs det">${dt.map((i,n)=>imgHTML(i,n,dt.length)).join('')}</div>
+    <label class="drop">상세 이미지 올리기<input type="file" id="upDetail" accept="image/*" multiple hidden></label></div>`;
+  const base=g.gift.find(x=>x.t==null),tiers=g.gift.filter(x=>x.t!=null),nm=it=>{const f=GIFT_ITEMS.find(x=>x[0]===it);return f?f[1]:it};
+  h+=`<div class="card"><h3>게임 사은품 <small>${lk?'주문이 시작돼 더하기·켜기만 돼요':'단계 사은품은 3개까지'}</small></h3><ul class="gifts">
+    ${base?`<li><b>기본</b><span>${esc(nm(base.it))}</span><span class="tag${base.on?'':' ready'}">${base.on?'켜짐':'꺼짐'}</span>${giftOps(base,lk)}</li>`:''}
+    ${tiers.map(x=>`<li><b>${x.t}개 달성</b><span>${esc(nm(x.it))}</span><span class="tag${x.on?'':' ready'}">${x.on?'켜짐':'꺼짐'}</span>${giftOps(x,lk)}</li>`).join('')}
+    ${!base&&!tiers.length?'<li style="color:var(--m)">아직 사은품이 없어요</li>':''}</ul>
+    ${GIFT_ITEMS.length?`<div class="row"><select id="gItem" style="width:auto;flex:1">${GIFT_ITEMS.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select>
+      <input type="number" id="gTier" min="1" placeholder="단계 수량 (비우면 기본)" style="width:180px"><button type="button" class="btn sm" id="gAdd">더하기</button></div>`
+      :'<p class="lock" style="background:#F6FCFA;color:var(--m);border-color:var(--l)">게임 사은품 아이템 준비중 — 공동구매가 정해지면 아이템을 넣어요</p>'}</div>`;
+  h+=`<div class="card"><h3>진행 관리</h3><div class="grid">
+    <label class="f">지금 구매 수<span>취소 제외. 늘어난 만큼 익명 '구매 소식'이 생겨요</span><div class="row"><input type="number" id="fQ" min="0" inputmode="numeric" value="${g.q}" style="flex:1"><button type="button" class="btn sm" id="fQSave">저장</button></div></label>
+    <label class="f">상태<div class="row"><select id="fSt" style="flex:1">${ST.map(([k,n])=>`<option value="${k}"${g.st===k?' selected':''}>${n}</option>`).join('')}</select><button type="button" class="btn sm" id="fStSave">저장</button></div></label></div>
+    <div class="pv" id="pv">${pvHTML(g,g.q)}</div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn no sm" id="fArch">${g.arch?'다시 칸에 올리기':'지난 공동구매로 보내기 (칸 비우기)'}</button></div></div>
+  <div class="card"><h3>새소식</h3><textarea id="nBody" maxlength="1000" placeholder="손님 화면 '새소식' 탭에 최신순으로 나와요"></textarea>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn go sm" id="nAdd">올리기</button></div>
+    <ul class="news">${g.news.map(n=>`<li>${esc(n.b)}<small>${kstText(n.at)}</small></li>`).join('')}</ul></div>`;
+  return h;
+}
+const giftOps=(x,lk)=>`<span style="margin-left:auto" class="row">${x.on?(lk?'':`<button type="button" class="btn sm" data-goff="${x.id}">끄기</button>`):`<button type="button" class="btn sm" data-gon="${x.id}">켜기</button>`}${lk?'':`<button type="button" class="btn no sm" data-gdel="${x.id}">지우기</button>`}</span>`;
+const imgHTML=(i,n,len)=>`<div class="im"><span class="n">${n+1}</span><img src="${PUB+esc(i.p)}" alt="" loading="lazy"><div class="ops"><button type="button" data-mv="${i.id}" data-d="-1"${n?'':' disabled'} aria-label="앞으로">‹</button><button type="button" class="x" data-del="${i.id}" aria-label="지우기">✕</button><button type="button" data-mv="${i.id}" data-d="1"${n<len-1?'':' disabled'} aria-label="뒤로">›</button></div></div>`;
+function pvHTML(g,q){q=Math.max(0,+q||0);const pct=Math.round(q/g.tq*100),rest=Math.max(0,g.tq-q);
+  return `게임 화면 미리보기: ${pct}% · ${q}개 구매 · ${rest?rest+'개 남음':'목표 달성'}${g.mq?` · 최대 ${g.mq}개 중 ${Math.max(0,g.mq-q)}개 남음`:''}<div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>`}
+function readForm(){const n=id=>{const v=$(id).value.trim();return v===''?null:+v};
+  return{title:$('fTitle').value.trim(),url:$('fUrl').value.trim(),opt:$('fOpt').value.split(',').map(s=>s.trim()).filter(Boolean),story:$('fStory').value,
+    lp:n('fLp'),p:n('fP'),tq:n('fTq'),mq:$('fMq').value.trim(),os:fromKst($('fOs').value),oe:fromKst($('fOe').value),sd:$('fSd').value||null,lead:$('fLead').value.trim()}}
+function check(f){if(!f.title)return'상품명을 넣어 주세요';if(f.url&&!/^https:\/\/\S+$/.test(f.url))return'링크는 https:// 로 시작해야 해요';
+  if(f.lp==null||f.p==null||f.tq==null)return'정가·공동구매가·목표 수량을 넣어 주세요';if(f.p>f.lp)return'공동구매가가 정가보다 커요';
+  if(f.mq!==''&&+f.mq<f.tq)return'최대 수량은 목표 수량보다 작을 수 없어요';if(!f.os||!f.oe||!f.sd)return'주문 시작·마감·발송 예정일을 넣어 주세요';
+  if(new Date(f.oe)<=new Date(f.os))return'마감이 시작보다 늦어야 해요';if(new Date(f.sd+'T23:59:59+09:00')<new Date(f.oe))return'발송 예정일이 마감보다 빨라요';return''}
+const act=async(fn,ok)=>{if(busy)return;busy=true;try{await fn();await load();draw();if(ok)toast(ok)}catch(e){fail(e)}finally{busy=false}};
+function bind(g){const m=$('main');
+  const sv=$('fSave');if(sv)sv.onclick=()=>{const f=readForm(),e=check(f);if(e)return toast(e);
+    if(!g&&new Date(f.os)<=new Date()&&!confirm('주문 시작 시각이 이미 지났어요. 만들면 가격·목표·날짜가 바로 잠겨요. 만들까요?'))return;
+    act(async()=>{const r=await rpc('gbuy_admin_save',{p_id:g?g.id:null,p:g?f:{...f,slot:+String(sel).slice(3)}});sel=r.id},g?'저장했어요':'만들었어요')};
+  if(!g)return;
+  const pv=$('pv');$('fQ').oninput=e=>pv.innerHTML=pvHTML(g,e.target.value);
+  $('fQSave').onclick=()=>{const q=+$('fQ').value;if(!Number.isInteger(q)||q<0)return toast('구매 수를 확인해 주세요');if(q<g.q&&!confirm(`구매 수를 ${g.q} → ${q}로 줄일까요? (취소·반품 반영)`))return;act(()=>rpc('gbuy_admin_qty',{p_id:g.id,p_q:q}),'구매 수를 저장했어요')};
+  $('fStSave').onclick=()=>act(()=>rpc('gbuy_admin_status',{p_id:g.id,p_st:$('fSt').value,p_arch:g.arch}),'상태를 바꿨어요');
+  $('fArch').onclick=()=>{if(!g.arch&&!confirm('이 공동구매를 지난 공동구매로 보내고 칸을 비울까요? 손님 화면에서 사라져요.'))return;act(()=>rpc('gbuy_admin_status',{p_id:g.id,p_st:g.st,p_arch:!g.arch}),g.arch?'칸에 다시 올렸어요':'지난 공동구매로 보냈어요')};
+  $('nAdd').onclick=()=>{const b=$('nBody').value.trim();if(!b)return toast('새소식 내용을 넣어 주세요');act(()=>rpc('gbuy_admin_news',{p_id:g.id,p_body:b}),'올렸어요')};
+  m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('이 사진을 지울까요?'))return;act(async()=>{const r=await rpc('gbuy_admin_img_del',{p_img:+b.dataset.del});if(r.path)await sb.storage.from('gbuy').remove([r.path])},'지웠어요')});
+  m.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const id=+b.dataset.mv,i=g.img.find(x=>x.id===id),L=g.img.filter(x=>x.k===i.k).map(x=>x.id),k=L.indexOf(id),j=k+(+b.dataset.d);[L[k],L[j]]=[L[j],L[k]];act(()=>rpc('gbuy_admin_img_ord',{p_ids:L}))});
+  m.querySelectorAll('[data-gon],[data-goff]').forEach(b=>b.onclick=()=>{const on=!!b.dataset.gon;if(!on&&!confirm('이 사은품을 끌까요?'))return;act(()=>rpc('gbuy_admin_gift_set',{p_gift:+(b.dataset.gon||b.dataset.goff),p_on:on}),on?'켰어요':'껐어요')});
+  m.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{if(!confirm('이 사은품을 지울까요?'))return;act(()=>rpc('gbuy_admin_gift_set',{p_gift:+b.dataset.gdel,p_on:false,p_del:true}),'지웠어요')});
+  const ga=$('gAdd');if(ga)ga.onclick=()=>{const t=$('gTier').value.trim();if(t&&!(+t>=1))return toast('단계 수량을 확인해 주세요');if(g.started&&!confirm('주문이 시작돼 더한 뒤에는 지울 수 없어요. 더할까요?'))return;act(()=>rpc('gbuy_admin_gift_add',{p_id:g.id,p_tier:t?+t:null,p_item:$('gItem').value}),'더했어요')};
+  const up=(id,kind)=>{const el=$(id);if(el)el.onchange=async()=>{const files=[...el.files];el.value='';if(!files.length)return;
+    const left=kind==='photo'?5-g.img.filter(x=>x.k==='photo').length:99;if(files.length>left)toast(`상품 사진은 ${left}장만 더 올릴 수 있어요`);
+    if(busy)return;busy=true;let n=0;try{for(const f of files.slice(0,left))for(const part of await shrink(f,kind)){
+        toast(`올리는 중… ${++n}`);const path=`${g.id}/${kind}_${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+        const{error}=await sb.storage.from('gbuy').upload(path,part.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;
+        try{await rpc('gbuy_admin_img_add',{p_id:g.id,p_kind:kind,p_path:path,p_w:part.w,p_h:part.h})}catch(e){await sb.storage.from('gbuy').remove([path]);throw e}}
+      await load();draw();toast(n+'장 올렸어요')}catch(e){fail(e)}finally{busy=false}}};
+  up('upPhoto','photo');up('upDetail','detail');
+}
+/* 사진 줄이기: 상품 사진은 긴 쪽 1080, 상세는 가로 1000·세로 3000씩 나눔. JPG, 한 장 1MB 아래가 될 때까지 화질을 낮춤 */
+async function shrink(file,kind){
+  const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 읽지 못했어요'));i.src=u});
+  const W=img.naturalWidth,H=img.naturalHeight;
+  if(kind==='photo'&&Math.abs(W/H-1)>0.02)toast('1:1이 아닌 사진이에요. 손님 화면에서 가운데가 잘려 보여요');
+  const sc=kind==='photo'?Math.min(1,1080/Math.max(W,H)):Math.min(1,1000/W),w=Math.round(W*sc),h=Math.round(H*sc),out=[];
+  const step=kind==='photo'?h:3000;
+  for(let y=0;y<h;y+=step){const ph=Math.min(step,h-y),c=document.createElement('canvas');c.width=w;c.height=ph;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,ph);
+    x.drawImage(img,0,y/sc,W,ph/sc,0,0,w,ph);let q=.86,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.08}while(b.size>1048576&&q>.4);out.push({b,w,h:ph})}
+  URL.revokeObjectURL(img.src);return out}
+boot().catch(e=>{console.error(e);$('gate').innerHTML='<div class="card">불러오지 못했어요. 새로 고쳐 주세요.</div>'});
+})();
+</script></body></html>
