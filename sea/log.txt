@@ -1,0 +1,12 @@
+부이 파도 방향: 30곳, 좌표 있는 부이 158/158곳 
+물때(오늘·내일): 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+곡선: 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+관측소: 66건 중 성공 51, 실패 15, 다음으로 미룸 0 (46초)
+  실패 12건: 결과코드 40 OBSERVATION_STATION_TEMPORARILY_UNAVAILABLE
+  실패 3건: dtRecent 실패: Remote end closed connection without response
+해양관측부이: 25건 중 성공 24, 실패 1, 다음으로 미룸 0 (40초)
+  실패 1건: twRecent 실패: Remote end closed connection without response
+단기예보: 186건 중 성공 182, 실패 4, 다음으로 미룸 0 (300초)
+  실패 4건: vilage 실패: Remote end closed connection without response
+물때(3~15일째): 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+완료 2026-12-19 20:40 394초 {"warn": "ok", "typhoon": "0개", "kmabuoy": "158곳", "rww3": "새 발표 없음 (지금 2026121900)", "tide": "0건, 실패 0, 미룸 0", "curve": "0건, 실패 0, 미룸 0", "obs": "66건, 실패 15, 미룸 0", "buoy": "24곳, 미룸 0", "wx": "186건, 실패 4, 미룸 0, 기준 20261219 2000", "mid": "202612191800, 빈 응답 0", "tide15": "0건, 실패 0, 미룸 0"} API 호출 {"warn": 1, "typhoon": 1, "apihub": 2, "dtRecent": 66, "twRecent": 25, "vilage": 186}
