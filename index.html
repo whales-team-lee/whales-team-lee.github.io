@@ -575,7 +575,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V92</div>
+ <div class="dver">V93</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -626,7 +626,7 @@ function kText(n){const p=n.parentElement;if(!p||p.closest(KSKIP))return;const v
 function kAttr(el){if(!el.getAttribute)return;for(const a of KA){const v=el.getAttribute(a);if(v==null)continue;let m=KOA.get(el);
   if(LANG==='en'){if(!KHAN.test(v))continue;const e=K(v);if(e!==v){if(!m)KOA.set(el,m={});m[a]=[v,e];el.setAttribute(a,e)}}
   else if(m&&m[a]){if(v===m[a][1])el.setAttribute(a,m[a][0]);delete m[a]}}}
-function kWalk(r){if(!r)return;if(r.nodeType===3){kText(r);return}if(r.nodeType!==1||(r.closest&&r.closest(KSKIP)))return;kAttr(r);
+function kWalk(r){if(!r)return;if(r.nodeType===3){kText(r);return}if(r.nodeType!==1||(r.closest&&r.closest('script,style,.nok')))return;kAttr(r);/* textarea는 글은 두고 placeholder만 바꿈 */
   const w=document.createTreeWalker(r,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeType===3)kText(n);else kAttr(n)}}
 function kAll(){document.documentElement.lang=LANG;kWalk(document.body);document.title=K(GAME_NAME)}
 const kObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(kWalk);else if(m.type==='characterData')kText(m.target);else kAttr(m.target)}});
