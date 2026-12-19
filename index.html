@@ -267,6 +267,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
 .jlg{display:flex;justify-content:center;gap:6px;margin:0 0 12px}/* 첫 화면 KOR/ENG (2026-12-19) */
+html[lang=en] .room .dal .dn{font-size:12px!important;letter-spacing:-.2px;flex:0 0 auto!important;min-width:54px!important}/* 영어 알람 이름 (2026-12-19, 짧은 이름은 lang_en.js) */
 /* 스크롤 막대는 모두 숨김 (밀어서 넘기기는 그대로): 막대가 생기며 화면 폭이 줄지 않게 (2026-12-17 사용자) */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 /* Mobile-first playable map. Canvas fills the screen; HUD floats: stats top-left, zoom right, joystick bottom-left, building sheet top-right. */
@@ -575,7 +576,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V93</div>
+ <div class="dver">V94</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -601,7 +602,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1219"></script>
-<script src="lang_en.js?v=1219"></script>
+<script src="lang_en.js?v=1219f"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
