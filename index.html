@@ -1,67 +1,17 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>
 .room .sel{user-select:text;-webkit-user-select:text}:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}
-/* ===== 2026-12-01 훈련·계산 도구 통일 테마 ① 오션 클린: 굵은 잉크 선 · 평면 색 · 딱딱한 그림자 (tools/theme_preview.html) ===== */
-.room.tt{--tk:#1c2430;--ta:#2bb3c6;--tad:#1f95a6;--tl:#d9f1f5;--thl:#fff4c2;--tw:#d2453c}
-.room.tt .q{font-size:17px;color:var(--tk)}
-.room.tt .warn{background:#fff!important;color:var(--tw)!important;border:2.5px solid var(--tk);border-radius:10px;font-weight:800}
-.room.tt .swbox,.room.tt .stp,.room.tt .hist{background:#fff;border:3px solid var(--tk);border-radius:16px;box-shadow:none}
-.room.tt .stp{padding:8px 10px}.room.tt .stp.rec{background:#fff}
-.room.tt .sr{border-bottom:1.5px dashed #dbe8ec}.room.tt .sr:last-child{border:0}
-.room.tt .sb{border:2.5px solid var(--tk)!important;background:#fff;box-shadow:2px 2px 0 var(--tk)}
-.room.tt .sb:active{transform:translate(2px,2px);box-shadow:none}
-.room.tt .opt{background:#fff;color:var(--tk);border:3px solid var(--tk);border-radius:12px;box-shadow:0 4px 0 var(--tk);font-weight:900;margin-bottom:4px}
-.room.tt .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk)}
-.room.tt .opt.go,.room.tt .seg button[aria-pressed="true"],.room.tt .seg .opt.on{background:var(--ta);color:#fff}
-.room.tt #swStop.danger,.room.tt #rStop.danger{background:var(--tw);color:#fff}
-/* 종료 버튼은 모두 빨간색 강조 (2026-12-02) */.room.tt #rStop,.room #rStop{background:var(--tw,#d2453c)!important;color:#fff!important}
-.room.tt .dial{background:conic-gradient(var(--ta) var(--p,0%),var(--tl) 0);border:3px solid var(--tk);padding:14px}
-.room.tt .dial.hold{background:conic-gradient(var(--tad) var(--p,0%),var(--tl) 0)}
-.room.tt .face{background:#fff;border:3px solid var(--tk);box-sizing:border-box;width:100%;height:100%}/* 테두리 두께까지 넣어 정원 유지 */.room.tt .dial{aspect-ratio:1/1;height:var(--d)!important;width:var(--d)!important}.room.tt .face b{color:var(--tk)}.room.tt .face span{color:#5f7682}
-.room.tt .tbl{border-collapse:separate;border-spacing:0;border:3px solid var(--tk);border-radius:12px;overflow:hidden;background:#fff}
-.room.tt .tbl th{background:var(--tl)!important;color:var(--tk)!important;border-bottom:2.5px solid var(--tk)}
-.room.tt .tbl td{background:#fff!important;color:var(--tk)!important;border-bottom:1.5px solid #dbe8ec}
-.room.tt .tbl tr:last-child td{border-bottom:0}.room.tt .tbl tr.now td{background:var(--thl)!important}
-.room.tt .ttot b{color:var(--tad)}
-.room.tt .rtt{background:var(--ta);color:#fff;border:3px solid var(--tk);border-radius:10px;box-shadow:0 3px 0 var(--tk)}
-.room.tt .laps li b{color:var(--tad)}
-.room.tt .sr{border-radius:10px;border:2px solid var(--tk)!important;margin:6px 0;padding:6px 10px}.room.tt .sr.tot{border:0!important}
-/* 같은 종류끼리 연한 색으로 구분 (예전처럼): 준비·라운드 = 노랑, BREATHE = 하늘, HOLD = 분홍 */
-.room.tt .sr.g1{background:#FFF9E8!important}.room.tt .sr.g2{background:#EEF7FD!important}.room.tt .sr.g3{background:#FDF0EE!important}
-.room.tt .sr b{color:var(--tk)!important}.room.tt .sr.g2 b{color:#1A7FB0!important}.room.tt .sr.g3 b{color:#C8443A!important}
-.room.tt .tbl.th2 td.c1{background:#FFF9E8!important}.room.tt .tbl.th2 td.c2{background:#EEF7FD!important;color:#1A7FB0!important}.room.tt .tbl.th2 td.c3{background:#FDF0EE!important;color:#C8443A!important}
-.room.tt .tbl.th2 th.c1{background:#FFF0C2!important}.room.tt .tbl.th2 th.c2{background:#D6ECFA!important}.room.tt .tbl.th2 th.c3{background:#FADAD6!important}
-.room.tt .tbl th+th,.room.tt .tbl td+td{border-left:1.5px solid #dbe8ec}
-/* 진행 중 라운드 목록: 테두리 확실히 */
-.room.tt .rrnd li{background:#fff;border:2.5px solid var(--tk);color:var(--tk)}.room.tt .rrnd li.cur{background:var(--tl);border-color:var(--tk);box-shadow:0 3px 0 var(--tk)}
-.room.tt .rnx{color:#5f7682;font-weight:700}
-/* 테두리는 모두 검정 하나로 (다른 규칙이 border:0 으로 지운 버튼까지) */
-.room.tt .opt,.room.tt #swStart,.room.tt #swStop,.room.tt #swMark,.room.tt #swSave,.room.tt #swDel,.room.tt #rStop,.room.tt #rUrge,.room.tt #rPause,.room.tt #tGo,.room.tt .opt.go,.room.tt .opt.danger,.room.tt .opt.big{border:3px solid var(--tk)!important;box-shadow:0 4px 0 var(--tk)!important}
-.room.tt .sb,.room.tt .spk,.room.tt .rtt{border-color:var(--tk)!important}.room.tt .rrnd li,.room.tt .rrnd li.cur{border-color:var(--tk)!important}
-/* 원은 가운데, 소리 버튼은 상자 오른쪽 위로 */
-.room.tt .dwrap{display:flex;justify-content:center}.room.tt .dial{margin:8px auto 10px}
-.room.tt .spk{top:auto;bottom:auto;right:12px;margin-top:-56px;border:2.5px solid var(--tk);border-radius:10px;background:#fff;box-shadow:2px 2px 0 var(--tk);color:var(--tk)}
-.room.tt .swbox{padding-top:14px}.room.tt .dwrap+.spk,.room.tt .swbox>.spk{position:relative;display:grid;margin:-52px 0 12px auto;right:0}
-.room.tt .tall{color:var(--tk)!important}
-/* ===== 2026-12-02 툴 테마 C 미니멀 화이트 (사용자 선택): 흰 바탕 · 가는 회색 선 · 큰 숫자 · 파랑 강조 · 그림자 없음 · 종료는 빨강.
-   위 ① 오션 클린 규칙을 이 블록이 덮어씀. 준비·BREATHE·HOLD 연한 색 구분은 그대로 ===== */
-.room.tt{--tk:#1B2A33;--tln:#D5DDE3;--ta:#1A6FD1;--tad:#1557A8;--tl:#EAF2FB;--thl:#FFF8DB;--tw:#E5484D}
-.room.tt .q{font-weight:800;color:var(--tk)}
-.room.tt .swbox,.room.tt .stp,.room.tt .hist{background:#fff;border:1px solid var(--tln)!important;border-radius:16px;box-shadow:none!important}
-.room.tt .opt,.room.tt #swStart,.room.tt #swStop,.room.tt #swMark,.room.tt #swSave,.room.tt #swDel,.room.tt #rStop,.room.tt #rUrge,.room.tt #rPause,.room.tt #tGo,.room.tt .opt.go,.room.tt .opt.danger,.room.tt .opt.big{border:1px solid var(--tln)!important;box-shadow:none!important;border-radius:12px;font-weight:700;background:#fff;color:var(--tk)}
-.room.tt .opt:active{transform:scale(.98);box-shadow:none!important}
-.room.tt .opt.go,.room.tt #swStart,.room.tt #tGo,.room.tt .seg button[aria-pressed="true"],.room.tt .seg .opt.on{background:var(--ta)!important;border-color:var(--ta)!important;color:#fff!important}
-.room.tt #rStop,.room.tt #swStop.danger,.room.tt .opt.danger{background:var(--tw)!important;border-color:var(--tw)!important;color:#fff!important}
-.room.tt .dial{border:0!important;padding:7px;background:conic-gradient(var(--ta) var(--p,0%),#EEF2F5 0)}
-.room.tt .dial.hold{background:conic-gradient(var(--tad) var(--p,0%),#EEF2F5 0)}
-.room.tt .face{border:1px solid var(--tln)!important;background:#fff}.room.tt .face b{color:#111}
-.room.tt .tbl{border:1px solid var(--tln)}.room.tt .tbl th{border-bottom:1px solid var(--tln);background:#F4F7FA!important}.room.tt .tbl td{border-bottom:1px solid #EEF2F5}
-.room.tt .sr{border:1px solid var(--tln)!important}
-.room.tt .rrnd li{border:1px solid var(--tln)!important;box-shadow:none!important;background:#fff}.room.tt .rrnd li.cur{background:var(--ta);color:#fff;border-color:var(--ta)!important}
-.room.tt .sb,.room.tt .spk{border:1px solid var(--tln)!important;box-shadow:none!important}
-.room.tt .rtt{background:var(--ta);border:0!important;box-shadow:none}
-.room.tt .warn{background:#FFF5F5!important;border:1px solid #F3C2C2!important;color:#C8443A!important;font-weight:700}
-.room.tt input,.room.tt select{border:1px solid var(--tln);border-radius:10px}
-.room.tt .laps li b,.room.tt .ttot b{color:var(--ta)}
+/* 옛 훈련 도구 테마(① 오션 클린 12-01 · C 미니멀 화이트 12-02)에서 아직 쓰이던 값만 남김 (2026-12-19 정리, 나머지는 아래 로그북 테마) */
+.room.tt .q{font-size:17px}
+.room.tt .opt{margin-bottom:4px}.room.tt .opt:active{transform:scale(.98)}.room.tt .sb:active{transform:translate(2px,2px)}
+.room.tt .stp{padding:8px 10px}
+.room.tt .rnx{font-weight:700}
+.room.tt input,.room.tt select{border:1px solid #D5DDE3;border-radius:10px}
+.room.tt #swStop,.room.tt #swDel{border-color:#D5DDE3!important}
+.room.tt .dwrap{display:flex;justify-content:center}
+.room.tt .dial{margin:8px auto 10px;padding:7px;aspect-ratio:1/1;height:var(--d)!important;width:var(--d)!important}
+.room.tt .face{box-sizing:border-box;width:100%;height:100%}
+.room.tt .spk{border-radius:10px}.room.tt .dwrap+.spk,.room.tt .swbox>.spk{position:relative;display:grid;top:auto;margin:-52px 0 12px auto;right:0}
+.room.tt .tbl{border-collapse:separate;border-spacing:0;overflow:hidden}
 .room.tt.lbt{--lk:#123F50;--lm:#526F78;--ll:#B6D6D0;--la:#008183;--lc:#FF927E;background:linear-gradient(180deg,#BCEEE7 0,#FFF8EE 200px)!important;color:var(--lk)}
 .room.tt.lbt .rsub{color:var(--la)}
 #room.tt.lbt::before{background:#BCEEE7}
@@ -78,7 +28,6 @@
 .room.tt.lbt .opt.go,.room.tt.lbt #tGo,.room.tt.lbt #swStart,.room.tt.lbt #swSave,.room.tt.lbt #swMark,.room.tt.lbt .seg .opt.on,.room.tt.lbt #rUrge{background:var(--lc)!important;border-color:#E87867!important;color:#153D47!important;box-shadow:0 2px 0 #d9766540!important}
 .room.tt.lbt #rStop,.room.tt.lbt .opt.danger,.room.tt.lbt #swStop.danger{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important;box-shadow:none!important}
 .room.tt.lbt .lic{width:22px;height:22px;object-fit:contain;flex:none;vertical-align:middle}
-.room.tt.lbt .ttot{display:flex;align-items:center;gap:6px;color:var(--lm)}.room.tt.lbt .ttot b{color:var(--la)}.room.tt.lbt .tall{color:var(--lm)!important}
 .room.tt.lbt .tbl{border:1px solid var(--ll)!important;border-radius:11px;background:#FFFDF8}
 .room.tt.lbt .tbl th{border-bottom:1px solid var(--ll)!important;color:var(--lk)!important}
 .room.tt.lbt .tbl td{border-bottom:1px solid #DCE9E3!important;font-variant-numeric:tabular-nums}
@@ -190,8 +139,6 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 
 .room.tt.lbt .stp>p,.room.tt.lbt>p{color:var(--lm)}
 .room.tt.lbt .laps li{color:var(--lk)}.room.tt.lbt .laps li::marker{color:var(--la);font-weight:800}
-.room.tt.lbt .runner{background:#FFFDF8!important;border:1px solid var(--ll)!important;border-radius:11px!important;box-shadow:0 2px 4px #365c4e14!important}
-.room.tt.lbt .rtt{background:#BCEEE7!important;color:var(--lk)!important;border:0!important;box-shadow:none!important}
 .room.tt.lbt .rph{color:var(--la)}.room.tt.lbt .rph.hold{color:#D4604C}.room.tt.lbt .rph.mf{color:#77569B}
 .room.tt.lbt .rtm{color:var(--lk)}
 .room.tt.lbt .lc{background:#FFFDF8!important;border:1px solid var(--ll)!important;border-radius:11px!important;box-shadow:0 2px 4px #365c4e14!important}
@@ -405,7 +352,6 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room .seg #tRecPb,.room .seg #tRecTg{flex:1 1 0!important;width:auto!important;min-width:0;display:flex!important;align-items:center;justify-content:center;text-align:center!important;margin:0!important}
 .room .sr.g1{background:#FFF7E0}.room .sr.g2{background:#E5F3FC}.room .sr.g3{background:#FDE9E7}.room .sr.g2 b{color:#1A7FB0}.room .sr.g3 b{color:#C8443A}.room .sr.g1+.sr.g2{margin-top:8px}
 .room .tbl.th2 .c2{background:#EEF7FD;color:#1A7FB0}.room .tbl.th2 .c3{background:#FDF0EE;color:#C8443A}.room .tbl.th2 th.c2{background:#D6ECFA}.room .tbl.th2 th.c3{background:#FADAD6}.room .tbl.th2 .c1{background:#FFF9E8}.room .tbl.th2 th.c1{background:#FFF0C2}
-.room .rtt{display:inline-block;margin:0 auto 6px;padding:5px 14px;border-radius:999px;background:#1F2A33;color:#fff;font:900 15px var(--font);letter-spacing:.02em}.room .runner{text-align:center}
 .join{position:fixed;inset:0;z-index:40;background:linear-gradient(#BFE8F7,#FFF6E6);display:grid;place-items:center;padding:20px}.join[hidden]{display:none}
 .join .jc{width:min(calc(100vw - 40px),360px);box-sizing:border-box;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:10px}
 .join .jt{font:900 20px var(--font);color:var(--ink);text-align:center}.join .jd,.join .jn{word-break:keep-all;text-wrap:balance;font-size:12px;color:#6B7A86;text-align:center;margin:0;line-height:1.5}
@@ -418,7 +364,6 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room .sb{color:#1F2A33!important;-webkit-text-fill-color:#1F2A33;display:grid;place-items:center;padding:0;line-height:1}.room .warn{text-align:center;padding:5px 10px!important;margin-top:6px!important;margin-bottom:6px!important;line-height:1.4;box-sizing:border-box}
 .room>*{width:100%;box-sizing:border-box}.room .warn::before{content:'';display:inline-block;width:1.3em;height:1.3em;margin-right:.3em;vertical-align:-.3em;background:url(logbook/icons/e_siren.svg) center/contain no-repeat}.room .seg{display:flex;gap:8px}.room .seg .opt{flex:1;text-align:center;justify-content:center}.room .stp.rec{background:#EEF6FB;border-radius:12px;padding:8px}
 .room .sr b{min-width:58px;text-align:center;font:900 17px var(--font)}.room .sb{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:900 20px var(--font);cursor:pointer;touch-action:none;user-select:none}
-.room .ttot{font:700 14px var(--font);margin:8px 0 4px;text-align:center}.room .ttot .tall{color:#D93A3A;font-weight:900}
 .room .rfoot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(540px,calc(100% - 36px));padding:13px;border:0;border-radius:14px;background:#FF8A3D;color:#fff;font:900 15px var(--font);box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:10;cursor:pointer}
 .room .rx.back{position:fixed;left:calc(50% - min(270px,50% - 18px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:calc(min(270px,50% - 18px) - 4px);padding:14px;font-size:15px;border-radius:14px;z-index:10;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.18);margin:0}
 .room .rx.back~.rx[data-act=exit]{left:calc(50% + 4px)!important;transform:none!important;width:calc(min(270px,50% - 18px) - 4px)!important}
@@ -426,7 +371,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room .adtag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid #9AA6B2;border-radius:6px;font:700 10px var(--font);color:#7A8794;vertical-align:middle}
 /* 모든 방: 위쪽 한 줄만 고정 (영어 제목 왼쪽, 작은 ← 뒤로·나가기 오른쪽), 아래는 모두 열기 (2026-11-28) */#room{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}#room::before{content:'';position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 50px);background:var(--rbg,#DFF4FF);z-index:10;box-shadow:0 1px 0 rgba(27,42,51,.08)}#room::after{display:none!important}#room .rsub.nh{display:flex;align-items:center;gap:8px;top:calc(env(safe-area-inset-top,0px) + 6px);overflow:visible}#room .rsub.nh .npf{width:38px;height:38px;border-width:2px;box-shadow:0 1px 4px rgba(10,30,40,.25)}#room .nht b{display:block;font-size:11px;letter-spacing:.06em;line-height:1.3}#room .nht small{display:block;font:700 11px/1.35 var(--font);color:#3E5260;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}#room .rsub{position:fixed;top:calc(env(safe-area-inset-top,0px) + 17px);left:max(18px,env(safe-area-inset-left,0px));z-index:11;margin:0!important;max-width:calc(100% - 190px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#room iframe.plw{height:calc(var(--dvh,100dvh) - 66px);min-height:0}#room iframe.lbw{display:block;width:100%;height:calc(var(--dvh,100dvh) - 82px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;margin:0;background:transparent}/* 로그북: 화면 높이에 맞춘 칸, 안에서 스크롤(아래 메뉴 고정) *//* 바다 트레이닝 화면에서는 뒤로·나가기를 오른쪽 위에 작게 */#room .rx.back,#room .rx[data-act=exit],#room .rx.back~.rx[data-act=exit]{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 14px)!important;bottom:auto!important;height:28px!important;min-height:28px!important;width:auto!important;padding:0 12px!important;font-size:12px!important;border-radius:14px!important;border-width:1.5px!important;box-shadow:none!important;transform:none!important;margin:0!important}#room .rx[data-act=exit],#room .rx.back~.rx[data-act=exit]{left:auto!important;right:14px!important;z-index:11!important}#room .rx.back{left:auto!important;right:82px!important;z-index:11!important}.room .rx[data-act=exit]{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:min(540px,calc(100% - 36px));padding:14px;font-size:15px;border-radius:14px;z-index:10;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .room .ox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px auto}.room .ox button{font:900 44px var(--font);padding:18px 0;border-radius:18px;border:0;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);cursor:pointer}.room .ox button[data-v="1"]{color:#1C9BC9}.room .ox button[data-v="0"]{color:#E2574C}.room .ox button.ok{background:#D9F5E1}.room .ox button.no{background:#FDE1DE}
-.room .runner{background:#fff;border-radius:18px;padding:18px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.08);margin:10px auto}.room .rph{font:800 16px var(--font);color:#2B7FA8}.room .rph.hold{color:#E2574C}.room .rph.mf{color:#9B6CE0}.room .rtm{font:900 56px var(--font);font-variant-numeric:tabular-nums;margin:6px 0}.room .rtm.big{font-size:52px}.room .rnx{font-size:12px;color:#5E7480;margin-bottom:10px}
+.room .rph{font:800 16px var(--font);color:#2B7FA8}.room .rph.hold{color:#E2574C}.room .rph.mf{color:#9B6CE0}.room .rtm{font:900 56px var(--font);font-variant-numeric:tabular-nums;margin:6px 0}.room .rtm.big{font-size:52px}.room .rnx{font-size:12px;color:#5E7480;margin-bottom:10px}
 
 .room .tbl{width:100%;border-collapse:collapse;margin:10px auto;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}.room .tbl th,.room .tbl td{padding:6px;text-align:center;border-bottom:1px solid #EEF3F6}.room .tbl th{background:#EEF7FB}
 .room .opt.go{display:block;width:100%;margin:12px auto 4px;padding:13px;font-size:15px;background:#1C9BC9;color:#fff;border:0;border-radius:12px;text-align:center;text-decoration:none;box-sizing:border-box}.room .warn{font-size:12px;color:#B0503F;background:#FFF1EE;border-radius:10px;padding:8px 10px}
@@ -540,7 +485,6 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room.tt.lbt .seg .opt.on{background:#008183!important;border:2px solid #008183!important;color:#fff!important}
 .room.tt.lbt .opt.go,.room.tt.lbt #tGo,.room.tt.lbt #swStart{min-height:52px!important;height:52px;font:900 16px var(--font)!important;background:#FF927E!important;border:1px solid #E87867!important;color:#153D47!important;margin:0 0 12px!important}
 .room.tt.lbt .opt.danger{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important}
-.room.tt.lbt .ttot{font:500 13px var(--font)!important;color:#123F50!important;margin:0 0 12px!important;display:flex;align-items:center;gap:6px}.room.tt.lbt .ttot b{font-weight:700!important;color:#008183!important}.room.tt.lbt .ttot .tall{color:#526F78!important;font-weight:500!important}
 .room.tt.lbt .tbl{margin:0 0 12px!important;border:1px solid #B6D6D0!important;border-radius:11px!important}
 .room.tt.lbt .tbl th,.room.tt.lbt .tbl td{height:32px;padding:0 6px!important;font-size:13px!important;text-align:center}
 .room.tt.lbt .tbl th{font-weight:700!important;color:#123F50!important}.room.tt.lbt .tbl td{font-weight:500!important}
@@ -585,7 +529,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V83</div>
+ <div class="dver">V84</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1070,7 +1014,7 @@ function ctlHTML(){const en=LANG==='en',I=n=>/\./.test(n)?n:'logbook/icons/'+n+'
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">KOR</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">ENG</button></div>`+/* 2026-12-15 언어는 안내소·☰ 메뉴와 같은 값(LANG) */
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}<button type="button" class="opt" data-act="tutre" style="width:100%;margin-top:14px">${l==='en'?'Start the tutorial again':'튜토리얼 처음부터 다시 보기'}</button>`}
-function sub(html){roomEl.classList.remove('chat','kb');const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|runner|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
+function sub(html){roomEl.classList.remove('chat','kb');const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
 let roomFromMenu=false;function closeRoom(){roomFromMenu=false;try{BD.tr=null}catch(e){}stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */roomOpen=null}
 let quizState=null;
 let QB=null;
@@ -1710,7 +1654,6 @@ function swStartCue(){swPlay('start')}/* 2026-12-19 시작 소리: 기계음 대
 function runPhases(title,phases,onDone,opt){opt=opt||{};stopRun();let i=0,t0=Date.now(),paused=0,pausedAt=0,urges=[];
   if(opt.urge){swReady().catch(()=>{})}
   if(opt.urge){sub(`<p class="warn">${WARN}</p><div class="q">${title}</div><div class="swbox"><button type="button" class="opt go big" id="rUrge">호흡충동 기록</button><div class="dwrap"><div class="dial" id="dDial"><div class="face"><span class="rrd" id="rRd"></span><span class="rph" id="rPh"></span><b class="rtm" id="rTm"></b></div></div></div>${SPK}<div class="rnx" id="rNx"></div><button type="button" class="opt danger" id="rStop">■ 종료</button>${rndList(phases)}<div id="rLog" hidden><div class="q" style="font-size:15px">호흡충동 기록</div><ul class="laps" id="rUL"></ul></div></div>`);const vo=document.getElementById('swVoice'),cf=jget('wr_swc',{relax:90,fin:30,voice:true});vo.checked=cf.voice!==false;roomEl.classList.add('lbt');vo.onchange=()=>{const c=jget('wr_swc',{});c.voice=vo.checked;store('wr_swc',JSON.stringify(c))}}
-  else sub(`<div class="runner"><div class="rtt">${title}</div><div class="rph" id="rPh"></div><div class="rtm" id="rTm"></div><div class="rnx" id="rNx"></div><div class="seg"><button type="button" class="opt" id="rPause">일시정지</button><button type="button" class="opt" id="rStop">종료</button></div></div><p class="warn">${WARN}</p>`);
   roomEl.classList.add('lbt');const ph=document.getElementById('rPh'),tm=document.getElementById('rTm'),nx=document.getElementById('rNx');
   const tick=()=>{if(pausedAt)return;const el=(Date.now()-t0-paused)/1000;let acc=0,k=0;while(k<phases.length&&el>=acc+phases[k].sec){acc+=phases[k].sec;k++}
     if(k>=phases.length){stopRun();if(opt.urge)swPlay('finish');tlogAdd(title,phases,el,urges.length,true,opt.kind);sub(`<div class="q">${title} 완료!</div><p>수고했어요. 천천히 호흡을 고르세요.</p>`);if(onDone)onDone();return}
@@ -1722,7 +1665,6 @@ function runPhases(title,phases,onDone,opt){opt=opt||{};stopRun();let i=0,t0=Dat
     if(opt.urge&&k!==i){if(p.kind==='hold')swPlay('hold');else if(k>0)swPlay('breathe')}/* 숨참기 끝 = Breathe (2026-12-19) */
     if(k!==i){i=k;if(navigator.vibrate)navigator.vibrate(120)}ph.textContent=p.st||p.label;ph.className='rph '+(p.kind||'');const rr=document.getElementById('rRd');if(rr)rr.textContent=p.rd||'';tm.textContent=fmt(acc+p.sec-el);if(opt.urge)nx.textContent='';else nx.textContent=(p.info||'')+(phases[k+1]?` · 다음: ${phases[k+1].label}`:' · 마지막')};/* 2026-12-19 사용자: 테이블은 원 아래 보조설명 없음, 라운드 두 줄 */
   RUN={iv:setInterval(tick,200)};tick();
-  const rp=document.getElementById('rPause');if(rp)rp.onclick=e=>{if(pausedAt){paused+=Date.now()-pausedAt;pausedAt=0;e.target.textContent='일시정지'}else{pausedAt=Date.now();e.target.textContent='계속하기'}};
   document.getElementById('rStop').onclick=()=>{stopRun();if(opt.urge)swEndTone();openRoom(roomOpen)};
   const ub=document.getElementById('rUrge');if(ub)ub.onclick=()=>{const c=RUN&&RUN.cur;if(!c||c.p.kind!=='hold'){toast('숨 참는 중에 눌러 주세요');return}const sec=(Date.now()-c.start)/1000;urges.push([c.p.label,sec]);document.getElementById('rUL').innerHTML=urges.map(([l,v])=>`<li>${l} <b>${fmt(v)}</b></li>`).join('');document.getElementById('rLog').hidden=false;swDing()}}
 // STA: 스톱워치
