@@ -540,16 +540,17 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room.tt.lbt input[type=checkbox]{accent-color:#008183;width:22px;height:22px}
 /* 넓은 화면(PC·태블릿): 방 안 칸을 모두 같은 폭(540)으로 가운데에 (2026-12-19, CO2 테이블 설정·시작·히스토리가 왼쪽에 붙던 것). 휴대폰 폭에는 걸리지 않음 */
 @media (min-width:577px){.room.room.room>*:not(.rsub):not(.rx),.room.room.room>#tGo,.room.room.room>#swStart{margin-left:auto!important;margin-right:auto!important}}
-/* 위쪽 줄 통일 (2026-12-19 사용자): ☰ · 배경음악 · 지도 · 확성기 · 내 캐릭터 모두 흰 바탕 버튼, 아이콘은 로그북 그림체(테두리 3.5). Lv 칸만 남색 */
+/* 위쪽 줄 통일 (2026-12-19 사용자): ☰ · 배경음악 · 지도 · 확성기 · 내 캐릭터 · Lv 칸 모두 흰 바탕, 아이콘은 로그북 그림체(테두리 3.5), 지도는 ☰ 메뉴의 리조트 지도와 같은 핀 그림 */
 #menuBtn,#mapBtn,#bgmBtn,#shoutBtn,#faceBtn{background:#fff!important;border:0!important;box-shadow:0 2px 8px rgba(10,30,40,.25)!important}
 #menuBtn svg path{stroke:#0B3A3F}
+#stats.lvchip{background:#fff!important;color:#123F50!important;box-shadow:0 2px 8px rgba(10,30,40,.25)!important}#stats.lvchip b{color:#0E5E8C!important}#stats .xpb{background:#DCEBE8!important}/* Lv 칸도 흰 바탕 (2026-12-19 사용자) */
 #mapBtn img,#bgmBtn img,#shoutBtn img{width:34px!important;height:34px!important;display:block;pointer-events:none}
 #bgmBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 156px);z-index:6;width:44px;height:44px;padding:0;border-radius:12px;display:grid;place-items:center;box-sizing:border-box;margin:0;min-width:0;cursor:pointer;pointer-events:auto}#bgmBtn[hidden]{display:none}
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
 <div id="load"><div class="ld"><b>리조트에 입장 중…</b></div></div>
-<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/m_map.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button><button class="chip mapbtn" id="bgmBtn" type="button" aria-label="배경음악 켜기"><img src="logbook/icons/m_bgm_off.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button></div>
+<div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/pin.webp" alt="" width="34" height="34" draggable="false"></button><button class="chip mapbtn" id="bgmBtn" type="button" aria-label="배경음악 켜기"><img src="logbook/icons/m_bgm_off.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button></div>
 <button class="shoutbtn" id="shoutBtn" type="button" aria-label="외치기" hidden><img src="logbook/icons/m_shout.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button><button class="facebtn" id="faceBtn" type="button" aria-label="꾸미기" hidden><canvas id="faceCv" width="96" height="96"></canvas></button>
 <div class="drawer" id="drawer" hidden role="dialog" aria-label="메뉴"><div class="dbg" data-dact="close"></div><div class="dpan">
  <div class="dh"><b id="gameName">웨일스리조트</b><button class="dx" type="button" data-dact="close" aria-label="닫기">×</button></div>
@@ -576,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V94</div>
+ <div class="dver">V95</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
