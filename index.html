@@ -266,6 +266,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
+.jlg{display:flex;justify-content:center;gap:6px;margin:0 0 12px}/* 첫 화면 KOR/ENG (2026-12-19) */
 /* 스크롤 막대는 모두 숨김 (밀어서 넘기기는 그대로): 막대가 생기며 화면 폭이 줄지 않게 (2026-12-17 사용자) */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 /* Mobile-first playable map. Canvas fills the screen; HUD floats: stats top-left, zoom right, joystick bottom-left, building sheet top-right. */
@@ -574,7 +575,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V91</div>
+ <div class="dver">V92</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -588,7 +589,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 </div></div>
 <div id="mapv" hidden role="dialog" aria-label="리조트 지도"><div class="mh">가고 싶은 곳을 누르면 걸어가요 · 빨간 점이 내 위치</div><div class="mapwrap" id="mapWrap"><canvas id="mapCv"></canvas></div><button type="button" id="mapClose">닫기</button></div>
 <div id="toast" hidden></div><div id="safeLR" aria-hidden="true"></div>
-<button type="button" class="shout" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
+<button type="button" class="shout nok" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
 <div class="zooms"><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기" hidden></button><button class="zoom" id="zin" type="button" aria-label="확대">+</button><button class="zoom" id="zout" type="button" aria-label="축소">−</button></div>
 <div id="fx" aria-hidden="true"></div><div id="ptr" hidden aria-hidden="true"><svg width="32" height="34" viewBox="-16 -31 32 34"><path id="ptrP" fill="#FF927E" stroke="#123F50" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg></div>
@@ -600,6 +601,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1219"></script>
+<script src="lang_en.js?v=1219"></script>
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -608,12 +610,33 @@ const WARN='<span class="wl">어지럽거나 몸이 불편하면 바로 멈추�
 /* 2026-12-15 안내소·☰ 메뉴 한국어⇄English (메뉴 이름·이용안내·조작법). 게임 전체 영어는 나중에 큰 작업으로 */
 let LANG=(()=>{try{return localStorage.getItem('wr_lang')||'ko'}catch(e){return 'ko'}})()==='en'?'en':'ko';
 const MT={invite:['친구 초대하기','Invite friends'],checkin:['오늘 출석 체크','Daily check-in'],guide:['이용안내','Guide'],controls:['조작법','Controls'],train:['훈련 도구','Training tools'],map:['리조트 지도','Resort map'],dm:['쪽지함','Messages'],cert:['자격 인증','Certification'],rename:['닉네임 바꾸기','Change nickname'],wish:['바라는 점','Wishes'],ad:['광고 문의','Ad inquiries'],notice:['공지사항','Notices'],bug:['버그 신고하기','Report a bug'],shot:['스크린샷','Screenshot']};
+/* ===== 게임 전체 영어 (2026-12-19 사용자 '전체 영어 진행'): 코드 속 한국어는 그대로 두고, ENG이면 영어 표(lang_en.js의 KE·KEP)에서 바꿔 보여 줌.
+   K('글') = 영어(표에 없으면 그대로 두고 K.miss에 모음). 화면(HTML) 글자·placeholder·aria-label은 kObs가 저절로 바꾸고, 맵 위 글씨(캔버스)는 toast·bubble·nameTag·emText가 K를 부름.
+   새 글을 넣으면 lang_en.js에 한 줄 더할 것. 사람이 쓴 글(채팅·닉네임 등)을 담는 칸은 class "nok"를 붙이면 바꾸지 않음 */
+const KHAN=/[가-힣]/;
+function K(t){if(LANG!=='en'||typeof t!=='string'||!KHAN.test(t))return t;const s=t.trim(),E=window.KE||{};let r=E[s];
+  if(r==null)for(const [re,f] of (window.KEP||[])){if(re.test(s)){r=s.replace(re,f);break}}
+  if(r==null&&s.includes('\n'))r=s.split('\n').map(K).join('\n');
+  if(r==null){(K.miss||(K.miss=new Set)).add(s);return t}
+  return t.match(/^\s*/)[0]+r+t.match(/\s*$/)[0]}
+const KO=new WeakMap(),KOA=new WeakMap(),KA=['placeholder','aria-label','title'],KSKIP='script,style,textarea,.nok';
+function kText(n){const p=n.parentElement;if(!p||p.closest(KSKIP))return;const v=n.nodeValue;
+  if(LANG==='en'){if(!KHAN.test(v))return;const e=K(v);if(e!==v){KO.set(n,[v,e]);n.nodeValue=e}}
+  else{const o=KO.get(n);if(o){if(v===o[1])n.nodeValue=o[0];KO.delete(n)}}}
+function kAttr(el){if(!el.getAttribute)return;for(const a of KA){const v=el.getAttribute(a);if(v==null)continue;let m=KOA.get(el);
+  if(LANG==='en'){if(!KHAN.test(v))continue;const e=K(v);if(e!==v){if(!m)KOA.set(el,m={});m[a]=[v,e];el.setAttribute(a,e)}}
+  else if(m&&m[a]){if(v===m[a][1])el.setAttribute(a,m[a][0]);delete m[a]}}}
+function kWalk(r){if(!r)return;if(r.nodeType===3){kText(r);return}if(r.nodeType!==1||(r.closest&&r.closest(KSKIP)))return;kAttr(r);
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeType===3)kText(n);else kAttr(n)}}
+function kAll(){document.documentElement.lang=LANG;kWalk(document.body);document.title=K(GAME_NAME)}
+const kObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(kWalk);else if(m.type==='characterData')kText(m.target);else kAttr(m.target)}});
+kObs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:KA});
 const mt=a=>a==='acct'?(AC.uid&&!AC.out?(LANG==='en'?'Log out':'로그아웃'):(LANG==='en'?'Log in with Kakao':'카카오 로그인')):MT[a]?MT[a][LANG==='en'?1:0]:null;
 /* 이모지는 화면에 그대로 내보내지 않고 그린 아이콘(logbook/icons/e_*.svg)으로 바꿔 보여 줌 (2026-12-17 사용자). HTML은 EMI(), 맵 위 글씨(캔버스)는 emText() */
 const EMK={'🔒':'lock','🎉':'party','🎓':'grad','🚨':'siren','🚤':'boat'},EMR=/(🔒|🎉|🎓|🚨|🚤)/;
 const EMI=h=>String(h).split(EMR).map(s=>EMK[s]?`<img src="logbook/icons/e_${EMK[s]}.svg" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em">`:s).join('');
 const EMC={};for(const k in EMK){const i=new Image(),go=n=>{i.onerror=()=>{if(n<3)setTimeout(()=>go(n+1),800*(n+1))};i.src=`logbook/icons/e_${EMK[k]}.svg${n?'?r='+n:''}`};go(0);EMC[k]=i}
-function emText(c,t,x,y){if(!EMR.test(t)){c.fillText(t,x,y);return}const fs=parseFloat(/([\d.]+)px/.exec(c.font)[1])*1.3;let X=x-c.measureText(t).width/2;c.textAlign='left';for(const s of t.split(EMR)){if(!s)continue;const w=c.measureText(s).width,i=EMK[s]&&EMC[s];if(!i)c.fillText(s,X,y);else if(i.complete&&i.naturalWidth)c.drawImage(i,X+(w-fs)/2,y-fs/2-.5,fs,fs);X+=w}c.textAlign='center'}
+function emText(c,t,x,y){t=K(t);if(!EMR.test(t)){c.fillText(t,x,y);return}const fs=parseFloat(/([\d.]+)px/.exec(c.font)[1])*1.3;let X=x-c.measureText(t).width/2;c.textAlign='left';for(const s of t.split(EMR)){if(!s)continue;const w=c.measureText(s).width,i=EMK[s]&&EMC[s];if(!i)c.fillText(s,X,y);else if(i.complete&&i.naturalWidth)c.drawImage(i,X+(w-fs)/2,y-fs/2-.5,fs,fs);X+=w}c.textAlign='center'}
 const acIn=()=>!!(AC.uid&&!AC.out);
 const langBar=(dact,back)=>`<div class="lgt">${[['ko','KOR'],['en','ENG']].map(([l,n])=>`<button type="button" class="${LANG===l?'on':''}" ${dact?'data-dact':'data-act'}="lang_${l}"${back?` data-back="${back}"`:''}>${n}</button>`).join('')}</div>`;
 (async()=>{
@@ -731,7 +754,7 @@ const lvMsg=n=>`🔒 Lv${n}부터 열려요`,npcLock=id=>!lvAll()&&(LVNPC[id]||1
 /* 운영전고칠것: 졸업 보상은 서버에서 계정당 1번으로 (지금은 기기 기준) */
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);let grad='';if(L>=9&&!store('wr_grad')){store('wr_grad','1');G.gem+=100;save();drawStats2();grad='졸업 축하 선물'}/* Lv9 졸업 진주 100, 한 번 (2026-12-17) */
   if(!seen||L<=seen){if(!seen)store('wr_lvseen',L);if(grad)setTimeout(()=>lvUp(0,'',grad),2200);return}store('wr_lvseen',L);
-  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(LVNAME[k]);setTimeout(()=>lvUp(L,op.join(' · '),grad),2200)}
+  const op=[];for(let k=seen+1;k<=L;k++)if(LVNAME[k])op.push(K(LVNAME[k]));setTimeout(()=>lvUp(L,op.join(' · '),grad),2200)}
 /* 2026-12-17: 위쪽 Lv·XP·진주 칸이 지도 버튼 밑으로 들어가면 두 줄로 (작은 폰·큰 숫자) */
 function fitStats(){const e=document.getElementById('stats'),b=document.getElementById('bgmBtn'),m=b&&b.offsetWidth?b:document.getElementById('mapBtn');e.classList.remove('two');if(m&&m.offsetWidth&&e.offsetWidth&&e.offsetLeft+e.parentNode.offsetLeft+e.offsetWidth>m.offsetLeft-4)e.classList.add('two')}
 addEventListener('resize',fitStats);
@@ -957,7 +980,7 @@ addEventListener('resize',resize);resize();
 let zoomK=Math.min(vw,vh)<700?.75:.9;/* 2026-12-18 사용자: 들어오면 캐릭터와 건물이 함께 보이게 (전에는 1.2) */const setZoom=k=>{zoomK=Math.max(Math.max(vw/ground.width,vh/ground.height),Math.min(2.6,k))};
 document.getElementById('zin').onclick=()=>setZoom(zoomK*1.2);document.getElementById('zout').onclick=()=>setZoom(zoomK/1.2);
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomK*(e.deltaY<0?1.1:.9))},{passive:false});
-const toastEl=document.getElementById('toast');let toastT=0,toastTx='';function toast(t){toastTx=t;toastEl.innerHTML=EMI(ESC(t));toastEl.hidden=false;toastEl.style.opacity=1;toastT=3.2}
+const toastEl=document.getElementById('toast');let toastT=0,toastTx='';function toast(t){t=K(t);toastTx=t;toastEl.innerHTML=EMI(ESC(t));toastEl.hidden=false;toastEl.style.opacity=1;toastT=3.2}
 // ---------- path finding
 function astar(sx,sy,tx,ty){
   const C=W.cols,Rr=W.rows,ix=x=>Math.floor((x-W.origin[0])/W.cell),iy=y=>Math.floor((y-W.origin[1])/W.cell);
@@ -1592,9 +1615,9 @@ let faceSrc=null;
 function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=document.getElementById('faceCv'),x=c.getContext('2d');x.clearRect(0,0,96,96);
   /* 얼굴과 상체까지 (2026-12-19 사용자): 칸(220×320)의 머리 위부터 약 175px를 96px에 */const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),top=305-t,k=96/175;x.imageSmoothingQuality='high';x.drawImage(cell,(96-220*k)/2,-(top-8)*k,220*k,320*k)}
 /* 2026-12-15 언어 바꾸기: ☰ 메뉴 글자·언어 버튼, 열려 있는 안내소는 다시 그림 */
-function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang()}
+function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();kAll();BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
 function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;document.getElementById('dKakao').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
-drawMenuLang();
+drawMenuLang();kAll();
 /* ☰ 메뉴·안내소 공통 동작 (2026-12-15: 안내소 목록 = ☰ 메뉴 목록). 처리했으면 true */
 function menuAct(a){
   if(a==='map'){openMap();return true}
@@ -1659,7 +1682,8 @@ function showJoin(){if(!RB||AC.bye||AC.banned)return;const p=PROF();if(p.nick&&s
       document.getElementById('jGo').onclick=()=>{const v=(document.getElementById('jNick').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}
         G.id=v;G.ch=g;store('wr_char',g);G.wear.g=g;G.wear.nh='';hkFix(G.wear);const now=Date.now();PROFSET({nick:v,g,nickAt:now,gAt:now});save();applyWear();el.hidden=true;toast(`${v}님, 환영해요!`);certFirst(()=>{if(!store('wr_tut'))tutStart()})}};draw()};
   if(AC.uid){step2();return}/* 로그인은 했고 프리다이버를 아직 안 만든 회원 */
-  el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk jkk" id="jKakao"><img src="logbook/icons/kakao.svg" alt="">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
+  el.querySelector('.jc').innerHTML=`<div class="lgt jlg">${[['ko','KOR'],['en','ENG']].map(([l,n])=>`<button type="button" data-jl="${l}" class="${LANG===l?'on':''}">${n}</button>`).join('')}</div><b class="jt">${GAME_NAME}</b><p class="jd">프리다이빙 리조트 메타버스에 온 걸 환영합니다.</p><button type="button" class="jk jkk" id="jKakao"><img src="logbook/icons/kakao.svg" alt="">카카오로 시작하기</button><button type="button" class="jg" id="jGuest">비회원으로 둘러보기</button><p class="jn">비회원은 이 기기에만 기록이 저장돼요.</p><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
+  el.querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>setLang(b.dataset.jl));/* 2026-12-19 처음 화면에서 고른 언어로 게임 전체 */
   document.getElementById('jKakao').onclick=()=>askKakao();
   document.getElementById('jGuest').onclick=()=>{store('wr_join','guest');welcome100();step2()}}
 // ---- 상점: 꾸미기와 같은 화면에 새 장비 진열 (장비 그림 입고 전)
@@ -2446,7 +2470,7 @@ function bwrap(text,max){const W1=t=>cx.measureText(t).width,fold=(part,mx)=>{co
   for(const part of String(text).split('\n')){let L=fold(part,max);if(L.length>1)for(let m=max-8;m>60;m-=8){const k=fold(part,m);if(k.length>L.length)break;L=k}res.push(...L)}return res}
 const BWC=new Map();if(document.fonts)document.fonts.addEventListener('loadingdone',()=>BWC.clear());/* 줄바꿈은 글·글씨 크기마다 한 번만 계산 */
 function bplace(x,y,w,h){for(let n=0;n<10;n++){const o=OCC.find(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]);if(!o)break;y=o[1]-h-2}return y}
-function bubble(text,sx,sy,al,small){const fs=Math.round((small?10:12)*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
+function bubble(text,sx,sy,al,small){text=K(text);const fs=Math.round((small?10:12)*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
   const key=fs+'|'+max+'|'+text;let c=BWC.get(key);if(!c){const L=bwrap(text,max);c=[L,Math.max(...L.map(l=>cx.measureText(l).width))];if(BWC.size>60)BWC.clear();BWC.set(key,c)}
   const [L,tw]=c,p=small?9:13,lh=fs+5,h=L.length*lh+(small?7:13),r=Math.min(15,h/2),tl=small?6:9,w=Math.max(tw+2*p,2*r+18),fx=d=>Math.max(6,Math.min(vw-w-6,sx-w/2+d)),y0=sy-h-tl-5,free=d=>bplace(fx(d),y0,w,h+tl+3)===y0,x=fx(small?([0,-24,24,-40,40,-60,60,-85,85].find(free)||0):0),/* 동물 말풍선은 위 대신 옆으로 비킴 */y=Math.max(6,bplace(x,sy-h-tl-5,w,h+tl+3)),b=y+h,tx=Math.max(x+r+8,Math.min(x+w-r-8,sx)),q=new Path2D();
   OCC.push([x,y,w,h+tl]);
@@ -2462,7 +2486,7 @@ function drawOver(over){OCC.length=0;const k=Math.max(.9,Math.min(1.25,cam.s)),f
   for(const [t,sx,sy] of PETSAY)bubble(t,sx,sy+4,1,1);PETSAY.length=0}
 /* 지도 화면에서는 안내(토스트)를 내 닉네임 바로 위 말풍선으로. 방·렌탈샵·꾸미기·메뉴가 열려 있으면 화면 위 안내 그대로 */
 function onMap(){const o=id=>{const e=document.getElementById(id);return e&&!e.hidden};return roomEl.hidden&&!o('av')&&!o('drawer')&&!o('mapv')&&!o('join')}
-function nameTag(t,sx,sy,col){cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min(1.25,cam.s)))}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='bottom';
+function nameTag(t,sx,sy,col){t=K(t);cx.font=`700 ${Math.round(8.8*Math.max(.9,Math.min(1.25,cam.s)))}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='bottom';
   cx.lineWidth=3;cx.strokeStyle='rgba(20,30,36,.85)';cx.lineJoin='round';cx.strokeText(t,sx,sy);cx.fillStyle=col||'#FFFFFF';cx.fillText(t,sx,sy);cx.textAlign='start'}
 /* ===== 튜토리얼 Lv1~10 (2026-12-17 사용자): 처음 만든 캐릭터에게만 자동으로 시작. 기본 4단계(차례대로) → Lv1 둘러보기 10곳(원하는 순서) → 레벨이 오를 때마다 새로 열린 곳(TUTS의 l).
    훈련 도구는 사용법을 보면 끝(숨 참기를 시키지 않음).
