@@ -390,6 +390,7 @@ def rw_step(S, T, pool, status):
     """S['rw'] = 다 받은 발표 하나, S['rw_new'] = 받는 중인 새 발표"""
     done = S.get('rw', {}).get('fc', '')
     new = S.get('rw_new')
+    bad = 0  # 발표를 묻다가 실패한 횟수
     if not new or new['fc'] <= done:
         new = None
         for fc in rw_fcs(T):  # 최신 발표가 아직 안 나왔으면 그 앞 발표
@@ -401,12 +402,17 @@ def rw_step(S, T, pool, status):
                 raise
             except Exception as e:
                 log('파랑 예보', fc, e)
+                if not isinstance(e, RuntimeError):  # 아직 안 나온 발표(빈 응답)는 실패로 세지 않음
+                    bad += 1
                 L = {}
             if any(v[4] is not None for v in L.values()):
                 new = {'fc': fc, 'L': {fc: L}, 'S': {}}
                 break
     if not new:
-        status['rww3'] = f'새 발표 없음 (지금 {done or "없음"})'
+        if bad:  # 연결이 끊겨 못 물어본 것을 '새 발표 없음'으로 적지 않음
+            status['rww3'] = f'실패 (연결 오류 {bad}번, 지금 {done or "없음"})'
+        else:
+            status['rww3'] = f'새 발표 없음 (지금 {done or "없음"})'
         return
     S['rw_new'] = new
     efs = rw_efs(new['fc'])
