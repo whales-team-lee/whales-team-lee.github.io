@@ -107,6 +107,7 @@ AQUA_BOX = [[AQUA_O[0] - 0.2, AQUA_O[1] - 0.2], [AQUA_O[0] + 12.2, AQUA_O[1] - 0
 AQUA_CLEAR = [(186.3, 155.8, 199.7, 169.2), (189.0, 168.8, 196.0, 176.0), (203.0, 154.8, 218.9, 170.8), (210.0, 168.8, 214.0, 177.2)]
 PSHOP_GONE |= {n['id'] for n in MAP['naturePlants'] + MAP['landscaping'] + MAP['streetFurniture']
                if any(x0 <= n['worldCenterM'][0] <= x1 and y0 <= n['worldCenterM'][1] <= y1 for x0, y0, x1, y1 in AQUA_CLEAR)}
+PSHOP_GONE |= {'nature-021', 'nature-023'}   # 2026-12-19 새 아쿠아빌라 뒤 야자수 두 그루 뺌 (tools/build_v13_clean.py)
 # 풀 정리 (2026-12-08): 몬스테라 모두·큰 넓은잎 덤불(0280 이상) 뺌 (tools/build_v13_clean.py plant_gone 과 같은 규칙)
 import re as _re
 def _pg(a):

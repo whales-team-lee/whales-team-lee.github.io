@@ -330,7 +330,7 @@ _ad = os.environ['AQUA_SVG']
 def _inner(fn, pre):
     v = open(os.path.join(_ad, fn), encoding='utf-8').read()
     v = v[v.index('>', v.index('<svg')) + 1:v.rindex('</svg>')]
-    v = re.sub(r'<title>.*?</title>|<desc>.*?</desc>', '', v, flags=re.S)
+    v = re.sub(r'<title>.*?</title>|<desc>.*?</desc>|<metadata>.*?</metadata>', '', v, flags=re.S)   # metadata: v005 의 c2pa 표식(이름공간이 맵에 없어 그림이 깨짐)
     v = re.sub(r'id="([^"]+)"', r'id="%s\1"' % pre, v)
     v = re.sub(r'url\(#([^)]+)\)', r'url(#%s\1)' % pre, v)
     v = re.sub(r'href="#([^"]+)"', r'href="#%s\1"' % pre, v)
@@ -368,7 +368,14 @@ def _clear_door(v):
         j = end
     print('아쿠아빌라 문 앞 장식 뺌', n)
     return v[:i] + ''.join(out) + v[j:]
-aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(ink(_inner("aqua_villa_v022.svg", "aqua-"), AQUA_INK))}</g>'
+# 2026-12-19 새 아쿠아빌라 '스카이로프트' v005(코드 그림, 맵 규격 그대로 12×12m): 환경변수 AQUA_NEW=1 이면 AQUA_SVG 폴더의
+#   aqua_villa_sky_loft_map_v005.svg(건물+실내 합본, 테라스 화분·뒤 난간 순서·선베드 폭은 원본보관/건물/아쿠아빌라_v005/add_pots.py 로 고친 것)와
+#   aqua_villa_sky_loft_shadow_v005.svg 를 씀. 그림 원점 = (440, 286) = 땅 뒤쪽 꼭짓점. 문 가운데 x 7.0 m 로 옛 그림과 같아 돌길·입구는 그대로
+AQUA_NEW = os.environ.get('AQUA_NEW') == '1'
+if AQUA_NEW:
+    aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_inner("aqua_villa_sky_loft_map_v005.svg", "aqua-")}</g>'
+else:
+    aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(ink(_inner("aqua_villa_v022.svg", "aqua-"), AQUA_INK))}</g>'
 _s2 = grab_group(s, 'placed-shop_2')
 _gx, _gy = 2052 + 32 * (GBUY_O[0] - GBUY_O[1]), 4 + 16 * (GBUY_O[0] + GBUY_O[1])
 _gv = open(os.environ['GBUY_SVG'], encoding='utf-8').read()     # 그림 원점 = (400, 250) (tools/build_groupbuy.py ORX, ORY)
@@ -376,7 +383,8 @@ _gv = _gv[_gv.index('>', _gv.index('<svg')) + 1:_gv.rindex('</svg>')]
 _gv = re.sub(r'url\(#([^)]+)\)', r'url(#gbuy-\1)', re.sub(r'id="([^"]+)"', r'id="gbuy-\1"', _gv))
 gbuy = f'<g id="placed-groupbuy" transform="translate({_gx - 400:.2f} {_gy - 250:.2f})" data-world-origin="{GBUY_O[0]},{GBUY_O[1]},0">{_gv}</g>'
 s = s.replace(_s2, _s2 + gbuy + aqua, 1)     # 같은 물체 층 (샵이 뒤, 아쿠아빌라가 앞)
-_ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>'
+_ash = (f'<g id="shadow-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})">{_inner("aqua_villa_sky_loft_shadow_v005.svg", "aquash-")}</g>' if AQUA_NEW else
+        f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>')
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
 s = s[:_we] + _ash + s[_we:]
@@ -404,6 +412,12 @@ for gid in _gone:
     s = s.replace(grab_group(s, gid), '', 1)
     if '<g id="shadow-%s"' % gid in s:     # 뺀 나무 그림자가 잔디에 남던 것 (2026-12-09)
         s = strip_group(s, 'shadow-' + gid)
+if AQUA_NEW:   # 2026-12-19 사용자: 새 아쿠아빌라(낮은 2층)는 뒤 야자수 두 그루가 지붕 위로 보여서 뺌 (tools/build_v13.py 도 밑동 막힘을 풂)
+    for gid in ('nature-021', 'nature-023'):
+        s = s.replace(grab_group(s, gid), '', 1)
+        if '<g id="shadow-%s"' % gid in s:
+            s = strip_group(s, 'shadow-' + gid)
+        _gone.append(gid)
 print('아쿠아빌라 자리 나무 뺌', _gone)
 _pp = ' L'.join('%.1f,%.1f' % _cxy(*q) for q in AQUA_PATH)
 _edge = [' L'.join('%.1f,%.1f' % _cxy(*q) for q in seg) for seg in ((AQUA_PATH[0], AQUA_PATH[3]), (AQUA_PATH[1], AQUA_PATH[2]))]
