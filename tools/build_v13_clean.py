@@ -7,7 +7,7 @@
 - 숙소(개인홈피) 길 끝 공사중 차단대·라바콘(exit-south-east) (2026-12-03), 바닥 글씨 '숙소(개인홈피)'(2026-12-08: 길이 아쿠아빌라 앞에서 끝남)
 - 다이빙 부이 핑크·민트 → 4개 모두 노랑·주황, 가깝게 한 줄 (2026-12-03), 해변 쪽으로 30% 당김 (2026-12-08)
 더하는 것: 보트 물 그림자 진하게, 보트 지붕 FREEDIVE 글씨, 해변 앞 산호밭(V1.3 산호 소품 5종)
-사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<aqua_villa_v022.svg·aqua_villa_shadow_v011.svg 가 있는 폴더> GBUY_SVG=<tools/build_groupbuy.py 출력> BUDDY_SVG=<tools/build_buddy.py 출력> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
+사용: ARCADE_SVG=<whales_arcade_v007.svg (움직이는 판, 2026-12-09부터)> AQUA_SVG=<원본보관/건물/아쿠아빌라_v005 (스카이로프트 map·shadow v005)> GBUY_SVG=<tools/build_groupbuy.py 출력> BUDDY_SVG=<tools/build_buddy.py 출력> python3 -I tools/build_v13_clean.py <V1.3.svg> <출력 clean.svg>
 
 PNG 그리기 (macOS 미리보기 도구는 45MB SVG를 못 그려서 Chrome으로 그림):
   clean.svg 를 로컬 서버에 두고 같은 주소의 페이지 콘솔에서
@@ -28,7 +28,6 @@ ARCADE_INK = {'#899aa4': '1.5', '#91a4af': '1.1', '#899da9': '1.1', '#8fa5b3': '
               '#859eac': None, '#93a7b5': None, '#a0b2bf': None,                                      # 문
               '#8fa2af': None, '#6a8799': None,                                                        # 화면 틀
               '#516c7a': None, '#627b8a': None, '#182c38': None, '#8b9fac': None}                     # 조작대 · 버튼 받침
-AQUA_INK = {'#8C979B': None, '#A9B2B2': None}                                                          # 기단 · 벽 · 계단 모서리
 def ink(v, m):
     def f(mm):
         t = mm.group(0)
@@ -308,7 +307,7 @@ _sw2 = _sw.replace(_m.group(0), f'<g id="road-label-exit-south-west" transform="
 s = s.replace(_sw, _sw2, 1)
 
 # 아쿠아빌라 (2026-12-08 사용자 요청): 푸드코트 옆, 원래 숙소 가는 길(south_walk 동쪽) 끝 앞 잔디밭 → 숙소(개인 홈피)
-# 그림: aqua_villa_v022.svg (2026-12-08 V011 → V022 교체, 같은 땅 크기·문 자리) + 그림자는 WHALES_Aqua_Villa_Final_V011.zip 의 aqua_villa_shadow_v011.svg (환경변수 AQUA_SVG = 폴더)
+# 그림: 스카이로프트 v005 (아래 2026-12-19 설명, 환경변수 AQUA_SVG 폴더)
 # 그림 원점 = SVG 좌표 (450, 345) (viewBox 가 y -110 부터라 PNG 로는 450, 455) = 땅 모서리 (0,0), 땅 기단은 -0.2 ~ 12.2 m
 # → 맵 187.8~200.2 × 164.4~176.8 m: 커피 컨테이너(x ~177)와 약 11 m 띄움, 앞(y+)은 숙소 길 윗가장자리(y ~177)
 # 문은 왼쪽(y+) 면 계단(로컬 x 4.95~6.95 → 맵 x 192.9~194.9)이 숙소 길로 바로 나옴. 길은 아쿠아빌라 오른쪽 끝(x 201)에서 마감(그 너머 길은 잔디로 덮음)
@@ -337,45 +336,11 @@ def _inner(fn, pre):
     v = v.replace('xlink:href=', 'href=')   # 맵 SVG 에는 xlink 이름공간이 없음
     return v
 _qx, _qy = 2052 + 32 * (AQUA_O[0] - AQUA_O[1]), 4 + 16 * (AQUA_O[0] + AQUA_O[1])
-# 왼쪽(y+) 문 앞 마당 앞줄의 산호·바위·등 장식이 문에서 길로 나가는 줄을 막아서 뺌 (로컬 x 4.6~7.4, y 8.4~12.4)
-def _clear_door(v):
-    i = v.index('<g id="aqua-foreground_reef_garden">') + len('<g id="aqua-foreground_reef_garden">')
-    out, j, n = [], i, 0
-    while True:
-        m = re.compile(r'<(/?)(\w+)([^>]*?)(/?)>').match(v, j)
-        if m.group(1):          # 묶음 끝
-            break
-        if m.group(4):          # 한 줄 요소
-            end = m.end()
-        else:
-            depth, k = 0, j
-            for mm in re.finditer(r'<(/?)\w+[^>]*?(/?)>', v[j:]):
-                if mm.group(1): depth -= 1
-                elif not mm.group(2): depth += 1
-                if depth == 0:
-                    end = j + mm.end(); break
-        el = v[j:end]
-        tm = re.search(r'translate\(([-\d.]+)[ ,]+([-\d.]+)\)', m.group(3)) or re.search(r'cx="([-\d.]+)" cy="([-\d.]+)"', m.group(3))
-        keep = True
-        if tm:
-            a_, b_ = (float(tm.group(1)) - 450) / 32, (float(tm.group(2)) - 345 + 12) / 16
-            lx, ly = (a_ + b_) / 2, (b_ - a_) / 2
-            keep = not (4.0 <= lx <= 7.4 and 8.4 <= ly <= 12.4)   # V022: 문 왼쪽 산호 무리가 반만 남지 않게 4.0 부터
-        if keep:
-            out.append(el)
-        else:
-            n += 1
-        j = end
-    print('아쿠아빌라 문 앞 장식 뺌', n)
-    return v[:i] + ''.join(out) + v[j:]
-# 2026-12-19 새 아쿠아빌라 '스카이로프트' v005(코드 그림, 맵 규격 그대로 12×12m): 환경변수 AQUA_NEW=1 이면 AQUA_SVG 폴더의
+# 2026-12-19 새 아쿠아빌라 '스카이로프트' v005(코드 그림, 맵 규격 그대로 12×12m): AQUA_SVG 폴더의
 #   aqua_villa_sky_loft_map_v005.svg(건물+실내 합본, 테라스 화분·뒤 난간 순서·선베드 폭은 원본보관/건물/아쿠아빌라_v005/add_pots.py 로 고친 것)와
-#   aqua_villa_sky_loft_shadow_v005.svg 를 씀. 그림 원점 = (440, 286) = 땅 뒤쪽 꼭짓점. 문 가운데 x 7.0 m 로 옛 그림과 같아 돌길·입구는 그대로
-AQUA_NEW = os.environ.get('AQUA_NEW') == '1'
-if AQUA_NEW:
-    aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_inner("aqua_villa_sky_loft_map_v005.svg", "aqua-")}</g>'
-else:
-    aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_clear_door(ink(_inner("aqua_villa_v022.svg", "aqua-"), AQUA_INK))}</g>'
+#   aqua_villa_sky_loft_shadow_v005.svg 를 씀 (유리창·삼지창은 add_glass.py, 2026-12-20부터 옛 V022 길은 지움 — 원본은 원본보관/_안씀/). 그림 원점 = (440, 286) = 땅 뒤쪽 꼭짓점. 문 가운데 x 7.0 m 로 옛 그림과 같아 돌길·입구는 그대로
+AQUA_NEW = True
+aqua = f'<g id="placed-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})" data-world-origin="{AQUA_O[0]},{AQUA_O[1]},0">{_inner("aqua_villa_sky_loft_map_v005.svg", "aqua-")}</g>'
 _s2 = grab_group(s, 'placed-shop_2')
 _gx, _gy = 2052 + 32 * (GBUY_O[0] - GBUY_O[1]), 4 + 16 * (GBUY_O[0] + GBUY_O[1])
 _gv = open(os.environ['GBUY_SVG'], encoding='utf-8').read()     # 그림 원점 = (400, 250) (tools/build_groupbuy.py ORX, ORY)
@@ -383,8 +348,7 @@ _gv = _gv[_gv.index('>', _gv.index('<svg')) + 1:_gv.rindex('</svg>')]
 _gv = re.sub(r'url\(#([^)]+)\)', r'url(#gbuy-\1)', re.sub(r'id="([^"]+)"', r'id="gbuy-\1"', _gv))
 gbuy = f'<g id="placed-groupbuy" transform="translate({_gx - 400:.2f} {_gy - 250:.2f})" data-world-origin="{GBUY_O[0]},{GBUY_O[1]},0">{_gv}</g>'
 s = s.replace(_s2, _s2 + gbuy + aqua, 1)     # 같은 물체 층 (샵이 뒤, 아쿠아빌라가 앞)
-_ash = (f'<g id="shadow-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})">{_inner("aqua_villa_sky_loft_shadow_v005.svg", "aquash-")}</g>' if AQUA_NEW else
-        f'<g id="shadow-aquavilla" transform="translate({_qx - 450:.2f} {_qy - 345:.2f})">{_inner("aqua_villa_shadow_v011.svg", "aquash-")}</g>')
+_ash = f'<g id="shadow-aquavilla" transform="translate({_qx - 440:.2f} {_qy - 286:.2f})">{_inner("aqua_villa_sky_loft_shadow_v005.svg", "aquash-")}</g>'
 _wi = s.index('<g id="walkways"')
 _we = s.index('/>', _wi) + 2
 s = s[:_we] + _ash + s[_we:]
