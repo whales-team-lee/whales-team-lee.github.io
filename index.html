@@ -565,10 +565,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dOut" type="button" data-dact="acct" hidden><i><img src="logbook/icons/lock.webp" alt=""></i>카카오 로그인</button>
  <div class="dadm" id="dAdm" hidden><b>운영자</b>
  <button class="di" id="dRep" type="button" data-dact="chrep"><i><img src="logbook/icons/e_siren.svg" alt=""></i>신고 확인<em></em></button>
- <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>
+ <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V87</div>
+ <div class="dver">V88</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1586,6 +1586,7 @@ function menuAct(a){
   if(a==='cert'){Object.assign(CE,{o:'',l:0,img:'',ag:false,form:false,done:null});roomDoor=null;openRoom('cert');certView();return true}
   if(a==='certadm'){roomDoor=null;openRoom('cert');certAdmin();return true}/* 운영자만 보이는 버튼 */
   if(a==='chrep'){roomDoor=null;openRoom('restaurant');chAdmin();return true}/* 운영자만 보이는 버튼 */
+  if(a==='gbadm'){window.open('gbadmin.html','_blank');return true}/* 운영자만 보이는 버튼: 공동구매 관리자 화면 새 창 (2026-12-19) */
   if(a==='shot'){capturePhoto();return true}
   if(a==='notice'){openNotice();return true}
   if(a==='bug'){openBug();return true}
