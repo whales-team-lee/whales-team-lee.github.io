@@ -577,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V101</div>
+ <div class="dver">V102</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -604,6 +604,8 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1219"></script>
 <script src="lang_en.js?v=1220"></script>
+<script src="char2/gear/belt.js?v=1221"></script>
+<script src="char2/gear/gear.js?v=1221"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -832,13 +834,13 @@ const C2KEYS=['standF','standB','standS','walkF_0','walkF_1','walkF_2','walkF_3'
 const C2K=245/804;/* 앞 서기: 두상 위 ~ 발 804px → 서 있는 키 245 */
 const hkList=g=>{const at=h=>G.own.indexOf('hair_'+h[0]);return [...C2HAIR[g==='m'?'m':'f']].sort((a,b)=>at(b)-at(a)).map(h=>[h[0],h[2]])};/* 꾸미기: 산 헤어를 최근 것부터 맨 앞에 (2026-12-17, 짧은 아이폰 화면에서 둘째 줄이 안 보이던 것) */
 const hkSale=g=>C2HAIR[g==='m'?'m':'f'].filter(h=>h[3]).map(h=>[h[0],h[2],h[3]]);/* 스토어에서 파는 헤어 */
-const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||''].join('|');
+const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||'',GEAR.key(w)].join('|');
 /* 카모 슈트(2026-12-17, V08·레드 V02): 색·무늬·로고가 그림에 들어 있어 색 고르기 없음. [그림 이름, 이름, 진주, 보유 표시]. 만들기 tools/build_camo.py */
 const CAMO={wcamo:['camo','카모 슈트',350,'suit_camo'],wredcamo:['redcamo','레드 카모 슈트',350,'suit_redcamo']},ownCamo=o=>G.own.includes(CAMO[o][3]);
 const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=C2HAIR[g][0][0];if(!HC2[w.nhc])w.nhc='dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
   if(w.ot!=='glide'&&w.ot!=='basic'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
-  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}return w}
+  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}GEAR.fix(w);return w}
 // 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
 function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
   let h;if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;return h>=5&&h<=45}
@@ -881,9 +883,9 @@ function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if
   const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
     ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
-    ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null))];/* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
+    ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null)),GEAR.load(w,C2KEYS)];/* 장비 그림 (gear.js) *//* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
   const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},panel:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
-    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];for(const k of C2KEYS)o.panel[k]=r[i++];return o});
+    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];for(const k of C2KEYS)o.panel[k]=r[i++];o.gear=r[i++];return o});
   const keys=Object.keys(HK.out);if(keys.length>8)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
 // 몸 한 장: 피부색을 입히고, 재질 그림(프레임 좌표로 옮긴 것)에 슈트 색을 입혀 슈트 칸에 덮음. 외곽선·피부는 몸 그림 그대로
 function c2BodyPx(b,l,pa,p){const {P,T,N,C,med,camo,glide,ident}=p,lum=(r,g,bb)=>.2126*r+.7152*g+.0722*bb;
@@ -913,11 +915,12 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   const hn=HKMETA._head[view],cx0=C2CROP[view][4],cy0=C2CROP[view][5],H=o.head[view],[hb,hf]=o.hair[view==='side'?(face==='R'?'right':'left'):view],body=c2Body(o,F.k);
   const oy=hn[1]-(cy0+H.b.y0),mir=view==='side'&&face==='R',ox=mir?-hn[0]-512+cx0+H.b.x0:hn[0]-(cx0+H.b.x0);
   const hd=im=>x.drawImage(im,ox,oy,512,im.height*512/im.width);/* 헤어 그림은 절반 크기(256칸) → 512칸으로 그림 */
-  hd(hb);
+  GEAR.draw(x,o,F,m,'behind');/* 핀 뒤 */hd(hb);
   if(face==='L'){x.save();x.scale(-1,1);x.drawImage(body,-m.neck[0],-m.neck[1]);x.restore()}else x.drawImage(body,-m.neck[0],-m.neck[1]);
+  GEAR.draw(x,o,F,m,'over');/* 신발·웨이트벨트·다이브컴퓨터·핀 끈 */
   if(mir){x.save();x.translate(ox+512,0);x.scale(-1,1);x.drawImage(H.c,cx0,oy+cy0);x.restore();x.drawImage(o.ear.right,ox+cx0,oy+cy0)}
   else{x.drawImage(H.c,ox+cx0,oy+cy0);if(view==='side')x.drawImage(o.ear.left,ox+cx0,oy+cy0);if(view==='front'&&C2EARF.includes(o.w.nh))x.drawImage(o.ear.front,ox+cx0,oy+cy0)}
-  hd(hf);x.setTransform(1,0,0,1,0,0);
+  hd(hf);GEAR.draw(x,o,F,m,'top',hd);/* 마스크 */x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
 const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */

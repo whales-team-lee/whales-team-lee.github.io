@@ -1,0 +1,50 @@
+{
+ "pose": "stand",
+ "canvas": [
+  512,
+  960
+ ],
+ "units": "px",
+ "body_origin": {
+  "front": [
+   93,
+   383
+  ],
+  "left": [
+   172,
+   375
+  ],
+  "back": [
+   93,
+   382
+  ],
+  "right": [
+   182,
+   375
+  ]
+ },
+ "order": [
+  "direction_behind",
+  "body_and_gear",
+  "direction_over",
+  "head_and_hair"
+ ],
+ "directions": {
+  "front": [
+   "front_behind",
+   "front_over"
+  ],
+  "back": [
+   "back_over"
+  ],
+  "left": [
+   "left_behind",
+   "left_over"
+  ],
+  "right": [
+   "right_behind",
+   "right_over"
+  ]
+ },
+ "strap": "공통 끈 (확정/핀_공통끈), 옆 걷기는 <방향>_over__<프레임>.svg 사용"
+}
