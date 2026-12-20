@@ -227,7 +227,7 @@ create or replace function public.chat_autoban(p_hash text, p_nick text, p_reaso
 
 -- 모든 회원에게 여는 날. 그 전에는 운영자만 들어갈 수 있다 (개인정보 처리방침 변경 공지 7일)
 create or replace function public.chat_closed(p uuid) returns boolean language sql stable security definer set search_path = '' as $$
-  select now() < timestamptz '2026-12-25 00:00+09' and not public.chat_is_admin(p) $$;
+  select now() < timestamptz '2026-12-21 00:00+09' and not public.chat_is_admin(p) $$;
 
 -- ── 회원이 부르는 함수 ──
 -- ── 쪽지 (2026-12-17) ── 회원끼리 1:1, 200자, 30일 보관. 모르는 사람에게는 첫 쪽지 1통만, 상대가 답하면 계속. 신고는 chat_cases를 같이 쓰고 msg_id가 음수면 쪽지.

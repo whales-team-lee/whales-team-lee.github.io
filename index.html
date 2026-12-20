@@ -577,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V100</div>
+ <div class="dver">V101</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1191,7 +1191,7 @@ function chatSub(html,back){sub(html);roomEl.querySelector('.rx.back').dataset.a
 const chMsg=(t,d,q)=>`<div class="q">${q||'채팅방'}</div><div class="chmsg"><b>${t}</b>${d?`<p>${d}</p>`:''}</div>`;
 const chBan=(b,q)=>chMsg(b.kind==='account'?'계정이 정지되었어요':'채팅·쪽지·방명록·외치기 이용이 정지되었어요',`${banWhen(b)}<br>이유: ${CHR[b.reason]||CHR.etc}<br>문의: attack6035@naver.com`,q);
 /* 모든 회원에게 여는 날 (2026-12-17 사용자). 그 전에는 운영자만 — 회원은 서버(chat_closed)가 판단함 */
-const CHO=Date.parse('2026-12-25T00:00+09:00'),chSoon=q=>chMsg('12월 25일에 열려요',q?'카카오 회원이면 누구나 쓸 수 있어요.':'카카오 회원이면 누구나 들어올 수 있어요.',q);
+const CHO=Date.parse('2026-12-21T00:00+09:00'),chSoon=q=>chMsg('12월 25일에 열려요',q?'카카오 회원이면 누구나 쓸 수 있어요.':'카카오 회원이면 누구나 들어올 수 있어요.',q);
 async function openChat(){CHT.tok++;DM.tok++;if(!acIn()&&Date.now()<CHO){chatSub(chSoon());return}
   if(!acIn()){chatSub(chMsg('카카오 회원만 이용할 수 있어요','서로 안심하고 대화하기 위해서예요.')+'<button type="button" class="kkb" data-act="chlogin"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>');return}
   const tok=CHT.tok;chatSub(chMsg('들어가는 중…'));await AC.sync();/* 닉네임·레벨을 서버에 먼저 맞춤 */
