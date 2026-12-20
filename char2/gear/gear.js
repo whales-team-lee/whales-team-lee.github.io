@@ -5,7 +5,7 @@
    그리는 순서: 핀 뒤 → 헤어 뒤 → 몸 → 신발 → 웨이트벨트 → 다이브컴퓨터 → 핀 위(끈) → 두상·귀 → 헤어 앞 → 마스크
    운영전고칠것: 보유 확인(G.own) 없이 값만 맞으면 그림 — 스토어·꾸미기를 넣을 때 canWear로 거를 것 */
 const GEAR=(()=>{
-  const P='char2/gear/',V='?v=1221';
+  const P='char2/gear/',V='?v=1221b';
   const MASK=['black','white'],DC=['black','white'],FIN=['mono1','mono2','bi2'];
   const SHOE={flipflop:['black','lavender','lemon','mint','pink','sky'],clog:['black','lavender','lemon','mint','pink','sky']};
   const HEX=/^#[0-9a-f]{6}$/i,FINJ={};
@@ -29,7 +29,8 @@ const GEAR=(()=>{
     if(g.fin){const base=`${P}fin/${g.fin}/`;jobs.push((FINJ[g.fin]||(FINJ[g.fin]=AGAIN(()=>fetch(base+'layers.json'+V).then(r=>{if(!r.ok)throw r.status;return r.json()})))).then(lj=>{
       o.fin={lj,im:{}};const names=[...new Set(Object.values(lj.directions).flat())],sub=[];
       for(const n of names){sub.push(opt(hkLoad(base+n+'.svg'+V)).then(im=>o.fin.im[n]=im));
-        if(/^(left|right)_over$/.test(n))for(const k of KEYS)if(/^walkS_/.test(k))sub.push(opt(hkLoad(`${base}${n}__${k}.svg${V}`)).then(im=>{if(im)o.fin.im[n+'__'+k]=im}))}/* 옆 걷기 끈만 프레임별 파일 */
+        const fr=lj.frames?lj.frames[n]||[]:/^(left|right)_over$/.test(n)?KEYS.filter(k=>/^walkS_/.test(k)):[];/* 프레임별 끈 파일 (layers.json frames: 정면 팔 가림·옆 걷기) */
+        for(const k of fr)if(KEYS.includes(k))sub.push(opt(hkLoad(`${base}${n}__${k}.svg${V}`)).then(im=>{if(im)o.fin.im[n+'__'+k]=im}))}
       return Promise.all(sub)}).catch(()=>{delete FINJ[g.fin];o.fin=null}))}
     return Promise.all(jobs).then(()=>o)}
   // 몸과 같은 자리·같은 뒤집기로 그림 (몸 그림 크기의 장비)

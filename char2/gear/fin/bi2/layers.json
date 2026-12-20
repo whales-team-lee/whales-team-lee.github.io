@@ -38,13 +38,25 @@
    "back_over"
   ],
   "left": [
-   "left_behind",
-   "left_over"
+   "left_behind"
   ],
   "right": [
-   "right_behind",
-   "right_over"
+   "right_behind"
   ]
  },
- "strap": "공통 끈 (확정/핀_공통끈), 옆 걷기는 <방향>_over__<프레임>.svg 사용"
+ "strap": {
+  "style": "cross",
+  "kit": "핀_공통끈 V3"
+ },
+ "frames": {
+  "front_over": [
+   "walkF_suit_0",
+   "walkF_suit_1",
+   "walkF_suit_2",
+   "walkF_suit_3",
+   "wave_1_suit",
+   "ok_suit",
+   "heart_suit"
+  ]
+ }
 }
