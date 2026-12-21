@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel=manifest href="manifest.json"><meta name=theme-color content="#00AEEF"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><meta name=apple-mobile-web-app-title content="웨일스리조트"><link rel=apple-touch-icon href="icons/app_180.png"><script>/* 2026-12-21 홈 화면 앱으로 열었으면 html.app (메뉴의 '홈 화면에 추가'를 숨김) */try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)document.documentElement.classList.add('app')}catch(e){}addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e})</script><style>
 .room .sel{user-select:text;-webkit-user-select:text}:root{color-scheme:light;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.lc{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}.lc h4{margin:0 0 4px;font-size:15px}.lc p{margin:3px 0;font-size:13px;line-height:1.5}.lc a{color:#0a6fa8;font-weight:600}.lc small{color:#777;display:block}.warn{background:#FFF4D6;border:1.5px solid #F2B33D;color:#7A4B00;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;font-weight:700}.tg{display:inline-block;background:#0E5E8C;color:#fff;border-radius:8px;padding:0 7px;font-size:12px;font-weight:800;margin-left:4px}.cmp{display:flex;align-items:center;gap:4px;padding:9px 10px;margin:6px 0;border-radius:10px;background:#F3F7FA;color:#1A2A33!important;text-decoration:none;font-size:13px}.cmp i{margin-left:auto;font-style:normal;font-size:18px;color:#0E5E8C}
 /* 옛 훈련 도구 테마(① 오션 클린 12-01 · C 미니멀 화이트 12-02)에서 아직 쓰이던 값만 남김 (2026-12-19 정리, 나머지는 아래 로그북 테마) */
 .room.tt .q{font-size:17px}
@@ -567,6 +567,9 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .av .gwr{display:flex;align-items:center;justify-content:space-between;margin:8px 0;padding:6px 10px;border:1px solid #B6D6D0;border-radius:11px;background:#FFFDF8;font:700 13px 'Noto Sans KR',sans-serif;color:#123F50}
 .av .gwr .pm{width:34px;height:34px;border-radius:9px;border:1px solid #B6D6D0;background:#fff;font:900 18px 'Noto Sans KR',sans-serif;color:#008183;margin-left:6px}
 .av .gwr .pm:disabled{opacity:.4}
+
+/* 2026-12-21 홈 화면 앱으로 열었으면 '홈 화면에 추가' 숨김 */
+html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
 <div id="load"><div class="ld"><b>리조트에 입장 중…</b></div></div>
@@ -583,7 +586,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" type="button" data-dact="guide"><i><img src="logbook/icons/book.webp" alt=""></i>이용안내</button>
  <button class="di" type="button" data-dact="controls"><i><img src="logbook/icons/m_ctrl.svg" alt=""></i>조작법</button>
  <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/m_train.svg" alt=""></i>훈련 도구</button>
- <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button>
+ <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button>  <button class="di" type="button" data-dact="pwa"><i><img src="logbook/icons/m_app.png" alt=""></i>홈 화면에 추가</button>
  <button class="di" type="button" data-dact="cert"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 인증</button>
  <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 바꾸기</button>
  <hr>
@@ -597,7 +600,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V119</div>
+ <div class="dver">V120</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -623,7 +626,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221c"></script>
-<script src="lang_en.js?v=1221h"></script>
+<script src="lang_en.js?v=1221i"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221d"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1061,7 +1064,7 @@ const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  buddy:{en:'BUDDY MATCH',name:'버디 매칭방',bg:'#E3F3F3',d:'',a:[],lb:1},/* 2026-12-17 동호회 2채 자리. 동호회는 나중에 동호회 거리로 */
- lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['쪽지함','dm','','img:m_mail.svg'],['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],['자격 인증','cert','','img:m_cert.svg'],['닉네임 바꾸기','rename','','img:memo'],'|',['공지사항','notice','','img:notice.svg'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],['버그 신고하기','bug','','img:bug.svg'],['카카오 로그인','acct','','img:lock']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
+ lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['쪽지함','dm','','img:m_mail.svg'],['오늘 출석 체크','checkin','','img:calendar'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],['홈 화면에 추가','pwa','','img:m_app.png'],['자격 인증','cert','','img:m_cert.svg'],['닉네임 바꾸기','rename','','img:memo'],'|',['공지사항','notice','','img:notice.svg'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],['버그 신고하기','bug','','img:bug.svg'],['카카오 로그인','acct','','img:lock']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>카카오 회원만 이용할 수 있어요.</li><li>욕설·비방, 광고, 같은 말 반복(도배)은 금지예요.</li><li>불편한 말은 길게 눌러 신고하거나 차단해 주세요.</li><li>규칙을 어기면 채팅이나 계정이 정지될 수 있어요.</li><li>대화는 24시간 뒤에 지워져요.</li></ul>',a:[],foot:['채팅방 입장하기','chat'],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[['입점 문의','partner','','img:buddy']],lb:1},
@@ -1668,7 +1671,17 @@ function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang()
 function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;document.getElementById('dKakao').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
 drawMenuLang();kAll();
 /* ☰ 메뉴·안내소 공통 동작 (2026-12-15: 안내소 목록 = ☰ 메뉴 목록). 처리했으면 true */
-function menuAct(a){
+/* 2026-12-21 사용자: 홈 화면에 추가 = 주소창 없는 전체 화면. 안드로이드 크롬은 설치 창, 아이폰은 사파리 공유 버튼 안내, 카카오톡 안 브라우저는 사파리·크롬에서 열라고 안내 */
+function pwaAsk(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),kakao=/KAKAOTALK/i.test(ua);
+  if(window.__bip&&!kakao){const e=window.__bip;window.__bip=null;e.prompt();return}
+  const SH='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="#1FA7E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" fill="none" stroke="#1FA7E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    body=kakao?KT('카카오톡 안에서는 홈 화면에 추가할 수 없어요.')+'<br>'+KT('메뉴에서 다른 브라우저로 열기를 누른 뒤')+'<br>'+KT('사파리·크롬에서 다시 해 주세요.')
+    :ios?'<b>1.</b> '+KT('사파리 아래쪽 공유 버튼')+' '+SH+'<br><b>2.</b> '+KT('홈 화면에 추가')+'<br><b>3.</b> '+KT('오른쪽 위 추가')+'<br><span style="color:#008183">'+KT('홈 화면의 아이콘으로 열면')+'<br>'+KT('주소창 없이 전체 화면이에요.')+'</span>'
+    :KT('크롬 오른쪽 위 메뉴(점 세 개)에서 홈 화면에 추가 또는 앱 설치를 눌러 주세요.')+'<br><span style="color:#008183">'+KT('홈 화면의 아이콘으로 열면')+'<br>'+KT('주소창 없이 전체 화면이에요.')+'</span>';
+  const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',KT('홈 화면에 추가'));
+  el.innerHTML=`<div class="hcard"><img src="icons/app_180.png" alt="" style="width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 8px"><b class="ht">${KT('홈 화면에 추가')}</b><p class="hs" style="line-height:1.8">${body}</p><div class="hbuy" style="grid-template-columns:60%;justify-content:center"><button type="button" class="hok">${KT('확인')}</button></div></div>`;
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hok'))el.remove()});document.body.appendChild(el);el.querySelector('.hok').focus()}
+function menuAct(a){if(a==='pwa'){pwaAsk();return true}
   if(a==='map'){openMap();return true}
   if(a==='acct'){if(AC.uid&&!AC.out)askLogout();else askKakao();return true}/* 카카오 로그인·로그아웃 (account.js) */
   if(a==='train'){roomDoor=null;openRoom('train');return true}/* 훈련 도구 모아보기: 도구에서 뒤로 = 이 목록 */

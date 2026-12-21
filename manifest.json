@@ -1,0 +1,15 @@
+{
+ "name": "웨일스리조트",
+ "short_name": "웨일스리조트",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#00AEEF",
+ "theme_color": "#00AEEF",
+ "lang": "ko",
+ "icons": [
+  {"src": "icons/app_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icons/app_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icons/app_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
