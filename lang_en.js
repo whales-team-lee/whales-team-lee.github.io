@@ -20,6 +20,9 @@ window.KE={'회전':'Rotate','액세서리':'Accessories','머메이드핀 주�
 "훈련 도구": "Training tools",
 "바다 · 보트 탑승": "Ocean · Boat",
 "탑승": "Board",
+"보트탑승": "Board the boat",
+"내리기": "Get off",
+"배에서 내렸어요": "You got off the boat",
 "입장": "Enter",
 "취소": "Cancel",
 "확인": "OK",
@@ -769,6 +772,8 @@ window.KE={'회전':'Rotate','액세서리':'Accessories','머메이드핀 주�
 
 };
 window.KEP=[
+ [/^출발까지 (\d+)초(?: · (\d+\/\d+)명)?$/,(m,a,n)=>`Leaving in ${a}s`+(n?` · ${n}`:'')],
+ [/^두 척 모두 자리가 없어요\n약 (\d+)초 뒤에 배가 와요$/,'Both boats are full\nNext boat in about $1s'],
  [/^(.*)Lv(\d+)(?:부터|에) 열려요(.*)$/,'$1Opens at Lv$2$3'],
  [/^(리조트 둘러보기|Lv\d+ 둘러보기) (\d+\/\d+)$/,(m,a,n)=>K(a)+' '+n],
  [/^✓ (.+)$/,(m,a)=>'✓ '+K(a)],
