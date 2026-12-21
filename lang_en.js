@@ -357,6 +357,7 @@ window.KE={
 "내 방명록": "My guestbook",
 "다른 다이버가 남긴 한마디": "Notes from other divers",
 "다른 다이버가 앉아 있어요": "Someone is already sitting here",
+"아직 공지사항이 없어요": "No notices yet",
 "파도 소리 켜기": "Turn on wave sound",
 "파도 소리 끄기": "Turn off wave sound",
 "바라는 점으로 문의하기": "Contact us via Requests",
