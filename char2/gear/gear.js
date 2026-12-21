@@ -1,12 +1,12 @@
 /* 장비 그리기 (2026-12-21, 확정 아이템 5종: 마스크 V03·다이브컴퓨터 V05·웨이트벨트 V05·모노핀/바이핀·신발 V06)
    index.html의 hkBuild(불러오기)·hkCell(그리기)·hkKey(캐시 키)·hkFix(값 고치기)에서 부른다. belt.js(beltSVG)를 먼저 불러야 한다.
-   착용 값 w.gear = {mask:'black'|'white', dc:'black'|'white', fin:'mono1'|'mono2'|'bi2', shoe:'flipflop_pink' 등,
+   착용 값 w.gear = {mask:'black'|'white', dc:'black'|'white', fin:'mono1'|'bi2' (모노핀 V02는 V01을 뒤집은 그림이라 2026-12-21 뺌), shoe:'flipflop_pink' 등,
                      belt:{band:'#262632', buckle:'#9daab8', ws:['#f4f6f8',…]}}  — 없는 칸은 안 입은 것
    그리는 순서: 핀 뒤 → 헤어 뒤 → 몸 → 신발 → 웨이트벨트 → 다이브컴퓨터 → 핀 위(끈) → 두상·귀 → 헤어 앞 → 마스크
    운영전고칠것: 보유 확인(G.own) 없이 값만 맞으면 그림 — 스토어·꾸미기를 넣을 때 canWear로 거를 것 */
 const GEAR=(()=>{
-  const P='char2/gear/',V='?v=1221b';
-  const MASK=['black','white'],DC=['black','white'],FIN=['mono1','mono2','bi2'];
+  const P='char2/gear/',V='?v=1221c';
+  const MASK=['black','white'],DC=['black','white'],FIN=['mono1','bi2'];
   const SHOE={flipflop:['black','lavender','lemon','mint','pink','sky'],clog:['black','lavender','lemon','mint','pink','sky']};
   const HEX=/^#[0-9a-f]{6}$/i,FINJ={};
   const side=k=>/^(standS|walkS)_/.test(k);

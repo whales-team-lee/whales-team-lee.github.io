@@ -577,7 +577,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V103</div>
+ <div class="dver">V104</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -603,9 +603,9 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1219"></script>
-<script src="lang_en.js?v=1220"></script>
+<script src="lang_en.js?v=1221"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
-<script src="char2/gear/gear.js?v=1221b"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
+<script src="char2/gear/gear.js?v=1221c"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -803,7 +803,7 @@ window.WR_PEARL={get:()=>G.gem,lv:()=>lv(),face:()=>{try{return document.getElem
 /* free = 하루 상한 밖 보상(마린커넥트 대전 목표 보상, 한 번씩) */
 add(n,free){n=Math.round(+n||0);if(!n)return 0;if(n>0&&!free){const g=window.WR_GAME,c=arcDay(g);n=Math.min(n,Math.max(0,20-c.g),Math.max(0,40-arcSum('g')));c.g+=n;store('wr_'+g+'_'+today(),JSON.stringify(c))}else n=-Math.min(-n,G.gem);G.gem+=n;gQuiet=true;save();drawStats();gQuiet=false;return n},
 win(){const g=window.WR_GAME,c=arcDay(g);if(c.w>=10||arcSum('w')>=20)return 0;c.w++;store('wr_'+g+'_'+today(),JSON.stringify(c));G.exp+=3;gQuiet=true;save();drawStats();gQuiet=false;return 2}};
-function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,1,`${why} (오늘 ${n+1}/4)`)}
+function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,10,`${why} (오늘 ${n+1}/4)`)}/* 2026-12-21 채팅: 훈련 진주 1→10 (XP 10, 하루 4회 그대로) */
 save();drawStats();
 /* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
 /* 운영전고칠것: 가입 축하는 서버에서 계정당 1번으로 (지금은 기기 기준이라 저장을 지우면 또 받음) */
@@ -2827,7 +2827,8 @@ function tlogView(f){const A=tlogAll(),L=f?A.filter(x=>x.k===f):A;
 /* 운영전고칠것: BT_HELPER_DEMO=false (시연용 도우미 NPC) */const BT_TIME=3600,BT_RESPAWN=30*60*1000,BT_HELPER_DEMO=true,BTI={},BTK=['foam','plastic','net','drum'];/* 2026-12-03 새 큰 쓰레기 4종 (스티로폼 부표·플라스틱·그물·드럼통) */for(const k of BTK)IMG('trash_big_'+k+'.webp?v=1203').then(i=>{BTI[k]=i}).catch(()=>{});const btKind=()=>BTK[Math.floor(Math.random()*BTK.length)];
 /* 2026-12-16 사용자: 플라스틱 더미는 크기·시간·보상 절반(30분), 큰 쓰레기 보상은 하루 2회까지, 끝나는 순간 옆에 있는 사람만 각자 전부 받음 */
 const btHalf=t=>t.k==='plastic',btTime=t=>btHalf(t)?BT_TIME/2:BT_TIME,btSc=t=>btHalf(t)?.5:1,btOff=t=>btHalf(t)?1.6:1.8,BT_DAY=2;
-const btRate=n=>n<=0?0:n*(1+.25*(n-1));/* 2명 24분 · 4명 약 8분 · 10명 약 2분 */
+const btRate=n=>n<=0?0:2**(Math.min(3,n)-1);/* 2026-12-21 채팅: 혼자 1배·2명 2배·3명 4배(1시간·30분·15분, 플라스틱은 절반), 최대 3명. 인원이 바뀌면 남은 진행을 바뀐 속도로 */
+const BT_PAY=(t,team)=>btHalf(t)?(team?[10,5]:[15,8]):(team?[20,10]:[30,15]);/* [XP, 진주]: 혼자 15·XP 30 / 함께 10·XP 20, 플라스틱 혼자 8·XP 15 / 함께 5·XP 10 (2026-12-21 채팅) */
 /* 2026-12-09: 원래 공식대로 큰 쓰레기 2개 (왼쪽 끝 1개·오른쪽 끝 1개, 자리 랜덤, 종류는 4종 중 랜덤, 치우면 30분 뒤 다시 랜덤 종류로) */
 function btSpot(side,others){const L=W.bigTrash[side?1:0];let q=null;for(let n=0;n<60;n++){q=L[Math.floor(Math.random()*L.length)];if(!(others||[]).some(o=>!o.done&&Math.hypot(o.x-q[0],o.y-q[1])<14))break}return [q[0],q[1]]}
 const BTS=jget('wr_bt13d',null)||{slots:[0,1].map(side=>{const [x,y]=btSpot(side);return{side,k:btKind(),x,y,p:0,done:false,next:0}})};
@@ -2840,18 +2841,18 @@ function btTick(dt,moving){P.clean=null;const now=Date.now();
   if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 */const fx=near.x+btOff(near),fy=near.y+btOff(near);if(canWalk(fx,fy)){P.x=fx;P.y=fy}}
   for(const t of BT){if(t.done)continue;const me=P.clean===t;
-    if(BT_HELPER_DEMO&&me&&t.helpers.length<BT_HELP_MAX&&(t.meT+=dt)>4*(t.helpers.length+1)){const h=btHelper(t);if(h){t.helpers.push(h)}else t.meT-=4}
+    if(BT_HELPER_DEMO&&me&&t.helpers.length<BT_HELP_MAX&&t.p<btTime(t)/2&&(t.meT+=dt)>4*(t.helpers.length+1))/* 진행률 50% 전까지만 붙음 */{const h=btHelper(t);if(h){t.helpers.push(h)}else t.meT-=4}
     const n=(me?1:0)+t.helpers.length;for(const hh of t.helpers)hh.ph+=dt;if(!n)continue;t.p+=dt*btRate(n);
     if(t.p>=btTime(t)){t.done=true;t.p=btTime(t);t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;
-      if(me){const dk='wr_btday_'+today(),dn=+(store(dk)||0),f=btHalf(t)?.5:1;if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward((team?80:60)*f,(30+(team?10:0))*f,(team?'큰 쓰레기를 함께 치웠어요 · 함께 보너스':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`)}}/* 끝나는 순간 옆에 없으면 보상 없음 */
+      if(me){const dk='wr_btday_'+today(),dn=+(store(dk)||0),[bx,bp]=BT_PAY(t,team);if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward(bx,bp,(team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`)}}/* 끝나는 순간 옆에 없으면 보상 없음 */
       t.helpers=[];btSave()}}
   const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff&&!lvActLock('sw');/* 첫 훈련 도구가 열리기 전(Lv4)에는 막대 없음 */if(bar.hidden===on)bar.hidden=!on}
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 let btBarOff=null;
 /* 2026-12-16 사용자: 게임을 끄지 않고 쓰레기 옆에 있으면 휴대폰에서 다른 앱을 쓰는 동안에도 치우는 것으로 봄 (돌아오면 흐른 시간만큼 채움) */
 let btHid=null;document.addEventListener('visibilitychange',()=>{if(document.hidden){btHid=P.clean?{t:Date.now(),slot:P.clean}:null;return}if(!btHid)return;const {t:t0,slot}=btHid;btHid=null;if(slot.done)return;const el=(Date.now()-t0)/1000;slot.p=Math.min(btTime(slot)-.05,slot.p+el*btRate(1+slot.helpers.length));btSave()});
-/* 시연용 도우미: 내가 치우는 동안 4초마다 1명씩 최대 5명 (2026-12-09). 쓰레기 앞쪽·옆에 둘러앉고 모습은 랜덤 */
-const BT_HELP_MAX=5,BT_HSPOT=[[52,22],[-52,22],[104,10],[-104,10],[80,50],[-80,50],[130,40],[-130,40]].map(([u,v])=>[(u/16+v/8)/2,(v/8-u/16)/2]);/* 화면 px(나는 가운데 0,29) → 게임 칸 */
+/* 시연용 도우미: 내가 치우는 동안 4초마다 1명씩 최대 2명(나까지 3명, 2026-12-21. 전에는 5명), 진행률 50% 전까지만. 쓰레기 앞쪽·옆에 둘러앉고 모습은 랜덤 */
+const BT_HELP_MAX=2,BT_HSPOT=[[52,22],[-52,22],[104,10],[-104,10],[80,50],[-80,50],[130,40],[-130,40]].map(([u,v])=>[(u/16+v/8)/2,(v/8-u/16)/2]);/* 화면 px(나는 가운데 0,29) → 게임 칸 */
 function btHelper(t){for(const [dx,dy] of BT_HSPOT){const x=t.x+dx,y=t.y+dy;if(!canWalk(x,y)||t.helpers.some(h=>Math.hypot(h.x-x,h.y-y)<1.2))continue;
   const g=Math.random()<.5?'m':'f',hc=Object.keys(C2HCI),pk=a=>a[Math.floor(Math.random()*a.length)],ny=Math.random()<.5;
   return{x,y,ph:Math.random()*2,w:{g,nh:pk(C2HAIR[g])[0],nhc:pk(hc),sk:Math.floor(Math.random()*SKT.length),ot:ny?'basic':'glide',sc:ny?pk(Object.keys(BASC)):pk(Object.keys(GLIDE)),pc:pk(Object.keys(BASC))}}}return null}

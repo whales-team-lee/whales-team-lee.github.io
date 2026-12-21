@@ -749,6 +749,7 @@ window.KEP=[
  [/^공식 요가 세션 중이에요$/,'Official yoga session in progress'],
  [/^(\d+:\d+)까지 매트에 앉아 있으면 진주 \+3$/,'Stay on the mat until $1 for 3 pearls'],
  [/^큰 쓰레기를 치웠어요$/,'Big trash cleaned up'],
+ [/^큰 쓰레기를 함께 치웠어요$/,'Big trash cleaned up together'],
  [/^오늘 큰 쓰레기 보상\((\d+)회\)은 모두 받았어요$/,"You've received today's $1 big-trash rewards"],
  [/^자격 레벨 (\d+)부터 (신청|연락)할 수 있어요$/,(m,n,v)=>`Certification level ${n}+ can ${v==='신청'?'join':'contact'}`],
  [/^(.+) 인증이 끝났어요$/,'$1 certification approved'],
