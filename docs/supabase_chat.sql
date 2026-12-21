@@ -544,7 +544,7 @@ end $$;
 -- ── 자격 인증 ──
 -- 모든 회원에게 여는 날 (처리방침의 중요한 변경은 30일 전 공지). 그 전에는 운영자만
 create or replace function public.cert_closed(p uuid) returns boolean language sql stable security definer set search_path = '' as $$
-  select now() < timestamptz '2027-01-18 00:00+09' and not public.chat_is_admin(p) $$;
+  select now() < timestamptz '2026-12-21 00:00+09' and not public.chat_is_admin(p) $$;/* 2026-12-21 베타: 지금 엶 (전에는 2027-01-18) */
 create or replace function public.cert_me() returns jsonb language sql stable security definer set search_path = '' as $$
   select case when auth.uid() is null or public.cert_closed(auth.uid()) then '{"shut":true}'::jsonb else coalesce((select jsonb_build_object('st', c.st, 'o', c.org, 'l', c.lvl, 'why', c.why, 'done', c.done_at,
     'ok', case when c.ok_org is not null then jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl, 'at', c.ok_at) end) from public.certs c where c.user_id = auth.uid()), '{}') end $$;

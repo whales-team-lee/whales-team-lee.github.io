@@ -581,7 +581,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V113</div>
+ <div class="dver">V114</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -607,7 +607,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221c"></script>
-<script src="lang_en.js?v=1221d"></script>
+<script src="lang_en.js?v=1221e"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221c"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1460,7 +1460,7 @@ function certOut(){const f=CE.done;CE.done=null;Object.assign(CE,{o:'',l:0,img:'
 function certSub(html){DM.tok++;CHT.tok++;GB.tok++;sub(html);const b=roomEl.querySelectorAll(':scope>.rx');b[0].dataset.act='certback';if(!CE.form||(!CE.done&&!(CE.d&&CE.d.st)))b[0].remove();if(CE.done){b[1].remove();b[0].style.setProperty('right','14px','important')}}
 async function certView(){const tok=++CE.tok,T='<div class="q">자격 인증</div>';if(!acIn()){certSub(chMsg('카카오 회원만 이용할 수 있어요','','자격 인증')+'<button type="button" class="kkb" data-act="gblogin"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>');return}
   certSub(chMsg('불러오는 중…','','자격 인증'));const r=await chRpc('cert_me');if(tok!==CE.tok||roomOpen!=='cert')return;
-  if(r.err){certSub(chMsg(r.err==='PGRST202'?'준비중이에요.':'불러오지 못했어요',r.err==='PGRST202'?'':'인터넷 연결을 확인해 주세요.','자격 인증'));return}if(r.d.shut){certSub(chMsg('1월 18일에 열려요','','자격 인증'));return}
+  if(r.err){certSub(chMsg(r.err==='PGRST202'?'준비중이에요.':'불러오지 못했어요',r.err==='PGRST202'?'':'인터넷 연결을 확인해 주세요.','자격 인증'));return}if(r.d.shut){certSub(chMsg('준비중이에요.','','자격 인증'));return}
   const d=CE.d=r.d;if(d.done){store('wr_cert_seen',d.done)}if(AC.me)AC.me={...AC.me,cs:d};if(CE.done&&!CE.form){certSub(T+'<div class="ces">프리다이빙 자격증이 있으면 인증해 보세요. 다른 다이버가 나를 누르면 <b>게임 레벨과 실제 레벨</b>이 함께 보여요.<small>나중에 ☰ 메뉴 › 자격 인증에서도 할 수 있어요.</small></div><button type="button" class="ceb go" data-act="certform">인증하기</button><button type="button" class="ceb" data-act="certx">아직 자격증이 없어요</button><button type="button" class="ceb" data-act="certx">나중에 하기</button>');return}
   CE.form=CE.form||!d.st;if(CE.form){certForm();return}
   const ok=d.ok?`<div class="ces"><b>${certNm(d.ok)} 인증</b><br>다른 다이버가 나를 누르면 게임 레벨과 함께 보여요.</div>`:'';
@@ -1502,7 +1502,7 @@ function certAct(a,b){if(roomOpen!=='cert')return false;const i=+b.dataset.i;
 const BDK={pool:'풀장',sea:'바다'},BDR={seoul:'서울',gyeonggi:'경기',incheon:'인천',gangwon:'강원',chung:'대전·충청',jeolla:'광주·전라',daegu:'대구·경북',busan:'부산·울산·경남',jeju:'제주',ulleung:'울릉',abroad:'해외'},/* 2026-12-19 지역 11개 */
   BDRA={...BDR,capital:'서울·경기·인천',gyeong:'부산·대구·경상'},/* 옛 글 보이기용 */
   BD={k:'',f:{r:'',dt:'',p:'',q:0,me:false},l:[],d:null,tok:0,w:null,v:0,busy:false,pools:null,tr:null,jl:null};
-Object.assign(CHE,{bdsoon:'1월 18일에 열려요',bdkind:'풀장이나 바다를 골라 주세요',bdday:'오늘부터 90일 안의 날짜를 골라 주세요',bdtime:'지금보다 뒤의 시간을 골라 주세요',bdend:'종료 시간은 시작 시간보다 뒤여야 해요',bdmin:'레벨 제한을 골라 주세요',bdlow:'자격 레벨 2부터 올릴 수 있어요',bdbody:'내용을 적어 주세요',bdreg:'지역을 골라 주세요',bdpl:'장소를 적어 주세요 (30자까지)',bdppl:'인원을 다시 골라 주세요',bdlv:'Lv10부터 올릴 수 있어요',bdtwo:'모집 중인 글은 2개까지 올릴 수 있어요',bdmany:'하루에 5개까지 올릴 수 있어요. 내일 다시 올려 주세요',bdgone:'이미 내려간 글이에요',bdno:'참여할 수 없는 글이에요',bdfull:'인원이 다 찼어요',bdq:'자격 레벨이 모자라요',bdjlv:'Lv10부터 신청할 수 있어요',bdjmany:'하루에 20번까지 신청할 수 있어요',bdjok:'수락한 사람보다 적게 줄일 수 없어요'});
+Object.assign(CHE,{bdsoon:'준비중이에요.',bdkind:'풀장이나 바다를 골라 주세요',bdday:'오늘부터 90일 안의 날짜를 골라 주세요',bdtime:'지금보다 뒤의 시간을 골라 주세요',bdend:'종료 시간은 시작 시간보다 뒤여야 해요',bdmin:'레벨 제한을 골라 주세요',bdlow:'자격 레벨 2부터 올릴 수 있어요',bdbody:'내용을 적어 주세요',bdreg:'지역을 골라 주세요',bdpl:'장소를 적어 주세요 (30자까지)',bdppl:'인원을 다시 골라 주세요',bdlv:'Lv10부터 올릴 수 있어요',bdtwo:'모집 중인 글은 2개까지 올릴 수 있어요',bdmany:'하루에 5개까지 올릴 수 있어요. 내일 다시 올려 주세요',bdgone:'이미 내려간 글이에요',bdno:'참여할 수 없는 글이에요',bdfull:'인원이 다 찼어요',bdq:'자격 레벨이 모자라요',bdjlv:'Lv10부터 신청할 수 있어요',bdjmany:'하루에 20번까지 신청할 수 있어요',bdjok:'수락한 사람보다 적게 줄일 수 없어요'});
 /* 단체가 달라도 견줄 수 있게 맞춘 자격 레벨(서버 cert_lv와 같게) */
 const BDQ={2:'레벨 2 이상',3:'레벨 3 이상',4:'레벨 4 이상',5:'강사만'},BDQX={2:' (AIDA 2 · SSI 프리다이버)',3:' (AIDA 3 · SSI 어드밴스드)',4:' (AIDA 4 · SSI 퍼포먼스)',5:''};
 const bdLive=t=>t===BD.tok&&roomOpen==='buddy'&&!roomEl.hidden,bdUtc=s=>Date.parse(s+'T00:00Z'),bdDay=s=>{const d=new Date(bdUtc(s));return `${d.getUTCMonth()+1}.${d.getUTCDate()} (${'일월화수목금토'[d.getUTCDay()]})`},bdLeft=s=>{const n=Math.round((bdUtc(s)-bdUtc(BD.d.today))/864e5);return n?`D-${n}`:'오늘'};
@@ -1772,8 +1772,25 @@ const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;
   const T=W.trash,got=jget('wr_trash13_'+today(),[]),out=[];
   const pick=(L,n,kinds,res)=>{let k=0,m=0;while(m<n&&k++<600&&L&&L.length){const [x,y]=L[Math.floor(r()*L.length)];if(!canWalk(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;const i=out.length;out.push({i,res,k:kinds[Math.floor(r()*kinds.length)],x,y,got:got.includes(i)});m++}};
   pick(T.sand,10,TRASH_KINDS,false);pick(T.resort,10,TRASH_RES,true);return out})();
-function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':t.res?'r':'n',cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;/* 리조트 안 쓰레기는 진주 하루 10개 따로 */store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
+function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;if(acIn()&&!STV.ok&&!STV.fail)return;/* 회원: 서버 쓰레기를 받기 전에는 줍지 않음 */for(const t of TRASH){if(t.got)continue;const near=Math.hypot(t.x-P.x,t.y-P.y)<1.6,TT=TT13[t.k.slice(4)];if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv)continue;/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';const fx=t.x+.9,fy=t.y+.9;if(canWalk(fx,fy)){P.x=fx;P.y=fy}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});if(t.sv){stPick(t,TT);continue}/* 회원: 서버에 먼저 줍기 */const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':t.res?'r':'n',cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;/* 리조트 안 쓰레기는 진주 하루 10개 따로 */store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
     G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;const gt=gem?'':(TT?'오늘 시간 쓰레기 진주(15개)는 모두 받았어요':'오늘 쓰레기 진주(10개)는 모두 받았어요'),gn=TRASH.filter(q=>q.got&&!!q.res===!!t.res).length;toast((TT?`${TT[2]}를 치웠어요 (오늘 ${gn}/10)`:`${t.res?'리조트':'해변'} 쓰레기 ${gn}/10`)+(gt?'\n'+gt:''))}}
+/* 2026-12-21 베타: 카카오 회원은 모두 같은 작은 쓰레기(해변 10 · 리조트 10)를 봄 — 서버 docs/supabase_trash.sql (st_sync·st_pick).
+   누가 주우면 모두에게서 사라지고 3~8분 뒤 같은 구역 랜덤 자리·종류로 하나가 새로 나옴. 시간 걸리는 쓰레기는 먼저 다 치운 사람이 가짐. 비회원은 위 코드(기기에서 날마다 20개) */
+var STV={ok:false,fail:false,busy:false,at:0};function stSv(){return acIn()&&STV.ok}
+function stSpot(L,s,res,out){if(!L||!L.length)return null;const T=W.trash;for(let d=0;d<400;d++){const [x,y]=L[(s+d)%L.length];if(!canWalk(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;return [x,y]}return null}
+async function stSync(){if(STV.busy||!acIn()||document.hidden)return;STV.busy=true;const r=await chRpc('st_sync');STV.busy=false;
+  if(r.err||!r.d||r.d.e||!r.d.s){if(!STV.ok)STV.fail=true;return}STV.ok=true;STV.fail=false;STV.at=Date.now();
+  const keep=new Map(TRASH.filter(t=>t.sv).map(t=>[t.sz+'.'+t.sn+'.'+t.sg,t])),out=[];
+  for(const q of r.d.s){let t=keep.get(q.z+'.'+q.n+'.'+q.g);if(!t){const pos=stSpot(q.z?W.trash.resort:W.trash.sand,q.s,!!q.z,out);if(!pos)continue;const K=q.z?TRASH_RES:TRASH_KINDS;t={i:1000+q.z*10+q.n,res:!!q.z,k:K[q.k%K.length],x:pos[0],y:pos[1],got:false,sv:1,sz:q.z,sn:q.n,sg:q.g}}out.push(t)}
+  for(const t of TRASH)if(t.sv&&t.got&&t.busy&&!out.includes(t))out.push(t);/* 줍는 중인 것은 서버 답이 올 때까지 둠 */
+  TRASH.length=0;TRASH.push(...out)}
+async function stPick(t,TT){t.busy=true;const r=await chRpc('st_pick',{p_zone:t.sz,p_n:t.sn,p_gen:t.sg});t.busy=false;const i=TRASH.indexOf(t);if(i>=0)TRASH.splice(i,1);
+  if(r.err||!r.d){toast('쓰레기를 줍지 못했어요\n잠시 뒤 다시 해 주세요');stSync();return}if(!r.d.ok){toast('다른 다이버가 먼저 주웠어요');return}
+  const ck0=t.res?'r':'n',nk='wr_tn13_'+today(),nn=jget(nk,{n:0,r:0});nn[ck0]=(nn[ck0]||0)+1;store(nk,JSON.stringify(nn));
+  const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':ck0,cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;store(tk,JSON.stringify(tp));
+  G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;const gt=gem?'':(TT?'오늘 시간 쓰레기 진주(15개)는 모두 받았어요':'오늘 쓰레기 진주(10개)는 모두 받았어요');
+  toast((TT?`${TT[2]}를 치웠어요`:`${t.res?'리조트':'해변'} 쓰레기를 주웠어요 (오늘 ${nn[ck0]}개)`)+(gt?'\n'+gt:''))}
+setInterval(()=>{if(acIn()&&(!STV.ok||Date.now()-STV.at>7000))stSync()},2000);
 // ---- 입장 세모: 밟거나 누르면 세모 위에 서서 입장할지 묻기
 const TRI=W.tri.map(([id,x,y,name,blue])=>({id,x,y,name,blue}));
 /* 입장 스팟: 뒤집힌 피라미드(다이아몬드)가 위아래로 떠오르며 세로축으로 빙글 돎 (2026-12-03). 그림자는 높이 뜰수록 작아짐 */

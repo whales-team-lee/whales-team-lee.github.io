@@ -784,6 +784,7 @@ window.KEP=[
  [/^(\d+:\d+)까지 매트에 앉아 있으면 진주 \+3$/,'Stay on the mat until $1 for 3 pearls'],
  [/^큰 쓰레기를 치웠어요$/,'Big trash cleaned up'],
  [/^큰 쓰레기를 함께 치웠어요$/,'Big trash cleaned up together'],
+ [/^(해변|리조트) 쓰레기를 주웠어요 \(오늘 (\d+)개\)$/,(m,a,n)=>`Picked up ${a==='해변'?'beach':'resort'} trash (today ${n})`],[/^다른 다이버가 먼저 주웠어요$/,'Another diver got it first'],[/^쓰레기를 줍지 못했어요$/,'Could not pick it up'],[/^준비중이에요\.$/,'Coming soon.'],
  [/^이미 절반 넘게 치운 쓰레기예요$/,'Already more than half cleaned'],[/^다음 쓰레기 때 함께해요$/,'Join the next one'],[/^이미 3명이 치우고 있어요$/,'3 divers are already on it'],
  [/^오늘 큰 쓰레기 보상\((\d+)회\)은 모두 받았어요$/,"You've received today's $1 big-trash rewards"],
  [/^자격 레벨 (\d+)부터 (신청|연락)할 수 있어요$/,(m,n,v)=>`Certification level ${n}+ can ${v==='신청'?'join':'contact'}`],
