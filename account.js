@@ -69,7 +69,7 @@ sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'
   if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
   const look=async()=>{if(!live||AC.stop)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
   if(live){await one(pull);one(push);look()}
-  setInterval(()=>{if(!document.hidden)look()},60000);
+  setInterval(()=>{if(!document.hidden)look()},20000);/* 새 쪽지·방명록 알림 확인 20초마다 (2026-12-21, 전에는 1분) */
   const tick=()=>{if(live&&!AC.stop)one(push)};setInterval(tick,20000);addEventListener('online',tick);
   document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look()}})})();
 })();

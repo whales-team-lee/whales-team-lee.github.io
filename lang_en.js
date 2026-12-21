@@ -356,6 +356,8 @@ window.KE={
 "닉네임으로 찾아 방명록 남기기": "Search by nickname and leave a note",
 "내 방명록": "My guestbook",
 "다른 다이버가 남긴 한마디": "Notes from other divers",
+"다른 다이버가 앉아 있어요": "Someone is already sitting here",
+"동작": "Actions",
 "MY 아쿠아리움": "MY Aquarium",
 "마린커넥트에서 모은 해양생물": "Marine life you collected in Marine Connect",
 "로그북": "Logbook",
