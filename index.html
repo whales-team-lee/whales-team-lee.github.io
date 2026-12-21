@@ -584,7 +584,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V105</div>
+ <div class="dver">V106</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -865,7 +865,7 @@ const WAVE={ctx:null,g:null,on:false,muted:store('wr_wave3')!=='0'}/* 2026-12-02
    빈백·요가 매트 파도 소리가 날 때는 파도가 주인공이라 음악을 작게 줄임. 원본 원본보관/소리/리조트_배경음악_2026-12-19.mp3 */
 /* 크기: 혼자 .09, 파도와 함께 .024 (2026-12-19 사용자 '기본 소리 2배') */const BGM={on:store('wr_bgm')==='1',a:null,ctx:null,g:null,k:null,pt:0};
 function bgmIcon(){const b=document.getElementById('bgmBtn');if(!b)return;b.querySelector('img').src='logbook/icons/m_bgm_'+(BGM.on?'on':'off')+'.svg?v=1219b';b.setAttribute('aria-label',BGM.on?'배경음악 끄기':'배경음악 켜기')}
-function bgmStart(){if(BGM.a)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const a=new Audio('bgm.m4a?v=1219');a.loop=true;a.preload='auto';const c=new C(),g=c.createGain();g.gain.value=0;c.createMediaElementSource(a).connect(g);g.connect(c.destination);BGM.a=a;BGM.ctx=c;BGM.g=g}catch(e){}}
+function bgmStart(){if(BGM.a)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const a=new Audio('bgm.m4a?v=1221');a.loop=true;a.preload='auto';const c=new C(),g=c.createGain();g.gain.value=0;c.createMediaElementSource(a).connect(g);g.connect(c.destination);BGM.a=a;BGM.ctx=c;BGM.g=g}catch(e){}}
 function bgmSync(){if(!BGM.a)return;const want=BGM.on&&!document.hidden&&!roomOpen,v=want&&!WAVE.on?.09:0/* 2026-12-21 사용자: 파도 소리가 나는 곳(빈백·요가 매트·쓰레기 치우기)에서는 배경음악을 끄고 파도 소리만 */,k=v+'';if(k===BGM.k)return;BGM.k=k;BGM.g.gain.setTargetAtTime(v,BGM.ctx.currentTime,.5);clearTimeout(BGM.pt);
   if(want){BGM.ctx.resume().catch(()=>{});if(BGM.a.paused)BGM.a.play().catch(()=>{BGM.k=null})}else BGM.pt=setTimeout(()=>{if(BGM.k==='0')BGM.a.pause()},2500)}
 addEventListener('pointerdown',()=>{if(BGM.on&&!BGM.a){bgmStart();bgmSync()}else if(BGM.on&&BGM.a&&BGM.a.paused){BGM.k=null;bgmSync()}},{capture:true});
