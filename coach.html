@@ -105,14 +105,14 @@ const AGENCIES=[
   3:{name:"2스타 압네아 다이버",status:"준비중",age:"확인중"},
   4:{name:"3스타 압네아 다이버",status:"준비중",age:"확인중"}}}
 ];
-const REPORT_MAIL="attack6035@naver.com";
+
 const view=document.getElementById("view");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const lv=st=>`${st.name} <span class="lvsub">(${st.sub})</span>`;
 const rows=arr=>(arr||[]).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
 function report(subject){
- /* 2026-12-16 사용자: 이메일은 모두 적어만 둠(누르면 메일 앱이 열리지 않게, 길게 눌러 복사 가능) */
- return `<div class="report"><img src="logbook/icons/e_mail.svg" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em"> <b>안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?</b><br>알려 주면 확인하고 고칠게!<br><span class="mail" style="user-select:text;-webkit-user-select:text">${REPORT_MAIL}</span></div>`}
+ /* 2026-12-21 사용자: 제보는 게임의 바라는 점으로 (게임 안이면 바로 그 화면, 따로 열었으면 게임 주소) */
+ return `<div class="report"><img src="logbook/icons/star_on.webp" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em"> <b>안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?</b><br>알려 주면 확인하고 고칠게!<br><a class="mail" href="index.html?go=wish" onclick="try{if(parent!==window&&parent.wishFrom){event.preventDefault();parent.wishFrom('최우수쌤')}}catch(x){}" style="color:#008183;font-weight:800">바라는 점으로 알려 주기</a></div>`}
 /* 게임 안 iframe 높이를 내용에 맞추고, 화면 전환 때 맨 위로 */
 function show(html){view.innerHTML=html;try{const f=frameElement;if(f){f.style.height=(view.offsetHeight+8)+"px";const r=parent.document.getElementById("room");if(r)r.scrollTop=0}}catch(e){}window.scrollTo(0,0)}
 function home(){show(`
