@@ -147,6 +147,10 @@ function gpsFind(){GP={st:'load',l:[]};let my=GP,done=(st,l=[])=>{if(my!==GP)ret
 function gpsBox(){let t={load:'가까운 장소를 찾는 중…',off:'위치를 쓸 수 없어요. 휴대폰 설정에서 위치를 허용하거나 장소를 직접 적어 주세요.',fail:'위치를 찾지 못했어요. 다시 눌러 주세요.',net:'장소 목록을 받지 못했어요. 다시 눌러 주세요.',none:'50km 안에 등록된 장소가 없어요. 장소를 직접 적어 주세요.'}[GP.st];return `<div class="gpsbox">${t?`<p>${t}</p>`:GP.l.map((x,i)=>B(`<span>${E(x.n)}</span><small>${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</small>`,'gpsPick','',id(i))).join('')+'<p class="fine">위치는 이 기기에서만 쓰고 저장하지 않아요.</p>'}</div>`}
 function envBody(){""")
 
+# 13. 뒤로는 게임 위쪽 '← 뒤로' 하나로 (2026-12-21 사용자): 안쪽 화살표는 숨기고, 게임이 lbBack()을 부름. 홈이면 false → 게임이 로그북을 닫음
+rep("${!['home','logs','pb','gear'].includes(page)?IB('back','back','','','뒤로'):''}", '<button type="button" data-a="back" hidden></button>')
+rep("function grow(el){", "window.lbBack=()=>{if(R.querySelector('dialog[open]'))return true;if(page==='home')return false;R.querySelector('header [data-a=back]').click();return true};function grow(el){")
+
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)

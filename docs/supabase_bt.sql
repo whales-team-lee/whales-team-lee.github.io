@@ -27,6 +27,8 @@ create table if not exists public.bt_people (
   seen    timestamptz not null default now(),
   primary key (slot, round, user_id)
 );
+-- 2026-12-21: 치우는 자리 0 가운데 · 1 왼쪽 · 2 오른쪽 (캐릭터가 겹치지 않게). 떠나도 남은 사람 자리는 그대로, 새로 온 사람이 빈자리에
+alter table public.bt_people add column if not exists seat smallint not null default 0;
 create table if not exists public.bt_wins (               -- 끝나는 순간 치우고 있던 사람 (게임이 받아 가면 지움)
   slot    smallint not null,
   round   integer not null,
@@ -80,20 +82,22 @@ end $$;
 
 -- 게임이 4초마다: 지금 치우는 쓰레기(p_slot, 없으면 -1)를 알리고 두 쓰레기 상태를 받음. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
 create or replace function public.bt_sync(p_slot integer default -1) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); s record; n integer; deny text := null; w jsonb; begin
+declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; w jsonb; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
   perform public.bt_adv();
   if p_slot in (0, 1) then
     select * into s from public.bt_slots where slot = p_slot;
     if not s.done then
-      if exists (select 1 from public.bt_people where slot = s.slot and round = s.round and user_id = me) then
-        update public.bt_people set seen = now() where slot = s.slot and round = s.round and user_id = me;
+      select count(*), array_agg(seat) into n, used from public.bt_people where slot = s.slot and round = s.round and user_id <> me and seen > now() - interval '10 seconds';
+      select min(x) into free from generate_series(0, 2) x where not (x = any(coalesce(used, '{}')));
+      if exists (select 1 from public.bt_people where slot = s.slot and round = s.round and user_id = me) then   -- 하던 사람: 자리가 그대로면 그대로, 그사이 찼으면 빈자리로
+        if n >= 3 then deny := 'full';
+        else update public.bt_people set seen = now(), seat = case when seat = any(coalesce(used, '{}')) then free else seat end where slot = s.slot and round = s.round and user_id = me; end if;
       else
-        select count(*) into n from public.bt_people where slot = s.slot and round = s.round and seen > now() - interval '10 seconds';
         if s.p >= public.bt_need(s.kind) / 2 then deny := 'half';
         elsif n >= 3 then deny := 'full';
-        else insert into public.bt_people(slot, round, user_id) values (s.slot, s.round, me); end if;
+        else insert into public.bt_people(slot, round, user_id, seat) values (s.slot, s.round, me, free); end if;
       end if;
     end if;
   end if;
@@ -103,6 +107,7 @@ declare me uuid := auth.uid(); s record; n integer; deny text := null; w jsonb; 
       'slot', b.slot, 'round', b.round, 'k', b.kind, 'spot', b.spot, 'p', b.p, 'done', b.done,
       'next', case when b.next is null then null else greatest(0, extract(epoch from b.next - now()) * 1000)::bigint end,
       'n', (select count(*) from public.bt_people x where x.slot = b.slot and x.round = b.round and x.seen > now() - interval '10 seconds'),
+      'seat', (select x.seat from public.bt_people x where x.slot = b.slot and x.round = b.round and x.user_id = me),
       'me', exists (select 1 from public.bt_people x where x.slot = b.slot and x.round = b.round and x.user_id = me and x.seen > now() - interval '10 seconds')
     ) order by b.slot) from public.bt_slots b));
 end $$;

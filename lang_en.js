@@ -745,7 +745,24 @@ window.KE={'발 넣는 곳 위':'Foot pocket up','날 위':'Blade up','액세서
 "무릎을 구부리고 양팔을 머리 뒤로 뻗은 채 허리를 바닥에 붙이고 준비호흡을 합니다.": "Bend your knees, stretch your arms behind your head, keep your lower back on the floor and do your breathe-up.",
 "입으로 폐의 공기를 모두 내쉽니다. 무리하게 공기를 내보내지 않습니다.": "Breathe all the air out through your mouth. Don't force it.",
 "성문을 닫고 입을 벌린 채로 숨을 참습니다. 입과 혀의 긴장을 풀어줍니다.": "Close the glottis and hold with your mouth open. Relax your mouth and tongue.",
-"HOLD를 끝내고 회복호흡을 합니다.": "End the HOLD and do recovery breathing."
+"HOLD를 끝내고 회복호흡을 합니다.": "End the HOLD and do recovery breathing.",
+ '동작 고르기':"Choose a gesture",
+ '방식':"Mode",
+ '세트':"Sets",
+ '자세마다 유지':"Hold per pose",
+ '총 시간':"Total time",
+ '빠른 날짜순':"Soonest first",
+ '최근 올린 순':"Newest post",
+ '자리 많은 순':"Most spots left",
+ '낮은 레벨순':"Lowest level",
+ '정렬':"Sort",
+ '오늘 해변 쓰레기 보상을 모두 받았어요':"You got all of today's beach trash rewards",
+ '오늘 리조트 쓰레기 보상을 모두 받았어요':"You got all of today's resort trash rewards",
+ '오늘 시간 쓰레기 보상을 모두 받았어요':"You got all of today's timed trash rewards",
+ '남은 쓰레기는 다른 다이버에게 양보해요':"Leave the rest for other divers",
+ '오늘 시간 쓰레기 보상은 모두 받았어요':"You already got all of today's timed trash rewards",
+ '오늘 큰 쓰레기 보상을 모두 받았어요':"You got all of today's big trash rewards",
+
 };
 window.KEP=[
  [/^(.*)Lv(\d+)(?:부터|에) 열려요(.*)$/,'$1Opens at Lv$2$3'],
@@ -847,4 +864,7 @@ window.KEP=[
  [/^(.+) · 히스토리 저장$/,(m,a)=>`${K(a)} · saved to history`],[/^(.+) · 회복호흡$/,(m,a)=>`${K(a)} · recovery breathing`],[/^(.+) · 고난도$/,(m,a)=>`${K(a)} · advanced`],
  [/^HOLD가 최고 기록\((.+)\)의 80%\((.+)\)를$/,'Your HOLD goes over 80% ($2) of your best ($1)'],
  [/^\((ROUND|라운드) (.+)\)$/,'(round $2)'],
+ [/^오늘 큰 쓰레기 보상\((\d+)회\)은 모두 받았어요$/,"You already got today's big trash rewards ($1 times)"],
+ [/^모임 (\d+)개$/,'$1 meetups'],[/^(HOLD|숨참기) 합계$/,'Total HOLD'],[/^호흡충동 (\d+)$/,'Urge $1'],[/^호흡충동 · (?:ROUND|라운드) (\d+)$/,'Urge · round $1'],
+ [/^날숨 (.+) · 유지 (.+) · 회복 (.+)$/,'exhale $1 · hold $2 · recover $3'],[/^(.+) m 전 · (음성|기계음)$/,(m,a,b)=>`${a} m before · ${K(b)}`],[/^(.+) m · (음성|기계음)$/,(m,a,b)=>`${a} m · ${K(b)}`],
 ];

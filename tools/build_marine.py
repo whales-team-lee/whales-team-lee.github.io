@@ -63,7 +63,7 @@ PATCH = [
   ('src/play.ts', "import {change,read,en as english} from './wallet'", "import {change,read,resort,en as english} from './wallet'"),
   ('src/play.ts',
    "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level)))\n",
-   "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level)))\n   try{resort()?.win?.()}catch{}\n"),
+   "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level),Math.random,ALL_IDS.filter(id=>!(had[id]>0)&&!met.includes(id))))\n   try{resort()?.win?.()}catch{}\n"),
   # 4. (2026-12-21 베타) 대전·타임어택·순위 모두 엶. 실시간 대전은 리조트 parent.WR_MC → Supabase Edge Function mc-match (아래 10)
   # 9. 주간 타임어택 (2026-12-21 베타): 판은 휴대폰에서 돌림(받은 대전 규칙 match.mjs 그대로, 컴퓨터 연습처럼), 끝난 기록·주간 순위는 리조트 parent.WR_TA → Supabase (docs/supabase_ta.sql)
   ('src/arena.ts',
@@ -114,7 +114,7 @@ PATCH = [
    "width:min(100%,calc((100dvh - 205px) * .8727))!important"),
   ('src/arena2.css',
    "width:min(100%,calc((100dvh - 300px)*.835))",
-   "width:calc(min(100%,calc((100dvh - 205px) * .8727)) * .88)"),
+   "width:min(calc(min(100%,calc((100dvh - 205px) * .8727)) * .88),calc((100dvh - 260px) * .837))"),# 뒤쪽 값: 짧은 화면(360×640)에서 판이 왼쪽 아래 뒤로 버튼 위에서 끝나게 (2026-12-21)
   # 12. 결과 창: 짧은 화면에서 위쪽 SUCCESS 글자가 잘리던 것 → 가운데 그림을 화면 높이에 맞춰 줄임
   ('src/arena2.css',
    "html body dialog#pop.battleRes[open] .resultChar{display:block;width:118px;",
@@ -256,6 +256,22 @@ PATCH += [
 #decorpanel .grid{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;margin-left:-12px;margin-right:-12px;padding:9px 14px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#decorpanel .grid::-webkit-scrollbar{display:none}#decorpanel .grid .cell{flex:0 0 62px;width:62px}
 #decorpanel .opt.last{gap:8px}#decorpanel .opt.last .seg{flex:2;gap:8px}#decorpanel .opt.last .seg .mcb{flex:1;min-width:0;min-height:42px;padding:0 6px;white-space:nowrap}#decorpanel .opt.last .save{flex:1.1;width:auto;margin:0;min-height:42px;font-size:16px}
 #decorpanel.peek .mainbtn,#decorpanel.peek .dn{display:none}#decorpanel.peek .grid,#decorpanel.peek .seg{opacity:.35;pointer-events:none}#decorpanel.peek .preview::after{content:'';position:absolute;inset:0;background:#04294a66 url(/ui/lock.png) center/56px no-repeat}"""),
+  # 20. 999단계까지 생물 100종 모두 (2026-12-21 사용자). 나올 확률과 개수는 그대로이고, 정해진 판에서 '아직 못 만난 생물'을 줌:
+  #     50의 배수 판은 늘 · 10의 배수 판은 못 만난 종 수가 남은 10의 배수 판 수(999 포함) 이상일 때만 · 999판은 남은 종 모두
+  ('src/rewards.ts', "ids:string[],roll=Math.random):Loot[]{", "ids:string[],roll=Math.random,unmet:string[]=[]):Loot[]{"),
+  ('src/rewards.ts',
+   " if(level%10===0||roll()<(high?.4:.2))grant(ids[Math.floor(roll()*ids.length)],1)\n",
+   " const fresh=unmet.filter(id=>ids.includes(id))\n if(level===999&&fresh.length){for(const id of fresh)grant(id,1);return loot}\n"
+   " const must=level%50===0||level%10===0&&unmet.length>=(1000-level)/10+1,from=must&&fresh.length?fresh:ids\n"
+   " if(level%10===0||roll()<(high?.4:.2))grant(from[Math.floor(roll()*from.length)],1)\n"),
+  ('tests/followup.test.js',
+   "test('bundle purchase and local ad daily limit'",
+   "test('WHALES: all 100 creatures by stage 999',()=>{\n const B=ids,U=Array.from({length:16},(_,i)=>'uri'+i),all=[...B,...U];let sum=0,last=0\n"
+   " for(let g=0;g<1500;g++){const w=inventory(0),met=new Set();for(let n=1;n<=999;n++){const pool=n<151?B:all\n"
+   "  const l=clearLoot(w,n,3,pool,Math.random,all.filter(x=>!met.has(x))).filter(x=>all.includes(x.id));for(const x of l){assert(pool.includes(x.id));sum+=x.count;if(n===999&&!met.has(x.id))last++;met.add(x.id)}}\n"
+   "  assert.equal(met.size,100)}\n console.log('creatures per run',sum/1500,'given at 999',last/1500)\n})\ntest('bundle purchase and local ad daily limit'"),
+  # 21. 아쿠아빌라 'MY 아쿠아리움'으로 열었으면 아쿠아리움을 닫을 때 게임 첫 화면이 아니라 아쿠아빌라로 돌아감 (2026-12-22, 위쪽 띠를 숨긴 뒤)
+  ('src/home.ts', "id('vclose').onclick=()=>{\n", "id('vclose').onclick=()=>{\n try{if((window.frameElement as HTMLElement|null)?.dataset.aq){(parent as any).WR_PUZZLE_EXIT();return}}catch{}\n"),
 ]
 
 def tile_art(src, out):
