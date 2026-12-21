@@ -648,7 +648,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V128</div>
+ <div class="dver">V129</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1055,7 +1055,7 @@ function gThumb(gk,g){const key='g2|'+gk+'|'+JSON.stringify(g[gk]||'')+'|'+(gk==
       THUMB[key].u=c.toDataURL();document.querySelectorAll('[data-th]').forEach(el=>{if(el.dataset.th===key)el.style.cssText=`background-image:url(${THUMB[key].u});background-size:contain`})}).catch(()=>{delete THUMB[key]})}
   return [key,'']}
 const gTh=(gk,g)=>{const [k,st]=gThumb(gk,g);return `data-th="${k.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="${st}"`};
-const avTh=(w,kind)=>`data-th="${hkKey(hkFix(w))+'|'+kind}" style="${avThumb(w,kind)}"`;
+const avTh=(w,kind)=>{if(kind==='gshoe')w={...w,gear:{shoe:(w.gear||{}).shoe}};/* 신발 칸은 신발만 (로브 밑단·케이스·핀이 함께 찍히지 않게) */return `data-th="${hkKey(hkFix(w))+'|'+kind}" style="${avThumb(w,kind)}"`};
 function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const k=hkKey(G.wear);hkBuild(G.wear).then(o=>{if(hkKey(G.wear)===k)HK.cur=o}).catch(()=>{setTimeout(()=>{if(hkKey(G.wear)===k)hkApply()},8000)})}
 const CNAME={white:'화이트',black:'블랙',pink:'핑크',yellow:'옐로',blue:'블루',navy:'네이비',coral:'코랄',mint:'민트'};
 const ITEMS=[
@@ -1902,7 +1902,7 @@ document.getElementById('avL').onclick=()=>{AV.dir=(AV.dir+3)%4;avDraw()};docume
 document.getElementById('avTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AV.tab=b.dataset.t;if(AV.mode==='shop'){AV.gsel=null;AV.try=JSON.parse(JSON.stringify(AV.orig))}avTabs();avDraw()};
 AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!b.closest('#avBody,#avSw'))return;const w=AV.try,mk=(b.dataset.gtry||b.dataset.gbuy||b.dataset.gw||'').startsWith('g_mask')&&w.nh==='meshhat';
   if(mk&&!b.dataset.gbuy){toast('메시햇과 마스크는 함께 쓸 수 없어요');return}if((b.dataset.nh||b.dataset.hbuy)==='meshhat'&&w.gear&&w.gear.mask)toast('메시햇과 마스크는 함께 쓸 수 없어요');
-  if(AV.mode==='shop'&&w.gear&&!b.dataset.nh&&!b.dataset.hbuy)delete w.gear.robe;/* 스토어에서 다른 것을 입어 볼 때는 로브를 벗겨서 보여 줌 */
+  if(AV.mode==='shop'&&w.gear){const d=b.dataset;if(d.btry||d.bbuy||d.mtry||d.mbuy||d.ctry||d.cbuy||d.gbt!==undefined||d.gbb||d.gbw||(d.gtry||d.gbuy||'').startsWith('g_dc_'))delete w.gear.robe}/* 스토어: 로브에 가려지는 것(슈트·웨이트벨트·다이브컴퓨터)을 입어 볼 때만 로브를 벗겨서 보여 줌. 신발·마스크·핀·하드케이스는 로브를 입은 채로 (2026-12-22 사용자) */
   if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}const ob=w.nh;w.g=ng;w.nh='';hkFix(w);const nb=w.nh;w.nh=ob;hairTo(w,nb)}}
   else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;hairTo(G.wear,w.nh);w.nhc=G.wear.nhc;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
   else if(b.dataset.nh)hairTo(w,b.dataset.nh);else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
