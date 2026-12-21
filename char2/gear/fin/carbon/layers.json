@@ -1,0 +1,68 @@
+{
+ "pose": "stand",
+ "canvas": [
+  512,
+  960
+ ],
+ "units": "px",
+ "body_origin": {
+  "front": [
+   93,
+   383
+  ],
+  "left": [
+   172,
+   375
+  ],
+  "back": [
+   93,
+   382
+  ],
+  "right": [
+   182,
+   375
+  ]
+ },
+ "order": [
+  "direction_behind",
+  "body_and_gear",
+  "direction_over",
+  "head_and_hair"
+ ],
+ "directions": {
+  "front": [
+   "front_behind",
+   "front_over"
+  ],
+  "back": [
+   "back_over"
+  ],
+  "left": [
+   "left_behind"
+  ],
+  "right": [
+   "right_behind"
+  ]
+ },
+ "strap": {
+  "style": "cross",
+  "kit": "핀_공통끈 V3"
+ },
+ "frames": {
+  "front_over": [
+   "walkF_suit_0",
+   "walkF_suit_1",
+   "walkF_suit_2",
+   "walkF_suit_3",
+   "wave_1_suit",
+   "ok_suit",
+   "heart_suit"
+  ]
+ },
+ "name": "카본핀 (바이핀 카본 무늬)",
+ "carbon": {
+  "cell": 8,
+  "from": "bi2",
+  "script": "carbon.py"
+ }
+}
