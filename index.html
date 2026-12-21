@@ -597,7 +597,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V118</div>
+ <div class="dver">V119</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -623,7 +623,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221c"></script>
-<script src="lang_en.js?v=1221g"></script>
+<script src="lang_en.js?v=1221h"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221d"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -859,10 +859,12 @@ const hkSale=g=>C2HAIR[g==='m'?'m':'f'].filter(h=>h[3]).map(h=>[h[0],h[2],h[3]])
 const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||'',GEAR.key(w)].join('|');
 /* 카모 슈트(2026-12-17, V08·레드 V02): 색·무늬·로고가 그림에 들어 있어 색 고르기 없음. [그림 이름, 이름, 진주, 보유 표시]. 만들기 tools/build_camo.py */
 const CAMO={wcamo:['camo','카모 슈트',350,'suit_camo'],wredcamo:['redcamo','레드 카모 슈트',350,'suit_redcamo']},ownCamo=o=>G.own.includes(CAMO[o][3]);
-const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:BASC[w.sc];
+/* MH슈트 (2026-12-21 사용자: 민소매 하이넥, 진주 65·Lv15, 전용 4색, 사면 4색 모두). 그림 char2/mh/(몸 맨팔·재질), 로고·색 입히기는 글라이드스킨과 같음 */
+const MH_FEE=65,MH_LV=15,SLV={black:[42,44,54],red:[200,72,68],blue:[35,95,185],purple:[92,70,148]},SLVN={black:'블랙',red:'레드',blue:'블루',purple:'퍼플'},ownMh=()=>G.own.includes('suit_mh');
+const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:w.ot==='mh'?SLV[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=C2HAIR[g][0][0];if(!HC2[w.nhc])w.nhc='dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
-  if(w.ot!=='glide'&&w.ot!=='basic'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
-  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}GEAR.fix(w);return w}
+  if(w.ot!=='glide'&&w.ot!=='basic'&&w.ot!=='mh'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
+  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else if(w.ot==='mh'){delete w.pc;if(!SLV[w.sc])w.sc='black'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}GEAR.fix(w);return w}
 // 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
 function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
   let h;if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;return h>=5&&h<=45}
@@ -902,8 +904,8 @@ function c2Head(k,g){const f=g==='f',hk=k+(f?'f':'');if(HK.head[hk])return HK.he
     for(const v in CR){const [sx,sy,w,h]=CR[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o}).catch(e=>{delete HK.head[hk];delete HK.svgs[src];throw e})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
-  const mat=w.ot==='glide'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
-  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad('char2/body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad('char2/suit/'+mat+'_'+k+'.webp'+C2V)),
+  const mat=w.ot==='glide'||w.ot==='mh'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',mhd=w.ot==='mh'?'char2/mh/':'',h=C2HAIR[w.g].find(x=>x[0]===w.nh),gd=w.g==='m'?'male':'female',ci=C2HCI[w.nhc],DIRS=['front','back','left','right'],EARS=['front','left','right'];
+  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkLoad(`char2/hair/${gd}/${h[1]}/${d}/${ci}/${n}.webp${C2V}`))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
     ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
     ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null)),GEAR.load(w,C2KEYS)];/* 장비 그림 (gear.js) *//* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
@@ -919,7 +921,7 @@ function c2BodyPx(b,l,pa,p){const {P,T,N,C,med,camo,glide,ident}=p,lum=(r,g,bb)=
     else{const d=l[i]-128;for(let j=0;j<3;j++)o3[j]=d>=0?T[j]+(255-T[j])*d/180:T[j]*(1+d/115);
       if(pa&&pa[i+3]){const q=pa[i+3]/255;for(let j=0;j<3;j++){const v=d>=0?P[j]+(255-P[j])*d/180:P[j]*(1+d/115);o3[j]=o3[j]*(1-q)+v*q}}}/* 기본 슈트 패널색: 같은 나일론 공식 (V13 recolor.py) */
     const t=Math.min(1,lum(b[i],b[i+1],b[i+2])/(lb*.5)),f=a/255;for(let j=0;j<3;j++)b[i+j]=Math.round(Math.min(255,Math.max(0,b[i+j]*(1-f)+o3[j]*t*f)))}}
-function c2Par(o,key){const T=suitRGB(o.w),N=(T[0]+T[1]+T[2])/3,camo=!!CAMO[o.w.ot],glide=o.mat==='glideskin'||camo;return{P:BASC[o.w.pc]||BASC.gold,T,N,C:T.map(v=>v-N),med:(HKMETA.suit[key]||{}).med||100,camo,glide,ident:camo||glide&&o.w.sc==='purple'}}
+function c2Par(o,key){const T=suitRGB(o.w),N=(T[0]+T[1]+T[2])/3,camo=!!CAMO[o.w.ot],glide=o.mat==='glideskin'||camo;return{P:BASC[o.w.pc]||BASC.gold,T,N,C:T.map(v=>v-N),med:(HKMETA.suit[key]||{}).med||100,camo,glide,ident:camo||o.w.ot==='glide'&&o.w.sc==='purple'}}
 const c2Px=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,c.width,c.height)};
 function c2Body(o,key){if(o.bc&&o.bc[key])return o.bc[key];const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),sz=im=>{if(im.width===W&&im.height===H)return c2Px(im).data;const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(im,0,0);return c2Px(q).data};
   c2BodyPx(B.data,sz(o.lay[key]),o.panel&&o.panel[key]?sz(o.panel[key]):null,c2Par(o,key));
@@ -946,22 +948,22 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   hd(hf);GEAR.draw(x,o,F,m,'top',hd);/* 마스크 */x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
-const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
-const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
+const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh')w.sc=COL.hc.mh||'black';else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
+const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],['mh','MH슈트'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
 /* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드스킨 5색 = 무료 기본형. 기본 사이드패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 운영전고칠것: 서버에서 계정당 1번).
    이미 사이드패널을 입고 있던 기기는 가진 것으로 봄(산 것이 아니라 환급 없음). 처음 차림은 글라이드스킨 */
 const BASIC_FEE=80,COL_FEE=10,ownBasic=()=>G.own.includes('suit_basic'),spBack=()=>ownBasic()&&!store('wr_sprefund');
-if(G.wear.ot==='basic'?!ownBasic():G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
+if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMh():G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
 /* 색 변경 (2026-12-17): 슈트·헤어 공통, 바꾼 색을 저장할 때마다 진주 10(한 번 저장 = 10, 미리보기 무료). 첫 색은 무료 — 산 헤어는 하나마다, 무료 헤어는 다 같이 한 번, 사이드패널 한 번.
    산 헤어는 하나마다, 무료 헤어는 다 같이 자기 색을 기억함: COL.hc = 저장한 색, COL.used = 첫 색을 이미 쓴 것 */
 const COL=Object.assign({hc:{},used:{}},jget('wr_col',null)||{}),hairB=id=>{const h=hairOf(id);return h&&h[3]?id:'free'},hairCol=(w,id)=>hairB(id)===hairB(w.nh)?w.nhc:COL.hc[hairB(id)]||w.nhc,hairTo=(w,id)=>{w.nhc=hairCol(w,id);w.nh=id};
-function colSeed(){const w=G.wear,gg=w.gear||{};if(gg.fin&&gg.rail)COL.hc['rail_'+gg.fin]=gg.rail;if(gg.belt)COL.hc.belt=JSON.stringify(gg.belt);COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;store('wr_col',JSON.stringify(COL))}
-function colPlan(w){const ch=[];if(w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');
+function colSeed(){const w=G.wear,gg=w.gear||{};if(gg.fin&&gg.rail)COL.hc['rail_'+gg.fin]=gg.rail;if(gg.belt)COL.hc.belt=JSON.stringify(gg.belt);COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;if(w.ot==='mh')COL.hc.mh=w.sc;store('wr_col',JSON.stringify(COL))}
+function colPlan(w){const ch=[];if(w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');if(w.ot==='mh'&&w.sc!==(COL.hc.mh||'black'))ch.push('mh');
   {const g=w.gear||{};if(g.fin&&GEAR.RAILFIN.includes(g.fin)){const sv=COL.hc['rail_'+g.fin]||((AV.orig.gear||{}).fin===g.fin?(AV.orig.gear||{}).rail:null);if(sv&&g.rail!==sv)ch.push('rail_'+g.fin)}
    if(g.belt){let sv=null;try{sv=JSON.parse(COL.hc.belt||'null')}catch(e){}sv=sv||(AV.orig.gear||{}).belt;if(sv){const n=Math.min(sv.ws.length,g.belt.ws.length);if(sv.band!==g.belt.band||sv.buckle!==g.belt.buckle||g.belt.ws.slice(0,n).some((c,i)=>c!==sv.ws[i]))ch.push('belt')}}}/* 장비 색 (2026-12-21) */
   const back=w.ot==='basic'&&spBack()&&(AV.tab==='cloth'||ch.includes('basic'));if(back&&!ch.includes('basic'))ch.push('basic');/* 검정·골드 그대로 저장해도 첫 색 */
   return{ch,back,fee:ch.some(b=>COL.used[b])?COL_FEE:0,first:ch.some(b=>!COL.used[b])}}
-const suitCols=ot=>CAMO[ot]?[]:ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
+const suitCols=ot=>CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 const PEARL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="#F4F1EA" stroke="#B9B2A6" stroke-width="1.2"/><circle cx="5.8" cy="5.6" r="1.8" fill="#fff"/></svg>';
 /* 슈트만 (머리·손·발 없이, 2026-12-16): 슈트 색 칸에서 외곽선 두께만큼만 남기고 피부는 지움 → 슈트 크기로 자름 */
 function suitOnly(o){const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.height,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},rd=im=>{const c=cv(),x=c.getContext('2d');x.drawImage(im,0,0);return x.getImageData(0,0,W,H)};
@@ -1746,7 +1748,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   if(AV.mode==='shop'){const soon=(n,c)=>Array.from({length:n},()=>`<div class="it"><button class="tile ${c||''}" type="button" disabled aria-label="입고 예정"><em style="position:static;font-size:11px">입고 예정</em></button></div>`).join(''),
       pb=(attr,id,fee,own,n)=>own?`<button class="pb" type="button" disabled>보유</button>`:`<button class="pb" type="button" data-${attr}="${id}" aria-label="${n} 진주 ${fee}개로 사기">${PEARL}${fee}</button>`;
     /* 2026-12-16 사용자: 보조설명 없음(아이템이 없는 칸만), 슈트는 머리 없이 슈트만 크게, 값은 진주 그림 버튼 */
-    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+soon(1,'st')+`</div>`;
+    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+`<div class="it"><button class="tile st" type="button" data-mtry="1" aria-label="MH슈트 입어 보기" aria-pressed="${AV.gsel==='mh'}"><i ${avTh({...w,ot:'mh',sc:'black'},'suit')}></i></button>${!ownMh()&&lv()<MH_LV?`<button class="pb" type="button" disabled>Lv${MH_LV}</button>`:pb('mbuy','1',MH_FEE,ownMh(),'MH슈트')}</div>`+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+`</div>`;
     else if(AV.tab==='hair'){const sell=hkSale(w.g);
       h=sell.length?`<div class="grid">`+sell.map(([id,n,fee])=>`<div class="it"><button class="tile" type="button" data-nh="${id}" aria-label="${n} 해 보기" aria-pressed="${w.nh===id}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>${pb('hbuy',id,fee,!hairNeed(id),n)}</div>`).join('')+`</div>`:`<p class="tip">${w.g==='m'?'남자':'여자'} 헤어가 곧 진열돼요.</p>`}
     else if(AV.tab==='gear'){const gk=AV.gk,seg=`<div class="seg gks">${GKIND.map(([k,n])=>`<button type="button" data-gk="${k}" aria-pressed="${gk===k}">${n}</button>`).join('')}</div>`;
@@ -1756,7 +1758,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
       else h=seg+`<div class="grid">`+GCAT.filter(it=>it[1]===gk).map(it=>{const t={...w,gear:{...w.gear,[gk]:it[2]}};if(gk==='fin')t.gear.rail=GEAR.RAILDEF[it[2]]||'white';return `<div class="it"><button class="tile" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${avTh(t,GTK[gk])}></i></button>${pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`}).join('')+`</div>`}}
   else if(AV.tab==='skin'){sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){
-    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+`</div>`+
+    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o==='mh'?ownMh():o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+`</div>`+
       (w.ot==='basic'?`<div class="seg" style="margin-top:8px">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
     {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
@@ -1799,6 +1801,8 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   else if(b.dataset.bp)AV.bp=b.dataset.bp;
   else if(b.dataset.bc){const bt=w.gear&&w.gear.belt;if(!bt)return;const bp=AV.bp||'band';if(bp==='band')bt.band=b.dataset.bc;else if(bp==='buckle')bt.buckle=b.dataset.bc;else bt.ws[+bp.slice(1)]=b.dataset.bc}
   else if(b.dataset.rl){if(w.gear&&w.gear.fin)w.gear.rail=b.dataset.rl}
+  else if(b.dataset.mtry){AV.gsel='mh';w.ot='mh';w.sc='black'}
+  else if(b.dataset.mbuy){if(ownMh())return;if(lv()<MH_LV){toast(`MH슈트는 Lv${MH_LV}부터 살 수 있어요`);return}AV.gsel='mh';w.ot='mh';w.sc='black';hkFix(w);avDraw();askBuy('MH슈트',MH_FEE,'suit_mh','사면 블랙·레드·블루·퍼플 4색을 모두 쓸 수 있어요');return}
   else if(b.dataset.ctry)AV.gsel=w.ot=b.dataset.ctry;
   else if(b.dataset.btry){AV.gsel='basic';setOt(w,'basic')}
   else if(b.dataset.ot)setOt(w,b.dataset.ot);else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.pc)w.pc=b.dataset.pc;else if(b.dataset.part)AV.part=b.dataset.part;hkFix(w);avDraw()});

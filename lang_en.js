@@ -1,5 +1,5 @@
 /* 게임 전체 영어 표 (2026-12-19~). index.html의 K()가 씀: KE = 한국어 그대로 → 영어, KEP = 숫자가 들어간 글 [규칙, 바꿀 글]. 단계마다 줄을 더함 */
-window.KE={'시계':'Watch','웨이트':'Weights','신발':'Shoes','없음':'None','벨트':'Belt','버클':'Buckle','벨트 먼저':'Belt first','최대':'Max','웨이트벨트':'Weight belt','웨이트벨트는 스토어에서 살 수 있어요.':'You can buy a weight belt in the Store.','훈련 중':'Training','채팅 중':'Chatting','게임 중':'Playing',
+window.KE={'MH슈트':'MH Suit','블랙':'Black','레드':'Red','사면 블랙·레드·블루·퍼플 4색을 모두 쓸 수 있어요':'Comes with all 4 colors: black, red, blue and purple','시계':'Watch','웨이트':'Weights','신발':'Shoes','없음':'None','벨트':'Belt','버클':'Buckle','벨트 먼저':'Belt first','최대':'Max','웨이트벨트':'Weight belt','웨이트벨트는 스토어에서 살 수 있어요.':'You can buy a weight belt in the Store.','훈련 중':'Training','채팅 중':'Chatting','게임 중':'Playing',
 "웨일스리조트": "WHALES Resort",
 "안내소": "Information",
 "강의실": "Classroom",
