@@ -581,7 +581,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V111</div>
+ <div class="dver">V112</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -607,7 +607,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221b"></script>
-<script src="lang_en.js?v=1221c"></script>
+<script src="lang_en.js?v=1221d"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221c"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -2861,29 +2861,44 @@ const BT_PAY=(t,team)=>btHalf(t)?(team?[10,5]:[15,8]):(team?[20,10]:[30,15]);/* 
 /* 2026-12-09: 원래 공식대로 큰 쓰레기 2개 (왼쪽 끝 1개·오른쪽 끝 1개, 자리 랜덤, 종류는 4종 중 랜덤, 치우면 30분 뒤 다시 랜덤 종류로) */
 function btSpot(side,others){const L=W.bigTrash[side?1:0];let q=null;for(let n=0;n<60;n++){q=L[Math.floor(Math.random()*L.length)];if(!(others||[]).some(o=>!o.done&&Math.hypot(o.x-q[0],o.y-q[1])<14))break}return [q[0],q[1]]}
 const BTS=jget('wr_bt13d',null)||{slots:[0,1].map(side=>{const [x,y]=btSpot(side);return{side,k:btKind(),x,y,p:0,done:false,next:0}})};
-const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,helpers:[],tip:0,meT:0}));
+const BT=BTS.slots.map((o,i)=>Object.assign(o,{i,oth:0,tip:0,meT:0}));
 function btSave(){store('wr_bt13d',JSON.stringify({slots:BT.map(t=>({side:t.side,k:t.k,x:t.x,y:t.y,p:Math.round(t.p),done:t.done,next:t.next}))}))}
 let btSaveT=0;
-function btTick(dt,moving){P.clean=null;const now=Date.now();
-  for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side,BT.filter(o=>o!==t));Object.assign(t,{x,y,k:btKind(),p:0,done:false,helpers:[],meT:0});btSave()}
-  let near=null,bd=4.6;for(const t of BT){if(t.done)continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;near=t}}
+function btTick(dt,moving){P.clean=null;const now=Date.now(),sv=btSv();if(acIn()&&!sv&&!BTV.fail){for(const t of BT)t.tip=0;return}/* 회원: 서버 상태를 받기 전에는 그리지 않음 */
+  if(!sv)for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side,BT.filter(o=>o!==t));Object.assign(t,{x,y,k:btKind(),p:0,done:false,oth:0,meT:0});btSave()}
+  let near=null,bd=4.6;for(const t of BT){if(t.done||(sv&&t.deny===t.round))continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;near=t}}
   if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 */const fx=near.x+btOff(near),fy=near.y+btOff(near);if(canWalk(fx,fy)){P.x=fx;P.y=fy}}
   for(const t of BT){if(t.done)continue;const me=P.clean===t;
     /* 2026-12-21 베타: 시연용 가짜 도우미 삭제. 함께 치우기는 서버 공동 쓰레기(다음 단계) */
-    const n=(me?1:0)+t.helpers.length;for(const hh of t.helpers)hh.ph+=dt;if(!n)continue;t.p+=dt*btRate(n);
-    if(t.p>=btTime(t)){t.done=true;t.p=btTime(t);t.next=now+BT_RESPAWN;const team=t.helpers.length>0;P.clean=null;
-      if(me){const dk='wr_btday_'+today(),dn=+(store(dk)||0),[bx,bp]=BT_PAY(t,team);if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward(bx,bp,(team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`)}}/* 끝나는 순간 옆에 없으면 보상 없음 */
-      t.helpers=[];btSave()}}
+    const n=(me?1:0)+t.oth;if(!n)continue;t.p+=dt*btRate(n);
+    if(sv){t.p=Math.min(t.p,btTime(t)-.05);continue}/* 회원: 끝내기·보상은 서버(bt_sync)가 정함 */
+    if(t.p>=btTime(t)){t.done=true;t.p=btTime(t);t.next=now+BT_RESPAWN;P.clean=null;
+      if(me)btPay(t,false);/* 끝나는 순간 옆에 없으면 보상 없음 */
+      btSave()}}
   const bar=document.getElementById('btBar');if(bar){const cur=P.clean||P.tclean;if(!cur)btBarOff=null;const on=!!cur&&cur!==btBarOff&&!lvActLock('sw');/* 첫 훈련 도구가 열리기 전(Lv4)에는 막대 없음 */if(bar.hidden===on)bar.hidden=!on}
   btSaveT-=dt;if(btSaveT<=0){btSaveT=3;btSave()}}
 let btBarOff=null;
 /* 2026-12-16 사용자: 게임을 끄지 않고 쓰레기 옆에 있으면 휴대폰에서 다른 앱을 쓰는 동안에도 치우는 것으로 봄 (돌아오면 흐른 시간만큼 채움) */
-let btHid=null;document.addEventListener('visibilitychange',()=>{if(document.hidden){btHid=P.clean?{t:Date.now(),slot:P.clean}:null;return}if(!btHid)return;const {t:t0,slot}=btHid;btHid=null;if(slot.done)return;const el=(Date.now()-t0)/1000;slot.p=Math.min(btTime(slot)-.05,slot.p+el*btRate(1+slot.helpers.length));btSave()});
+let btHid=null;document.addEventListener('visibilitychange',()=>{if(document.hidden){btHid=P.clean?{t:Date.now(),slot:P.clean}:null;return}if(!btHid)return;const {t:t0,slot}=btHid;btHid=null;if(slot.done)return;const el=(Date.now()-t0)/1000;if(btSv())return;/* 회원은 서버가 진행을 셈(앱을 떠나 있는 동안은 빠짐) */slot.p=Math.min(btTime(slot)-.05,slot.p+el*btRate(1));btSave()});
 /* 시연용 도우미: 내가 치우는 동안 4초마다 1명씩 최대 2명(나까지 3명, 2026-12-21. 전에는 5명), 진행률 50% 전까지만. 쓰레기 앞쪽·옆에 둘러앉고 모습은 랜덤 */
 const BT_HELP_MAX=2;/* 함께 치우는 최대 인원 3명(나 + 2명) */
 
-function btLeft(t){const n=(P.clean===t?1:0)+t.helpers.length,sec=Math.ceil((btTime(t)-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
+/* 2026-12-21 베타: 카카오 회원은 모두 같은 큰 쓰레기 2개를 함께 치움 — 서버 docs/supabase_bt.sql (bt_sync). 비회원은 이 기기에서만(위 코드)
+   서버 규칙: 혼자 1배·2명 2배·3명 4배, 최대 3명, 진행률 50% 전까지만 새로 참여, 끝나는 순간 옆에 있던 사람만 보상(team = 2명 이상) */
+var BTV={ok:false,fail:false,busy:false,at:0};function btSv(){return acIn()&&BTV.ok}
+function btPay(t,team){const dk='wr_btday_'+today(),dn=+(store(dk)||0),[bx,bp]=BT_PAY(t,team);if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward(bx,bp,(team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`)}}
+async function btSync(){if(BTV.busy||!acIn()||document.hidden)return;BTV.busy=true;const cur=P.clean;
+  const r=await chRpc('bt_sync',{p_slot:cur?cur.i:-1});BTV.busy=false;
+  if(r.err||!r.d||r.d.e||!r.d.s){if(!BTV.ok)BTV.fail=true;return}BTV.ok=true;BTV.fail=false;BTV.at=Date.now();const d=r.d;
+  for(const q of d.s){const t=BT[q.slot];if(!t)continue;const L=W.bigTrash[q.slot],sp=L&&L[q.spot%L.length];
+    if(t.round!==q.round){t.round=q.round;t.meT=0;t.deny=null;if(sp){t.x=sp[0];t.y=sp[1]}}else if(sp&&(t.x!==sp[0]||t.y!==sp[1])){t.x=sp[0];t.y=sp[1]}
+    t.k=q.k;t.done=!!q.done;t.next=Date.now()+(+q.next||0);t.oth=Math.max(0,(+q.n||0)-(q.me?1:0));
+    if(!q.me||Math.abs(t.p-q.p)>8)t.p=+q.p||0;if(t.done)t.p=btTime(t)}
+  if(d.deny&&cur){cur.deny=cur.round;P.clean=null;toast(d.deny==='half'?'이미 절반 넘게 치운 쓰레기예요\n다음 쓰레기 때 함께해요':'이미 3명이 치우고 있어요')}
+  for(const w of d.w||[])btPay({k:w.k},!!w.team)}
+setInterval(()=>{if(!acIn())return;const near=BT.some(t=>Math.hypot(t.x-P.x,t.y-P.y)<40);if(P.clean||near||!BTV.ok||Date.now()-BTV.at>20000)btSync()},4000);
+function btLeft(t){const n=(P.clean===t?1:0)+t.oth,sec=Math.ceil((btTime(t)-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
 /* 2026-12-08: 큰 쓰레기는 그림 전체(그려진 네모 + 여유 8px)를 누르면 치우는 자리(쓰레기 앞 화면 아래쪽)로 걸어감. 두 번 누르면 빠르게
    (전에는 누른 땅 자리로 걸어가서 그림 위쪽을 누르면 쓰레기 뒤에 멈춰 치우기가 시작되지 않았음) */
 function btTap(e){const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,pad=8/cam.s;let hit=null,hd=1e9;
@@ -2892,9 +2907,9 @@ function btTap(e){const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,pad=8/
   if(!hit)return false;const dbl=dblTap(e);let fx=hit.x+btOff(hit),fy=hit.y+btOff(hit);if(!canWalk(fx,fy)){fx=hit.x;fy=hit.y+btOff(hit)}
   if(Math.hypot(fx-P.x,fy-P.y)<.5&&!P.path.length)return true;const p=astar(P.x,P.y,fx,fy);if(!p||!p.length)return false;
   P.path=p;P.sit=null;P.emo=null;P.run=dbl;P.onArrive=null;tapMark={x:hit.x,y:hit.y,t:.8};return true}
-function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=259*s*btSc(t),h=w*im.height/im.width;/* 그림 비율 그대로, 폭은 예전과 같게 */glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.9,w,h),(P.clean===t||t.helpers.length>0)&&blink13(),s);
+function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=259*s*btSc(t),h=w*im.height/im.width;/* 그림 비율 그대로, 폭은 예전과 같게 */glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.9,w,h),(P.clean===t||t.oth>0)&&blink13(),s);
   if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.9-12*s,r=t.p/btTime(t);cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
-    /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.helpers.length?` · ${t.helpers.length+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
+    /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.oth?` · ${t.oth+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
   else if(t.tip>0&&hintSay('big'))over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s])}
 function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',3,f,sx,sy)}
 let lastSit=false;
@@ -2932,7 +2947,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
   const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src)m.src=o.src+'?v=17'}
-  const dyn=[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)},...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...otItems(),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y})),...BT.flatMap(t=>t.helpers).map(o=>({t:'bh',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
+  const dyn=[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)},...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...otItems(),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
   for(const d of dyn){let k=-1;for(const o of vis)if(o.idx>k&&objBehind(o,d.x,d.y))k=o.idx;d.k=k+.5}
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
