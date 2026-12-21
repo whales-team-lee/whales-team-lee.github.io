@@ -100,11 +100,31 @@ PATCH = [
   # 6. 위쪽 지갑 칸: 얼굴은 왼쪽 끝에 붙이고, Lv · 하트 · 진주는 남은 자리를 세 칸으로 똑같이 나눠 가운데 (2026-12-21 사용자)
   ('src/walletPill.ts',
    "</span><b class=\"lv\">Lv'+level()+'</b>'+i('heart')+'<b>'+w.hearts+'</b>'+(w.hearts<5?'<small>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</small>':'')+i('pearl')+'<b>'+w.pearls+'</b>'",
-   "</span><span class=\"wg\"><b class=\"lv\">Lv'+level()+'</b></span><span class=\"wg\">'+i('heart')+'<b>'+w.hearts+'</b>'+(w.hearts<5?'<small>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</small>':'')+'</span><span class=\"wg\">'+i('pearl')+'<b>'+w.pearls+'</b></span>'"),
+   "</span><span class=\"wg\"><b class=\"lv\">Lv'+level()+'</b></span><span class=\"wg\">'+i('heart')+'<span class=\"hv\"><b>'+w.hearts+'</b>'+(w.hearts<5?'<small>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</small>':'')+'</span></span><span class=\"wg'+(String(w.pearls).length>4?' lg':'')+'\">'+i('pearl')+'<b>'+w.pearls+'</b></span>'"),
   ('src/mc.css',
    ".mc-pill b.lv{font-size:14px;color:#2a86d6;margin-right:6px}",
    ".mc-pill b.lv{font-size:14px;color:#2a86d6;margin-right:6px}\n"
-   "/* 2026-12-21 WHALES: 얼굴 왼쪽 끝, 나머지 세 칸 균등 */.mc-pill .wg{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.mc-pill .wg b{margin-right:0!important}.mc-pill .wg small{margin:0!important}.mc-pill:has(.wg){padding-left:3px!important;gap:2px!important}.wrow .mc-pill:has(.wg){width:100%;max-width:270px}html body.ocean.mcp main header>div.wallet .wp .wg{flex:0 0 auto!important;margin:0 5px!important}html body.ocean.mcp main header>div.wallet .wp .wg>img{width:24px!important;height:24px!important}/* 게임 중 위쪽 칸: 그림 크기는 그대로, 간격만 같게 */.mc-pill:has(.wg) .face{margin-left:0!important}"),
+   "/* 2026-12-21 WHALES: 얼굴 왼쪽 끝, 나머지 세 칸 균등 */.mc-pill .wg{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.mc-pill:has(.wg){justify-content:space-evenly!important}.mc-pill .wg.lg b{font-size:.84em;letter-spacing:-.03em}/* 하트 충전 시간은 하트 숫자 밑에 가운데로 (2026-12-21 사용자) */.mc-pill .wg .hv{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.mc-pill .wg .hv small{font-size:9.5px!important;line-height:1;margin:1px 0 0!important}.mc-pill .wg b{margin-right:0!important}.mc-pill .wg small{margin:0!important}.mc-pill:has(.wg){padding-left:3px!important;gap:2px!important}.wrow .mc-pill:has(.wg){width:100%;max-width:270px}html body.ocean.mcp main header>div.wallet .wp .wg{flex:0 0 auto!important;margin:0 3px!important}html body.ocean.mcp main header>div.wallet .wp .wg>img{width:24px!important;height:24px!important}/* 게임 중 위쪽 칸: 그림 크기는 그대로, 간격만 같게 */.mc-pill:has(.wg) .face{margin-left:0!important}"),
+  # 11. 타일 크기 (2026-12-21 사용자: 아이폰에서 작고, 대전과 스테이지가 다름). 스테이지 판은 위아래 남기는 자리를 230→205px로 줄여 더 크게,
+  #     대전·타임어택 판은 스테이지 판과 같은 타일 크기가 되게(스테이지 판 폭 × 0.86 ≈ 6칸 폭). 리조트 쪽은 게임 틀을 화면 폭 가득으로(index.html .mcw)
+  ('src/play2.css',
+   "width:min(100%,calc((100dvh - 230px) * .8727))!important",
+   "width:min(100%,calc((100dvh - 205px) * .8727))!important"),
+  ('src/arena2.css',
+   "width:min(100%,calc((100dvh - 300px)*.835))",
+   "width:calc(min(100%,calc((100dvh - 205px) * .8727)) * .88)"),
+  # 12. 결과 창: 짧은 화면에서 위쪽 SUCCESS 글자가 잘리던 것 → 가운데 그림을 화면 높이에 맞춰 줄임
+  ('src/arena2.css',
+   "html body dialog#pop.battleRes[open] .resultChar{display:block;width:118px;",
+   "html body dialog#pop.battleRes[open] .resultChar{display:block;width:min(118px,15dvh);"),
+  # 13. 타임어택에도 대전과 같은 연결선 효과 (2026-12-21 사용자: 연결 효과가 안 나옴). 끝 소리는 타임어택 결과 창이 따로 내므로 out은 넘기지 않음
+  ('src/arena.ts',
+   " if(trial){\n  if(!timer.classList.contains('trialHud'))",
+   " if(trial){\n  effects({...r,out:undefined},rev)\n  if(!timer.classList.contains('trialHud'))"),
+  # 14. 스테이지 콤보 글씨는 한곳(판 위쪽 가운데)에 고정 (2026-12-21 사용자: 판 가장자리에서 글씨가 잘림)
+  ('src/play.ts',
+   "else comboPop(el('board'),(pa.x+pb.x)/2/960*100,(pa.y+pb.y)/2/1100*100,combo)",
+   "else comboPop(el('board'),50,9,combo)"),
   # 7. 판 위 아이템 타일: 한 판에 1쌍까지, 5~10단계마다 한 번 (2026-12-21 사용자: 너무 많이 나옴). 나오는 단계는 모든 기기에서 같음(고정 씨앗)
   ('src/rewards.ts',
    " if(level<3)return slots\n",
