@@ -18,7 +18,7 @@
   - 방생: 하루 10 제한 없음(방생할 때마다 1, 2026-12-19 사용자 '나'), 누적 보너스는 하루 20 안
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
   - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중이에요.'
-운영전고칠것: 실시간 대전 '준비중' 풀기 (대전 서버 연결 뒤, PATCH 4의 SOON 지우기). 타임어택 기록은 휴대폰이 잰 시간을 그대로 받음 → 서버 검증. 주간 순위 보상(특별 생물)은 아직 없음
+운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 휴대폰이 잰 시간을 그대로 받음 → 서버 검증. 주간 순위 보상(특별 생물)은 아직 없음
 운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)는 데모 — 실제 광고로
 운영전고칠것: 상점 묶음 구매는 기기 안 지갑(하트·아이템) — 서버 저장·검증
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
@@ -62,18 +62,21 @@ PATCH = [
   ('src/play.ts',
    "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level)))\n",
    "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level)))\n   try{resort()?.win?.()}catch{}\n"),
-  # 4. 실시간 대전: 대전 서버 전까지 준비중 (SOON). 타임어택·순위는 2026-12-21 베타에서 엶(아래 9)
-  ('src/home.ts',
-   "id('rank').onclick=async()=>{",
-   "for(const k of ['bt'])id(k).addEventListener('click',e=>{e.preventDefault();show(id(k).querySelector('span')!.textContent||'',"+SOON+");close()})\n"
-   "id('rank').onclick=async()=>{"),
+  # 4. (2026-12-21 베타) 대전·타임어택·순위 모두 엶. 실시간 대전은 리조트 parent.WR_MC → Supabase Edge Function mc-match (아래 10)
   # 9. 주간 타임어택 (2026-12-21 베타): 판은 휴대폰에서 돌림(받은 대전 규칙 match.mjs 그대로, 컴퓨터 연습처럼), 끝난 기록·주간 순위는 리조트 parent.WR_TA → Supabase (docs/supabase_ta.sql)
   ('src/arena.ts',
    "import {newCode,avatar,mcb,card,el,invite,info,result,ui,RULES} from './battleUi'",
    "import {newCode,avatar,mcb,card,el,invite,info,result,ui,RULES} from './battleUi'\nimport {service as localMatch} from './match.mjs'"),
   ('src/arena.ts',
    "async function api(data:object){\n",
-   "const LOCAL=trial?localMatch():null/* 타임어택은 이 기기에서, 순위는 리조트 서버 */\nasync function api(data:object){\n if(LOCAL){if((data as any).op==='rank'){const TA=(window.parent as any).WR_TA;if(!TA)throw Error('rank');return TA.rank((data as any).id)}return LOCAL({token,...data})}\n"),
+   "const LOCAL=trial?localMatch():null/* 타임어택은 이 기기에서, 순위는 리조트 서버 */\nasync function api(data:object){\n if(LOCAL){if((data as any).op==='rank'){const TA=(window.parent as any).WR_TA;if(!TA)throw Error('rank');return TA.rank((data as any).id)}return LOCAL({token,...data})}\n if((data as any).op!=='rank'){const MC=(window.parent as any).WR_MC;if(!MC)throw Error('mc');return MC.api({token,...data})}/* 실시간 대전 = 리조트 서버 */\n"),
+  # 10. 실시간 대전 서버 (Edge Function, 무료 한도 때문에 0.18초 → 0.5초마다), 비회원은 로그인 안내
+  ('src/arena.ts',
+   "setInterval(()=>{if(playing&&!busy)queue=queue.then(()=>send({op:'poll'}))},180)",
+   "setInterval(()=>{if(playing&&!busy)queue=queue.then(()=>send({op:'poll'}))},trial?180:500)"),
+  ('src/arena.ts',
+   "await send({op:'poll'})\n }catch{error()}",
+   "await send({op:'poll'})\n }catch(e:any){if(e?.message==='login'){playing=false;main.classList.remove('playing');info(pop,tr('카카오 회원만','Members only'),tr('실시간 대전은 카카오 로그인 뒤에 할 수 있어요.','Log in with Kakao to play live battles.'));pop.onclose=()=>location.reload()}else if(e?.message==='full'){playing=false;main.classList.remove('playing');info(pop,tr('들어갈 수 없어요','Room full'),tr('이 방은 이미 가득 찼거나 경기가 시작됐어요.','This room is full or already playing.'));pop.onclose=()=>location.reload()}else error()}"),
   ('src/arena.ts',
    "  trialDone(r.elapsed,payLine(battleReward(matchKey,'clear')));return",
    "  try{(window.parent as any).WR_TA?.submit(r.elapsed)}catch{}\n  trialDone(r.elapsed,payLine(battleReward(matchKey,'clear')));return"),

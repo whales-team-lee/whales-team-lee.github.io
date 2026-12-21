@@ -18,7 +18,8 @@ const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
 const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
 const wipe=()=>keys().forEach(k=>L.removeItem(k)),put=o=>{for(const k in o)if(MINE.test(k)&&!DEV.test(k)&&typeof o[k]==='string')s(k,o[k])};
 const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave,
-  me:null,/* 채팅·정지 상태 {ban,adm,rep,dm} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push)};
+  me:null,/* 채팅·정지 상태 {ban,adm,rep,dm} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push),
+  tok:async()=>{try{return (await sb.auth.getSession()).data.session?.access_token||''}catch(e){return ''}}/* 마린커넥트 실시간 대전 입장 확인용 (tools/mc-match) */};
 let sb=null,live=false,warned=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
