@@ -63,5 +63,11 @@
    "ok_suit",
    "heart_suit"
   ]
+ },
+ "up": {
+  "front_behind": "front_behind_up",
+  "back_over": "back_over_up",
+  "left_behind": "left_behind_up",
+  "right_behind": "right_behind_up"
  }
 }

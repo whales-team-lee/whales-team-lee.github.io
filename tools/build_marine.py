@@ -143,6 +143,17 @@ PATCH = [
   ('src/newFx.ts',
    "let ok=false;setTimeout(()=>ok=true,reduced()?200:1500)",
    "let ok=false;setTimeout(()=>ok=true,reduced()?200:1700)"),
+  # 16. 새 생물 화면 글씨 겹침 (2026-12-21 사용자 아이폰): '화면을 눌러 계속'이 화면 아래 고정이라 짧은 화면에서 설명 글과 겹침
+  #     → 설명 글 바로 아래(글 흐름 안)로 옮기고, 짧은 화면에서는 생물 그림·글을 위로 올림
+  ('src/newFx.ts',
+   "<br><small>${en?'Added to your Collection and Aquarium':'도감과 아쿠아리움에 들어갔어요'}</small></p></div>\n<div class=\"nfx-tap\">${n>1?`<span>${i+1} / ${n}</span>`:''}${en?'Tap to continue':'화면을 눌러 계속'}</div>`",
+   "<br><small>${en?'Added to your Collection and Aquarium':'도감과 아쿠아리움에 들어갔어요'}</small></p><div class=\"nfx-tap\">${n>1?`<span>${i+1} / ${n}</span>`:''}${en?'Tap to continue':'화면을 눌러 계속'}</div></div>`"),
+  ('src/newFx.css',
+   ".nfx-tap{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom));left:0;right:0;",
+   ".nfx-tap{position:static;margin-top:16px;"),
+  ('src/newFx.css',
+   ".nfx.out{opacity:0;transition:opacity .35s}",
+   ".nfx.out{opacity:0;transition:opacity .35s}\n@media (max-height:720px){.nfx-stage{top:34%}.nfx-text{top:calc(34% + 112px)}.nfx-ball{transform-origin:50% 50%}.nfx-ball img{width:170px;height:170px;inset:20px}}"),
   # 7. 판 위 아이템 타일: 한 판에 1쌍까지, 5~10단계마다 한 번 (2026-12-21 사용자: 너무 많이 나옴). 나오는 단계는 모든 기기에서 같음(고정 씨앗)
   ('src/rewards.ts',
    " if(level<3)return slots\n",

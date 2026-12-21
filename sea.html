@@ -103,7 +103,9 @@ small,.src{font-size:11px;color:#526F78}
 /* 해와 달 */
 .sky3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:14px;text-align:center}.sky3 .stat{padding:6px}.sky3 .num{font-size:19px}.sky3 .mn{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:900;color:#123F50;min-height:28px;white-space:nowrap}.sky3 svg{flex:none}
 
-footer{word-break:keep-all;margin-top:12px;font-size:11px;line-height:1.6;color:#526F78;text-align:center}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 2026-12-21 아이폰이 긴 글(맨 아래 출처)을 저절로 키우던 것을 막음 */
+.srcd summary{list-style:none;cursor:pointer;color:#008183;font-weight:700;margin-bottom:4px}.srcd summary::-webkit-details-marker{display:none}.srcd summary::after{content:' ▾'}.srcd[open] summary::after{content:' ▴'}
+footer{word-break:keep-all;margin-top:12px;font-size:10px;line-height:1.55;color:#526F78;text-align:center}
 .toast{position:fixed;z-index:5;left:50%;top:56px;transform:translateX(-50%);background:#123F50;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .typh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border-radius:11px;background:#FFF1D6;border:1px solid #F0C873;color:#6B4A00;font-size:13px;line-height:1.5}
@@ -275,7 +277,8 @@ function render(){head();chips();const nw=$('#nowwx');nw.hidden=true;if(!ST){$('
  const hd=$('.hourd');if(hd)hd.ontoggle=()=>{hopen=hd.open};
  const up=Date.parse(String(IDX.updated).replace(' ','T')+':00+09:00'),late=ago(up)>3,o=ST.obs,w=waveObs(),q=[];
  /* 잰 곳은 여기에만 한 번 */if(day===0){if(o&&(o.wt!=null||o.ws!=null))q.push((o.wt!=null&&o.ws!=null?'수온·바람 ':o.wt!=null?'수온 ':'바람 ')+(byId(o.code)?.name||o.name)+(o.km>=1?' '+Math.round(o.km)+'km':''));if(w&&w.v!=null)q.push('파고 '+w.n);if(w&&w.dn)q.push('파도 방향 '+w.dn)}
- $('#src').innerHTML=(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)'+(ST.rw?'<br>파도 방향·간격 예보: 기상청 지역파랑모델':'')+'<br>지도: 통계청 SGIS (공공누리 제1유형) · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener" style="color:inherit">vuski/admdongkor</a> (CC BY 4.0)<br>해수욕장 위치: 해양수산부 (공공데이터포털)<br>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
+ /* 2026-12-21 사용자: 관측소·출처는 접어 두고 '관측소·출처 보기'로 펼침. 갱신 시각은 늘 보임 */
+ $('#src').innerHTML='<details class="srcd"><summary>관측소·출처 보기</summary>'+(q.length?'관측소: '+q.map(esc).join(' · ')+'<br>':'')+'자료: 국립해양조사원 · 기상청 (공공누리 제1유형)'+(ST.rw?'<br>파도 방향·간격 예보: 기상청 지역파랑모델':'')+'<br>지도: 통계청 SGIS (공공누리 제1유형) · <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener" style="color:inherit">vuski/admdongkor</a> (CC BY 4.0)<br>해수욕장 위치: 해양수산부 (공공데이터포털)</details>갱신 '+esc(IDX.updated)+(late?' <span class="stale">갱신 지연</span>':'')}
 function typhoon(){const box=$('#typh');const list=(IDX.typhoon||[]).filter(t=>{const tm=parseT(t.tmFc);return tm&&ago(tm)<30});if(!list.length){box.hidden=true;return}
  box.hidden=false;box.innerHTML='<span class="ic">'+EM('typhoon')+'</span><div>'+list.map(t=>'<b>태풍 제'+esc(t.seq)+'호 '+esc(t.name||'')+'</b><br>'+esc(t.loc||'')+(t.lat!=null?' (북위 '+fmt(t.lat)+'° 동경 '+fmt(t.lon)+'°)':'')+'<br>중심기압 '+fmt(t.ps,0)+'hPa · 최대풍속 '+fmt(t.ws,0)+'m/s'+(t.dir?' · '+(EN[t.dir]||esc(t.dir))+'쪽으로 '+fmt(t.sp,0)+'km/h':'')+'<br><small>기상청 '+String(t.tmFc).replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/,'$2/$3 $4:$5')+' 발표</small>').join('<hr style="border:0;border-top:1px solid #F0C873;margin:6px 0">')+'</div>'}
 

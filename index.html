@@ -557,7 +557,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #stats.two .xpb{width:66px!important;height:8px!important}
 #stats .xpb i{background:#12A594!important}
 .ap .grid>.tile,.ap .grid>.it{width:100%;min-width:0}
-.emotes{background:rgba(214,245,239,.92)!important;box-shadow:0 2px 8px rgba(10,30,40,.18)}
+.emotes{background:rgba(214,245,239,.5)!important;box-shadow:0 2px 8px rgba(10,30,40,.18)}
 
 /* 2026-12-21 사용자: 오락실 게임·아쿠아리움 틀은 화면 폭 가득(테두리·옆 여백 없음) → 타일이 커짐 */
 .room iframe.mcw,.room iframe.ldw.mcw{width:calc(100% + 2*var(--mcx,18px))!important;margin:0 calc(-1*var(--mcx,18px))!important;border:0!important;border-radius:0!important}
@@ -600,7 +600,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V121</div>
+ <div class="dver">V122</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -626,9 +626,9 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221c"></script>
-<script src="lang_en.js?v=1221j"></script>
+<script src="lang_en.js?v=1221k"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
-<script src="char2/gear/gear.js?v=1221e"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
+<script src="char2/gear/gear.js?v=1221g"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -863,7 +863,8 @@ const hkKey=w=>[w.g,w.nh,w.nhc,w.sk,w.ot,w.sc,w.pc||'',GEAR.key(w)].join('|');
 /* 카모 슈트(2026-12-17, V08·레드 V02): 색·무늬·로고가 그림에 들어 있어 색 고르기 없음. [그림 이름, 이름, 진주, 보유 표시]. 만들기 tools/build_camo.py */
 const CAMO={wcamo:['camo','카모 슈트',350,'suit_camo'],wredcamo:['redcamo','레드 카모 슈트',350,'suit_redcamo']},ownCamo=o=>G.own.includes(CAMO[o][3]);
 /* MH슈트 (2026-12-21 사용자: 민소매 하이넥, 진주 65·Lv15, 전용 4색, 사면 4색 모두). 그림 char2/mh/(몸 맨팔·재질), 로고·색 입히기는 글라이드스킨과 같음 */
-const MH_FEE=65,MH_LV=15,SLV={black:[42,44,54],red:[200,72,68],blue:[35,95,185],purple:[92,70,148]},SLVN={black:'블랙',red:'레드',blue:'블루',purple:'퍼플'},ownMh=()=>G.own.includes('suit_mh');
+const MH_FEE=65,MH_LV=15,SLV={black:[42,44,54],red:[200,72,68],blue:[35,95,185],purple:[92,70,148]},SLVN={black:'블랙',red:'레드',blue:'블루',purple:'퍼플'},ownMhC=c=>G.own.includes('suit_mh_'+c),ownMh=()=>Object.keys(SLV).some(ownMhC);/* 2026-12-21 사용자: MH슈트는 색마다 따로 파는 상품 (산 색끼리는 무료로 갈아입음). 예전에 산 suit_mh는 4색 모두 */
+if(G.own.includes('suit_mh')){for(const c of Object.keys(SLV))if(!G.own.includes('suit_mh_'+c))G.own.push('suit_mh_'+c);G.own=G.own.filter(x=>x!=='suit_mh')}
 const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:w.ot==='mh'?SLV[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=C2HAIR[g][0][0];if(!HC2[w.nhc])w.nhc='dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
   if(w.ot!=='glide'&&w.ot!=='basic'&&w.ot!=='mh'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
@@ -951,22 +952,22 @@ function hkCell(o,nm,row,f){const ck=nm+row+'_'+f;if(o.cells[ck])return o.cells[
   hd(hf);GEAR.draw(x,o,F,m,'top',hd);/* 마스크 */x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[ck]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
-const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh')w.sc=COL.hc.mh||'black';else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
+const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh'){const c=COL.hc.mh;w.sc=c&&ownMhC(c)?c:Object.keys(SLV).find(ownMhC)||'black'}else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
 const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],['mh','MH슈트'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
 /* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드스킨 5색 = 무료 기본형. 기본 사이드패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 운영전고칠것: 서버에서 계정당 1번).
    이미 사이드패널을 입고 있던 기기는 가진 것으로 봄(산 것이 아니라 환급 없음). 처음 차림은 글라이드스킨 */
 const BASIC_FEE=80,COL_FEE=10,ownBasic=()=>G.own.includes('suit_basic'),spBack=()=>ownBasic()&&!store('wr_sprefund');
-if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMh():G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
+if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMhC(G.wear.sc):G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
 /* 색 변경 (2026-12-17): 슈트·헤어 공통, 바꾼 색을 저장할 때마다 진주 10(한 번 저장 = 10, 미리보기 무료). 첫 색은 무료 — 산 헤어는 하나마다, 무료 헤어는 다 같이 한 번, 사이드패널 한 번.
    산 헤어는 하나마다, 무료 헤어는 다 같이 자기 색을 기억함: COL.hc = 저장한 색, COL.used = 첫 색을 이미 쓴 것 */
 const COL=Object.assign({hc:{},used:{}},jget('wr_col',null)||{}),hairB=id=>{const h=hairOf(id);return h&&h[3]?id:'free'},hairCol=(w,id)=>hairB(id)===hairB(w.nh)?w.nhc:COL.hc[hairB(id)]||w.nhc,hairTo=(w,id)=>{w.nhc=hairCol(w,id);w.nh=id};
 function colSeed(){const w=G.wear,gg=w.gear||{};if(gg.fin&&gg.rail)COL.hc['rail_'+gg.fin]=gg.rail;if(gg.belt)COL.hc.belt=JSON.stringify(gg.belt);COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;if(w.ot==='mh')COL.hc.mh=w.sc;store('wr_col',JSON.stringify(COL))}
-function colPlan(w){const ch=[];if(w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');if(w.ot==='mh'&&w.sc!==(COL.hc.mh||'black'))ch.push('mh');
-  {const g=w.gear||{};if(g.fin&&GEAR.RAILFIN.includes(g.fin)){const sv=COL.hc['rail_'+g.fin]||((AV.orig.gear||{}).fin===g.fin?(AV.orig.gear||{}).rail:null);if(sv&&g.rail!==sv)ch.push('rail_'+g.fin)}
+function colPlan(w){const ch=[];if(w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');
+  {const g=w.gear||{};if(g.fin&&RAILPAY(g.fin)){const sv=COL.hc['rail_'+g.fin]||((AV.orig.gear||{}).fin===g.fin?(AV.orig.gear||{}).rail:null);if(sv&&g.rail!==sv)ch.push('rail_'+g.fin)}
    if(g.belt){let sv=null;try{sv=JSON.parse(COL.hc.belt||'null')}catch(e){}sv=sv||(AV.orig.gear||{}).belt;if(sv){const n=Math.min(sv.ws.length,g.belt.ws.length);if(sv.band!==g.belt.band||sv.buckle!==g.belt.buckle||g.belt.ws.slice(0,n).some((c,i)=>c!==sv.ws[i]))ch.push('belt')}}}/* 장비 색 (2026-12-21) */
   const back=w.ot==='basic'&&spBack()&&(AV.tab==='cloth'||ch.includes('basic'));if(back&&!ch.includes('basic'))ch.push('basic');/* 검정·골드 그대로 저장해도 첫 색 */
   return{ch,back,fee:ch.some(b=>COL.used[b])?COL_FEE:0,first:ch.some(b=>!COL.used[b])}}
-const suitCols=ot=>CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
+const suitCols=ot=>CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).filter(ownMhC).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 const PEARL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="#F4F1EA" stroke="#B9B2A6" stroke-width="1.2"/><circle cx="5.8" cy="5.6" r="1.8" fill="#fff"/></svg>';
 /* 슈트만 (머리·손·발 없이, 2026-12-16): 슈트 색 칸에서 외곽선 두께만큼만 남기고 피부는 지움 → 슈트 크기로 자름 */
 function suitOnly(o){const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.height,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},rd=im=>{const c=cv(),x=c.getContext('2d');x.drawImage(im,0,0);return x.getImageData(0,0,W,H)};
@@ -978,12 +979,26 @@ function suitOnly(o){const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.hei
   const c=document.createElement('canvas');const w=x1-x0+1,h=y1-y0+1,k=.6;c.width=Math.round(w*k);c.height=Math.round(h*k);const cx2=c.getContext('2d');cx2.imageSmoothingQuality='high';cx2.drawImage(t,x0,y0,w,h,0,0,c.width,c.height);return c}/* 칸 크기에 맞춰 미리 줄여 둠(로고가 흐려지지 않게) */
 // 꾸미기 그림 칸: 그 차림을 실제로 합쳐 그려 넣음 (kind: hair = 머리 부분, suit = 슈트만)
 const THUMB={};/* 장비 칸 그림 (2026-12-21): 그 장비가 잘 보이는 자리만 잘라 크게 — [방향 줄, x, y, 폭, 높이] (220×320 칸 기준) */
-const GTH={full:[0,0,10,220,300],gfin:[3,35,55,150,255],gdc:[1,40,140,140,110],gshoe:[0,30,240,160,80],gbelt:[0,30,150,160,90]};
+const GTH={full:[0,0,10,220,300],gfin:[3,35,55,150,255],gdc:[1,40,140,140,110],gshoe:[0,45,262,130,52],gbelt:[0,30,150,160,90]};
 function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].u)return `background-image:url(${THUMB[k].u});background-size:contain`;
   if(!THUMB[k])THUMB[k]=hkBuild(w).then(o=>{let c=document.createElement('canvas');
     if(kind==='suit')c=suitOnly(o);else if(GTH[kind]){const [r,sx,sy,sw,sh]=GTH[kind],cell=hkCell(o,'walk',r,0),k=Math.min(192/sw,192/sh);c.width=c.height=192;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cell,sx,sy,sw,sh,(192-sw*k)/2,(192-sh*k)/2,sw*k,sh*k)}else{const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),x=(c.width=c.height=192,c.getContext('2d'));x.imageSmoothingQuality='high';x.drawImage(cell,110-68,305-t-6,136,136,0,0,192,192)}THUMB[k].u=c.toDataURL();
     document.querySelectorAll(`[data-th="${k}"]`).forEach(el=>{el.style.cssText=`background-image:url(${THUMB[k].u});background-size:contain`})}).catch(()=>{delete THUMB[k]});
   return ''}
+/* 2026-12-21 사용자: 장비 칸은 장비 그림만 크게 (몸 없이). 칸을 누르면 위쪽 캐릭터에 입혀짐 */
+function gThumb(gk,g){const key='g2|'+gk+'|'+JSON.stringify(g[gk]||'')+'|'+(gk==='fin'?g.rail||'':'');if(THUMB[key]&&THUMB[key].u)return [key,`background-image:url(${THUMB[key].u});background-size:contain`];
+  if(!THUMB[key]){const V=GEAR.V,P='char2/gear/',v=g[gk];let job;
+    if(gk==='mask')job=hkLoad(`${P}mask/${v}/front.png${V}`);
+    else if(gk==='dc')job=hkLoad(`${P}dc/${v}/standF_suit.svg${V}`);
+    else if(gk==='shoe'){const [a,c]=v.split('_');job=hkLoad(`${P}shoe/${a}/${c}/standF_suit.png${V}`)}
+    else if(gk==='belt'){const b=g.belt;job=IMG(URL.createObjectURL(new Blob([beltSVG(b.ws.length?'standB_suit':'standF_suit',b.ws,{band:b.band,buckle:b.buckle},'R')],{type:'image/svg+xml'})))}
+    else if(gk==='fin'){const base=`${P}fin/${v}/`;job=fetch(base+'layers.json'+V).then(r=>r.json()).then(lj=>fetch(base+'back_over.svg'+V).then(r=>r.text()).then(t=>{if(lj.rail){const pal=GEAR.railOf(v);t=t.split(lj.rail.token).join(pal[g.rail]||pal[GEAR.RAILDEF[v]]||'#ffffff')}return IMG(URL.createObjectURL(new Blob([t],{type:'image/svg+xml'})))}))}
+    THUMB[key]=Promise.resolve(job).then(im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,vec=gk!=='mask'&&gk!=='shoe',a=document.createElement('canvas');a.width=W;a.height=H;const ax=a.getContext('2d');ax.drawImage(im,0,0,W,H);const d=ax.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(x1<x0){x0=0;y0=0;x1=W-1;y1=H-1}const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(168/bw,168/bh),c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.imageSmoothingQuality='high';if(vec){x.save();x.beginPath();x.rect(0,0,192,192);x.clip();x.drawImage(im,(192-bw*k)/2-x0*k,(192-bh*k)/2-y0*k,W*k,H*k);x.restore()}else x.drawImage(a,x0,y0,bw,bh,(192-bw*k)/2,(192-bh*k)/2,bw*k,bh*k);/* 2026-12-21 사용자 '화질 좋게': 벡터 그림은 늘이지 않고 큰 크기로 다시 그림 */
+      THUMB[key].u=c.toDataURL();document.querySelectorAll('[data-th]').forEach(el=>{if(el.dataset.th===key)el.style.cssText=`background-image:url(${THUMB[key].u});background-size:contain`})}).catch(()=>{delete THUMB[key]})}
+  return [key,'']}
+const gTh=(gk,g)=>{const [k,st]=gThumb(gk,g);return `data-th="${k.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="${st}"`};
 const avTh=(w,kind)=>`data-th="${hkKey(hkFix(w))+'|'+kind}" style="${avThumb(w,kind)}"`;
 function hkApply(){if(!RB||!window.HKMETA)return;hkFix(G.wear);const k=hkKey(G.wear);hkBuild(G.wear).then(o=>{if(hkKey(G.wear)===k)HK.cur=o}).catch(()=>{setTimeout(()=>{if(hkKey(G.wear)===k)hkApply()},8000)})}
 const CNAME={white:'화이트',black:'블랙',pink:'핑크',yellow:'옐로',blue:'블루',navy:'네이비',coral:'코랄',mint:'민트'};
@@ -1002,13 +1017,15 @@ function sanitize(w){for(const k of ['suit','mask','fin','tee']){const v=w[k];if
    레일·벨트·버클·웨이트 색은 처음 색 무료, 바꿔 저장할 때마다 진주 10 (슈트·헤어와 같음, colPlan) */
 const SHOEN={black:'검정',lavender:'라벤더',lemon:'레몬',mint:'민트',pink:'핑크',sky:'하늘'};
 const GCAT=[['g_mask_black','mask','black','마스크 검정',30],['g_mask_white','mask','white','마스크 흰색',30],['g_dc_black','dc','black','다이브컴퓨터 검정',50],['g_dc_white','dc','white','다이브컴퓨터 흰색',50],
-  ['g_fin_mono1','fin','mono1','모노핀',50],['g_fin_mermaid','fin','mermaid','머메이드핀',250,10],/* 6번째 값 = 살 수 있는 레벨 (머메이드핀 Lv10, 2026-12-21 사용자) */['g_fin_bi2','fin','bi2','바이핀',30],['g_fin_ice_white','fin','ice_white','아이스핀 화이트',20],['g_fin_ice_black','fin','ice_black','아이스핀 블랙',20],['g_fin_aurora_cool','fin','aurora_cool','오로라 블루',30],['g_fin_aurora_warm','fin','aurora_warm','오로라 선셋',30],['g_fin_carbon','fin','carbon','카본핀',65],['g_fin_night_carbon','fin','night_carbon','나이트 카본',75],
+  ['g_fin_mono1','fin','mono1','모노핀',50],...[['orange','주황'],['mint','민트'],['blue','파랑'],['purple','보라'],['pink','분홍']].map(([c,n])=>['g_fin_mermaid_'+c,'fin','mermaid','머메이드핀 '+n,250,10,c]),/* 6번째 값 = 살 수 있는 레벨 (머메이드핀 Lv10), 7번째 값 = 레일 색 고정 — 머메이드핀은 색마다 따로 파는 상품 (2026-12-21 사용자) */['g_fin_bi2','fin','bi2','바이핀',30],['g_fin_ice_white','fin','ice_white','아이스핀 화이트',20],['g_fin_ice_black','fin','ice_black','아이스핀 블랙',20],['g_fin_aurora_cool','fin','aurora_cool','오로라 블루',30],['g_fin_aurora_warm','fin','aurora_warm','오로라 선셋',30],['g_fin_carbon','fin','carbon','카본핀',65],['g_fin_night_carbon','fin','night_carbon','나이트 카본',75],
   ...Object.keys(SHOEN).map(c=>['g_shoe_flipflop_'+c,'shoe','flipflop_'+c,'조리 '+SHOEN[c],20]),...Object.keys(SHOEN).map(c=>['g_shoe_clog_'+c,'shoe','clog_'+c,'클로그 '+SHOEN[c],40])];
-const GTK={mask:'hair',dc:'gdc',fin:'gfin',shoe:'gshoe'},BELT_FEE=50,WT_FEE=15,GKIND=[['mask','마스크'],['dc','시계'],['belt','웨이트'],['fin','핀'],['shoe','신발']];
+const GTK={mask:'hair',dc:'gdc',fin:'gfin',shoe:'gshoe'},BELT_FEE=50,WT_FEE=15,GKIND=[['mask','마스크'],['dc','액세서리'],['belt','웨이트'],['fin','핀'],['shoe','신발']];
 const BELTC=['#262632','#f4f6f8','#9daab8','#c0262d','#f5c518','#ff8a3d','#ed5099','#7b5cd6','#1f6fd1','#3cc6b0'],BELTN=['검정','흰색','회색','빨강','노랑','주황','핑크','보라','파랑','민트'];
+if(G.own.includes('g_fin_mermaid')){for(const c of ['orange','mint','blue','purple','pink'])if(!G.own.includes('g_fin_mermaid_'+c))G.own.push('g_fin_mermaid_'+c);G.own=G.own.filter(x=>x!=='g_fin_mermaid')}
+const RAILPAY=f=>GEAR.RAILFIN.includes(f)&&f!=='mermaid';/* 레일 색을 저장할 때 요금을 받는 핀 (머메이드핀은 색마다 상품이라 제외) */
 const RAILN={white:'흰색',pink:'핑크',blue:'파랑',red:'빨강',black:'검정',orange:'주황',mint:'민트',purple:'보라'};
 const wtOwn=()=>[1,2,3,4,5].filter(i=>G.own.includes('g_w'+i)).length,gOwn=k=>G.own.includes(k);
-function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(g.fin&&!gOwn('g_fin_'+g.fin)){delete g.fin;delete g.rail}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
+function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(g.fin&&!gOwn(g.fin==='mermaid'?'g_fin_mermaid_'+g.rail:'g_fin_'+g.fin)){delete g.fin;delete g.rail}if(w.ot==='mh'&&!ownMhC(w.sc)){w.ot='glide';w.sc='purple'}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
   if(g.belt){if(!gOwn('g_belt'))delete g.belt;else g.belt.ws=(g.belt.ws||[]).slice(0,wtOwn())}w.gear=g;return w}
 function applyWear(){sanitize(G.wear);gearMine(G.wear);hkApply();save()}
 applyWear();
@@ -1105,7 +1122,7 @@ function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카�
 function openRoom(k,door){roomEl.classList.remove('chat','kb');
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중이에요.' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중이에요.')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1221" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1221" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
-  if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 local.html·marine-data.json은 2026-12-18 지움(git 기록에 있음) */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1218a" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${tfcHTML()}${histBlock(['tfc'])}<p class="warn">${WARN}</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;tfcInit();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}${mfHTML()}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;mfInit();return}
+  if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 local.html·marine-data.json은 2026-12-18 지움(git 기록에 있음) */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1221b" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${tfcHTML()}${histBlock(['tfc'])}<p class="warn">${WARN}</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;tfcInit();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}${mfHTML()}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;mfInit();return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);if(k==='home'){const c=r.a.find(x=>x[1]==='gbme'),n=acIn()&&AC.me?+AC.me.gb||0:0;c[2]=n?`새 글 ${n}개가 있어요`:'다른 다이버가 남긴 한마디'}const NOTE=r.yoga?`<p class="warn">${WARN}</p>`:(r.note||'');if(k==='lobby')r.a=r.a.map(it=>it==='|'?it:[mt(it[1])||it[0],...it.slice(1)]);if(r.yoga)r.a=[['엠티렁 스트레칭','yel','','img:t_el.svg'],['풀렁 스트레칭','yfl','','img:t_fl.svg'],'|',['빈 매트로 가서 앉기','mat','','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.inv?langBar()+(acIn()?'':`<button type="button" class="kkb" data-act="acct"><img src="logbook/icons/kakao.svg" alt="">${mt('acct')}</button>`)+`<button type="button" class="rinv" data-act="invite"><img src="logbook/icons/buddy.webp" alt="">${mt('invite')}</button>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.filter(it=>it[1]!=='acct'||acIn()).map(it=>{if(it==='|')return k==='lobby'?'<hr class="rhr">':'<i class="rgap"></i>';/* 2026-12-18 안내소는 가로줄로 성격 구분 */const [t,act]=it;
     const done=(act==='checkin'&&store('wr_checkin')===today());
     const card=(r.lb||r.yoga)&&(it[2]||it[3]);if(card)return `<button type="button"${act?` data-act="${act}"`:''} class="lbc"${done||!act?' disabled':''}>${lbCard(it,!act?'준비중':done?(k==='lobby'&&LANG==='en'?'Done':'완료'):lvActLock(act)?EMI('🔒 Lv')+lvActLock(act):'',done&&act==='checkin'?(LANG==='en'?'Reward received · XP +20 · Pearls +10':'보상 받음 · XP +20 · 진주 +10'):'')}</button>`;return act?`<button type="button" data-act="${act}" ${done?'disabled':''}>${t}${done?'<em>완료</em>':''}${done&&act==='checkin'?'<small class="rdone">보상 받음 · XP +20 · 진주 +10</small>':''}</button>`:`<button type="button" disabled>${t}<em>준비중</em></button>`}).join('')+
@@ -1127,6 +1144,9 @@ for(const e of [roomEl,PORT_AV])new MutationObserver(portFix).observe(e,{attribu
 addEventListener('resize',portFix);addEventListener('orientationchange',()=>setTimeout(portFix,60));if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(portFix,60));
 /* 안쪽 화면(iframe)의 스크롤 막대도 숨김: 받은 파일은 고치지 않고 열릴 때 끼움 */
 document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME')try{const d=f.contentDocument,s=d.createElement('style');s.textContent='*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}';d.head.append(s)}catch(_){}},true);
+/* 2026-12-21 사용자: 아쿠아빌라에서 연 게임 아래가 잘림 → 게임 틀이 틀 윗자리부터 화면 아래(안전 영역 뺌)까지 꽉 채움 */
+function fitMcw(){const f=roomEl.querySelector('iframe.mcw');if(!f||roomEl.hidden)return;roomEl.scrollTop=0;const H=(window.visualViewport?visualViewport.height:innerHeight),pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0,h=Math.floor(H-f.getBoundingClientRect().top-pb);if(h>200)f.style.setProperty('height',h+'px','important')}
+addEventListener('resize',()=>setTimeout(fitMcw,60));
 function fitPlw(){const f=roomEl.querySelector('iframe.plw');if(!f)return;roomEl.scrollTop=0;const go=()=>{try{const d=f.contentDocument;if(!d||!d.body)return;const set=()=>{f.style.minHeight='0';f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+8+'px'};set();if(f._rd!==d){f._rd=d;new ResizeObserver(set).observe(d.body)}/* 2026-12-18 아이폰에서 처음 빈 화면 높이(0)가 남던 것 */if(f._sd!==d&&/sea\.html/.test(d.URL)){f._sd=d;new ResizeObserver(set).observe(d.body);new MutationObserver(set).observe(d.body,{childList:true,subtree:true,characterData:true,attributes:true})}/* 로컬다이버: 탭을 바꾸면 바로 높이 맞춤 (처음의 빈 화면이 아니라 불러온 화면을 봄) */}catch(e){}};f.addEventListener('load',go);go()}
 addEventListener('resize',()=>{if(!roomEl.hidden)fitPlw()});
 /* 이용안내 (2026-12-03): 건물·NPC·해변 활동. 위쪽 버튼으로 한국어 ⇄ English (선택은 이 기기에 저장) */
@@ -1204,8 +1224,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?aqua=1&v=1221e" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`)}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1221e" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`)}
+  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?aqua=1&v=1221f" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);requestAnimationFrame(fitMcw)}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1221f" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);requestAnimationFrame(fitMcw)}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중이에요.');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중이에요. 곧 열려요!')}
@@ -1761,14 +1781,14 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   if(AV.mode==='shop'){const soon=(n,c)=>Array.from({length:n},()=>`<div class="it"><button class="tile ${c||''}" type="button" disabled aria-label="입고 예정"><em style="position:static;font-size:11px">입고 예정</em></button></div>`).join(''),
       pb=(attr,id,fee,own,n)=>own?`<button class="pb" type="button" disabled>보유</button>`:`<button class="pb" type="button" data-${attr}="${id}" aria-label="${n} 진주 ${fee}개로 사기">${PEARL}${fee}</button>`;
     /* 2026-12-16 사용자: 보조설명 없음(아이템이 없는 칸만), 슈트는 머리 없이 슈트만 크게, 값은 진주 그림 버튼 */
-    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+`<div class="it"><button class="tile st" type="button" data-mtry="1" aria-label="MH슈트 입어 보기" aria-pressed="${AV.gsel==='mh'}"><i ${avTh({...w,ot:'mh',sc:'black'},'suit')}></i></button>${!ownMh()&&lv()<MH_LV?`<button class="pb" type="button" disabled>Lv${MH_LV}</button>`:pb('mbuy','1',MH_FEE,ownMh(),'MH슈트')}</div>`+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+`</div>`;
+    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+Object.keys(SLV).map(c=>`<div class="it"><button class="tile st" type="button" data-mtry="${c}" aria-label="MH슈트 ${SLVN[c]} 입어 보기" aria-pressed="${AV.gsel==='mh_'+c}"><i ${avTh({...w,ot:'mh',sc:c},'suit')}></i></button>${!ownMhC(c)&&lv()<MH_LV?`<button class="pb" type="button" disabled>Lv${MH_LV}</button>`:pb('mbuy',c,MH_FEE,ownMhC(c),'MH슈트 '+SLVN[c])}</div>`).join('')+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+`</div>`;
     else if(AV.tab==='hair'){const sell=hkSale(w.g);
       h=sell.length?`<div class="grid">`+sell.map(([id,n,fee])=>`<div class="it"><button class="tile" type="button" data-nh="${id}" aria-label="${n} 해 보기" aria-pressed="${w.nh===id}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>${pb('hbuy',id,fee,!hairNeed(id),n)}</div>`).join('')+`</div>`:`<p class="tip">${w.g==='m'?'남자':'여자'} 헤어가 곧 진열돼요.</p>`}
     else if(AV.tab==='gear'){const gk=AV.gk,seg=`<div class="seg gks">${GKIND.map(([k,n])=>`<button type="button" data-gk="${k}" aria-pressed="${gk===k}">${n}</button>`).join('')}</div>`;
       if(gk==='belt'){const n=wtOwn(),bo=gOwn('g_belt'),bw={...w,gear:{...w.gear,belt:{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:Array(Math.min(5,n+1)).fill(BELT_DEF.weight)}}};
-        h=seg+`<div class="grid"><div class="it"><button class="tile" type="button" data-gbt="0" aria-label="웨이트벨트 입어 보기" aria-pressed="${AV.gsel==='belt'}"><i ${avTh({...w,gear:{...w.gear,belt:{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}}},'gbelt')}></i></button>${pb('gbb','1',BELT_FEE,bo,'웨이트벨트')}</div>`+
-          `<div class="it"><button class="tile" type="button" data-gbt="1" aria-label="웨이트 입어 보기" aria-pressed="${AV.gsel==='wt'}"><i ${avTh(bw,'gbelt')}></i><em style="position:static;font-size:11px">${n}/5</em></button>${n>=5?`<button class="pb" type="button" disabled>최대</button>`:!bo?`<button class="pb" type="button" disabled>벨트 먼저</button>`:`<button class="pb" type="button" data-gbw="1" aria-label="웨이트 1개 진주 ${WT_FEE}개로 사기">${PEARL}${WT_FEE}</button>`}</div></div>`}
-      else h=seg+`<div class="grid">`+GCAT.filter(it=>it[1]===gk).map(it=>{const t={...w,gear:{...w.gear,[gk]:it[2]}};if(gk==='fin')t.gear.rail=GEAR.RAILDEF[it[2]]||'white';return `<div class="it"><button class="tile" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${avTh(t,GTK[gk])}></i></button>${it[5]&&!gOwn(it[0])&&lv()<it[5]?`<button class="pb" type="button" disabled>Lv${it[5]}</button>`:pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`}).join('')+`</div>`}}
+        h=seg+`<div class="grid"><div class="it"><button class="tile" type="button" data-gbt="0" aria-label="웨이트벨트 입어 보기" aria-pressed="${AV.gsel==='belt'}"><i ${gTh('belt',{belt:{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}})}></i></button>${pb('gbb','1',BELT_FEE,bo,'웨이트벨트')}</div>`+
+          `<div class="it"><button class="tile" type="button" data-gbt="1" aria-label="웨이트 입어 보기" aria-pressed="${AV.gsel==='wt'}"><i ${gTh('belt',bw.gear)}></i><em style="position:static;font-size:11px">${n}/5</em></button>${n>=5?`<button class="pb" type="button" disabled>최대</button>`:!bo?`<button class="pb" type="button" disabled>벨트 먼저</button>`:`<button class="pb" type="button" data-gbw="1" aria-label="웨이트 1개 진주 ${WT_FEE}개로 사기">${PEARL}${WT_FEE}</button>`}</div></div>`}
+      else h=seg+`<div class="grid">`+GCAT.filter(it=>it[1]===gk).map(it=>{const t={...w,gear:{...w.gear,[gk]:it[2]}};if(gk==='fin')t.gear.rail=it[6]||GEAR.RAILDEF[it[2]]||'white';return `<div class="it"><button class="tile" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${gk==='shoe'?avTh(t,'gshoe'):gTh(gk,t.gear)}></i></button>${it[5]&&!gOwn(it[0])&&lv()<it[5]?`<button class="pb" type="button" disabled>Lv${it[5]}</button>`:pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`}).join('')+`</div>`}}
   else if(AV.tab==='skin'){sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){
     h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o==='mh'?ownMh():o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+`</div>`+
@@ -1779,14 +1799,15 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
     sh=Object.keys(HC2).map(c=>sw2('nhc',c,HC2[c],w.nhc===c,HC2N[c])).join('')}
   else{const gk=AV.gk||'mask',g=w.gear||{},seg=`<div class="seg gks">${GKIND.map(([k,n])=>`<button type="button" data-gk="${k}" aria-pressed="${gk===k}">${n}</button>`).join('')}</div>`,none=on=>`<button class="tile" type="button" data-gw="" aria-label="벗기" aria-pressed="${on}"><em style="position:static;font-size:12px">없음</em></button>`;
     if(gk==='belt'){const bo=gOwn('g_belt'),n=wtOwn(),b=g.belt;
-      h=seg+(bo?`<div class="grid">${none(!b)}<button class="tile" type="button" data-gw="belt" aria-label="웨이트벨트" aria-pressed="${!!b}"><i ${avTh({...w,gear:{...g,belt:b||{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}}},'gbelt')}></i></button></div>`+
+      h=seg+(bo?`<div class="grid"><button class="tile" type="button" data-gw="belt" aria-label="웨이트벨트" aria-pressed="${!!b}"><i ${gTh('belt',{belt:b||{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}})}></i></button></div>`+
         (b?`<div class="sr g0 gwr"><span>웨이트 ${b.ws.length}개</span><span><button type="button" class="pm" data-gwn="-1" aria-label="웨이트 빼기">−</button><button type="button" class="pm" data-gwn="1" aria-label="웨이트 더하기"${b.ws.length>=n?' disabled':''}>+</button></span></div><div class="seg">${[['band','벨트'],['buckle','버클'],...b.ws.map((_,i)=>['w'+i,'웨이트'+(i+1)])].map(([k,t])=>`<button type="button" data-bp="${k}" aria-pressed="${(AV.bp||'band')===k}">${t}</button>`).join('')}</div>`:'')
         :`<p class="tip">웨이트벨트는 스토어에서 살 수 있어요.</p>`);
       if(b){const bp=AV.bp&&(AV.bp==='band'||AV.bp==='buckle'||+AV.bp.slice(1)<b.ws.length)?AV.bp:'band',cur=bp==='band'?b.band:bp==='buckle'?b.buckle:b.ws[+bp.slice(1)];AV.bp=bp;
         sh=BELTC.map((c,i)=>`<button class="sw2" type="button" data-bc="${c}" aria-pressed="${cur===c}" aria-label="${BELTN[i]}" style="background:${c}"></button>`).join('')}}
     else{const mine=GCAT.filter(it=>it[1]===gk&&gOwn(it[0]));
-      h=seg+(mine.length?`<div class="grid">${none(!g[gk])}`+mine.map(it=>{const t={...w,gear:{...g,[gk]:it[2]}};if(gk==='fin')t.gear.rail=COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';return `<button class="tile" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${g[gk]===it[2]}"><i ${avTh(t,GTK[gk])}></i></button>`}).join('')+`</div>`:`<p class="tip">가진 ${GKIND.find(k=>k[0]===gk)[1]} 장비가 없어요. 스토어에서 살 수 있어요.</p>`);
-      if(gk==='fin'&&g.fin&&GEAR.RAILFIN.includes(g.fin))sh=Object.entries(GEAR.railOf(g.fin)).map(([c,hx])=>`<button class="sw2" type="button" data-rl="${c}" aria-pressed="${g.rail===c}" aria-label="레일 ${RAILN[c]}" style="background:${hx}"></button>`).join('')}}
+      h=seg+(mine.length?`<div class="grid">`+mine.map(it=>{const t={...w,gear:{...g,[gk]:it[2]}};if(gk==='fin')t.gear.rail=it[6]||COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';return `<button class="tile" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${g[gk]===it[2]&&(!it[6]||g.rail===it[6])}"><i ${gk==='shoe'?avTh(t,'gshoe'):gTh(gk,t.gear)}></i></button>`}).join('')+`</div>`:`<p class="tip">가진 ${GKIND.find(k=>k[0]===gk)[1]} 장비가 없어요. 스토어에서 살 수 있어요.</p>`);
+      if(gk==='fin'&&g.fin&&GEAR.FLIPFIN.includes(g.fin))h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="핀 방향"><button type="button" data-fd="down" aria-pressed="${g.fdir!=='up'}">발 넣는 곳 위</button><button type="button" data-fd="up" aria-pressed="${g.fdir==='up'}">날 위</button></div>`;/* 2026-12-21 사용자: 모노핀·머메이드핀 방향 바꾸기 (무료) */
+      if(gk==='fin'&&g.fin&&RAILPAY(g.fin))sh=Object.entries(GEAR.railOf(g.fin)).map(([c,hx])=>`<button class="sw2" type="button" data-rl="${c}" aria-pressed="${g.rail===c}" aria-label="레일 ${RAILN[c]}" style="background:${hx}"></button>`).join('')}}
   body.innerHTML=h;sw.innerHTML=sh;
   {const p=colPlan(w),b=document.getElementById('avSave');b.disabled=JSON.stringify(w)===JSON.stringify(AV.orig)&&!p.back;b.innerHTML=p.fee?`저장 ${PEARL} ${p.fee}`:p.back?`저장 · ${PEARL} ${BASIC_FEE} 돌려받기`:p.first?'저장 · 첫 색 무료':'저장'}
   const key=hkKey(w);AV.pk=key;
@@ -1803,19 +1824,21 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   else if(b.dataset.hbuy){const id=b.dataset.hbuy;if(!hairNeed(id))return;hairTo(w,id);avDraw();askBuy(hairOf(id)[2],hairNeed(id),'hair_'+id);return}
   else if(b.dataset.cbuy){const o=b.dataset.cbuy;if(ownCamo(o))return;AV.gsel=o;w.ot=o;hkFix(w);avDraw();askBuy(CAMO[o][1],CAMO[o][2],CAMO[o][3]);return}
   else if(b.dataset.gk){AV.gk=b.dataset.gk;AV.gsel=null;if(AV.mode==='shop')AV.try=JSON.parse(JSON.stringify(AV.orig))}
-  else if(b.dataset.gtry||b.dataset.gbuy){const id=b.dataset.gtry||b.dataset.gbuy,it=GCAT.find(x=>x[0]===id);w.gear=w.gear||{};w.gear[it[1]]=it[2];if(it[1]==='fin')w.gear.rail=GEAR.RAILDEF[it[2]]||'white';AV.gsel=id;hkFix(w);if(b.dataset.gbuy&&!gOwn(id)){if(it[5]&&lv()<it[5]){toast(`${it[3]}은 Lv${it[5]}부터 살 수 있어요`);return}avDraw();askBuy(it[3],it[4],id);return}}
+  else if(b.dataset.gtry||b.dataset.gbuy){const id=b.dataset.gtry||b.dataset.gbuy,it=GCAT.find(x=>x[0]===id);w.gear=w.gear||{};w.gear[it[1]]=it[2];if(it[1]==='fin')w.gear.rail=it[6]||GEAR.RAILDEF[it[2]]||'white';AV.gsel=id;hkFix(w);if(b.dataset.gbuy&&!gOwn(id)){if(it[5]&&lv()<it[5]){toast(`${it[3]}은 Lv${it[5]}부터 살 수 있어요`);return}avDraw();askBuy(it[3],it[4],id);return}}
   else if(b.dataset.gbt!==undefined){w.gear=w.gear||{};const n=b.dataset.gbt==='1'?Math.min(5,wtOwn()+1):0;w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:Array(n).fill(BELT_DEF.weight)};AV.gsel=n?'wt':'belt'}
   else if(b.dataset.gbb){if(gOwn('g_belt'))return;w.gear=w.gear||{};w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]};AV.gsel='belt';avDraw();askBuy('웨이트벨트',BELT_FEE,'g_belt');return}
   else if(b.dataset.gbw){const n=wtOwn();if(n>=5||!gOwn('g_belt'))return;w.gear=w.gear||{};w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:Array(n+1).fill(BELT_DEF.weight)};AV.gsel='wt';avDraw();askBuy('웨이트 1개',WT_FEE,'g_w'+(n+1),`웨이트 ${n+1}개째예요 (최대 5개)`);return}
   else if(b.dataset.gw!==undefined){const id=b.dataset.gw,g=w.gear=w.gear||{},gk=AV.gk;if(!id){if(gk==='belt')delete g.belt;else{delete g[gk];if(gk==='fin')delete g.rail}}
+    else if(id==='belt'&&g.belt)delete g.belt;/* 2026-12-21 사용자: '없음' 칸 대신 입은 칸을 다시 누르면 벗기 */
     else if(id==='belt'){let sv=null;try{sv=JSON.parse(COL.hc.belt||'null')}catch(e){}g.belt=sv?{...sv,ws:sv.ws.slice(0,wtOwn())}:{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}}
-    else{const it=GCAT.find(x=>x[0]===id);g[it[1]]=it[2];if(it[1]==='fin'){if(GEAR.RAILFIN.includes(it[2]))g.rail=COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';else delete g.rail}}}
+    else{const it=GCAT.find(x=>x[0]===id);if(g[it[1]]===it[2]&&(!it[6]||g.rail===it[6])){delete g[it[1]];if(it[1]==='fin')delete g.rail}else{g[it[1]]=it[2];if(it[1]==='fin'){if(it[6])g.rail=it[6];else if(GEAR.RAILFIN.includes(it[2]))g.rail=COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';else delete g.rail}}}}
   else if(b.dataset.gwn){const g=w.gear,bt=g&&g.belt;if(!bt)return;if(+b.dataset.gwn>0&&bt.ws.length<wtOwn())bt.ws.push(bt.ws[bt.ws.length-1]||BELT_DEF.weight);else if(+b.dataset.gwn<0)bt.ws.pop()}
   else if(b.dataset.bp)AV.bp=b.dataset.bp;
   else if(b.dataset.bc){const bt=w.gear&&w.gear.belt;if(!bt)return;const bp=AV.bp||'band';if(bp==='band')bt.band=b.dataset.bc;else if(bp==='buckle')bt.buckle=b.dataset.bc;else bt.ws[+bp.slice(1)]=b.dataset.bc}
+  else if(b.dataset.fd){if(w.gear&&w.gear.fin){if(b.dataset.fd==='up')w.gear.fdir='up';else delete w.gear.fdir}}
   else if(b.dataset.rl){if(w.gear&&w.gear.fin)w.gear.rail=b.dataset.rl}
-  else if(b.dataset.mtry){AV.gsel='mh';w.ot='mh';w.sc='black'}
-  else if(b.dataset.mbuy){if(ownMh())return;if(lv()<MH_LV){toast(`MH슈트는 Lv${MH_LV}부터 살 수 있어요`);return}AV.gsel='mh';w.ot='mh';w.sc='black';hkFix(w);avDraw();askBuy('MH슈트',MH_FEE,'suit_mh','사면 블랙·레드·블루·퍼플 4색을 모두 쓸 수 있어요');return}
+  else if(b.dataset.mtry){const c=b.dataset.mtry;AV.gsel='mh_'+c;w.ot='mh';w.sc=c}
+  else if(b.dataset.mbuy){const c=b.dataset.mbuy;if(ownMhC(c))return;if(lv()<MH_LV){toast(`MH슈트는 Lv${MH_LV}부터 살 수 있어요`);return}AV.gsel='mh_'+c;w.ot='mh';w.sc=c;hkFix(w);avDraw();askBuy('MH슈트 '+SLVN[c],MH_FEE,'suit_mh_'+c);return}
   else if(b.dataset.ctry)AV.gsel=w.ot=b.dataset.ctry;
   else if(b.dataset.btry){AV.gsel='basic';setOt(w,'basic')}
   else if(b.dataset.ot)setOt(w,b.dataset.ot);else if(b.dataset.sc)w.sc=b.dataset.sc;else if(b.dataset.pc)w.pc=b.dataset.pc;else if(b.dataset.part)AV.part=b.dataset.part;hkFix(w);avDraw()});
