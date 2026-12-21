@@ -19,7 +19,7 @@
   - 대전 목표 보상(첫 승 20 … 100승 100)과 방생 1마리 진주 1은 상한 밖: WR_PEARL.add(n,true)
   - 방생: 하루 10 제한 없음(방생할 때마다 1, 2026-12-19 사용자 '나'), 누적 보너스는 하루 20 안
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
-  - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중이에요.'
+  - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중'
 운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 휴대폰이 잰 시간을 그대로 받음 → 서버 검증. 주간 순위 보상(특별 생물)은 아직 없음
 운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)는 데모 — 실제 광고로
 운영전고칠것: 상점 묶음 구매는 기기 안 지갑(하트·아이템) — 서버 저장·검증
@@ -32,7 +32,7 @@ ZIP, NODEBIN, WORK = sys.argv[1], sys.argv[2], sys.argv[3]
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, 'marine-connect')
 
-SOON = "tr('준비중이에요.','Coming soon.')"
+SOON = "tr('준비중','Coming soon')"
 PATCH = [
   # 1. 지갑: 상한에 깎이면 안내 · 상한 밖 보상(bonus)
   ('src/wallet.ts',
@@ -272,6 +272,52 @@ PATCH += [
    "  assert.equal(met.size,100)}\n console.log('creatures per run',sum/1500,'given at 999',last/1500)\n})\ntest('bundle purchase and local ad daily limit'"),
   # 21. 아쿠아빌라 'MY 아쿠아리움'으로 열었으면 아쿠아리움을 닫을 때 게임 첫 화면이 아니라 아쿠아빌라로 돌아감 (2026-12-22, 위쪽 띠를 숨긴 뒤)
   ('src/home.ts', "id('vclose').onclick=()=>{\n", "id('vclose').onclick=()=>{\n try{if((window.frameElement as HTMLElement|null)?.dataset.aq){(parent as any).WR_PUZZLE_EXIT();return}}catch{}\n"),
+  # 22. 실시간 대전·타임어택·컴퓨터와 연습의 효과음을 스테이지와 같게 (2026-12-22 사용자): 고르면 tap, 다른 그림이거나 길이 막히면 wrong + 진동.
+  #     서버 답을 기다리지 않고 이 기기에서 판단(소리만, 규칙은 그대로). 연습(demo.ts)도 큰 타일 그림을 씀
+  ('src/battleEffects.ts', "  sound.sfx('click')\n", ""),
+  ('src/battleEffects.ts', "import type {Point} from './engine'\n", """import {route,type Point} from './engine'
+import {vibrate} from './preferences'
+"""),
+  ('src/battleEffects.ts', "type Hit={", """/** 누른 소리. pick = 내가 골라 둔 칸 (상태가 오면 sync로 맞춤, 대전은 2초 뒤 풀림) */
+export function tapSounds(grid:HTMLElement,sound:Chimes,trial:()=>boolean){
+ let pick=-1,at=0,cells:string[]=[]
+ window.addEventListener('pointerdown',()=>sound.preload(['tap','wrong','match1','match2','match3','match4','match5','win','fail']),{once:true})
+ grid.addEventListener('pointerdown',e=>{
+  const i=[...grid.children].indexOf((e.target as Element).closest('button')!)
+  if(i<0||!cells[i])return
+  if(!trial()&&performance.now()-at>2000)pick=-1
+  const board=cells.map((id,k)=>({id,x:k%6,y:Math.floor(k/6),z:0})).filter(t=>t.id),of=(k:number)=>board.find(t=>t.y*6+t.x===k)
+  const a=pick>=0?of(pick):undefined,b=of(i)!,el=grid.children[i]
+  if(!trial()&&el.hasAttribute('data-team')&&!el.classList.contains('mine')&&i!==pick){sound.sfx('tap');return}/* 다른 사람이 고른 칸 */
+  if(!a||a===b){sound.sfx('tap');pick=a?-1:i;at=performance.now();return}
+  if(a.id===b.id&&route(board,a,b)){pick=-1;return}/* 짝: 맞춤 소리는 연결선과 함께 */
+  sound.sfx('wrong');vibrate(25);pick=a.id===b.id?-1:i;at=performance.now()
+ })
+ return (tiles:string[],mine:number)=>{cells=tiles;if(performance.now()-at>350)pick=mine}
+}
+type Hit={"""),
+  ('src/arena.ts', "import {battleEffects} from './battleEffects'", "import {battleEffects,tapSounds} from './battleEffects'"),
+  ('src/arena.ts', "const effects=battleEffects(grid,sound)\n", "const effects=battleEffects(grid,sound),tapSync=tapSounds(grid,sound,()=>trial)\n"),
+  ('src/arena.ts', "  if(trial&&rev>=0)sound.sfx('tap')\n", ""),
+  ('src/arena.ts', " for(const b of grid.children){b.removeAttribute('data-team');b.classList.remove('mine')}\n", " tapSync(r.tiles,r.locks[r.seat]?.[0]??-1)\n for(const b of grid.children){b.removeAttribute('data-team');b.classList.remove('mine')}\n"),
+  ('src/demo.ts', "import {battleEffects} from './battleEffects'", "import {battleEffects,tapSounds} from './battleEffects'"),
+  ('src/demo.ts', "const effects=battleEffects(grid,sound)\n", "const effects=battleEffects(grid,sound),tapSync=tapSounds(grid,sound,()=>false)\n"),
+  ('src/demo.ts', "  Array.from(grid.children).forEach((b,i)=>{\n   const owner", "  tapSync(r.tiles,r.locks[0]?.[0]??-1)\n  Array.from(grid.children).forEach((b,i)=>{\n   const owner"),
+  ('src/demo.ts', "pic.src='./tiles/'+id", "pic.src='./tiles/t/'+id"),
+  # 23. 설정의 '기본값 복원'은 창을 닫지 않고 그 자리에서 값만 되돌림 (2026-12-22 사용자)
+  ('src/settingsPop.ts', "()=>{savePreferences({...defaults});d.close()})\n", "()=>{savePreferences({...defaults});openSettings(d);const r=d.querySelector('[data-rst]') as HTMLButtonElement;r.textContent=tr('되돌렸어요','Restored');setTimeout(()=>{r.textContent=tr('기본값 복원','Restore defaults')},1400)})\n d.lastElementChild!.setAttribute('data-rst','')\n"),
+  # 24. '준비중'으로 통일 (2026-12-22 사용자)
+  ('src/dexPage.ts', "tr('정보 준비 중',", "tr('정보 준비중',"),
+  # 25. 아쿠아리움 생물 말풍선 (2026-12-22 사용자): 꼬리가 '빼기' 버튼 위에 마름모로 보이던 것 → 상자 아래 세모. 상자는 화면 안에 머물고 꼬리만 생물을 가리킴, 위쪽 생물은 상자를 아래에
+  ('src/home.ts', " tip.style.left=(r.left-v.left+r.width/2)+'px';tip.style.top=(r.top-v.top)+'px'\n viewer.append(tip);const t=tip;", """ viewer.append(tip);const t=tip,W=viewer.offsetWidth,z=v.width/W||1,tw=t.offsetWidth,th=t.offsetHeight/* z = PC에서 화면이 커진 배율 */
+ const L=(r.left-v.left)/z,R=(r.right-v.left)/z,Y=(r.top-v.top)/z,cx=(Math.max(0,L)+Math.min(W,R))/2,x=Math.max(8,Math.min(W-tw-8,cx-tw/2)),down=Y-th-12<vtank.offsetTop
+ t.classList.toggle('down',down);t.style.left=x+'px';t.style.top=(down?(r.bottom-v.top)/z+12:Y-th-12)+'px';t.style.setProperty('--tx',Math.max(22,Math.min(tw-22,cx-x))+'px')
+ """),
+  ('src/mc.css', ".aq-tip{position:absolute;z-index:3;transform:translate(-50%,-110%);", ".aq-tip{position:absolute;z-index:3;box-sizing:border-box;max-width:calc(100% - 16px);"),
+  ('src/mc.css', ".aq-tip::after{content:'';position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#fff;border-right:2.2px solid var(--ol);border-bottom:2.2px solid var(--ol);transform:translateX(-50%) rotate(45deg)}",
+   ".aq-tip>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.aq-tip>button{flex:none}.aq-tip::before,.aq-tip::after{content:'';position:absolute;left:calc(var(--tx,50%) - 2.2px);top:100%;transform:translateX(-50%);border:solid transparent;border-width:13px 11px 0;border-top-color:var(--ol)}.aq-tip::after{border-width:9.5px 8px 0;border-top-color:#fff}"
+   ".aq-tip.down::before,.aq-tip.down::after{top:auto;bottom:100%;border-width:0 11px 13px;border-color:transparent transparent var(--ol)}.aq-tip.down::after{border-width:0 8px 9.5px;border-bottom-color:#fff}"),
+  ('src/mc.css', "@keyframes aqTip{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}", "@keyframes aqTip{from{transform:translateY(8px) scale(.9);opacity:0}}"),
 ]
 
 def tile_art(src, out):

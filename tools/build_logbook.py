@@ -151,6 +151,12 @@ function envBody(){""")
 rep("${!['home','logs','pb','gear'].includes(page)?IB('back','back','','','뒤로'):''}", '<button type="button" data-a="back" hidden></button>')
 rep("function grow(el){", "window.lbBack=()=>{if(R.querySelector('dialog[open]'))return true;if(page==='home')return false;R.querySelector('header [data-a=back]').click();return true};function grow(el){")
 
+# 14. 숨긴 뒤로 버튼의 빈 테두리 지움 · 넓은 화면에서 양옆을 방 배경과 이어지게 · '준비중' (2026-12-22 사용자)
+rep(".header::before,.header::after{", ".header [hidden]{display:none!important}.header::before,.header::after{")
+rep("body{margin:0;background:#e6f3ef;", "body{margin:0;background:transparent;")
+rep("min-height:100dvh;background:var(--bg);box-shadow:0 0 28px #174d5020;", "min-height:100dvh;background:var(--bg);")
+rep("준비 중입니다.", "준비중")
+
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)

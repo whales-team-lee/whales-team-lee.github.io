@@ -45,7 +45,7 @@ async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 �
   AC.stop=true;if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
   wipe();['ac_rev','ac_sent','ac_try'].forEach(k=>L.removeItem(k));s('ac_uid',uid);s('wr_join','kakao');
   if(r.data)take(r.data);else{s('ac_rev',0);adult();reload()}}
-async function login(){if(!AC.ok){AC.say('카카오 로그인은 준비중이에요.');return}
+async function login(){if(!AC.ok){AC.say('카카오 로그인 준비중');return}
   const {error}=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}});if(error)AC.say('카카오 로그인을 열지 못했어요.\n잠시 뒤 다시 해 주세요')}
 async function logout(){/* 다 저장한 뒤에만 나감. 못 했으면 false */
   await one(push);if(AC.stop)return true;if(g('ac_sent')!==hash(pick(send)))return false;
