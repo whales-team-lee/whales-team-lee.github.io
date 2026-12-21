@@ -8,6 +8,8 @@
   LC_ALL=en_US.UTF-8 python3 -I tools/build_marine.py <zip> <node의 bin 폴더> <임시 작업 폴더(비어 있는 새 폴더)>
   예: zip = 원본보관/사천성_새로제작/MarineConnect_최종_2026-12-19.zip
 
+  (타일 전용 그림을 만들려면 Pillow가 든 파이썬으로 돌릴 것)
+
 하는 일
   1) zip 풀기 → 2) 아래 PATCH 적용 → 3) npm ci --ignore-scripts · npm run build · npm test(46개)
   4) dist → marine-connect/ (안 쓰는 PNG 8장 빼기, UNUSED)
@@ -187,6 +189,94 @@ PATCH = [
    "  const dir:1|-1=nx>f.x?1:-1,turn=(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir",
    "  const dir:1|-1=one?f.dir! as 1|-1:(nx>f.x?1:-1),turn=!one&&(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir"),
 ]
+PATCH += [
+  # ── 2026-12-21 사용자 휴대폰 점검 2차 ──
+  # 17. 작은 버튼(빼기·방생·대표로 설정·모두 넣기 등) 글씨 위 흰 점, START·READY 글씨 위 흰 돌 = 반짝임 장식 → 뺌
+  ('src/mc.css', ".mcb.sm::before{left:10px;top:5px;width:9px;height:4px}", ".mcb.sm::before{content:none}"),
+  ('src/play2.css',
+   "html body dialog#sheet.cue[open]::backdrop{",
+   "html body dialog#sheet.cue[open]::before{content:none!important}\nhtml body dialog#sheet.cue[open]::backdrop{"),
+  # 18. 타일 속 생물 크게: 타일 전용 그림(tiles/t, 아래 tile_art가 만듦)을 124 크기로. 도감·아쿠아리움은 원래 그림 그대로
+  ('src/play.ts', "this.load.image(id,'./tiles/'+id+'.webp')}", "this.load.image(id,'./tiles/t/'+id+'.webp')}"),
+  ('src/play.ts',
+   "const image=this.add.image(x,y-(isItem?3:7),rocky?'base':a.id).setDisplaySize(isItem?90:106,isItem?90:106)",
+   "const image=this.add.image(x,y-(isItem?3:6),rocky?'base':a.id).setDisplaySize(isItem?90:124,isItem?90:124)"),
+  ('src/play.ts', "this.add.image(0,-7,tile.id).setDisplaySize(106,106)", "this.add.image(0,-6,tile.id).setDisplaySize(124,124)"),
+  ('src/arena.ts', "img.src='./tiles/'+tile+'.webp'", "img.src='./tiles/t/'+tile+'.webp'"),
+  ('src/battleEffects.ts', "image.src='./tiles/'+hit.id+'.webp'", "image.src='./tiles/t/'+hit.id+'.webp'"),
+  ('src/arena2.css', "padding:12% 12% 15%;background:url(/ui/tile_base.png)", "padding:2.4% 4.4% 8.4%;background:url(/ui/tile_base.png)"),
+  # 19. 아쿠아리움 꾸미기: 수조를 크게, 아래 창은 세 줄(수조 고르기·대표 / 생물 한 줄 옆으로 밀기 / 모두 넣기·빼기·저장).
+  #     다음 수조 열기는 마지막 수조에서 ▶ 를 누르면 나옴(peek). 새 생물 등장 효과는 제목 줄 오른쪽
+  ('src/home.ts',
+   "'</h2><span></span></div><div class=\"aq-tank preview\"></div><section>",
+   "'</h2><button class=\"mcb g sm fxbtn\"></button></div><div class=\"pwrap\"><div class=\"aq-tank preview\"></div><span class=\"dhint\">'+tr('누르면 1마리 넣기 · − 빼기','Tap to add · − to remove')+'</span></div><section>"),
+  ('src/home.ts',
+   "<b class=\"tiername\"></b><button class=\"mc-round nxt\" aria-label=\"다음\">▶</button></div><button class=\"mcb sm mainbtn\"></button><small class=\"tiernext\"></small><div class=\"up\"></div><div class=\"dn\"></div></div><div class=\"opt\"><b>'+tr('한꺼번에','All at once')+'</b><div class=\"seg\"></div></div><div class=\"opt\"><b class=\"cnt\"></b><small>'+tr('누르면 1마리 넣기 · − 빼기','Tap to add · − to remove')+'</small></div><div class=\"grid\"></div><div class=\"opt\"><b>'+tr('새 생물 등장 효과','New creature effect')+'</b><button class=\"mcb g sm fxbtn\"></button></div><button class=\"mcb y save\">'+tr('저장','Save')+'</button></section>'",
+   "<span class=\"tn\"><b class=\"tiername\"></b><small class=\"cnt\"></small><small class=\"tiernext\"></small></span><button class=\"mc-round nxt\" aria-label=\"다음\">▶</button></div><div class=\"dn\"></div><button class=\"mcb sm mainbtn\"></button><div class=\"up\"></div></div><div class=\"grid\"></div><div class=\"opt last\"><div class=\"seg\"></div><button class=\"mcb y sm save\">'+tr('저장','Save')+'</button></div></section>'"),
+  ('src/home.ts',
+   " let cur=curTank(s),fx=s.fx\n",
+   " let cur=curTank(s),fx=s.fx,peek=false\n"),
+  ('src/home.ts', "url('+new URL(aquaBg(cur,!!aquaSettings()", "url('+new URL(aquaBg(cur+(peek?1:0),!!aquaSettings()"),
+  ('src/home.ts',
+   "textContent=cur+tr('번 아쿠아리움 · ',' · ')+sceneName(AQUA_TIERS[cur-1])",
+   "textContent=(cur+(peek?1:0))+tr('번 · ',' · ')+sceneName(AQUA_TIERS[cur-1+(peek?1:0)]);panel.classList.toggle('peek',peek)"),
+  ('src/home.ts',
+   "'★ '+tr('대표 아쿠아리움','Main aquarium'):'☆ '+tr('대표로 설정','Set as main')",
+   "'★ '+tr('대표','Main'):'☆ '+tr('대표로','Set main')"),
+  ('src/home.ts', ".disabled=cur<=1\n", ".disabled=cur<=1&&!peek\n"),
+  ('src/home.ts', ".disabled=cur>=tier\n", ".disabled=peek||(cur>=tier&&!next?.bg)\n"),
+  ('src/home.ts', "const note=panel.querySelector('.tiernext')!;up.innerHTML=''", "const note=panel.querySelector('.tiernext')!;note.textContent='';up.innerHTML=''"),
+  ('src/home.ts',
+   "  if(!next){note.textContent=tr('모든 아쿠아리움을 열었어요','All aquariums opened');return}\n  if(!next.bg){note.textContent=tr('다음 아쿠아리움 · ','Next · ')+sceneName(next)+tr(' (배경 준비 중)',' (coming soon)');return}\n",
+   "  if(!peek||!next)return\n"),
+  ('src/home.ts',
+   "note.textContent=tr('다음 아쿠아리움 · ','Next · ')+sceneName(next)+' · Lv'+next.lv+tr('에 열려요',' to unlock');return}\n  note.textContent=tr('다음 아쿠아리움 · ','Next · ')+sceneName(next)\n",
+   "note.textContent='Lv'+next.lv+tr('에 열 수 있어요',' to unlock');return}\n  note.textContent=tr('진주로 열 수 있어요','Unlock with pearls')\n"),
+  ('src/home.ts', "tier:tier+1});cur=tier+1;wallet()", "tier:tier+1});cur=tier+1;peek=false;wallet()"),
+  ('src/home.ts', "tr('남은 생물 모두 넣기','Add all left')", "tr('모두 넣기','Add all')"),
+  ('src/home.ts', "cnt.textContent=tr('이 아쿠아리움 ','This aquarium ')+n+tr('마리','')", "cnt.textContent=peek?'':n+tr('마리',' creatures')"),
+  ('src/home.ts', "fxb.textContent=fx?tr('켜짐','On'):tr('꺼짐','Off')", "fxb.textContent=tr('등장 효과 ','Effect ')+(fx?tr('켜짐','On'):tr('꺼짐','Off'))"),
+  ('src/home.ts',
+   "  grid.innerHTML=''\n  for(const t of catalog){",
+   "  const gx=grid.scrollLeft;grid.innerHTML=''\n  for(const t of [...catalog].sort((a,b)=>+owned.includes(b.id)-+owned.includes(a.id))){"),
+  ('src/home.ts', "  preview.fill(tankList(T,cur).filter(id=>owned.includes(id)))", "  grid.scrollLeft=gx;preview.fill(peek?[]:tankList(T,cur).filter(id=>owned.includes(id)))"),
+  ('src/home.ts', "onclick=()=>{if(cur>1){cur--;paintTier();draw()}}", "onclick=()=>{if(peek)peek=false;else if(cur>1)cur--;else return;paintTier();draw()}"),
+  ('src/home.ts',
+   "onclick=()=>{if(cur<(aquaSettings().tier??1)){cur++;paintTier();draw()}}",
+   "onclick=()=>{const t=aquaSettings().tier??1;if(cur<t)cur++;else if(AQUA_TIERS[t]?.bg)peek=true;else return;paintTier();draw()}"),
+  ('src/mc.css',
+   "#decorpanel .cell .left{bottom:2px}",
+   """#decorpanel .cell .left{bottom:2px}
+/* 2026-12-21 WHALES: 수조 크게, 아래 창은 세 줄 */
+#decorpanel .phead{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}#decorpanel .phead h2{text-align:left;font-size:17px;white-space:nowrap}#decorpanel .phead .fxbtn{flex:none;min-height:32px;padding:0 10px;font-size:12px}
+#decorpanel .pwrap{position:relative;flex:1 1 0;min-height:0}#decorpanel .preview{position:absolute;inset:0;height:auto;min-height:0;background-position:center 60%}
+#decorpanel .dhint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 12px;border-radius:12px;background:#04294ab8;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;animation:dhint 4.5s forwards}@keyframes dhint{0%,80%{opacity:1}100%{opacity:0}}
+#decorpanel section{flex:none;overflow:visible;padding:8px 12px max(10px,env(safe-area-inset-bottom))}#decorpanel section>*+*{margin-top:6px}
+#decorpanel .opt.tier{flex-direction:row;align-items:center;gap:8px;padding:0;background:none;border:0;border-radius:0}#decorpanel .opt.tier .tsw{flex:1;width:auto;min-width:0;gap:6px}#decorpanel .tn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.2}#decorpanel .opt.tier .tsw .tn b{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#decorpanel .tn small:empty{display:none}#decorpanel .opt.tier .mainbtn{flex:none;margin:0;min-height:36px;align-self:center}#decorpanel .opt.tier .up{width:auto;margin:0;flex:none}#decorpanel .opt.tier .up .mcb{width:auto;min-height:36px}#decorpanel .opt.tier .dn{width:auto;margin:0;flex:none;gap:4px}#decorpanel .opt.tier .dn .mcb{padding:0 8px;min-height:36px}
+#decorpanel .grid{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;margin-left:-12px;margin-right:-12px;padding:9px 14px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#decorpanel .grid::-webkit-scrollbar{display:none}#decorpanel .grid .cell{flex:0 0 62px;width:62px}
+#decorpanel .opt.last{gap:8px}#decorpanel .opt.last .seg{flex:2;gap:8px}#decorpanel .opt.last .seg .mcb{flex:1;min-width:0;min-height:42px;padding:0 6px;white-space:nowrap}#decorpanel .opt.last .save{flex:1.1;width:auto;margin:0;min-height:42px;font-size:16px}
+#decorpanel.peek .mainbtn,#decorpanel.peek .dn{display:none}#decorpanel.peek .grid,#decorpanel.peek .seg{opacity:.35;pointer-events:none}#decorpanel.peek .preview::after{content:'';position:absolute;inset:0;background:#04294a66 url(/ui/lock.png) center/56px no-repeat}"""),
+]
+
+def tile_art(src, out):
+    """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
+    납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""
+    from PIL import Image
+    RIGHT = {'010','017','020','021','026','029','032','033','045','048','100'}
+    CAN = 256; BW, BH = round(CAN*118/124), round(CAN*113/124)
+    box = lambda im: im.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox()
+    os.makedirs(out)
+    fs = sorted(f for f in os.listdir(src) if f[:3].isdigit() and f.endswith('.webp'))
+    assert len(fs) >= 100, len(fs)
+    for f in fs:
+        im = Image.open(os.path.join(src, f)).convert('RGBA'); im = im.crop(box(im)); r = im.size[1]/im.size[0]
+        if r < .6:
+            a = 22 if r < .42 else 16 if r < .5 else 10
+            im = im.rotate(a if f[:3] in RIGHT else -a, Image.BICUBIC, expand=True); im = im.crop(box(im))
+        k = min(BW/im.size[0], BH/im.size[1]); im = im.resize((round(im.size[0]*k), round(im.size[1]*k)), Image.LANCZOS)
+        c = Image.new('RGBA', (CAN, CAN)); c.alpha_composite(im, ((CAN-im.size[0])//2, (CAN-im.size[1])//2))
+        c.save(os.path.join(out, f), quality=90, method=6)
+
 UNUSED = ['ui/shell-button.png','ui/popup.png','ui/mint-button.png','ui/shell-panel.png','ui/ocean.png','ui/star.png','ui/wave.png','ui/bubbles.png']
 
 def main():
@@ -201,6 +291,7 @@ def main():
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
+    T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
     env = dict(os.environ, PATH=NODEBIN + os.pathsep + os.environ.get('PATH', ''))
     run = lambda *c: subprocess.run(c, cwd=M, env=env, check=True)
     run('npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund')

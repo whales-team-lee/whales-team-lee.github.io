@@ -160,9 +160,19 @@ create table if not exists public.bd_joins (
   primary key (post_id, user_id)
 );
 create index if not exists bd_joins_u on public.bd_joins(user_id);
+-- 2026-12-21 버디 안내 동의 기록: 글을 올리거나 참여를 신청할 때 안내에 동의한 시각. 글이 지워져도 남고, 1년 뒤나 탈퇴할 때 지움
+create table if not exists public.bd_agrees (
+  id      bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind    text not null check (kind in ('post','join')),
+  post_id bigint not null,
+  ver     text not null default '2026-12-21',                          -- 안내글을 바꾸면 이 날짜도 바꿀 것
+  at      timestamptz not null default now()
+);
+create index if not exists bd_agrees_u on public.bd_agrees(user_id);
 
 do $$ declare t text; begin
-  foreach t in array array['bd_posts','bd_joins','certs','sh_messages','chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
+  foreach t in array array['bd_posts','bd_joins','bd_agrees','certs','sh_messages','chat_messages','chat_cases','chat_reports','chat_blocks','chat_bans','chat_seen','chat_admins','chat_salt','dm_messages','dm_off','gb_messages','gb_who'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop; end $$;
@@ -607,7 +617,8 @@ declare me uuid := auth.uid(); b jsonb; begin
         and not exists(select 1 from public.chat_reports r where r.reporter = me and r.msg_id = 3000000000000000 + p.id)
       order by 1, p.day, p.tm, p.id limit 100) q));
 end $$;
-create or replace function public.bd_post(p_kind text, p_day date, p_time time, p_end time, p_region text, p_place text, p_ppl integer, p_min integer, p_body text) returns jsonb language plpgsql security definer set search_path = '' as $$
+drop function if exists public.bd_post(text, date, time, time, text, text, integer, integer, text);
+create or replace function public.bd_post(p_kind text, p_day date, p_time time, p_end time, p_region text, p_place text, p_ppl integer, p_min integer, p_body text, p_agree boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace(coalesce(p_body, ''), '\s+', ' ', 'g')); pl text := btrim(regexp_replace(coalesce(p_place, ''), '\s+', ' ', 'g')); n bigint; begin
   if me is null then return '{"e":"login"}'; end if;
   perform pg_advisory_xact_lock(hashtextextended('bd' || me::text, 0));
@@ -633,6 +644,7 @@ declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace
   if public.bd_open(me, 0) >= 2 then return '{"e":"bdtwo"}'; end if;
   if (select count(*) from public.bd_posts where user_id = me and at > now() - interval '24 hours') >= 5 then return '{"e":"bdmany"}'; end if;
   insert into public.bd_posts(user_id, kind, day, tm, te, region, place, ppl, min_lv, body) values (me, p_kind, p_day, date_trunc('minute', p_time), date_trunc('minute', p_end), p_region, pl, p_ppl, p_min, t) returning id into n;
+  if p_agree then insert into public.bd_agrees(user_id, kind, post_id) values (me, 'post', n); end if;
   return jsonb_build_object('id', n);
 end $$;
 -- 올린 사람이 모인 사람 수를 고치거나 마감·다시 모집
@@ -680,10 +692,12 @@ declare me uuid := auth.uid(); m public.bd_posts; c public.chat_cases; h text; n
   return '{"ok":true}';
 end $$;
 create or replace function public.bd_clean() returns void language sql security definer set search_path = '' as $$
-  delete from public.bd_posts where day < public.bd_today() or done_at < now() - interval '24 hours' $$;
+  delete from public.bd_posts where day < public.bd_today() or done_at < now() - interval '24 hours';
+  delete from public.bd_agrees where at < now() - interval '1 year' $$;
 -- ── 참여 신청 (2026-12-19) ── 남의 글에 신청 → 올린 사람이 수락하면 인원 +1(다 차면 마감), 수락을 거두면 −1.
 -- 자격 레벨이 글의 레벨 제한보다 낮거나, 마감·다 찬 글, 서로 차단한 사이면 못 함. 하루 20번까지. 거절된 글에는 다시 신청 못 함
-create or replace function public.bd_join(p_id bigint) returns jsonb language plpgsql security definer set search_path = '' as $$
+drop function if exists public.bd_join(bigint);
+create or replace function public.bd_join(p_id bigint, p_agree boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); m public.bd_posts; w record; s text; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me) is not null then return '{"e":"ban"}'; end if;
@@ -700,6 +714,7 @@ declare me uuid := auth.uid(); m public.bd_posts; w record; s text; begin
   if coalesce((select public.cert_lv(ok_org, ok_lvl) from public.certs where user_id = me and ok_org is not null), 0) < m.min_lv then return '{"e":"bdq"}'; end if;
   if (select count(*) from public.bd_joins where user_id = me and at > now() - interval '24 hours') >= 20 then return '{"e":"bdjmany"}'; end if;
   insert into public.bd_joins(post_id, user_id) values (p_id, me);
+  if p_agree then insert into public.bd_agrees(user_id, kind, post_id) values (me, 'join', p_id); end if;
   return '{"j":"wait"}';
 end $$;
 -- 신청 취소 (수락된 뒤 취소하면 인원 −1). 거절된 신청은 그대로 남음

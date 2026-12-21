@@ -11,6 +11,7 @@ python3 -I tools/build_logbook.py 원본.html logbook
   5. 공개 설정(비공개·친구·전체)은 서버 작업 전까지 숨김
   6. 저장 이름은 게임 규칙대로 wr_logbook
   8. 입력칸을 누를 때 화면 자동 확대 막기 (maximum-scale=1, 2026-12-15)
+  9~12. 날짜칸 겹침 · 필수 표시 강하게 · 자동완성 바로 펼치기 · GPS 가까운 장소 (2026-12-21)
   7. 안 쓰는 코드(PB 모드·로그 필터·feedback·mark) 정리
 """
 import base64, io, json, os, re, sys
@@ -80,6 +81,71 @@ rep("${mark(l)}", "")
 rep("const mark=l=>'',stars=", "const stars=")
 # 8. 입력칸을 누를 때 아이폰이 화면을 키우지 않게 (2026-12-15 사용자 요청: 글씨 적을 때 화면이 커짐)
 rep('initial-scale=1,viewport-fit=cover', 'initial-scale=1,maximum-scale=1,viewport-fit=cover')
+
+# ── 2026-12-21 사용자 아이폰 점검 ──
+CSS = """
+/* 날짜칸과 세션 수: 겹치지 않게 칸을 나누고 높이를 같게 (아이폰 날짜칸은 제 폭을 고집해 넘쳤음) */
+.daterow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}.daterow .field{margin:0}.daterow .field>span,.daterow .sl{display:flex;align-items:center;height:20px;margin:0 0 4px;font-size:11px;color:var(--ink)}.daterow .sl{justify-content:center}
+.daterow input[type=date]{display:block;-webkit-appearance:none;appearance:none;width:100%;max-width:100%;min-width:0;height:40px;min-height:40px;margin:0}.daterow input::-webkit-date-and-time-value{text-align:left}
+.daterow .counter{height:40px;padding:0 4px;border:1px solid #a6c4c3;border-radius:8px;background:#fffefd}
+/* 필수 표시 */
+.req>.labelicon{vertical-align:middle}.req>.reqb{vertical-align:middle}
+.reqb{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:#d9363e;color:#fff;font:800 10px/1.5 system-ui,sans-serif;vertical-align:middle}.field>span.req,.drow .req{color:var(--ink);font-weight:800}
+input.missing:not([type=range]):not([type=checkbox]),.time:has(input.missing){border:2px solid #d9363e!important;background:#ffe9e7!important}.time input.missing:not([type=range]):not([type=checkbox]){border:0!important;background:transparent!important}
+input.missing::placeholder,.time:has(input.missing) input::placeholder{color:#b3262e!important}
+#valid .notice{display:block;margin:4px 0 8px;padding:9px 10px;border:1px solid #f3b9ae;border-radius:9px;background:#fff1ee;color:#a32830;font-size:13px;font-weight:700;text-align:center}
+.save.off{opacity:.6}@keyframes need{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.shake{animation:need .18s 2}
+/* 누르면 바로 펼쳐지는 목록 */
+.autocomplete button.dropbutton{pointer-events:auto;height:100%;z-index:1}.aclist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:236px;overflow:auto;border:1.5px solid var(--accent);border-radius:10px;background:#fffefd;box-shadow:0 8px 22px #123f5033}.aclist[hidden]{display:none}.aclist button{width:100%;min-height:44px;justify-content:flex-start;padding:8px 12px;border:0;border-bottom:1px solid #dce9e3;border-radius:0;background:transparent;font-size:15px;font-weight:700}.aclist button:last-child{border-bottom:0}.aclist button.on{background:#c9f1e8}
+/* GPS 가까운 장소 */
+.gpsbox{margin:6px 0;border:1.5px solid var(--accent);border-radius:10px;overflow:hidden;background:#fffefd}.gpsbox p{margin:0;padding:10px 12px;font-size:13px;text-align:center}.gpsbox p.fine{padding:6px 10px;border-top:1px solid #dce9e3;font-size:11px;color:var(--muted)}.gpsbox button{width:100%;min-height:44px;justify-content:space-between;gap:10px;padding:8px 12px;border:0;border-bottom:1px solid #dce9e3;border-radius:0;background:transparent;font-size:14px;font-weight:700;text-align:left}.gpsbox button small{flex:none;color:var(--muted);font-weight:600}
+</style></head>"""
+rep('</style></head>', CSS)
+# 9. 날짜칸
+rep("""<div class="row"><div class="datefield">${field(L('calendar','날짜'),'date',draft.date,'day','date')}</div><div><div class="muted">세션 수</div>${counter('session',draft.sessions.length)}</div></div>""",
+    """<div class="daterow">${field(L('calendar','날짜')+RQ,'date',draft.date,'day','date')}<div><div class="sl">세션 수</div>${counter('session',draft.sessions.length)}</div></div>""")
+# 10. 필수 표시: 빨간 '필수', 빈칸은 굵은 빨간 테두리, 저장을 누르면 첫 빈칸으로
+rep("const G=()=>({name:''", """const RQ='<b class="reqb">필수</b>',G=()=>({name:''""")
+rep("""${L('fins','다이빙 형태 *')}</span>""", """${L('fins','다이빙 형태')}${RQ}</span>""")
+rep("field('기타 형태 *','otherPurpose',s.otherPurpose)", """`<label class="field"><span class="req">기타 형태${RQ}</span><input data-s="s" data-k="otherPurpose" value="${E(s.otherPurpose)}" class="${s.otherPurpose.trim()?'':'missing'}"></label>`""")
+rep("""units.depth+'/'+units.distance}) *</span>""", """units.depth+'/'+units.distance})${RQ}</span>""")
+rep("""다이빙 타임 *<br>""", """다이빙 타임${RQ}<br>""")
+rep("field('프리셋 이름 *','name'", "field('프리셋 이름'+RQ,'name'")
+rep("class=\"${required&&!typeOK(S())?'missing':''}\"", "class=\"${required&&!S().purpose.length?'missing':''}\"")
+rep("el.classList.toggle('missing',k==='type'&&!typeOK(S()))", "el.classList.toggle('missing',k==='type'&&!S().purpose.length)")
+rep("""`<span class="notice">${a.join(' · ')} *</span>`""", """`<span class="notice">필수 칸을 채워 주세요<br>${a.join(' · ')}</span>`""")
+rep("""<button class="primary wide save" data-a="save" id="save" ${valid()?'':'disabled'}>""", """<button class="primary wide save ${valid()?'':'off'}" data-a="save" id="save">""")
+rep("if(b)b.disabled=!valid()}", "if(b)b.classList.toggle('off',!valid())}")
+rep("case'save':if(!valid())return;", "case'save':if(!valid()){goMissing();return}")
+rep("function saveLog(){", """function goMissing(){if(draft.date){let i=draft.sessions.findIndex(s=>!typeOK(s)||s.dives.some(d=>!diveOK(d)));if(i>=0&&(i!==active||!opened)){active=i;opened=true;render()}}let el=draft.date?R.querySelector('main input.missing'):R.querySelector('.daterow input');if(!el)return;let box=el.closest('.time')||el;el.scrollIntoView({block:'center',behavior:'smooth'});box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');setTimeout(()=>{if(!el.dataset.auto&&el.type!=='date')el.focus({preventScroll:true})},420)}
+function saveLog(){""")
+rep("if(el.tagName==='TEXTAREA')grow(el);", "if(k==='otherPurpose')el.classList.toggle('missing',!el.value.trim());if(k==='date')el.classList.toggle('missing',!el.value);if(el.tagName==='TEXTAREA')grow(el);")
+# 11. 자동완성: 칸을 누르면 바로 목록, 글자를 치면 걸러짐
+i = s.index("""<span class="dropbutton iconbtn" aria-hidden="true">"""); j = s.index("""</div>`}""", i)
+s = s[:i] + """<button type="button" class="dropbutton iconbtn" data-acb="${k}" aria-label="${name} 목록" tabindex="-1">${I('down')}</button><div class="aclist" data-acl="${k}" role="listbox" aria-label="${name}" hidden></div>""" + s[j:]
+rep("""'data-auto="'+k+'" list="native-list-'+k+'"'""", """'data-auto="'+k+'"'""")
+rep("function commitAuto(k,v){", """function acShow(k,q=''){let L=R.querySelector(`[data-acl="${k}"]`);if(!L)return;let [ls,v]=autoData(k),t=q.trim().toLowerCase(),m=ls.filter(x=>!t||x.slice(1).some(y=>y.toLowerCase().includes(t)));R.querySelectorAll('.aclist').forEach(x=>{if(x!==L)x.hidden=true});L.innerHTML=m.map(x=>`<button type="button" role="option" class="${x[0]===v?'on':''}" data-acv="${x[0]}">${E(x[1])}</button>`).join('');L.hidden=!m.length;if(!L.hidden)setTimeout(()=>{if(!L.hidden){let b=L.getBoundingClientRect(),n=R.querySelector('nav').getBoundingClientRect().top;if(b.bottom>n)window.scrollBy({top:b.bottom-n+10,behavior:'smooth'})}},60)}
+const acHide=()=>R.querySelectorAll('.aclist').forEach(x=>x.hidden=true);
+R.addEventListener('focusin',e=>{let k=e.target.dataset.auto;if(k)acShow(k);else if(!e.target.closest('.autocomplete'))acHide()});
+R.addEventListener('pointerdown',e=>{if(e.target.closest('.aclist button,.dropbutton'))return;if(!e.target.closest('.autocomplete'))acHide()});
+R.addEventListener('mousedown',e=>{if(e.target.closest('.aclist button,.dropbutton'))e.preventDefault()});/* 목록을 눌러도 칸이 먼저 닫히지 않게 */
+R.addEventListener('click',e=>{let o=e.target.closest('[data-acv]'),d=e.target.closest('[data-acb]'),i=e.target.closest('input[data-auto]');if(o){let k=o.closest('.aclist').dataset.acl;acHide();commitAuto(k,o.dataset.acv);document.activeElement?.blur?.()}else if(d){let k=d.dataset.acb,L=R.querySelector(`[data-acl="${k}"]`);if(L.hidden)acShow(k);else acHide()}else if(i){let L=R.querySelector(`[data-acl="${i.dataset.auto}"]`);if(L.hidden)acShow(i.dataset.auto)}});
+function commitAuto(k,v){""")
+rep(",pick=R.querySelector(`[data-native-auto=\"${k}\"]`)", "")
+rep("if(pick)pick.value=v;", "")
+rep("if(el.dataset.auto||el.dataset.nativeAuto)return;", "if(el.dataset.auto){acShow(el.dataset.auto,el.value);return}")
+rep("if(el.dataset.nativeAuto){commitAuto(el.dataset.nativeAuto,el.value);return}", "")
+rep(".autocomplete .dropbutton{pointer-events:none}.autocomplete .native-picker{position:absolute;right:0;top:0;height:100%;width:32px;min-width:0;opacity:0;cursor:pointer;padding:0;border:0;appearance:none;z-index:1}.autocomplete input::-webkit-calendar-picker-indicator{display:none!important}", "")
+# 12. GPS: 이 기기에서 거리만 계산해 가까운 풀장·바다 5곳 (위치는 보내지도 저장하지도 않음). 자료는 풀장가이드(국내)·로컬다이버 해수욕장 목록
+rep("""${gpsMsg?'<div class="notice">GPS 연동 준비 중입니다.</div>':''}""", "${gpsMsg?gpsBox():''}")
+rep("GPS 현재 위치", "내 위치에서 가까운 장소")
+rep("case'gps':gpsMsg=!gpsMsg;break;", "case'gps':gpsMsg=!gpsMsg;if(gpsMsg)gpsFind();break;case'gpsPick':S().site=GP.l[n].n;gpsMsg=false;break;")
+rep("function envBody(){", """const KRR=['서울','경기','인천','강원','대전','세종','충북','충남','광주','전남','전북','대구','경북','부산','울산','경남','제주','울릉'];let GP={st:'',l:[]},gpsP=null;
+function gpsPlaces(){return gpsP||(gpsP=Promise.all([fetch('../pools.html?v=1221').then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('../beach.json?v=1218').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([h,b])=>[...[...h.matchAll(/\\{"id":"wp\\d+","name":"([^"]+)","region":"([^"]+)","lat":([\\d.]+),"lon":([\\d.]+)/g)].filter(m=>KRR.includes(m[2])).map(m=>({n:m[1],a:+m[3],o:+m[4]})),...b.b.map(x=>({n:x[0]+(x[3]?'':'해수욕장'),a:x[1],o:x[2]}))]).catch(e=>{gpsP=null;throw e}))}
+const km=(a,o,p)=>{let r=Math.PI/180,x=Math.sin((p.a-a)*r/2),y=Math.sin((p.o-o)*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(p.a*r)*y*y))};
+function gpsFind(){GP={st:'load',l:[]};let my=GP,done=(st,l=[])=>{if(my!==GP)return;GP.st=st;GP.l=l;if(gpsMsg){let b=R.querySelector('.gpsbox');if(b)b.outerHTML=gpsBox()}};if(!navigator.geolocation)return done('off');navigator.geolocation.getCurrentPosition(p=>{let a=p.coords.latitude,o=p.coords.longitude;gpsPlaces().then(l=>{let m=l.map(x=>({...x,d:km(a,o,x)})).filter(x=>x.d<=50).sort((x,y)=>x.d-y.d).slice(0,5);done(m.length?'ok':'none',m)}).catch(()=>done('net'))},e=>done(e.code===1?'off':'fail'),{maximumAge:60000,timeout:15000})}
+function gpsBox(){let t={load:'가까운 장소를 찾는 중…',off:'위치를 쓸 수 없어요. 휴대폰 설정에서 위치를 허용하거나 장소를 직접 적어 주세요.',fail:'위치를 찾지 못했어요. 다시 눌러 주세요.',net:'장소 목록을 받지 못했어요. 다시 눌러 주세요.',none:'50km 안에 등록된 장소가 없어요. 장소를 직접 적어 주세요.'}[GP.st];return `<div class="gpsbox">${t?`<p>${t}</p>`:GP.l.map((x,i)=>B(`<span>${E(x.n)}</span><small>${x.d<10?x.d.toFixed(1):Math.round(x.d)} km</small>`,'gpsPick','',id(i))).join('')+'<p class="fine">위치는 이 기기에서만 쓰고 저장하지 않아요.</p>'}</div>`}
+function envBody(){""")
 
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
