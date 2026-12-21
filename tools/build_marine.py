@@ -68,6 +68,60 @@ PATCH = [
    "for(const k of ['tt','bt'])id(k).addEventListener('click',e=>{e.preventDefault();show(id(k).querySelector('span')!.textContent||'',"+SOON+");close()})\n"
    "id('rank').onclick=()=>{show(rank,"+SOON+");close()}\n"
    "const rankLater=async()=>{"),
+  # 5. 아쿠아리움 아래 이름표: 처음엔 아래에 숨김, 빈 곳을 탭하면 올라옴, 다시 탭하거나 4초 뒤 내려감 (2026-12-21 사용자: 바닥 생물이 가려짐)
+  ('src/home.ts',
+   "id('vclose').onclick=()=>{",
+   "{let vt=0;const vc=()=>viewer.querySelector('.vcount') as HTMLElement,hideV=()=>{clearTimeout(vt);vc()?.classList.add('vhide')},showV=()=>{const v=vc();if(!v)return;v.classList.remove('vhide');clearTimeout(vt);vt=window.setTimeout(hideV,4000)}\n"
+   " viewer.addEventListener('pointerdown',e=>{const t=e.target as HTMLElement,v=vc();if(!v||v.classList.contains('vempty'))return;if(t.closest('.vcount')){showV();return}if(t.closest('.aq-fish,.aq-tip,#vclose,#vdex,#decor'))return;if(v.classList.contains('vhide'))showV();else hideV()})\n"
+   " id('aqua').addEventListener('click',()=>setTimeout(hideV,0))}\n"
+   "id('vclose').onclick=()=>{"),
+  ('src/home.ts',
+   " if(!owned.length){v.textContent=tr('스테이지를 깨면 생물이 찾아와요','Clear stages to meet creatures');return}",
+   " v.classList.toggle('vempty',!owned.length);if(!owned.length){v.classList.remove('vhide');v.textContent=tr('스테이지를 깨면 생물이 찾아와요','Clear stages to meet creatures');return}"),
+  ('src/mc.css',
+   "#viewer .vcount .star.on{background:#ffd12e;color:#5a2a05}",
+   "#viewer .vcount .star.on{background:#ffd12e;color:#5a2a05}\n"
+   "#viewer .vcount{transition:transform .28s ease,opacity .28s ease}#viewer .vcount.vhide{transform:translateY(calc(100% + max(20px,env(safe-area-inset-bottom)) + 8px));opacity:0;pointer-events:none}/* 2026-12-21 WHALES: 탭하면 올라옴 */"),
+  # 6. 위쪽 지갑 칸: 얼굴은 왼쪽 끝에 붙이고, Lv · 하트 · 진주는 남은 자리를 세 칸으로 똑같이 나눠 가운데 (2026-12-21 사용자)
+  ('src/walletPill.ts',
+   "</span><b class=\"lv\">Lv'+level()+'</b>'+i('heart')+'<b>'+w.hearts+'</b>'+(w.hearts<5?'<small>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</small>':'')+i('pearl')+'<b>'+w.pearls+'</b>'",
+   "</span><span class=\"wg\"><b class=\"lv\">Lv'+level()+'</b></span><span class=\"wg\">'+i('heart')+'<b>'+w.hearts+'</b>'+(w.hearts<5?'<small>'+Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+'</small>':'')+'</span><span class=\"wg\">'+i('pearl')+'<b>'+w.pearls+'</b></span>'"),
+  ('src/mc.css',
+   ".mc-pill b.lv{font-size:14px;color:#2a86d6;margin-right:6px}",
+   ".mc-pill b.lv{font-size:14px;color:#2a86d6;margin-right:6px}\n"
+   "/* 2026-12-21 WHALES: 얼굴 왼쪽 끝, 나머지 세 칸 균등 */.mc-pill .wg{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.mc-pill .wg b{margin-right:0!important}.mc-pill .wg small{margin:0!important}.mc-pill:has(.wg){padding-left:3px!important;gap:2px!important}.wrow .mc-pill:has(.wg){width:100%;max-width:270px}html body.ocean.mcp main header>div.wallet .wp .wg{flex:0 0 auto!important;margin:0 5px!important}html body.ocean.mcp main header>div.wallet .wp .wg>img{width:24px!important;height:24px!important}/* 게임 중 위쪽 칸: 그림 크기는 그대로, 간격만 같게 */.mc-pill:has(.wg) .face{margin-left:0!important}"),
+  # 7. 판 위 아이템 타일: 한 판에 1쌍까지, 5~10단계마다 한 번 (2026-12-21 사용자: 너무 많이 나옴). 나오는 단계는 모든 기기에서 같음(고정 씨앗)
+  ('src/rewards.ts',
+   " if(level<3)return slots\n",
+   " if(!rewardLevel(level))return slots\n"),
+  ('src/rewards.ts',
+   " const count=Math.min(eligible.length,1+Math.floor(random()*3)),seen=new Set<string>()",
+   " const count=Math.min(eligible.length,1),seen=new Set<string>()"),
+  ('src/rewards.ts',
+   "// Stable slot identities prevent repeated retries from issuing the same reward twice.",
+   "/** 아이템 타일이 나오는 단계: 3단계부터, 다음은 5~10단계 뒤 (WHALES 2026-12-21) */\n"
+   "const RL=new Set<number>();let rlTop=0,rlR=20261221\n"
+   "export function rewardLevel(level:number){if(level<3)return false;if(!rlTop){rlTop=3;RL.add(3)}while(rlTop<level){rlR=(Math.imul(rlR,1664525)+1013904223)>>>0;rlTop+=5+Math.floor(rlR/4294967296*6);RL.add(rlTop)}return RL.has(level)}\n"
+   "// Stable slot identities prevent repeated retries from issuing the same reward twice."),
+  ('tests/followup.test.js',
+   "  if(n>=3)assert(slots.size>=2&&slots.size<=6)\n",
+   "  if(n>=3)assert(slots.size===0||slots.size===2)/* WHALES: 한 판 1쌍까지 */\n  if(slots.size){if(globalThis.__rl)assert(n-globalThis.__rl>=5&&n-globalThis.__rl<=10);globalThis.__rl=n}/* 5~10단계마다 */\n"),
+  # 8. 수조 생물: 헤엄·기어다니는 생물은 방향을 바꾸지 않고 한쪽으로만, 화면 끝에서 밖으로 나갔다가 반대편에서 다시 들어옴 (2026-12-21 사용자). 해초 곁(G) 생물은 그대로
+  ('src/aquarium.ts',
+   "  const f:Fish={el,img,x:tx,y:ty,alive:true,s}\n",
+   "  const f:Fish={el,img,x:tx,y:ty,alive:true,s}\n"
+   "  {const m=life(id)[2];if((m==='s'||m==='c')&&life(id)[1]!=='G'){f.dir=opts.enter==='left'?1:opts.enter==='right'?-1:(Math.random()<.5?1:-1);img.style.transform=face(id,f.dir)}}\n"),
+  ('src/aquarium.ts',
+   "  let nx=Math.max(0,Math.min(w,f.x+(Math.random()-.5)*w*reach));if(life(id)[1]==='G')nx=sideX(w,nx)\n",
+   "  const one=(mode==='s'||mode==='c')&&life(id)[1]!=='G'\n"
+   "  if(one&&f.dir===undefined)f.dir=Math.random()<.5?1:-1\n"
+   "  let nx=one?f.x+f.dir!*w*reach*(.25+Math.random()*.75):Math.max(0,Math.min(w,f.x+(Math.random()-.5)*w*reach));if(life(id)[1]==='G')nx=sideX(w,nx)\n"),
+  ('src/aquarium.ts',
+   "  const wrap=mode==='s'&&!reduced()&&Math.random()<.22?(Math.random()<.5?-1:1):0\n  if(wrap)nx=wrap>0?this.host.clientWidth+12:-s-12\n",
+   "  const wrap=one?((f.dir!>0&&nx>w)||(f.dir!<0&&nx<0)?f.dir!:0):(mode==='s'&&!reduced()&&Math.random()<.22?(Math.random()<.5?-1:1):0)\n  if(wrap)nx=wrap>0?this.host.clientWidth+12:-s-12\n"),
+  ('src/aquarium.ts',
+   "  const dir:1|-1=nx>f.x?1:-1,turn=(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir",
+   "  const dir:1|-1=one?f.dir! as 1|-1:(nx>f.x?1:-1),turn=!one&&(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir"),
 ]
 UNUSED = ['ui/shell-button.png','ui/popup.png','ui/mint-button.png','ui/shell-panel.png','ui/ocean.png','ui/star.png','ui/wave.png','ui/bubbles.png']
 
