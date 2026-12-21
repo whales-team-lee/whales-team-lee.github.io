@@ -591,7 +591,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V116</div>
+ <div class="dver">V117</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -617,7 +617,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1221c"></script>
-<script src="lang_en.js?v=1221e"></script>
+<script src="lang_en.js?v=1221f"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221c"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -691,7 +691,7 @@ let im=TIM13[k];if(!im){im=TIM13[k]=new Image();im.src='m13/trash/'+k+'.webp?v=1
   /* 시간이 걸리는 쓰레기: 큰 쓰레기와 같게 — 쓰레기 위에 진행 막대, 바로 아래 남은 시간. 시작 전 가까이 오면 말풍선 안내 (2026-12-03) */
   const TT=o&&TT13[k];if(!TT)return;
   if(o.p>0)TB13.push([o,TT,sx,sy-ay*s]);/* 막대는 캐릭터 위에 그림 (drawTire13) */
-  else if(over&&Math.hypot(o.x-P.x,o.y-P.y)<3.2&&hintSay('trash')){const m2=TT[0]>=60?(TT[0]/60)+'분':TT[0]+'초';over.push(['say',`옆에 서 있으면 ${m2} 동안 치워요. 진주 +${TT[1]}`,sx,sy-ay*s-6*s])}}
+  else if(over&&Math.hypot(o.x-P.x,o.y-P.y)<3.2&&hintSay('trash')){const m2=TT[0]>=60?(TT[0]/60)+'분':TT[0]+'초';over.push(['say',`옆에 서 있으면 ${m2} 동안 치워요. 진주 +${TT[1]}`,sx,sy-ay*s-6*s,undefined,'obj'])}}
 
 /* 조약돌 (V1.3): 눌러서 하나씩 들기 → 해변 안 원하는 곳을 누르면 걸어가 내려놓기. 해변 밖으로 나가면 마지막 해변 자리에 내려놓음.
    옮긴 자리는 이 기기에 저장(wr_peb13). 서버 작업 때 모두가 같은 자리를 보도록 옮김 */
@@ -2520,19 +2520,21 @@ function bwrap(text,max){const W1=t=>cx.measureText(t).width,fold=(part,mx)=>{co
   for(const part of String(text).split('\n')){let L=fold(part,max);if(L.length>1)for(let m=max-8;m>60;m-=8){const k=fold(part,m);if(k.length>L.length)break;L=k}res.push(...L)}return res}
 const BWC=new Map();if(document.fonts)document.fonts.addEventListener('loadingdone',()=>BWC.clear());/* 줄바꿈은 글·글씨 크기마다 한 번만 계산 */
 function bplace(x,y,w,h){for(let n=0;n<10;n++){const o=OCC.find(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]);if(!o)break;y=o[1]-h-2}return y}
-function bubble(text,sx,sy,al,small){text=KT(text);const fs=Math.round((small?10:12)*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
+/* 2026-12-21 사용자: 말풍선을 성격별로 나눔 — sys 시스템 안내(밝은 하늘 띠) · npc 대사(크림·청록, 꼬리) · obj 물건 안내(크림·산호, 꼬리) · st 다이버 상태(연민트 작은 띠) · pet 동물 소리(흰·회색, 꼬리). 꼬리 없는 것은 nt */
+const BST={npc:{f:'#FFFDF8',s:'#008183',lw:1.8,t:'#123F50'},sys:{f:'#1FA7E8',s:'#FFFFFF',lw:1.5,t:'#FFFFFF',nt:1},obj:{f:'#FFF8EE',s:'#FF927E',lw:1.8,t:'#7A2E1F',fs:11},st:{f:'#D6F5EF',s:'#8FD8CB',lw:1,t:'#005E5F',fs:10,nt:1,p:7},pet:{f:'#FFFFFF',s:'#B3B3B3',lw:1.5,t:'#444444'}};
+function bubble(text,sx,sy,al,small,st){text=KT(text);const c0=BST[st||(small?'pet':'npc')]||BST.npc,fs=Math.round((small?10:(c0.fs||12))*Math.min(1.25,Math.max(.9,cam.s))),max=Math.min(230,vw-60);cx.font=`700 ${fs}px 'Noto Sans KR',sans-serif`;
   const key=fs+'|'+max+'|'+text;let c=BWC.get(key);if(!c){const L=bwrap(text,max);c=[L,Math.max(...L.map(l=>cx.measureText(l).width))];if(BWC.size>60)BWC.clear();BWC.set(key,c)}
-  const [L,tw]=c,p=small?9:13,lh=fs+5,h=L.length*lh+(small?7:13),r=Math.min(15,h/2),tl=small?6:9,w=Math.max(tw+2*p,2*r+18),fx=d=>Math.max(6,Math.min(vw-w-6,sx-w/2+d)),y0=sy-h-tl-5,free=d=>bplace(fx(d),y0,w,h+tl+3)===y0,x=fx(small?([0,-24,24,-40,40,-60,60,-85,85].find(free)||0):0),/* 동물 말풍선은 위 대신 옆으로 비킴 */y=Math.max(6,bplace(x,sy-h-tl-5,w,h+tl+3)),b=y+h,tx=Math.max(x+r+8,Math.min(x+w-r-8,sx)),q=new Path2D();
+  const [L,tw]=c,p=c0.p||(small?9:13),lh=fs+5,h=L.length*lh+(small||c0.p?7:13),r=Math.min(15,h/2),tl=c0.nt?0:small?6:9,w=Math.max(tw+2*p,2*r+18),fx=d=>Math.max(6,Math.min(vw-w-6,sx-w/2+d)),y0=sy-h-tl-5,free=d=>bplace(fx(d),y0,w,h+tl+3)===y0,x=fx(small?([0,-24,24,-40,40,-60,60,-85,85].find(free)||0):0),/* 동물 말풍선은 위 대신 옆으로 비킴 */y=Math.max(6,bplace(x,sy-h-tl-5,w,h+tl+3)),b=y+h,tx=Math.max(x+r+8,Math.min(x+w-r-8,sx)),q=new Path2D();
   OCC.push([x,y,w,h+tl]);
-  q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,b,r);q.arcTo(x+w,b,x,b,r);q.lineTo(tx+7,b);q.quadraticCurveTo(tx+2,b+2,tx,b+tl);q.quadraticCurveTo(tx-2,b+2,tx-7,b);q.arcTo(x,b,x,y,r);q.arcTo(x,y,x+w,y,r);q.closePath();
-  cx.save();cx.globalAlpha=al===undefined?1:al;cx.translate(0,2.5);cx.fillStyle='rgba(18,63,80,.2)';cx.fill(q);cx.translate(0,-2.5);cx.fillStyle='#FFFDF8';cx.fill(q);cx.strokeStyle='#008183';cx.lineWidth=1.8;cx.lineJoin='round';cx.stroke(q);
-  cx.fillStyle='#123F50';cx.textBaseline='middle';cx.textAlign='center';L.forEach((l,i)=>emText(cx,l,x+w/2,y+(h-L.length*lh)/2+lh*(i+.5)+.5));cx.restore()}
+  q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,b,r);q.arcTo(x+w,b,x,b,r);if(tl){q.lineTo(tx+7,b);q.quadraticCurveTo(tx+2,b+2,tx,b+tl);q.quadraticCurveTo(tx-2,b+2,tx-7,b)}q.arcTo(x,b,x,y,r);q.arcTo(x,y,x+w,y,r);q.closePath();
+  cx.save();cx.globalAlpha=al===undefined?1:al;cx.translate(0,2.5);cx.fillStyle='rgba(18,63,80,.2)';cx.fill(q);cx.translate(0,-2.5);cx.fillStyle=c0.f;cx.fill(q);cx.strokeStyle=c0.s;cx.lineWidth=c0.lw;cx.lineJoin='round';cx.stroke(q);
+  cx.fillStyle=c0.t;cx.textBaseline='middle';cx.textAlign='center';L.forEach((l,i)=>emText(cx,l,x+w/2,y+(h-L.length*lh)/2+lh*(i+.5)+.5));cx.restore()}
 /* 이름표 먼저(겹치면 NPC 이름을 위로), 그다음 내 안내 → 대사 → 동물 순서로 말풍선 */
 function drawOver(over){OCC.length=0;const k=Math.max(.9,Math.min(1.25,cam.s)),fh=Math.round(8.8*k)+3,tags=[...over.filter(o=>o[0]==='id'),...over.filter(o=>o[0]==='npc'),...over.filter(o=>o[0]==='ot')],base=new Map();
   for(const [kind,t,sx,sy] of tags){cx.font=`700 ${Math.round(8.8*k)}px 'Noto Sans KR',sans-serif`;const w=cx.measureText(t).width+6,y0=sy-4*cam.s-fh,y=kind!=='id'?bplace(sx-w/2,y0,w,fh):y0;nameTag(t,sx,y+fh,kind==='npc'?'#FFD84D':0);OCC.push([sx-w/2,y,w,fh]);base.set(kind+sx,y)
     if(kind==='id'&&t===G.id)OCC.push([sx-15*cam.s,y+fh,30*cam.s,62*cam.s])}/* 내 캐릭터 몸도 가리지 않게 */
-  const me=over.find(o=>o[0]==='id');if(me&&toastT>0&&onMap())bubble(toastTx,me[2],base.get('id'+me[2])+2,toastT<.3?Math.max(0,toastT/.3):1);
-  for(const [kind,t,sx,sy,own] of over)if(kind==='say')bubble(t,sx,Math.min(sy,(base.get((own||'npc')+sx)??1e9)+2));
+  const me=over.find(o=>o[0]==='id');if(me&&toastT>0&&onMap())bubble(toastTx,me[2],base.get('id'+me[2])+2,toastT<.3?Math.max(0,toastT/.3):1,0,'sys');
+  const BRK={obj:1,st:2};for(const [kind,t,sx,sy,own,st] of over.filter(o=>o[0]==='say').sort((a,b)=>(BRK[a[5]]||0)-(BRK[b[5]]||0)))bubble(t,sx,Math.min(sy,(base.get((own||'npc')+sx)??1e9)+2),1,0,st);
   for(const [t,sx,sy] of PETSAY)bubble(t,sx,sy+4,1,1);PETSAY.length=0}
 /* 지도 화면에서는 안내(토스트)를 내 닉네임 바로 위 말풍선으로. 방·렌탈샵·꾸미기·메뉴가 열려 있으면 화면 위 안내 그대로 */
 function onMap(){const o=id=>{const e=document.getElementById(id);return e&&!e.hidden};return roomEl.hidden&&!o('av')&&!o('drawer')&&!o('mapv')&&!o('join')}
@@ -2654,13 +2656,16 @@ function tutTick(){ptrDraw();if(TUT.on&&document.getElementById('join').hidden){
 /* ===== 다른 이용자 (2026-12-18): 카카오 회원끼리 맵에서 서로 보임. 서버 함수 map_sync(docs/supabase_map.sql)에 내 자리와 가는 길을 알리고 가까운 20명을 받음.
    2~5초마다 한 번이라, 받은 길을 따라 이어서 걷게 그림(늦으면 조금 빨리, 너무 멀면 바로 그 자리). 여는 날은 채팅방과 같음(CHO), 그 전에는 운영자만 */
 const OT={dn:'',pk:'',/* 누르는 중인 사람, 팝업이 열린 사람 */m:new Map(),hk:new Map(),busy:false,sent:0,ok:0,wait:0,key:'',look:'',n:0,ak:'',building:false,wk:undefined,wkb:false};
+/* 2026-12-21 사용자: 게임·채팅·훈련 화면을 연 동안 다른 사람 화면에 '게임 중' 등 작은 띠 + 맵 전체를 돌아다님(보는 사람 화면에서만, 실제 자리는 그대로) */
+function otBusy(){if(!roomOpen||roomEl.hidden)return '';if(roomEl.querySelector('iframe.mcw'))return 'game';if(roomEl.classList.contains('chat'))return 'chat';if(roomEl.querySelector('.trec,.swbox,#tfcApp,#dpApp,#ygApp,#mfApp'))return 'train';return ''}
+const OTB={game:'게임 중',chat:'채팅 중',train:'훈련 중'};
 const otOn=()=>acIn()&&!AC.stop&&!document.hidden&&(Date.now()>=CHO||!!(AC.me&&AC.me.adm))&&document.getElementById('join').hidden;
 const r2=v=>Math.round(v*100)/100;
 function otMe(){const walk=P.path.length>0,a=walk?'':P.sit?'sit':P.clean||P.tclean?'clean':P.emo?P.emo.k:'',ak=a+(P.emo?P.emo.t0:'');if(ak!==OT.ak){OT.ak=ak;OT.n=(OT.n+1)%1e6}
   const o={x:r2(P.x),y:r2(P.y),d:P.dir,n:OT.n};if(a)o.a=a;if(walk){o.w=P.path.slice(0,8).map(p=>[r2(p[0]),r2(p[1])]);if(P.run)o.r=true}
-  if(a==='sit')o.s=[P.sit.z||0,P.sit.stool?1:0,r2(P.sit.ox??.12),r2(P.sit.oy??.12)];return o}
+  if(a==='sit')o.s=[P.sit.z||0,P.sit.stool?1:0,r2(P.sit.ox??.12),r2(P.sit.oy??.12)];const bz=otBusy();if(bz)o.b=bz;return o}
 async function otSync(){if(OT.busy)return;const now=Date.now();if(OT.m.size&&now-OT.ok>15000)OT.m.clear();if(!otOn())return;if(now<OT.wait)return;
-  const o=otMe(),end=o.w?o.w[o.w.length-1].join():o.x+','+o.y,key=[end,o.r,o.a,o.n,o.w?1:0].join('|'),df=now-OT.sent,joyOn=!!(joy&&(joy.x||joy.y))||keys.size>0;
+  const o=otMe(),end=o.w?o.w[o.w.length-1].join():o.x+','+o.y,key=[end,o.r,o.a,o.n,o.w?1:0,o.b].join('|'),df=now-OT.sent,joyOn=!!(joy&&(joy.x||joy.y))||keys.size>0;
   if(!(df>=(roomOpen||(!OT.m.size&&key===OT.key)?5000:joyOn?1600:2500)||(key!==OT.key&&!joyOn&&df>=900)))return;/* 새로 움직이거나 앉으면 바로 알림 */
   const look=JSON.stringify(G.wear)+G.id;if(look!==OT.look){o.f=true}
   OT.busy=true;OT.sent=now;try{if(o.f)await AC.sync();const r=await chRpc('map_sync',{p:o});
@@ -2670,6 +2675,7 @@ const otClear=(a,b)=>{const m=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5);for(
 function otGot(L){const seen=new Set();for(const d of L){seen.add(d.u);let o=OT.m.get(d.u);const w=d.w||[];
     if(!o){o={u:d.u,x:d.x,y:d.y,dir:d.d||'down',path:[],ph:0,v:P.v,anim:P.anim,al:0};OT.m.set(d.u,o)}
     o.gone=false;o.nick=String(d.n);o.lv=d.lv;o.k=d.k||{};o.r=d;if(o.c!==d.c){o.c=d.c;o.t0=performance.now()-Math.min(d.g||0,1e7)}
+    if(d.b){if(!o.wd){o.wd=true;o.path=[];o.wp=0}continue}if(o.wd){o.wd=false;o.path=[]}/* 게임·채팅 중: 서버 자리는 따르지 않고 혼자 돌아다님 */
     const goal=w.length?w[w.length-1]:[d.x,d.y],lag=Math.hypot(o.x-d.x,o.y-d.y);
     if(lag>45){o.x=d.x;o.y=d.y;o.al=0;o.path=w.slice()}/* 너무 멀어짐: 바로 그 자리로 */
     else{const first=w[0]||goal,i=o.path.findIndex(p=>Math.hypot(p[0]-first[0],p[1]-first[1])<.6),rest=w.length?w:[goal];/* 걷던 길에 이어 붙임 */
@@ -2683,11 +2689,12 @@ function otGot(L){const seen=new Set();for(const d of L){seen.add(d.u);let o=OT.
 function otLook(o){if(o.kr!==o.k){o.kr=o.k;o.w=hkFix({...o.k,sk:+o.k.sk});o.hkk=hkKey(o.w)}const w=o.w,k=o.hkk;const h=OT.hk.get(k);if(h)return o.hk=h;
   if(!OT.building&&performance.now()>(OT.bw||0)){OT.building=true;hkBuild(w).then(h=>{OT.hk.set(k,h)}).catch(()=>{OT.bw=performance.now()+8000}).finally(()=>{OT.building=false})}return o.hk}/* 한 사람씩 만들고, 만드는 동안은 옛 차림 그대로 */
 function otStep(dt){for(const o of OT.m.values()){if(o.gone){o.al-=dt*2;if(o.al<=0)OT.m.delete(o.u);continue}o.al=Math.min(1,o.al+dt*3);
-    o.moving=walkAlong(o,dt);const d=o.r,a=d.a;if(!o.moving){o.dir=d.d||o.dir}
+    if(o.wd&&!o.path.length){const now=performance.now();if(!o.wp)o.wp=now+rnd(3000,8000);else if(now>o.wp){o.wp=0;for(let i=0;i<40;i++){const x=rnd(W.origin[0],W.origin[0]+W.cols*W.cell),y=rnd(W.origin[1],W.origin[1]+W.rows*W.cell);if(Math.hypot(x-o.x,y-o.y)<30||!petLand(x,y))continue;const a=astar(o.x,o.y,x,y);if(a&&a.length){o.path=a;o.v=P.v;break}}}}
+    o.moving=walkAlong(o,dt);const d=o.r,a=o.wd?'':d.a;if(!o.moving&&!o.wd){o.dir=d.d||o.dir}
     o.sit=!o.moving&&a==='sit'&&Math.hypot(o.x-d.x,o.y-d.y)<1.5?{z:d.s[0],stool:!!d.s[1],ox:d.s[2],oy:d.s[3]}:null;if(o.sit){o.x=d.x;o.y=d.y}}}
 const otItems=()=>[...OT.m.values()].map(o=>({t:'ot',o,x:o.x+(o.sit?o.sit.ox:0),y:o.y+(o.sit?o.sit.oy:0)}));
 /* 내 캐릭터 그리는 함수를 그대로 씀: 그리는 동안만 차림과 물속 여부를 이 사람 것으로 */
-function otDraw(o,sx,sy,over){const hk=otLook(o),a=o.r.a,me=HK.cur,pool=poolNow,sh=(w,h,y)=>{cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,y,w*cam.s,h*cam.s,0,0,6.28);cx.fill()};
+function otDraw(o,sx,sy,over){const hk=otLook(o),a=o.wd?'':o.r.a,me=HK.cur,pool=poolNow,sh=(w,h,y)=>{cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,y,w*cam.s,h*cam.s,0,0,6.28);cx.fill()};
   let top=sy-92*CH.draw_scale*cam.s,sheet='nc_walk',row=NCROW[o.dir]||0,f=o.moving?1+Math.floor(o.ph*.6)%4:0,y=sy,say='';
   if(o.sit){y=sy-o.sit.z*16*cam.s;const e=(performance.now()-o.t0)/1000;sheet='nc_sit';row=(o.sit.stool?2:0)+(o.dir==='up'?1:0);f=o.sit.stool?(e<.12?0:1):(e<.12?0:e<.3?1:e<.5?2:3)}
   else if(!o.moving&&a==='clean'){sheet='nc_sit';row=3;f=Math.floor(performance.now()/1000)%2}
@@ -2697,7 +2704,7 @@ function otDraw(o,sx,sy,over){const hk=otLook(o),a=o.r.a,me=HK.cur,pool=poolNow,
     if(q){HK.cur=hk;glow13(()=>{top=drawNC(q[0],q[1],q[2],sx,y,false)},(OT.dn===o.u||OT.pk===o.u),cam.s);o.q=q}}
   o.hit=[sx,y,Math.min(top,y-36*cam.s),performance.now()];
   HK.cur=me;poolNow=pool;cx.restore();
-  const ty=Math.min(top,y-36*cam.s)+2*cam.s;over.push(['ot',o.nick,sx,ty]);if(say)over.push(['say',say,sx,ty-14*cam.s,'ot'])}
+  const ty=Math.min(top,y-36*cam.s)+2*cam.s;over.push(['ot',o.nick,sx,ty]);if(o.wd&&OTB[o.r.b])over.push(['say',OTB[o.r.b],sx,ty+2*cam.s,'ot','st']);else if(say)over.push(['say',say,sx,ty-14*cam.s,'ot'])}
 /* 2026-12-18 사용자: 맵에서 다른 다이버를 누르면 빨간 테두리(다른 선택 표시와 같은 색) → 채팅방과 같은 얼굴 팝업. 그려진 자리로 판정하고, 겹치면 앞에 있는 사람 */
 function otAt(x,y){let b=null,bd=-1e9;const t=performance.now();for(const o of OT.m.values()){const h=o.hit;if(!h||o.gone||t-h[3]>400)continue;const w=Math.max(22,20*cam.s);if(Math.abs(x-h[0])<w&&y<h[1]+5*cam.s&&y>h[2]-4*cam.s){const k=o.x+o.y;if(k>bd){bd=k;b=o}}}return b}
 function otWho(o,sh){if(document.querySelector('.hsheet')||roomOpen)return;const u=o.u,n=o.nick,el=chSheet('',n+' 쪽지·신고·차단'),c=el.firstChild;document.body.appendChild(el);hideAsk();OT.pk=u;
@@ -2940,7 +2947,7 @@ function btTap(e){const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,pad=8/
 function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=259*s*btSc(t),h=w*im.height/im.width;/* 그림 비율 그대로, 폭은 예전과 같게 */glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.9,w,h),(P.clean===t||t.oth>0)&&blink13(),s);
   if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.9-12*s,r=t.p/btTime(t);cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.oth?` · ${t.oth+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
-  else if(t.tip>0&&hintSay('big'))over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s])}
+  else if(t.tip>0&&hintSay('big'))over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s,undefined,'obj'])}
 function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',3,f,sx,sy)}
 let lastSit=false;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!WALK.has(cell(W.grid,P.x,P.y)))unstick();if(RB&&!!P.sit!==lastSit){lastSit=!!P.sit;syncSitBtn()}posT+=dt;if(posT>1){posT=0;savePos()}if(MAPV.open)drawMap(now);

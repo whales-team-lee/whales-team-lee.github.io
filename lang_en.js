@@ -1,5 +1,5 @@
 /* 게임 전체 영어 표 (2026-12-19~). index.html의 K()가 씀: KE = 한국어 그대로 → 영어, KEP = 숫자가 들어간 글 [규칙, 바꿀 글]. 단계마다 줄을 더함 */
-window.KE={
+window.KE={'훈련 중':'Training','채팅 중':'Chatting','게임 중':'Playing',
 "웨일스리조트": "WHALES Resort",
 "안내소": "Information",
 "강의실": "Classroom",
