@@ -1,5 +1,5 @@
 /* 게임 전체 영어 표 (2026-12-19~). index.html의 K()가 씀: KE = 한국어 그대로 → 영어, KEP = 숫자가 들어간 글 [규칙, 바꿀 글]. 단계마다 줄을 더함 */
-window.KE={'회전':'Rotate','액세서리':'Accessories','머메이드핀 주황':'Mermaid Fin Orange','머메이드핀 민트':'Mermaid Fin Mint','머메이드핀 파랑':'Mermaid Fin Blue','머메이드핀 보라':'Mermaid Fin Purple','머메이드핀 분홍':'Mermaid Fin Pink','MH슈트 블랙':'MH Suit Black','MH슈트 레드':'MH Suit Red','MH슈트 블루':'MH Suit Blue','MH슈트 퍼플':'MH Suit Purple','머메이드핀':'Mermaid Fin','주황':'Orange','민트':'Mint','보라':'Purple','홈 화면에 추가':'Add to Home Screen','카카오톡 안에서는 홈 화면에 추가할 수 없어요.':"You can't add to the Home Screen inside KakaoTalk.",'메뉴에서 다른 브라우저로 열기를 누른 뒤':'Open it in another browser from the menu,','사파리·크롬에서 다시 해 주세요.':'then try again in Safari or Chrome.','사파리 아래쪽 공유 버튼':'Tap the Share button in Safari','오른쪽 위 추가':'Tap Add at the top right','홈 화면의 아이콘으로 열면':'Open it from the Home Screen icon','주소창 없이 전체 화면이에요.':'for full screen without the address bar.','크롬 오른쪽 위 메뉴(점 세 개)에서 홈 화면에 추가 또는 앱 설치를 눌러 주세요.':'In the Chrome menu (three dots, top right), tap Add to Home Screen or Install app.','MH슈트':'MH Suit','블랙':'Black','레드':'Red','사면 블랙·레드·블루·퍼플 4색을 모두 쓸 수 있어요':'Comes with all 4 colors: black, red, blue and purple','시계':'Watch','웨이트':'Weights','신발':'Shoes','없음':'None','벨트':'Belt','버클':'Buckle','벨트 먼저':'Belt first','최대':'Max','웨이트벨트':'Weight belt','웨이트벨트는 스토어에서 살 수 있어요.':'You can buy a weight belt in the Store.','훈련 중':'Training','채팅 중':'Chatting','게임 중':'Playing',
+window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후드 분홍 귀":"Cat Hood Pink","체인지로브":"Change Robe","메시햇과 마스크는 함께 쓸 수 없어요":"You can't wear the mesh hat and a mask together","하드케이스 검정":"Hard Case Black","하드케이스 은색":"Hard Case Silver","하드케이스 파랑":"Hard Case Blue","하드케이스 베이지":"Hard Case Beige","하드케이스 노랑":"Hard Case Yellow","하드케이스 주황":"Hard Case Orange",'회전':'Rotate','액세서리':'Accessories','머메이드핀 주황':'Mermaid Fin Orange','머메이드핀 민트':'Mermaid Fin Mint','머메이드핀 파랑':'Mermaid Fin Blue','머메이드핀 보라':'Mermaid Fin Purple','머메이드핀 분홍':'Mermaid Fin Pink','MH슈트 블랙':'MH Suit Black','MH슈트 레드':'MH Suit Red','MH슈트 블루':'MH Suit Blue','MH슈트 퍼플':'MH Suit Purple','머메이드핀':'Mermaid Fin','주황':'Orange','민트':'Mint','보라':'Purple','홈 화면에 추가':'Add to Home Screen','카카오톡 안에서는 홈 화면에 추가할 수 없어요.':"You can't add to the Home Screen inside KakaoTalk.",'메뉴에서 다른 브라우저로 열기를 누른 뒤':'Open it in another browser from the menu,','사파리·크롬에서 다시 해 주세요.':'then try again in Safari or Chrome.','사파리 아래쪽 공유 버튼':'Tap the Share button in Safari','오른쪽 위 추가':'Tap Add at the top right','홈 화면의 아이콘으로 열면':'Open it from the Home Screen icon','주소창 없이 전체 화면이에요.':'for full screen without the address bar.','크롬 오른쪽 위 메뉴(점 세 개)에서 홈 화면에 추가 또는 앱 설치를 눌러 주세요.':'In the Chrome menu (three dots, top right), tap Add to Home Screen or Install app.','MH슈트':'MH Suit','블랙':'Black','레드':'Red','사면 블랙·레드·블루·퍼플 4색을 모두 쓸 수 있어요':'Comes with all 4 colors: black, red, blue and purple','시계':'Watch','웨이트':'Weights','신발':'Shoes','없음':'None','벨트':'Belt','버클':'Buckle','벨트 먼저':'Belt first','최대':'Max','웨이트벨트':'Weight belt','웨이트벨트는 스토어에서 살 수 있어요.':'You can buy a weight belt in the Store.','훈련 중':'Training','채팅 중':'Chatting','게임 중':'Playing',
 "웨일스리조트": "WHALES Resort",
 "안내소": "Information",
 "강의실": "Classroom",
@@ -21,6 +21,7 @@ window.KE={'회전':'Rotate','액세서리':'Accessories','머메이드핀 주�
 "바다 · 보트 탑승": "Ocean · Boat",
 "탑승": "Board",
 "보트탑승": "Board the boat",
+"슈퍼세이프티": "Super Safety",
 "내리기": "Get off",
 "배에서 내렸어요": "You got off the boat",
 "입장": "Enter",
@@ -185,7 +186,7 @@ window.KE={'회전':'Rotate','액세서리':'Accessories','머메이드핀 주�
 "스토어에서 사이드패널 슈트를 사요": "Buy the side-panel suit at the Store",
 "슈트 색 바꾸기": "Change suit colors",
 "첫 색을 저장하면 진주 80을 돌려받아요": "Save your first colors to get 80 pearls back",
-"오른쪽 위 얼굴 버튼 › 옷에서 색을 골라 저장해요": "Top-right face button › Suit: pick colors and save",
+"오른쪽 위 얼굴 버튼 › 슈트에서 색을 골라 저장해요": "Top-right face button › Suit: pick colors and save",
 "OX 퀴즈": "OX quiz",
 "강의실에서 한 문제 풀기": "Solve a quiz in the Classroom",
 "강의실에서 OX 퀴즈를 풀어 보세요": "Try the OX quiz in the Classroom",

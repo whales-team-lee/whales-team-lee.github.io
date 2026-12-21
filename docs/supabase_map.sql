@@ -27,9 +27,10 @@ declare w jsonb; r jsonb; g jsonb; gg jsonb; begin
   select (data->>'wr_wear')::jsonb into w from public.player_saves where user_id = p;
   select coalesce(jsonb_object_agg(k, w->>k), '{}') into r from unnest(array['g','nh','nhc','sk','ot','sc','pc']) k where (w->>k) ~ '^[a-z0-9_]{1,20}$';
   -- 2026-12-21: 장비(마스크·시계·핀·레일·핀 방향·신발·웨이트벨트)도 남에게 보임. 이름은 영문·숫자만, 색은 #rrggbb만, 웨이트 5개까지
+  -- 2026-12-22: 체인지로브(robe)·하드케이스(hcase)도
   g := w->'gear';
   if jsonb_typeof(g) = 'object' then
-    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','dc','fin','rail','fdir','shoe']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
+    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','dc','fin','rail','fdir','shoe','robe','hcase']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
     if jsonb_typeof(g->'belt') = 'object' and (g->'belt'->>'band') ~ '^#[0-9a-fA-F]{6}$' and (g->'belt'->>'buckle') ~ '^#[0-9a-fA-F]{6}$' then
       gg := gg || jsonb_build_object('belt', jsonb_build_object('band', g->'belt'->>'band', 'buckle', g->'belt'->>'buckle',
         'ws', coalesce((select jsonb_agg(e) from (select e from jsonb_array_elements_text(case when jsonb_typeof(g->'belt'->'ws') = 'array' then g->'belt'->'ws' else '[]' end) with ordinality q(e, i) where e ~ '^#[0-9a-fA-F]{6}$' and i <= 5) z), '[]')));
