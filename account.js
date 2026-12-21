@@ -21,7 +21,7 @@ const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,m
   me:null,/* 채팅·정지 상태 {ban,adm,rep,dm} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push)};
 let sb=null,live=false,warned=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
-const reload=()=>{AC.stop=true;location.replace(location.pathname)};/* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
+const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
 function take(row){AC.stop=true;const join=g('wr_join'),pos=g('wr_pos13'),mc=Object.keys(row.data||{}).some(k=>k.startsWith('whales:'))?[]:keys().filter(k=>k.startsWith('whales:')).map(k=>[k,g(k)]);/* 2026-12-19 마린커넥트 기록(whales:)을 저장 대상에 넣음: 서버 기록에 아직 없으면 이 기기 것을 지우지 않고 둠 */wipe();put(row.data);mc.forEach(([k,v])=>s(k,v));if(join)s('wr_join',join);if(pos)s('wr_pos13',pos);s('ac_rev',row.rev);s('ac_sent',hash(pick(send)));L.removeItem('ac_try');adult();reload()}
 const table=()=>sb.from('player_saves');

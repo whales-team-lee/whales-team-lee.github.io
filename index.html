@@ -549,6 +549,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 /* 2026-12-21: 사진 찍은 뒤 '공유하기'를 '사진 저장하기'와 같은 크기로 */
 #room #shotSave,#room #shotShare{height:50px!important;min-height:0!important;font-size:16px!important;font-weight:900!important}
+/* 바라는 점 (2026-12-21) */.room .wisht{width:100%;box-sizing:border-box;border:1px solid #B6D6D0;border-radius:11px;padding:10px;font:500 15px/1.5 var(--font);color:#123F50;background:#FFFDF8;resize:vertical}.room .wishb{width:100%;margin:8px 0 4px!important}.room .wishq{margin-top:14px!important;font-size:15px!important}.gbl li.wishi{grid-template-columns:1fr auto}.gbl li.wishi span{grid-column:1/-1;white-space:pre-wrap;word-break:break-word}.gbl li.wishi .opt{grid-column:1/-1;justify-self:end;height:34px;min-height:0;padding:0 14px;font-size:13px}
 /* 2026-12-21 사용자: 배경음악 버튼은 ☰ 메뉴에서 빼고 맵 오른쪽 +/− 위에, 파도 소리 버튼과 같은 크기 */
 .zooms #bgmBtn{width:34px!important;height:34px!important;border-radius:10px!important;margin:0!important;padding:0!important;background:rgba(255,255,255,.38)!important;border:1.5px solid rgba(255,255,255,.7)!important;box-shadow:none!important;backdrop-filter:blur(2px)}.zooms #bgmBtn img{width:24px!important;height:24px!important}
 /* 2026-12-21 사용자: 동작 버튼 5개를 버튼 하나(마지막에 쓴 동작 그림)로 모으고, 누르면 위로 펼침 */
@@ -581,10 +582,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
  <button class="di" id="dOut" type="button" data-dact="acct" hidden><i><img src="logbook/icons/lock.webp" alt=""></i>카카오 로그인</button>
  <div class="dadm" id="dAdm" hidden><b>운영자</b>
  <button class="di" id="dRep" type="button" data-dact="chrep"><i><img src="logbook/icons/e_siren.svg" alt=""></i>신고 확인<em></em></button>
- <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
+ <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V106</div>
+ <div class="dver">V107</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -609,8 +610,8 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div></div>
 <script src="vendor/supabase-2.120.1.js"></script>
-<script src="account.js?v=1221"></script>
-<script src="lang_en.js?v=1221"></script>
+<script src="account.js?v=1221b"></script>
+<script src="lang_en.js?v=1221b"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1221c"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1067,7 +1068,7 @@ function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카�
   const I=!ic?'':`<span class="lbi"><img src="logbook/icons/${ic.slice(4).includes('.')?ic.slice(4):ic.slice(4)+'.webp'}" alt=""></span>`;
   return `${I}<span class="lbtx"><b>${t}</b>${ex||d?`<small>${ex||d}</small>`:''}</span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
 function openRoom(k,door){roomEl.classList.remove('chat','kb');
-  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중이에요.' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중이에요.')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1217" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
+  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중이에요.' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중이에요.')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1221" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1217" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 local.html·marine-data.json은 2026-12-18 지움(git 기록에 있음) */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1218a" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${tfcHTML()}${histBlock(['tfc'])}<p class="warn">${WARN}</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;tfcInit();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}${mfHTML()}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;mfInit();return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);if(k==='home'){const c=r.a.find(x=>x[1]==='gbme'),n=acIn()&&AC.me?+AC.me.gb||0:0;c[2]=n?`새 글 ${n}개가 있어요`:'다른 다이버가 남긴 한마디'}const NOTE=r.yoga?`<p class="warn">${WARN}</p>`:(r.note||'');if(k==='lobby')r.a=r.a.map(it=>it==='|'?it:[mt(it[1])||it[0],...it.slice(1)]);if(r.yoga)r.a=[['엠티렁 스트레칭','yel','','img:t_el.svg'],['풀렁 스트레칭','yfl','','img:t_fl.svg'],'|',['빈 매트로 가서 앉기','mat','','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.inv?langBar()+(acIn()?'':`<button type="button" class="kkb" data-act="acct"><img src="logbook/icons/kakao.svg" alt="">${mt('acct')}</button>`)+`<button type="button" class="rinv" data-act="invite"><img src="logbook/icons/buddy.webp" alt="">${mt('invite')}</button>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.filter(it=>it[1]!=='acct'||acIn()).map(it=>{if(it==='|')return k==='lobby'?'<hr class="rhr">':'<i class="rgap"></i>';/* 2026-12-18 안내소는 가로줄로 성격 구분 */const [t,act]=it;
@@ -1162,7 +1163,11 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1215" title="로그북"></iframe>`)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
   else if(a==='bugsend'){sendBug()}
   else if(a==='wish'){sub(wishView())}
-  else if(a==='wishadd'){const t=(document.getElementById('wishT').value||'').trim();if(!t){toast('내용을 적어 주세요');return}const L=boardList('wr_wish'),dt=new Date();L.unshift({t:t.slice(0,80),d:(dt.getMonth()+1)+'.'+String(dt.getDate()).padStart(2,'0')});store('wr_wish',JSON.stringify(L.slice(0,50)));sub(wishView())}
+  else if(a==='wishlogin'){try{sessionStorage.setItem('wr_go','wish')}catch(e){}askKakao()}/* 로그인하고 돌아오면 바라는 점 화면으로 */
+  else if(a==='wishadm'){wishAdmin(false)}
+  else if(a==='wishadmok'){wishAdmin(true)}
+  else if(a==='wishok'){wishOk(b)}
+  else if(a==='wishadd'){wishSend()}
   else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?aqua=1&v=1219" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`)}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
   else if(a==='mconnect'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1219" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`)}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중이에요.');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
@@ -1508,7 +1513,7 @@ const BDPR={'서울':'seoul','경기':'gyeonggi','인천':'incheon','강원':'ga
 /* 한글을 자모로 풀어 비교 → 글자를 치는 도중(ㄷ·디·딥)에도 목록이 이어짐 */
 const JM=['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split(''),'ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ'.split(' '),' ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ'.split(' ')],
   bdKey=s=>[...s.toLowerCase().replace(/[\s()·]/g,'')].map(c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?c:JM[0][n/588|0]+JM[1][(n%588)/28|0]+JM[2][n%28]}).join('');
-async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1216');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].map(m=>({n:m[1],r:m[2],k:bdKey(m[1]+' '+m[2])}))}catch(e){}return BD.pools||[]}
+async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1221');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].filter(m=>m[2] in BDPR).map(m=>({n:m[1],r:m[2],k:bdKey(m[1]+' '+m[2])}))}/* 버디 게시판은 국내 풀장만 (2026-12-21 사용자) */catch(e){}return BD.pools||[]}
 /* 목록 (2026-12-19 사용자): 풀장·바다 탭, 지역·날짜·장소 이름으로 걸러 보기(화면 안에서), 글 칸의 레벨·지역·장소 버튼을 누르면 그것으로 걸러 봄 */
 async function bdOpen(){const T='버디 게시판';if(!acIn()&&!BD.tr){bdSub(chMsg('카카오 회원만 이용할 수 있어요','',T)+'<button type="button" class="kkb" data-act="gblogin"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>');return}
   const f=BD.f;bdSub(`${bdTrBar()}<div class="bdh"><div class="q">${T}</div><button type="button" class="bdmy" data-act="bdme" aria-pressed="${f.me}">내 글<em id="bdMyN"></em></button><button type="button" data-act="bdnew">글쓰기</button></div><div class="bdk">${['',...Object.keys(BDK)].map(k=>`<button type="button" data-act="bdk" data-k="${k}" aria-pressed="${BD.k===k}">${BDK[k]||'전체'}</button>`).join('')}</div>
@@ -1638,7 +1643,8 @@ function menuAct(a){
   if(a==='cert'){Object.assign(CE,{o:'',l:0,img:'',ag:false,form:false,done:null});roomDoor=null;openRoom('cert');certView();return true}
   if(a==='certadm'){roomDoor=null;openRoom('cert');certAdmin();return true}/* 운영자만 보이는 버튼 */
   if(a==='chrep'){roomDoor=null;openRoom('restaurant');chAdmin();return true}/* 운영자만 보이는 버튼 */
-  if(a==='gbadm'){window.open('gbadmin.html','_blank');return true}/* 운영자만 보이는 버튼: 공동구매 관리자 화면 새 창 (2026-12-19) */
+  if(a==='gbadm'){window.open('gbadmin.html','_blank');return true}
+  if(a==='wishadm'){roomDoor=null;openRoom('lobby');wishAdmin(false);return true}/* 운영자만 보이는 버튼: 바라는 점 확인 (2026-12-21) *//* 운영자만 보이는 버튼: 공동구매 관리자 화면 새 창 (2026-12-19) */
   if(a==='shot'){capturePhoto();return true}
   if(a==='notice'){openNotice();return true}
   if(a==='bug'){openBug();return true}
@@ -2446,7 +2452,9 @@ function toggleSit(){if(P.sit){P.sit=null;syncSitBtn();return}if(poolNow){toast(
   const deck=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];if(P.dir!=='up')P.dir='down';
   P.sit=deck?{z:DECKZ,kind:'mat'}:{z:0,kind:'floor'};syncSitBtn()}
 if(RB){
-  document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{startEmo(b.dataset.emo);emoPick(b)});document.getElementById('sitBtn').onclick=()=>{toggleSit();emoPick(document.getElementById('sitBtn'))};emoInit()}
+  document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{startEmo(b.dataset.emo);emoPick(b)});document.getElementById('sitBtn').onclick=()=>{toggleSit();emoPick(document.getElementById('sitBtn'))};emoInit();setTimeout(goLink,900)}
+/* 바로 가는 주소 (2026-12-21): ?go=wish → 바라는 점 화면. 맵이 준비된 뒤 한 번, 첫 화면(가입)이 떠 있으면 닫힌 뒤 */
+function goLink(){let g=new URLSearchParams(location.search).get('go');try{if(sessionStorage.getItem('wr_go')==='wish'){g='wish';sessionStorage.removeItem('wr_go')}}catch(e){}if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 /* 동작 버튼 모으기 (2026-12-21): 모은 버튼 = 마지막에 쓴 동작 그림, 누르면 펼침, 하나 고르거나 다른 곳을 누르면 다시 모음 */
 var emoLast=emoLast||'sitBtn';/* var·function: 맵 준비(initHud) 때 이 줄보다 먼저 불림 */function emoBox(){return document.getElementById('emotes')}function emoFold(f){const e=emoBox();e.classList.toggle('fold',f);document.getElementById('emoT').setAttribute('aria-expanded',!f)}
 function emoShow(){const b=document.getElementById(emoLast)||document.getElementById('sitBtn'),t=document.getElementById('emoT');if(b&&t){t.firstChild.src=b.firstChild.src}}
@@ -2762,12 +2770,27 @@ function openBug(){const L=boardList('wr_bugs');roomShell('bug',`<div class="q">
  <h4 class="gbh">내가 보낸 신고 <small>${L.length}</small></h4><ul class="gbl">${L.length?L.map(x=>`<li><b>${ESC(x.d)}</b><span>${ESC(x.t)}</span>${x.img?`<img class="bugimg" src="${x.img}" alt="첨부 사진">`:''}</li>`).join(''):'<li class="none">아직 보낸 신고가 없어요.</li>'}</ul>`);
  const f=document.getElementById('bugF'),pv=document.getElementById('bugPv');f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pv.src=c.toDataURL('image/jpeg',.7);pv.hidden=false;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(file)}}
 function sendBug(){const t=(document.getElementById('bugT').value||'').trim(),pv=document.getElementById('bugPv');if(!t){toast('내용을 적어 주세요');return}const L=boardList('wr_bugs');L.unshift({t:t.slice(0,300),img:pv.hidden?'':pv.src,d:fmtD()});try{store('wr_bugs',JSON.stringify(L.slice(0,10)))}catch(e){L[0].img='';store('wr_bugs',JSON.stringify(L.slice(0,10)))}toast('신고를 보냈어요. 고마워요!');openBug()}
-function wishView(){const L=boardList('wr_wish');return `<div class="q">바라는 점</div><p class="aqi">이름 없이 남겨져요. 리조트에 바라는 점을 자유롭게 적어 주세요.</p><div class="row fsrow gbw"><input id="wishT" maxlength="80" placeholder="바라는 점 (80자)"><button type="button" class="opt go" data-act="wishadd">남기기</button></div>
- <ul class="gbl">${[...L.map(x=>`<li><b>익명</b><span>${ESC(x.t)}</span><em>${ESC(x.d)}</em></li>`)].join('')}</ul>`}
+/* 바라는 점 (2026-12-21): 카카오 회원만, 서버에 저장(docs/supabase_wish.sql) → 운영자가 ☰ '바라는 점 확인'에서 봄. 비회원은 로그인 안내 */
+const WISHE={login:'카카오 로그인이 필요해요',ban:'지금은 남길 수 없어요',short:'두 글자 이상 적어 주세요',long:'500자까지 적을 수 있어요',bad:'바르고 고운 말로 적어 주세요',many:'바라는 점은 하루 5개까지 남길 수 있어요'};
+function wishView(pre){const T='<div class="q">바라는 점</div>';if(!acIn())return chMsg('카카오 회원만 남길 수 있어요','남긴 글을 운영자가 확인하고 답할 수 있게 하려고 해요.','바라는 점')+'<button type="button" class="kkb" data-act="wishlogin"><img src="logbook/icons/kakao.svg" alt="">카카오 로그인</button>';
+  setTimeout(wishMine,0);return T+`<p class="aqi">리조트에 바라는 점이나 잘못된 정보를 알려 주세요. 운영자만 볼 수 있어요.</p><textarea id="wishT" class="wisht" maxlength="500" rows="5" placeholder="바라는 점 (500자)">${ESC(pre||'')}</textarea><button type="button" class="opt go wishb" data-act="wishadd">보내기</button><div class="q wishq">내가 남긴 바라는 점</div><ul class="gbl" id="wishL"><li><span>불러오는 중…</span></li></ul>`}
+async function wishMine(){const L=document.getElementById('wishL');if(!L)return;const r=await chRpc('wish_mine');if(!document.getElementById('wishL'))return;
+  if(r.err){L.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중이에요.':'불러오지 못했어요')}</span></li>`;return}const d=r.d||[];
+  L.innerHTML=d.length?d.map(x=>{const t=new Date(x.at);return `<li><b>${KT(x.ok?'확인함':'보냄')}</b><span>${ESC(x.t)}</span><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')}</em></li>`}).join(''):`<li><span>${KT('아직 남긴 글이 없어요')}</span></li>`}
+async function wishSend(){const I=document.getElementById('wishT'),t=(I&&I.value||'').trim();if(t.length<2){toast('두 글자 이상 적어 주세요');return}const b=document.querySelector('[data-act=wishadd]');if(b)b.disabled=true;
+  const r=await chRpc('wish_send',{p_body:t});if(b)b.disabled=false;if(r.err){toast(r.err==='PGRST202'?'준비중이에요.':'보내지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  if(r.d&&r.d.e){toast(WISHE[r.d.e]||'보내지 못했어요');return}I.value='';toast('바라는 점을 보냈어요. 고마워요!');wishMine()}
+function wishOpen(pre){roomDoor=null;openRoom('lobby');sub(wishView(pre))}window.wishFromPool=()=>wishOpen('[풀장가이드] ');/* 풀장가이드(pools.html) 제보 안내에서 부름 */
+/* 운영자: 바라는 점 확인 */
+async function wishAdmin(done){const H=`<div class="q">바라는 점 확인</div><div class="chtab"><button type="button" data-act="wishadm" aria-pressed="${!done}">확인할 것</button><button type="button" data-act="wishadmok" aria-pressed="${!!done}">확인한 것</button></div>`;
+  sub(H+'<ul class="gbl" id="wishA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('wish_admin_list',{p_done:!!done}),A=document.getElementById('wishA');if(!A)return;
+  if(r.err||!r.d||r.d.e){A.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중이에요.':'불러오지 못했어요')}</span></li>`;return}const l=r.d.l||[];
+  A.innerHTML=l.length?l.map(x=>{const t=new Date(x.at);return `<li class="wishi"><b>${ESC(x.n)}</b><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</em><span>${ESC(x.t)}</span><button type="button" class="opt" data-act="wishok" data-id="${x.id}" data-ok="${done?0:1}">${KT(done?'확인 안 함으로':'확인함')}</button></li>`}).join(''):`<li><span>${KT(done?'확인한 글이 없어요':'새 바라는 점이 없어요')}</span></li>`}
+async function wishOk(b){b.disabled=true;const r=await chRpc('wish_admin_done',{p_id:+b.dataset.id,p_ok:b.dataset.ok==='1'});if(r.err||!r.d||r.d.e){b.disabled=false;toast('바꾸지 못했어요');return}wishAdmin(b.dataset.ok!=='1')}
 
 /* ---- 외치기 (2026-12-18 서버 연결): 카카오 회원 모두에게 보임. 새 외침은 15초씩 차례로 진하게, 평소엔 지난 외침이 흐릿하게 흘러가고, 30분간 없으면 숨김. 줄을 누르면 최근 외침 목록(신고·차단·쪽지).
    규칙(5분에 한 번·기다리는 외침 5개·Lv10·욕설)은 서버 함수 docs/supabase_chat.sql sh_*. 운영전고칠것: 진주를 기기에서 뺌 → 서버에서 확인하고 빼기 ---- */
-const SHOUT_FEE=5,SHOUT_MS=15000,SHOUT_CD=5*60*1000,SHOUT_IDLE=30*60*1000,SHOUT_POLL=10000;
+var SHOUT_FEE=5,SHOUT_MS=15000,SHOUT_CD=5*60*1000,SHOUT_IDLE=30*60*1000,SHOUT_POLL=10000;
 const SHO={l:[],last:0,at:0,busy:false,sending:false,shut:false,seen:new Set()};
 Object.assign(CHE,{long4:'40자까지 외칠 수 있어요',shlv:'Lv10부터 외칠 수 있어요',full:'기다리는 외침이 많아요.\n잠시 뒤 다시 외쳐 주세요',soon:'12월 25일에 열려요'});
 let shoutCur=null,shoutT=0,shoutMode='';
