@@ -648,7 +648,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V131</div>
+ <div class="dver">V132</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -675,7 +675,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1222b"></script>
-<script src="lang_en.js?v=1222e"></script>
+<script src="lang_en.js?v=1222f"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1222a"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -708,6 +708,15 @@ function kWalk(r){if(!r)return;if(r.nodeType===3){kText(r);return}if(r.nodeType!
 function kAll(){document.documentElement.lang=LANG;kWalk(document.body);document.title=KT(GAME_NAME)}
 const kObs=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(kWalk);else if(m.type==='characterData')kText(m.target);else kAttr(m.target)}});
 kObs.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:KA});
+/* 2026-12-22 영어 5단계: 게임 안 창(최우수쌤·로컬다이버·풀장가이드·로그북)도 같은 영어 표로 바꿈 — 같은 주소라 창 안 글자를 바로 바꿀 수 있음. 파일은 고치지 않음.
+   마린커넥트(.mcw)는 자체 영어가 있어 빼고, 풀장·지점·해변 이름 같은 자료는 표에 없으니 한국어 그대로 */
+function kFrame(f){if(!f||f.classList.contains('mcw'))return;let d;try{d=f.contentDocument}catch(e){return}if(!d||!d.body)return;
+  if(f._ko){f._ko.disconnect();f._ko=null}
+  try{d.documentElement.lang=LANG;kWalk(d.body)}catch(e){}/* KOR로 돌리면 바꾼 글을 되돌림 */
+  if(LANG!=='en')return;
+  const o=new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(kWalk);else if(m.type==='characterData')kText(m.target);else kAttr(m.target)}});
+  o.observe(d.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:KA});f._ko=o}
+document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IFRAME')kFrame(e.target)},true);
 const mt=a=>a==='acct'?(AC.uid&&!AC.out?(LANG==='en'?'Log out':'로그아웃'):(LANG==='en'?'Log in with Kakao':'카카오 로그인')):MT[a]?MT[a][LANG==='en'?1:0]:null;
 /* 이모지는 화면에 그대로 내보내지 않고 그린 아이콘(logbook/icons/e_*.svg)으로 바꿔 보여 줌 (2026-12-17 사용자). HTML은 EMI(), 맵 위 글씨(캔버스)는 emText() */
 const EMK={'🔒':'lock','🎉':'party','🎓':'grad','🚨':'siren','🚤':'boat'},EMR=/(🔒|🎉|🎓|🚨|🚤)/;
@@ -1771,7 +1780,7 @@ let faceSrc=null;
 function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=document.getElementById('faceCv'),x=c.getContext('2d');x.clearRect(0,0,96,96);
   /* 얼굴과 상체까지 (2026-12-19 사용자): 칸(220×320)의 머리 위부터 약 175px를 96px에 */const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),top=305-t,k=96/175;x.imageSmoothingQuality='high';x.drawImage(cell,(96-220*k)/2,-(top-8)*k,220*k,320*k)}
 /* 2026-12-15 언어 바꾸기: ☰ 메뉴 글자·언어 버튼, 열려 있는 안내소는 다시 그림 */
-function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();kAll();BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
+function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();kAll();document.querySelectorAll('iframe').forEach(kFrame);BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
 function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;document.getElementById('dKakao').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
 drawMenuLang();kAll();
 /* ☰ 메뉴·안내소 공통 동작 (2026-12-15: 안내소 목록 = ☰ 메뉴 목록). 처리했으면 true */
@@ -1798,7 +1807,7 @@ function menuAct(a){if(a==='pwa'){pwaAsk();return true}
   if(a==='shot'){capturePhoto();return true}
   if(a==='notice'){openNotice();return true}
   if(a==='bug'){openBug();return true}
-  if(a==='invite'){const u=location.href,txt=GAME_NAME+'에 놀러 와요!';
+  if(a==='invite'){const u=location.href,txt=LANG==='en'?'Come visit '+KT(GAME_NAME)+'!':GAME_NAME+'에 놀러 와요!';
     if(navigator.share)navigator.share({title:GAME_NAME,text:txt,url:u}).catch(()=>{});
     else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('초대 링크를 복사했어요')).catch(()=>toast('링크를 복사하지 못했어요'));return true}
   return false}
@@ -2509,7 +2518,7 @@ function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSec
   const s=yogaTick.s;if(m>=s[2]){yogaTick.s=null;if(!done.includes(s[0])){done.push(s[0]);store(k,JSON.stringify(done));reward(30,3,'공식 요가 세션 참여')}}}
 // 단체사진: 화면 캡처
 function capturePhoto(){closeRoom();hideAsk();setTimeout(()=>{try{const url=cv.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
-    const TXT=GAME_NAME+'에서 찍은 사진',LINK=location.href.split('#')[0];let FILE=null,DL=null;
+    const TXT=LANG==='en'?'Photo from '+KT(GAME_NAME):GAME_NAME+'에서 찍은 사진',LINK=location.href.split('#')[0];let FILE=null,DL=null;
     /* 클릭 전에 파일과 저장 기능을 미리 준비 (클릭 직후 바로 호출해야 아이폰이 막지 않음) */
     cv.toBlob(b=>{if(b)FILE=new File([b],'whales_resort_photo.png',{type:'image/png'})},'image/png');
     try{window.claude&&window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
