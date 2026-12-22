@@ -58,7 +58,7 @@ async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회�
   wipe();let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}put(o);
   ['ac_uid','ac_rev','ac_sent','ac_try','ac_guest','ac_adult'].forEach(k=>L.removeItem(k));reload()}
 /* 계정 정지 (2026-12-17): 정지됐으면 안내할 내용을 남기고 로그아웃. 서버 기록은 그대로. 확인을 못 했으면(인터넷 끊김 등) 막지 않음 — 저장은 서버가 막음(account_ok) */
-async function status(){try{const r=await sb.rpc('chat_me');if(!r.error)AC.me=r.data}catch(e){}return AC.me&&AC.me.ban&&AC.me.ban.kind==='account'?AC.me.ban:null}
+async function status(){try{const r=await sb.rpc('chat_me');if(!r.error){AC.me=r.data;AC.meAt=Date.now()}}catch(e){}return AC.me&&AC.me.ban&&AC.me.ban.kind==='account'?AC.me.ban:null}
 async function kick(b){AC.stop=true;try{sessionStorage.setItem('ac_ban',JSON.stringify(b))}catch(e){}if(AC.uid){await clear();return}try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_adult');reload()}
 if(!AC.ok)return;
 const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');AC.busy=back;
@@ -68,9 +68,12 @@ sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'
   if(back){history.replaceState(null,'',location.pathname)}
   AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live;AC.redraw();
   if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
-  const look=async()=>{if(!live||AC.stop)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
+  const look=async f=>{if(!live||AC.stop)return;if(!f&&Date.now()-(AC.meAt||0)<22000)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
+  /* 2026-12-22: 맵에 있으면 게임이 맵 알림(map_tick)에 실어 20초마다 받음 — 그때는 여기서 따로 부르지 않음 */
+  AC.meDue=()=>live&&!AC.stop&&Date.now()-(AC.meAt||0)>20000;
+  AC.took=me=>{if(!live||AC.stop)return;AC.me=me;AC.meAt=Date.now();if(me.ban&&me.ban.kind==='account')kick(me.ban);else AC.redraw()};
   if(live){await one(pull);one(push);look()}
-  setInterval(()=>{if(!document.hidden)look()},20000);/* 새 쪽지·방명록 알림 확인 20초마다 (2026-12-21, 전에는 1분) */
+  setInterval(()=>{if(!document.hidden)look()},10000);/* 새 쪽지·방명록 알림 확인 20초마다 (2026-12-21, 전에는 1분) */
   const tick=()=>{if(live&&!AC.stop)one(push)};setInterval(tick,20000);addEventListener('online',tick);
-  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look()}})})();
+  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop)return;if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look(1)}})})();
 })();

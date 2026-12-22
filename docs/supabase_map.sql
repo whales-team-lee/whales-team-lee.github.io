@@ -67,15 +67,32 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
   n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
   update public.map_here set x = mx, y = my, st = s, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;
-  return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('u', q.tag, 'n', q.nick, 'lv', q.lv, 'k', q.look, 'x', q.x, 'y', q.y, 'c', q.act_n, 'g', floor(extract(epoch from now() - q.act_at) * 1000)) || q.st), '[]')
+  -- 2026-12-22 전송량 줄이기: p.kv = 이미 받은 차림 ['태그:번호', …]. 그 차림이 그대로면 k(차림)를 빼고 보냄. kv가 없는 옛 게임은 늘 k를 받음
+  return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('u', q.tag, 'n', q.nick, 'lv', q.lv, 'x', q.x, 'y', q.y, 'c', q.act_n, 'g', floor(extract(epoch from now() - q.act_at) * 1000)) || q.st
+      || case when jsonb_typeof(p->'kv') = 'array' and p->'kv' ? (q.tag || ':' || left(md5(q.look::text), 6)) then '{}' else jsonb_build_object('k', q.look, 'v', left(md5(q.look::text), 6)) end), '[]')
     from (select * from public.map_here m where m.user_id <> me and m.at > now() - interval '12 seconds'
         and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = m.user_id)
       order by (m.x - mx) ^ 2 + (m.y - my) ^ 2 limit 20) q));
 end $$;
 
+-- 2026-12-22 전송량 줄이기: 맵에 있을 때 2.5초마다 부르는 함수 하나. 맵 자리(m)와 함께, 때가 된 것만 같이 받음 (따로 부르면 응답마다 머리글이 붙어 전송량이 늘어남)
+-- p.xt: st(작은 쓰레기) · sh {after}(외치기) · bt 슬롯(큰 쓰레기) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
+create or replace function public.map_tick(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
+  if auth.uid() is null then return '{"e":"login"}'; end if;
+  r := jsonb_build_object('m', public.map_sync(p - 'xt'));
+  -- 잠그는 것(큰 쓰레기 bt_slots for update)은 맨 뒤에: 함수 하나가 한 묶음이라 잠금이 끝날 때까지 이어짐
+  if x ? 'sh' then begin r := r || jsonb_build_object('sh', public.sh_poll(nullif(x->'sh'->>'after', '')::bigint)); exception when others then r := r || '{"sh":{"e":"x"}}'; end; end if;
+  if x ? 'me' then begin r := r || jsonb_build_object('me', public.chat_me()); exception when others then r := r || '{"me":{"e":"x"}}'; end; end if;
+  if x ? 'st' then begin r := r || jsonb_build_object('st', public.st_sync()); exception when others then r := r || '{"st":{"e":"x"}}'; end; end if;
+  if x ? 'bo' then begin r := r || jsonb_build_object('bo', public.boat_sync(coalesce(x->'bo', '{}') - 'op')); exception when others then r := r || '{"bo":{"e":"x"}}'; end; end if;
+  if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1))); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
+  return r;
+end $$;
+
 do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'map\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
-    if f.n = 'map_sync' then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.n in ('map_sync', 'map_tick') then execute format('grant execute on function %s to authenticated', f.s); end if;
   end loop; end $$;
 select cron.schedule('map-clean', '*/10 * * * *', $$delete from public.map_here where at < now() - interval '1 minute'$$);
