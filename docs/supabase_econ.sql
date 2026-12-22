@@ -23,6 +23,7 @@ create table if not exists public.econ_log (
   at      timestamptz not null default now()
 );
 create index if not exists econ_log_user_day on public.econ_log(user_id, day);
+drop index if exists public.econ_log_once;  -- 2026-12-23 2차: 'shout1'을 더해 다시 만듦
 create unique index if not exists econ_log_once on public.econ_log(user_id, kind) where kind in ('welcome','tut9','grad','sprefund','cfref','shout1');
 
 create table if not exists public.econ_gain (
