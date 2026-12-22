@@ -689,7 +689,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V151</div>
+ <div class="dver">V152</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -718,7 +718,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1223"></script>
-<script src="lang_en.js?v=1223k"></script>
+<script src="lang_en.js?v=1223l"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1223d"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -983,6 +983,9 @@ function payQ(k,a,why){a=Math.round(+a||0);if(a<=0)return;if(!acIn()){G.gem+=a;i
 async function payFlush(){if(payFlush.b||!acIn())return;let q=jget('wr_payq',[]);if(!q.length)return;payFlush.b=1;
   try{while(q.length){const x=q[0],r=await chRpc('econ_pay',{p_kind:x.k,p_amt:x.a});if(r.err||!r.d||r.d.e==='login')break;const n=+r.d.n||0;if(n>0){G.gem+=n;if(x.w)gWhy=x.w;save();drawStats()}q=jget('wr_payq',[]);q.shift();store('wr_payq',JSON.stringify(q))}}finally{payFlush.b=0}}
 setInterval(payFlush,15000);
+/* 서버 시각 (2026-12-23): 회원은 서버 시계(econ_now)와의 차이를 10분마다 맞춰 공식 요가 시간을 한국 시각으로 봄. 비회원은 휴대폰 시계 */
+var SRV_OFF=null;async function srvSync(){if(!acIn())return;const t0=Date.now(),r=await chRpc('econ_now'),t1=Date.now();if(!r.err&&r.d)SRV_OFF=+r.d-(t0+t1)/2}setTimeout(srvSync,4000);setInterval(srvSync,600000);
+function clockMin(){if(SRV_OFF==null||!acIn()){const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}const t=(Date.now()+SRV_OFF)/60000+540;return ((t%1440)+1440)%1440}
 function welcome100(){if(store('wr_welcome'))return;store('wr_welcome','1');payQ('welcome',100,'가입 축하 선물이에요')}
 if(store('wr_join'))welcome100();
 // ---------- items & dress-up (layered parts recolored at runtime)
@@ -1375,14 +1378,16 @@ let QB=null;
 function qDay(){let d={};try{d=JSON.parse(store('wr_qd')||'{}')}catch(e){}if(d.d!==today())d={d:today(),n:0,seen:[],fail:0};return d}
 function qBlocked(d){return d.fail?(d.n<4?'5문제를 모두 맞혀야 다음 도전을 할 수 있어요. 진주 1개로 다시 도전할 수 있어요.':'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!'):d.n>=4?'오늘 4번의 도전을 모두 마쳤어요. 내일 새 문제로 만나요!':''}
 const qEn=()=>LANG==='en';/* 2026-12-16 언어 설정 하나로(안내소·☰ 메뉴 KOR/ENG와 같음) *//* 2026-12-15: 퀴즈 언어 = 이용안내와 같은 설정 (q[1]·q[3] 한국어, q[4]·q[5] 영어) */
-async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1215b')/* 운영전고칠것: 정답이 사이트 파일에 있음 → 정답 확인을 서버로 */}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
+/* 2026-12-23 정답은 서버에만 (docs/supabase_quiz.sql quiz_check, 비회원도 부를 수 있음). quiz.json에는 정답 칸이 비어 있음 — 만들기 tools/build_quiz.py */
+async function quizAns(q){if(q[2]===true||q[2]===false)return q[2];const r=await chRpc('quiz_check',{p_id:q[0]});return r.err||!r.d||typeof r.d.a!=='boolean'?null:r.d.a}
+async function showQuiz(){if(!QB){try{QB=await J('quiz.json?v=1223')}catch(e){sub('<p>퀴즈를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>');return}}
   const d=qDay();
   if(!quizState){const bl=qBlocked(d);if(bl){sub(`<p>${bl}</p>`+(d.fail&&d.n<4?`<div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전 (오늘 ${d.n}/4회)</button></div>`:''));return}
     sub(`<div class="lgt"><button type="button" class="${qEn()?'':'on'}" data-act="qKo">KOR</button><button type="button" class="${qEn()?'on':''}" data-act="qEn">ENG</button></div><p>도전할 레벨을 골라요. 5문제를 모두 맞히면 다음 도전을 할 수 있어요 (오늘 ${d.n}/4회).</p><div class="ra big">`+[0,1,2,3,4].map(l=>`<button type="button" data-act="qlv" data-l="${l}">Lv${l} · ${['기초','입문','초급','중급','고급'][l]}</button>`).join('')+`<button type="button" data-act="qlv" data-l="r">랜덤으로 시작</button></div>`);return}
   const s=quizState;
   if(s.i>=s.qs.length){const ok=s.right===s.qs.length;d.n++;if(!ok)d.fail=1;s.qs.forEach(q=>d.seen.push(q[0]));store('wr_qd',JSON.stringify(d));
     const e=ok?({0:10,1:15,2:18,3:21,4:25}[s.lv]||15):0,g=ok?({0:1,1:2,2:3,3:4,4:5}[s.lv]||2):0;/* 2026-12-09: 5문제 만점일 때만 (입문 Lv0 1 · Lv1 2 · Lv2 3 · Lv3 4 · Lv4 5 진주) */quizState=null;
-    tmEv('quiz');const nx=!qBlocked(d);sub(`<div class="q">${ok?'만점!':'아쉬워요'}</div><p>Lv${s.lv} ${s.qs.length}문제 중 ${s.right}문제를 맞혔어요. (오늘 ${d.n}/4회)</p>`+(nx?`<div class="ra big"><button type="button" data-act="quiz">다음 도전하기</button></div>`:d.fail&&d.n<4?`<p>5문제를 모두 맞혀야 다음 도전을 할 수 있어요.</p><div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전</button></div>`:`<p>${qBlocked(d)}</p>`));if(e)reward(e,g,'O·X 퀴즈');return}
+    tmEv('quiz');const nx=!qBlocked(d);sub(`<div class="q">${ok?'만점!':'아쉬워요'}</div><p>Lv${s.lv} ${s.qs.length}문제 중 ${s.right}문제를 맞혔어요. (오늘 ${d.n}/4회)</p>`+(nx?`<div class="ra big"><button type="button" data-act="quiz">다음 도전하기</button></div>`:d.fail&&d.n<4?`<p>5문제를 모두 맞혀야 다음 도전을 할 수 있어요.</p><div class="ra big"><button type="button" data-act="qretry">진주 1개로 다시 도전</button></div>`:`<p>${qBlocked(d)}</p>`)+(e&&!acIn()?'<p class="gysm" style="text-align:center">비회원은 연습만 할 수 있어요 (진주·XP 없음)</p>':''));if(e&&acIn())reward(e,g,'O·X 퀴즈');return}/* 2026-12-23 사용자: 비회원은 보상 없이 연습만 */
   const q=s.qs[s.i];
   sub(`<div class="qwrap"><div class="rsub">Lv${s.lv} · ${qEn()?'Q':'문제'} ${s.i+1} / ${s.qs.length}</div><div class="q">${qEn()&&q[4]?q[4]:q[1]}</div><div class="ox"><button type="button" data-act="ans" data-v="1">O</button><button type="button" data-act="ans" data-v="0">X</button></div><p id="oxEx"></p></div>`)}
 function startQuiz(l){const d=qDay();const lv=l==='r'?Math.floor(Math.random()*5):+l;let pool=QB[lv].filter(q=>!d.seen.includes(q[0]));if(pool.length<5)pool=QB[lv];
@@ -1437,7 +1442,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='soon'){toast('준비중')}
   else if(a==='qKo'||a==='qEn'){setLang(a==='qEn'?'en':'ko');showQuiz()}
   else if(a==='qlv'){startQuiz(b.dataset.l)}
-  else if(a==='ans'){const s=quizState,ans=s.qs[s.i][2],ok=(b.dataset.v==='1')===ans;b.classList.add(ok?'ok':'no');if(ok)s.right++;roomEl.querySelectorAll('[data-act=ans]').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ans)x.classList.add('ok')});b.classList.add('pick');const ex=document.getElementById('oxEx');ex.className=ok?'okc':'noc';ex.innerHTML=`<span class="oxv">${qEn()?(ok?'Correct!':'Wrong'):(ok?'정답!':'오답')}</span><span class="oxt"></span>`;ex.querySelector('.oxt').textContent=qEn()&&s.qs[s.i][5]?s.qs[s.i][5]:s.qs[s.i][3];s.i++;{/* 2026-12-21 사용자: 맞히면 2초·틀리면 2.7초 뒤 다음 문제. 답한 뒤 0.5초부터는 화면을 누르면 바로 */const t0=performance.now(),nx=()=>{clearTimeout(tm);roomEl.removeEventListener('click',tap,true);if(ex.isConnected&&!roomEl.hidden&&roomOpen==='classroom')showQuiz()},tap=e=>{if(!ex.isConnected){roomEl.removeEventListener('click',tap,true);return}if(e.target.closest('.rx')||performance.now()-t0<500)return;e.stopPropagation();e.preventDefault();nx()},tm=setTimeout(nx,ok?2000:2700);roomEl.addEventListener('click',tap,true)}/* 2026-12-15: 해설 보는 중 방을 나가면 다음 문제를 그리지 않음 (나갔다 오면 이어서) */}
+  else if(a==='ans'){const s=quizState;if(!s||s.wait)return;const btns=roomEl.querySelectorAll('[data-act=ans]');btns.forEach(x=>x.disabled=true);s.wait=1;quizAns(s.qs[s.i]).then(ans=>{s.wait=0;if(ans==null){btns.forEach(x=>x.disabled=false);toast('연결이 안 돼요. 잠시 뒤 다시 해 주세요');return}if(quizState!==s||!b.isConnected)return;const ok=(b.dataset.v==='1')===ans;b.classList.add(ok?'ok':'no');if(ok)s.right++;roomEl.querySelectorAll('[data-act=ans]').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ans)x.classList.add('ok')});b.classList.add('pick');const ex=document.getElementById('oxEx');ex.className=ok?'okc':'noc';ex.innerHTML=`<span class="oxv">${qEn()?(ok?'Correct!':'Wrong'):(ok?'정답!':'오답')}</span><span class="oxt"></span>`;ex.querySelector('.oxt').textContent=qEn()&&s.qs[s.i][5]?s.qs[s.i][5]:s.qs[s.i][3];s.i++;{/* 2026-12-21 사용자: 맞히면 2초·틀리면 2.7초 뒤 다음 문제. 답한 뒤 0.5초부터는 화면을 누르면 바로 */const t0=performance.now(),nx=()=>{clearTimeout(tm);roomEl.removeEventListener('click',tap,true);if(ex.isConnected&&!roomEl.hidden&&roomOpen==='classroom')showQuiz()},tap=e=>{if(!ex.isConnected){roomEl.removeEventListener('click',tap,true);return}if(e.target.closest('.rx')||performance.now()-t0<500)return;e.stopPropagation();e.preventDefault();nx()},tm=setTimeout(nx,ok?2000:2700);roomEl.addEventListener('click',tap,true)}/* 2026-12-15: 해설 보는 중 방을 나가면 다음 문제를 그리지 않음 (나갔다 오면 이어서) */})}
   else if(a==='mat'){closeRoom();const fm=freeMats(),m=fm[Math.floor(Math.random()*fm.length)];const p=astar(P.x,P.y,m[0],m[1]);if(p){P.path=p;P.onArrive=()=>{P.dir='down';P.x=m[0];P.y=m[1];P.sit={z:DECKZ,kind:'mat'}}}}
 });
 /* ===== 레스토랑 채팅방 (2026-12-17 사용자): 카카오 회원만, 24시간 보관, 길게 눌러 신고·차단, 운영자는 '신고 확인'에서 정지.
@@ -1591,7 +1596,7 @@ function dmDraw(){const L=document.getElementById('dmL'),top=L.scrollTop;let h='
     h+=x.me?`<div class="chm me${same?' sm':''}"><div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div>`:`<div class="chm${same?' sm':''}" data-id="${x.id}">${same?'<i class="chfc no"></i>':`<button type="button" class="chfc" data-act="dmwho" data-id="${x.id}" aria-label="신고" ${chFace(DM.k)}></button>`}<div><div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div></div>`});
   L.innerHTML=h||'<p class="chnone">쪽지는 30일 뒤에 지워져요.</p>';L.scrollTop=top}
 async function dmSend(){const I=document.getElementById('dmI'),t=I.value.trim(),tok=DM.tok,pay=DM.pay;if(!t||DM.sending)return;if(pay&&DM.first&&G.gem<DM_FEE){toast(`진주가 ${DM_FEE-G.gem}개 모자라요`);return}DM.sending=true;I.value='';const r=await chRpc('dm_send',{p_u:DM.u,p_body:t});DM.sending=false;
-  if(pay&&!r.err&&r.d.id&&r.d.first){G.gem=Math.max(0,G.gem-DM_FEE);save();drawStats();toast(`쪽지를 보냈어요 · 진주 -${DM_FEE}`)}if(!dmLive(tok))return;
+  if(pay&&!r.err&&r.d.id&&r.d.first){G.gem=Math.max(0,G.gem-DM_FEE);chRpc('econ_fee',{p_kind:'dm'});save();drawStats();toast(`쪽지를 보냈어요 · 진주 -${DM_FEE}`)}if(!dmLive(tok))return;
   if(r.err||r.d.e){if(r.d&&r.d.e==='ban'){DM.tok++;dmSub(dmGone(r),DM.back);return}if(!I.value)I.value=t;if(r.d&&r.d.e==='nick')AC.sync();chErr(r.d);if(r.d&&DMW[r.d.e]){I.value='';dmPoll(tok)}return}
   clearTimeout(DM.t);await dmPoll(tok);if(dmLive(tok))dmLoop(tok)}
 /* 받은 쪽지 신고 */
@@ -2131,17 +2136,26 @@ function clothOwn(ot,w){return ot==='mh'?'suit_mh_'+w.sc:ot==='ss01'||ot==='ss02
 const sellBtn=o=>sellOk(o)?`<button type="button" class="sellb" data-sell="${o}">중고로 팔기 · 진주 ${sellVal(o)}</button>`:'',sellWrap=f=>(o,w)=>{const r=f?f(o,w):'',id=/^cloth:/.test(o)?(w.ot===o.slice(6)?clothOwn(o.slice(6),w):''):o;return r+sellBtn(id)};
 function askSell(o,name){const v=sellVal(o);const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',name+' 중고로 팔기');
   el.innerHTML=`<div class="hcard"><b class="ht">${name}</b><p class="hs">중고로 팔면 진주 ${v}개를 받아요.<br>지금 가진 진주 ${G.gem}개 → ${G.gem+v}개<br><span class="hcg">다시 사려면 정가를 내야 해요</span></p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">팔기</button></div></div>`;
-  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;el.remove();if(!sellOk(o))return;
-    G.own=G.own.filter(x=>x!==o);delete PAID[o];store('wr_paid',JSON.stringify(PAID));payQ('sell',v,'');
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;el.remove();if(!sellOk(o))return;sellGo(o,v)});document.body.appendChild(el);el.querySelector('.hok').focus()}
+/* 회원은 서버가 가진 것인지 확인하고 값을 정함(econ_sell, 서버 가격표의 70%까지). 비회원은 기기에서 바로 */
+async function sellGo(o,v){if(sellGo.b)return;let add=v;if(acIn()){sellGo.b=1;const r=await chRpc('econ_sell',{p_item:o,p_amt:v});sellGo.b=0;
+    if(r.err!=='PGRST202'){if(r.err||!r.d||r.d.e){toast(r.d&&r.d.e==='own'?'가진 물건이 아니에요':r.d&&r.d.e==='many'?'오늘은 더 팔 수 없어요':'연결이 안 돼요. 잠시 뒤 다시 해 주세요');return}add=v=+r.d.n||0}else{payQ('sell',v,'');add=0}/* 서버 문장을 아직 안 넣었을 때는 예전처럼 */}
+    G.gem+=add;
+    G.own=G.own.filter(x=>x!==o);delete PAID[o];store('wr_paid',JSON.stringify(PAID));
     for(const w of [G.wear,AV.try,AV.orig].filter(Boolean)){if(clothOwn(w.ot,w)===o){w.ot='glide';w.sc='purple';delete w.pc}gearMine(w)}/* 입고 있던 것은 벗김, 슈트는 글라이드 슈트로 */
-    hkApply();save();drawStats();avDraw();toast(`진주 ${v}개를 받았어요`)});document.body.appendChild(el);el.querySelector('.hok').focus()}
+    hkApply();save();drawStats();avDraw();toast(`진주 ${v}개를 받았어요`)}
 /* 살 수 있는 레벨 (2026-12-23 지침 3장). 0이면 스토어가 열리는 Lv2부터 */
 function BUYLV(o){if(o==='suit_basic')return BASIC_LV;if(o==='suit_camo')return 13;if(o==='suit_redcamo')return 17;if(/^suit_mh_/.test(o))return MH_LV;if(o==='suit_tank')return TANK_LV;if(/^suit_ss02_/.test(o))return SS2_LV;if(/^suit_ss01_/.test(o))return SS1_LV;if(/^hair_/.test(o))return HATS.includes(o.slice(5))?6:3;if(o==='g_belt'||/^g_w\d/.test(o))return 4;const it=GCAT.find(x=>x[0]===o);return it&&it[5]||0}
+/* 서버 가격표 (2026-12-23, docs/supabase_econ.sql econ_items): 살 수 있는 모든 물건 [보유 이름, 진주]. 새 상품을 넣으면 시험본 콘솔에서 ECON_CAT()으로 목록을 뽑아 SQL의 econ_items에 다시 넣을 것 */
+window.ECON_CAT=()=>{const L=[['suit_basic',BASIC_FEE],['suit_tank',TANK_FEE],['g_belt',BELT_FEE]];for(const o in CAMO)L.push([CAMO[o][3],CAMO[o][2]]);for(const c in SLV)L.push(['suit_mh_'+c,MH_FEE]);for(const c in SS2)L.push(['suit_ss02_'+c,SS2_FEE]);for(const c in SS1)L.push(['suit_ss01_'+c,SS1_FEE]);
+  for(const h of [...C2HAIR.f,...C2HAIR.m])if(h[3])L.push(['hair_'+h[0],h[3]]);for(let i=1;i<=5;i++)L.push(['g_w'+i,WT_FEE]);for(const it of GCAT)L.push([it[0],it[4]]);const m=new Map(L);return [...m].sort()};
+/* 회원은 서버에 먼저 산 기록을 남기고(econ_buy, 값은 서버 가격표), 서버가 허락한 값만큼 진주를 뺌. 비회원은 기기에서 바로 */
+async function econBuy(own,fee){if(!acIn())return fee;await AC.sync();/* 저장 중인 것을 먼저 끝냄 (산 기록과 순서가 엇갈리지 않게) */const r=await chRpc('econ_buy',{p_item:own});if(r.err==='PGRST202')return fee;/* 서버 문장을 아직 안 넣었을 때는 예전처럼 */if(r.err||!r.d||r.d.e){toast(r.d&&r.d.e==='item'?'지금은 살 수 없는 물건이에요':'연결이 안 돼요. 잠시 뒤 다시 해 주세요');return null}return r.d.had?0:+r.d.p}
 function askBuy(name,fee,own,note){{const c=tmCur();if(c&&c.id==='flip'&&!/^g_shoe_flipflop_/.test(own)){toast('튜토리얼: 먼저 장비 › 신발에서 조리를 사 보세요');return}}{const nl=BUYLV(own);if(lv()<nl){toast(`${name}${josaEun(name)} Lv${nl}부터 살 수 있어요`);return}}if(G.gem<fee){toast(`진주가 ${fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
   const el=document.createElement('div');el.className='hsheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',name+' 사기');
   el.innerHTML=`<div class="hcard"><b class="ht">${name}</b><p class="hs">진주 ${fee}개로 살까요?<br>지금 가진 진주 ${G.gem}개 → ${G.gem-fee}개${note?'<br><span style="font-weight:800;color:#008183">'+note+'</span>':''}${chgOf(own)[0]?'<br><span class="hcg">색 변경은 처음 무료, 이후 저장마다 진주 10</span>':''}</p><div class="hbuy"><button type="button" class="hno">취소</button><button type="button" class="hok">사기</button></div></div>`;
-  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;if(el.dataset.paid){el.remove();wearNow(own);return}if(G.own.includes(own)||G.gem<fee){el.remove();return}G.gem-=fee;G.own.push(own);PAID[own]=fee;store('wr_paid',JSON.stringify(PAID));if(own==='suit_basic')store('wr_sprefund','1');/* 새 가격(400)으로 산 사람에게 옛 80 환급이 가지 않게 */save();drawStats();avDraw();
-    /* 구매 뒤 바로 적용 (2026-12-17 사용자) */el.dataset.paid='1';el.setAttribute('aria-label',name+' 구매 완료');el.querySelector('.hs').textContent='구매 완료! 바로 적용할까요?';el.querySelector('.hno').textContent='나중에';el.querySelector('.hok').textContent='바로 적용'});document.body.appendChild(el);el.querySelector('.hno').focus()}
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;if(el.dataset.paid){el.remove();wearNow(own);return}if(G.own.includes(own)||G.gem<fee||el.dataset.busy){if(!el.dataset.busy)el.remove();return}el.dataset.busy='1';econBuy(own,fee).then(pay=>{el.dataset.busy='';if(pay==null){el.remove();return}fee=pay;G.gem-=fee;G.own.push(own);PAID[own]=fee;store('wr_paid',JSON.stringify(PAID));if(own==='suit_basic')store('wr_sprefund','1');/* 새 가격(400)으로 산 사람에게 옛 80 환급이 가지 않게 */save();drawStats();avDraw();
+    /* 구매 뒤 바로 적용 (2026-12-17 사용자) */el.dataset.paid='1';el.setAttribute('aria-label',name+' 구매 완료');el.querySelector('.hs').textContent='구매 완료! 바로 적용할까요?';el.querySelector('.hno').textContent='나중에';el.querySelector('.hok').textContent='바로 적용'})});document.body.appendChild(el);el.querySelector('.hno').focus()}
 /* 방금 산 것만 지금 차림에 더해 입음 (입어 보던 다른 것은 빼고) */
 function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))hairTo(w,own.slice(5));else if(own.startsWith('g_')){w.gear=w.gear||{};const it=GCAT.find(x=>x[0]===own);if(it){w.gear[it[1]]=it[2];ncFit(w.gear,it[1]);if(it[1]==='fin'){if(t.gear&&t.gear.rail)w.gear.rail=t.gear.rail;else delete w.gear.rail}}else if(t.gear&&t.gear.belt){const ob=w.gear.belt;w.gear.belt={band:ob?ob.band:BELT_DEF.band,buckle:ob?ob.buckle:BELT_DEF.buckle,ws:[...(ob?ob.ws:[]),...Array(Math.max(0,t.gear.belt.ws.length-(ob?ob.ws.length:0))).fill(BELT_DEF.weight)]}}gearMine(w)}else{w.ot=t.ot;w.sc=t.sc;if(t.pc)w.pc=t.pc;else delete w.pc}
   G.wear=hkFix(w);applyWear();colSeed();AV.orig=JSON.parse(JSON.stringify(G.wear));AV.try=JSON.parse(JSON.stringify(G.wear));AV.gsel=null;avDraw()}
@@ -2710,8 +2724,8 @@ function mfInit(){const $=id=>document.getElementById(id);if(!$('mfApp'))return;
 const YTOOL={yel:'엠티렁 스트레칭',yfl:'풀렁 스트레칭'};
 function showYTool(k){const el=k==='yel';waveSet(false);sub(`${ttl(YTOOL[k],k)}${el?yelHTML():yflHTML()}${histBlock([el?'el':'fl'])}<p class="warn">${WARN}</p>`);el?yelInit():yflInit()}
 /* 공식 요가 세션 (08:00~08:45 · 12:00~12:45, 2026-12-09): 세션 중 요가 매트에 앉아 끝나는 시각까지 계속 앉아 있으면 참여 → 진주 3·XP 30, 하루 2회 */
-/* 운영전고칠것: 세션 시간·큰 쓰레기 시간이 기기 시계 기준 → 서버 시간 */const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
-function yogaTick(){const d=new Date(),m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,on=!!(P.sit&&P.sit.kind==='mat');
+/* 2026-12-23: 회원은 서버 시각(clockMin), 큰 쓰레기는 서버(bt_sync) */const YOGA_SES=[['am',480,525,'08:45'],['pm',720,765,'12:45']];
+function yogaTick(){const m=clockMin(),on=!!(P.sit&&P.sit.kind==='mat');
   if(!on){yogaTick.s=null;return}const k='wr_oyoga_'+today(),done=jget(k,[]);
   if(!yogaTick.s){const s=YOGA_SES.find(x=>m>=x[1]&&m<x[2]);if(s&&!done.includes(s[0])){yogaTick.s=s;toast(`공식 요가 세션 중이에요\n${s[3]}까지 매트에 앉아 있으면 진주 +3`)}return}
   const s=yogaTick.s;if(m>=s[2]){yogaTick.s=null;if(!done.includes(s[0])){done.push(s[0]);store(k,JSON.stringify(done));reward(30,3,'공식 요가 세션 참여')}}}
@@ -3348,9 +3362,9 @@ function guestAsk(){const el=document.getElementById('join');if(!el.hidden||!roo
   document.getElementById('gaK').onclick=()=>{el.hidden=true;askKakao()};document.getElementById('gaG').onclick=()=>{el.hidden=true}}
 function guestNudge(){if(!guestLate()||store('wr_gnudge')===gDay())return;store('wr_gnudge',gDay());setTimeout(()=>toast('로그인하면 앞으로의 기록이 저장돼요'),1900)}
 /* 운영자: 바라는 점 확인 */
-async function econAdmin(){sub('<div class="q">저장 검사 기록</div><p class="gysm" style="text-align:center">하루 최대치를 넘은 진주·XP, 지우려던 한 번 받은 표시 (90일 보관)</p><ul class="gbl" id="econA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('econ_flag_list'),A=document.getElementById('econA');if(!A)return;
+async function econAdmin(){sub('<div class="q">저장 검사 기록</div><p class="gysm" style="text-align:center">하루 최대치를 넘은 진주·XP, 산 기록 없는 물건, 지우려던 한 번 받은 표시 (90일 보관)</p><ul class="gbl" id="econA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('econ_flag_list'),A=document.getElementById('econA');if(!A)return;
   if(r.err||!r.d||r.d.e){A.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중':'불러오지 못했어요')}</span></li>`;return}const l=r.d.l||[],W={pearl:'진주',xp:'XP'};
-  A.innerHTML=l.length?l.map(x=>{const t=new Date(x.at);return `<li class="wishi"><b>${ESC(x.n)}</b><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</em><span>${W[x.w]?`${W[x.w]} ${x.t} → ${x.k}로 저장`:`한 번 받은 표시를 지우려 함 (${ESC(String(x.w).slice(5))})`}</span></li>`}).join(''):'<li><span>걸린 기록이 없어요</span></li>'}
+  A.innerHTML=l.length?l.map(x=>{const t=new Date(x.at);return `<li class="wishi"><b>${ESC(x.n)}</b><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</em><span>${W[x.w]?`${W[x.w]} ${x.t} → ${x.k}로 저장`:/^own:/.test(x.w)?`산 기록 없는 물건을 넣으려 함 (${ESC(String(x.w).slice(4))})`:`한 번 받은 표시를 지우려 함 (${ESC(String(x.w).slice(5))})`}</span></li>`}).join(''):'<li><span>걸린 기록이 없어요</span></li>'}
 async function wishAdmin(done){const H=`<div class="q">바라는 점 확인</div><div class="chtab"><button type="button" data-act="wishadm" aria-pressed="${!done}">확인할 것</button><button type="button" data-act="wishadmok" aria-pressed="${!!done}">확인한 것</button></div>`;
   sub(H+'<ul class="gbl" id="wishA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('wish_admin_list',{p_done:!!done}),A=document.getElementById('wishA');if(!A)return;
   if(r.err||!r.d||r.d.e){A.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중':'불러오지 못했어요')}</span></li>`;return}const l=r.d.l||[];
