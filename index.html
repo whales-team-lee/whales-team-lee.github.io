@@ -652,7 +652,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V137</div>
+ <div class="dver">V138</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -678,6 +678,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
+<script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1222c"></script>
 <script src="lang_en.js?v=1222i"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
@@ -805,7 +806,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
   [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=44','m13/objects.json?v=19','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
-  W.animal=W.grid;CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
+  W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
   const ims=await Promise.all(names.map(n=>IMG(PETS.sheets[n]?PETS.sheets[n].img+'?v=1219':n==='turtle'?'pets/turtle.png?v=1219':n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
@@ -1330,8 +1331,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1222c" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){mcOpen('index.html?v=1222c')}
+  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1222d" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1222d')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -1998,7 +1999,7 @@ const TRASH_RES=['v13_pet_bottle','v13_small_black_bag','v13_drink_can'],TRASH_K
 const TRASH=(()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296};
   /* 2026-12-16 사용자: 해변 쓰레기 10개는 모래 위에만(W.trash.sand), 리조트 안 작은 쓰레기 10개는 길·광장 위에만(W.trash.resort) — 자리 목록은 tools/build_trash_spots.py */
   const T=W.trash,got=jget('wr_trash13_'+today(),[]),out=[];
-  const pick=(L,n,kinds,res)=>{let k=0,m=0;while(m<n&&k++<600&&L&&L.length){const [x,y]=L[Math.floor(r()*L.length)];if(!canWalk(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;const i=out.length;out.push({i,res,k:kinds[Math.floor(r()*kinds.length)],x,y,got:got.includes(i)});m++}};
+  const pick=(L,n,kinds,res)=>{let k=0,m=0;while(m<n&&k++<600&&L&&L.length){const [x,y]=L[Math.floor(r()*L.length)];if(!canWalk(x,y)||res&&PLAZA.noTrash(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;const i=out.length;out.push({i,res,k:kinds[Math.floor(r()*kinds.length)],x,y,got:got.includes(i)});m++}};
   pick(T.sand,10,TRASH_KINDS,false);pick(T.resort,10,TRASH_RES,true);return out})();
 /* 2026-12-21 사용자: 오늘 보상을 다 받은 종류는 줍지 않고 남겨 둠(다른 다이버가 주움). 튜토리얼 '쓰레기 줍기' 중에는 주울 수 있음 */
 function trFull(t,TT){if(TUT.on&&TUT.b===2)return false;return (jget('wr_tp13_'+today(),{})[TT?'t':t.res?'r':'n']||0)>=(TT?15:10)}
@@ -2014,7 +2015,7 @@ function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(check
 /* 2026-12-21 베타: 카카오 회원은 모두 같은 작은 쓰레기(해변 10 · 리조트 10)를 봄 — 서버 docs/supabase_trash.sql (st_sync·st_pick).
    누가 주우면 모두에게서 사라지고 3~8분 뒤 같은 구역 랜덤 자리·종류로 하나가 새로 나옴. 시간 걸리는 쓰레기는 먼저 다 치운 사람이 가짐. 비회원은 위 코드(기기에서 날마다 20개) */
 var STV={ok:false,fail:false,busy:false,at:0};
-function stSpot(L,s,res,out){if(!L||!L.length)return null;const T=W.trash;for(let d=0;d<400;d++){const [x,y]=L[(s+d)%L.length];if(!canWalk(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;return [x,y]}return null}
+function stSpot(L,s,res,out){if(!L||!L.length)return null;const T=W.trash;for(let d=0;d<400;d++){const [x,y]=L[(s+d)%L.length];if(!canWalk(x,y)||res&&PLAZA.noTrash(x,y))continue;if(!res&&(T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<3))continue;return [x,y]}return null}
 async function stSync(){if(STV.busy||!acIn()||document.hidden)return;STV.busy=true;STV.tr=Date.now();const r=await chRpc('st_sync');STV.busy=false;stTake(r)}
 function stTake(r){
   if(r.err||!r.d||r.d.e||!r.d.s){if(!STV.ok)STV.fail=true;return}STV.ok=true;STV.fail=false;STV.at=Date.now();
@@ -2718,7 +2719,7 @@ function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go')
   if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
     go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}
       if(!acIn()){try{sessionStorage.setItem('wr_go','mc:'+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
-      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1222c')};go();return}/* 대전 초대 링크 (2026-12-22) */
+      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1222d')};go();return}/* 대전 초대 링크 (2026-12-22) */
   if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
@@ -2726,7 +2727,7 @@ const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv
 const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}
   return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(matchMedia('(orientation:landscape) and (max-height:500px)').matches){const c=getComputedStyle(MAPV.el);k=(MAPV.el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/ground.width}/* 가로 휴대폰: 폭에 맞춤 */MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
-function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);
+function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);PLAZA.mapFloor(g,k);
   for(const o of objs){if(/^boat-/.test(o.el))continue;/* 전체 지도 그림에 이미 있음 */g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k)}
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L0 of MAP_LABELS){const lk=lvLock(L0.p.id),L={...L0,t:lk?`🔒 ${L0.t}`:L0.t};const [mx,my]=W2S(L.x,L.y);const x=mx*k,y=my*k-10,w=g.measureText(L.t).width+12;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle=lk?'#7A868E':'#1B2A33';emText(g,L.t,x,y+.5)}
@@ -3347,7 +3348,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   cam.x=Math.max(0,Math.min(ground.width-vw/cam.s,cam.x));cam.y=Math.max(0,Math.min(ground.height-vh/cam.s,cam.y));
   // draw
   cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);
-  drawGround13();drawPebbles13();drawRopes(now);drawBuddy();
+  drawGround13();PLAZA.tick(objs);PLAZA.floor(cx,cam);drawPebbles13();drawRopes(now);drawBuddy();
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
@@ -3357,7 +3358,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
   for(const it of items){
-    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);cx.globalAlpha=1;continue}
+    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;const pz=o.el==='plaza-tree';if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000,true);cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);cx.globalAlpha=1;continue}
     const onDeck=[W.yoga,W.buddy].some(d=>it.x>d[0]&&it.x<d[1]&&it.y>d[2]&&it.y<d[3])&&!(it.o&&it.o.sit);/* 요가 데크·버디 매칭방 바닥판 (높이 같음) */const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
     if(it.t==='p'){if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,f,sx,sy,false)}else{/* 치우기: 뒤 서기↔뒤 쪼그려 */if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}

@@ -128,13 +128,16 @@ export function act(r: Room, tok: string, q: Room, now: number) {
   const locked = (i: number) => r.players.some((a: Room) => a !== p && !a.departed && a.until > now && a.lock >= 0 && (a.lock === i || last))
   // 2026-12-22 사용자: 동시에 누를 때 한 사람이 안 눌림 → 판 번호(rev)가 달라도 그 칸에 같은 생물(q.id)이 그대로 있고 판을 새로 섞기 전이면 받음
   const fresh = q.rev === r.rev || (typeof q.id === 'string' && Number.isInteger(q.rev) && q.rev >= (r.dealt || 0) && q.rev < r.rev)
+  // miss = 늦게 눌러 진 경우(상대가 먼저 잡은 칸·마지막 두 칸·남은 두 칸뿐인 같은 생물) → 게임이 실패 소리를 냄
+  let miss = false
+  if (q.op === 'tap' && r.begin && now >= r.begin && !r.done && fresh && Number.isInteger(q.i)) { const j = b.findIndex(t => t.y * 6 + t.x === q.i); if (j >= 0 && locked(j)) miss = true }
   if (q.op === 'tap' && r.begin && now >= r.begin && !r.done && fresh && Number.isInteger(q.i) && b.some((t, j) => t.y * 6 + t.x === q.i && (typeof q.id !== 'string' || t.id === q.id) && open(b, t) && !locked(j))) {
     const i = b.findIndex(t => t.y * 6 + t.x === q.i)
     if (p.until <= now) p.lock = -1
     if (p.lock === i) p.lock = -1
-    else if (!last && (p.lock < 0 || b[p.lock].id !== b[i].id) && r.players.some((a: Room) => a !== p && !a.departed && a.until > now && a.lock >= 0 && a.lock !== i && b[a.lock].id === b[i].id)) {
-      for (const a of r.players) if (a !== p && a.lock >= 0 && b[a.lock].id === b[i].id) a.lock = -1
-      p.lock = -1
+    // 2026-12-22 사용자: 같은 생물을 서로 골라도 둘 다 풀지 않음. 그 생물이 판에 두 칸뿐이면 먼저 고른 사람 몫(늦은 사람만 실패)
+    else if (!last && (p.lock < 0 || b[p.lock].id !== b[i].id) && b.filter(t => t.id === b[i].id).length === 2 && r.players.some((a: Room) => a !== p && !a.departed && a.until > now && a.lock >= 0 && a.lock !== i && b[a.lock].id === b[i].id)) {
+      miss = true
     }
     else if (p.lock < 0 || b[p.lock].id !== b[i].id) {
       if (!(p.previous === i && now < p.cooldown)) { p.lock = i; p.tapAt = now; p.until = now + 2000; p.previous = i; p.cooldown = now + 2600 }
@@ -155,7 +158,8 @@ export function act(r: Room, tok: string, q: Room, now: number) {
           line: line.map(({ x, y }) => ({ x, y })).filter((v, j, list) => !j || v.x !== list[j - 1].x || v.y !== list[j - 1].y) })
         if (r.hits.length > 6) r.hits.shift()
         if (next.length && !move(next)) { r.tiles = deal(next, r.seed + r.rev).board; r.dealt = r.rev } else r.tiles = next
-        for (const x of r.players) { x.lock = -1; x.previous = -1 }
+        // 2026-12-22 사용자: 상대가 짝을 맞춰도 내가 골라 둔 칸은 그대로 (판을 새로 섞었거나 내 칸이 없어졌으면 지움)
+        for (const x of r.players) { x.lock = x === p || x.lock < 0 || r.dealt === r.rev ? -1 : r.tiles.indexOf(b[x.lock]); x.previous = -1 }
         if (!next.length || r.extra) finish(r)
       }
     }
@@ -164,7 +168,7 @@ export function act(r: Room, tok: string, q: Room, now: number) {
     seat: r.players.indexOf(p), team: p.team, count: r.players.length, departed: r.players.map((a: Room) => !!a.departed), forfeited: !!p.departed,
     tiles: r.begin && now >= r.begin ? Array.from({ length: 42 }, (_, i) => r.tiles.find((t: Tile) => t.y * 6 + t.x === i)?.id || '') : [], rev: r.rev,
     locks: r.players.map((a: Room) => [a.until > now && b[a.lock] ? b[a.lock].y * 6 + b[a.lock].x : -1, a.team]), score: r.score, started: !!r.begin,
-    elapsed: r.begin ? now - r.begin : 0, left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
+    elapsed: r.begin ? now - r.begin : 0, miss, left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
 }
 
 /* ---------- 저장 (mc_rooms 표, 버전 번호가 같을 때만 바꿈 → 동시에 눌러도 하나씩) ---------- */

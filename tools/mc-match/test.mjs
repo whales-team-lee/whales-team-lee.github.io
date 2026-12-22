@@ -62,3 +62,16 @@ while(taps<400){const tok=turn%2?b:a;r=await H({op:'poll',token:tok});if(r.out!=
  taps+=2;turn++;T+=50}
 const s=st('1234X');ok(s.done&&s.score[0]+s.score[1]===42,'한 판 끝까지, 결과 '+s.out+' 점수 '+s.score.join(':')+' rev '+s.rev)
 r=await H({op:'leave',token:b}).catch(e=>({e:e.message}));ok(true,'나가기 '+JSON.stringify(r).slice(0,40))
+
+// 7. 선택 유지 (2026-12-22 사용자: 동시에 누를 때 선택이 잘 안 됨) — 작은 판을 직접 놓고 확인
+{const C='5555Y';const ta=(await H({op:'join',mode:2,id:'aaaaaa',code:C},'Bearer A')).token,tb=(await H({op:'join',mode:2,id:'bbbbbb',code:C},'Bearer B')).token
+ T+=CD+10;const t=(x,y,id)=>({x,y,z:0,id})
+ {const s=st(C);s.tiles=[t(0,0,'S'),t(2,0,'S'),t(0,6,'S'),t(2,6,'S'),t(4,3,'P'),t(5,3,'P'),t(0,3,'Q'),t(5,6,'Q')];db.get(C).state=s}
+ const rv=()=>st(C).rev,tap=(tok,x,y,id)=>H({op:'tap',token:tok,i:y*6+x,rev:rv(),id})
+ await tap(ta,0,0,'S')
+ r=await tap(tb,2,0,'S');ok(r.locks[0][0]===0&&r.locks[1][0]===2&&!r.miss,'같은 생물(4칸)을 서로 골라도 둘 다 그대로')
+ T+=100;await tap(tb,2,0,'S')/* B 선택 풀기 */;T+=100
+ await tap(tb,4,3,'P');r=await tap(tb,5,3,'P');ok(r.rev===1&&r.locks[0][0]===0,'B가 다른 짝을 맞춰도 A가 골라 둔 칸은 그대로')
+ r=await tap(ta,2,0,'S');ok(r.rev===2,'A는 이어서 두 번째 칸만 눌러 짝 맞춤')
+ await tap(ta,0,3,'Q');r=await tap(tb,5,6,'Q');ok(r.miss&&r.locks[0][0]>=0&&r.locks[1][0]===-1,'두 칸뿐인 생물: 먼저 고른 A 몫, 늦은 B만 실패(miss)')
+ r=await tap(tb,0,3,'Q');ok(r.miss,'상대가 잡은 칸을 누르면 실패(miss)')}

@@ -361,13 +361,13 @@ function render(r:any){"""),
   ('src/arena.ts', " mode=n;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')\n",
    " mode=n;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')\n if(trial){note.textContent='';cdRun(performance.now()+5000);await new Promise(res=>setTimeout(res,5000))}\n"),
   # 31. 동시에 누르기 (2026-12-22 사용자: 한 명이 안 눌림): 누른 칸의 생물 이름(id)도 보내 서버가 판 번호가 바뀌어도 같은 생물이면 받음.
-  #     먼저 누른 사람이 가져가 내 누르기가 진 경우(상대가 그 칸·마지막 두 칸을 잡음)는 실패 소리 + 진동. 이미 상대 색이던 칸은 tapSounds가 소리를 냄
+  #     먼저 누른 사람이 가져가 내 누르기가 진 경우(서버 답의 miss: 상대가 그 칸·마지막 두 칸·두 칸뿐인 같은 생물을 먼저 잡음)는 실패 소리 + 진동. 이미 상대 색이던 칸은 tapSounds가 소리를 냄
   ('src/arena.ts', "import {applyQuality} from './preferences'", "import {applyQuality,vibrate} from './preferences'"),
   ('src/arena.ts', " busy=true\n try{const r=await api(data);lastContact=Date.now();render(r)}catch{",
    " busy=true\n let out:any=null\n try{const r=await api(data);lastContact=Date.now();render(r);out=r}catch{"),
   ('src/arena.ts', "finally{busy=false}\n}", "finally{busy=false}\n return out\n}"),
   ('src/arena.ts', "b.append(img);b.onclick=()=>{const version=rev;queue=queue.then(()=>send({op:'tap',i,rev:version}))}",
-   "b.append(img);b.onclick=()=>{const version=rev,taken=b.hasAttribute('data-team')&&!b.classList.contains('mine');queue=queue.then(()=>send({op:'tap',i,rev:version,id:tile})).then((x:any)=>{if(!trial&&!taken&&x&&x.rev===version&&x.locks?.[x.seat]?.[0]!==i&&x.locks.some(([k]:any,s:number)=>s!==x.seat&&k>=0&&(k===i||x.tiles.filter(Boolean).length===2))){sound.sfx('wrong');vibrate(25)}})}"),
+   "b.append(img);b.onclick=()=>{const version=rev,taken=b.hasAttribute('data-team')&&!b.classList.contains('mine');queue=queue.then(()=>send({op:'tap',i,rev:version,id:tile})).then((x:any)=>{if(!trial&&!taken&&x?.miss){sound.sfx('wrong');vibrate(25)}})}"),
   # 32. 상대가 먼저 고른 칸을 누르면 실패 소리 + 진동 (전에는 고를 때와 같은 tap 소리)
   ('src/battleEffects.ts', "{sound.sfx('tap');return}/* 다른 사람이 고른 칸 */", "{sound.sfx('wrong');vibrate(25);return}/* 다른 사람이 고른 칸 */"),
   # 33. '다시 대전' (2026-12-22 사용자: 누르면 나가짐, 같은 상대와 한 번 더) → 첫 화면 대신 같은 방 코드·같은 인원으로 바로 다시 들어가 상대를 기다림
