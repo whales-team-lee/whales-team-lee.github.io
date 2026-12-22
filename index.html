@@ -299,6 +299,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 /* 2026-12-16 가로로 눕힌 휴대폰: 지도를 화면 폭에 맞춰 키우고 위아래로 밀어 봄, 닫기는 오른쪽 위 */
 @media (orientation:landscape) and (max-height:500px){#mapv{justify-content:flex-start;gap:8px;padding:calc(var(--sat) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(var(--sab) + 8px) calc(env(safe-area-inset-left,0px) + 10px)}#mapv .mh{min-height:34px;display:flex;align-items:center;padding:0 80px}#mapv .mapwrap{flex:0 1 auto;min-height:0;max-height:none;scrollbar-width:none}#mapv .mapwrap::-webkit-scrollbar{display:none}#mapv button#mapClose{position:absolute;top:calc(var(--sat) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px);padding:7px 16px}}
 #mapv .mh{color:#fff;font:700 13px var(--font);text-align:center}
+/* 2026-12-22 사용자: ☰ 메뉴·안내소에서 연 지도는 다른 메뉴 화면처럼 오른쪽 위 '← 뒤로'·'나가기' */
+#mapv .mtop{align-self:stretch;display:flex;justify-content:flex-end;gap:8px;flex:none}#mapv .mtop[hidden],#mapv button#mapClose[hidden]{display:none}
+#mapv .mtop button{height:28px;padding:0 12px;font:700 12px var(--font);border-radius:14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);line-height:1}#mapv .mtop button[data-mb=x]{background:var(--ink);color:#fff}
+@media (orientation:landscape) and (max-height:500px){#mapv .mtop{position:absolute;top:calc(var(--sat) + 11px);right:calc(env(safe-area-inset-right,0px) + 10px)}#mapv:has(.mtop:not([hidden])) .mh{padding:0 150px}}
 #mapv button{font:800 14px var(--font);border:0;border-radius:12px;padding:10px 26px;background:#fff;color:var(--ink);cursor:pointer}
 #toast{word-break:keep-all;text-wrap:balance;width:max-content;position:fixed;left:50%;top:calc(var(--sat) + 52px);transform:translateX(-50%);background:var(--toast);color:#fff;padding:9px 15px;border-radius:14px;font-weight:700;font-size:13px;max-width:calc(100% - 32px);text-align:center;transition:opacity .25s;pointer-events:none;z-index:41}
 .zooms{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--sab) + 62px);display:flex;flex-direction:column;gap:6px;z-index:4}
@@ -648,7 +652,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V134</div>
+ <div class="dver">V135</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -660,7 +664,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <div class="sws" id="avSw"></div>
  <div class="afoot"><button class="save" type="button" id="avSave">저장</button></div>
 </div></div>
-<div id="mapv" hidden role="dialog" aria-label="리조트 지도"><div class="mh">가고 싶은 곳을 누르면 걸어가요 · 빨간 점이 내 위치</div><div class="mapwrap" id="mapWrap"><canvas id="mapCv"></canvas></div><button type="button" id="mapClose">닫기</button></div>
+<div id="mapv" hidden role="dialog" aria-label="리조트 지도"><div class="mtop" hidden><button type="button" data-mb="back">← 뒤로</button><button type="button" data-mb="x">나가기</button></div><div class="mh">가고 싶은 곳을 누르면 걸어가요 · 빨간 점이 내 위치</div><div class="mapwrap" id="mapWrap"><canvas id="mapCv"></canvas></div><button type="button" id="mapClose">닫기</button></div>
 <div id="toast" hidden></div><div id="safeLR" aria-hidden="true"></div>
 <button type="button" class="shout nok" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
@@ -1817,7 +1821,7 @@ function pwaAsk(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),k
   el.innerHTML=`<div class="hcard"><img src="icons/app_180.png" alt="" style="width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 8px"><b class="ht">${KT('홈 화면에 추가')}</b><p class="hs" style="line-height:1.8">${body}</p><div class="hbuy" style="grid-template-columns:60%;justify-content:center"><button type="button" class="hok">${KT('확인')}</button></div></div>`;
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hok'))el.remove()});document.body.appendChild(el);el.querySelector('.hok').focus()}
 function menuAct(a){if(a==='pwa'){pwaAsk();return true}
-  if(a==='map'){openMap();return true}
+  if(a==='map'){openMap(roomOpen==='lobby'?{room:'lobby',door:roomDoor}:'menu');return true}/* 뒤로 = 연 곳(☰ 메뉴·안내소) */
   if(a==='acct'){if(AC.uid&&!AC.out)askLogout();else askKakao();return true}/* 카카오 로그인·로그아웃 (account.js) */
   if(a==='train'){roomDoor=null;openRoom('train');return true}/* 훈련 도구 모아보기: 도구에서 뒤로 = 이 목록 */
   if(a==='dm'){const k=lvActLock('dm');if(k)toast(lvMsg(k));else dmBox();return true}
@@ -2723,10 +2727,11 @@ function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(d
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L0 of MAP_LABELS){const lk=lvLock(L0.p.id),L={...L0,t:lk?`🔒 ${L0.t}`:L0.t};const [mx,my]=W2S(L.x,L.y);const x=mx*k,y=my*k-10,w=g.measureText(L.t).width+12;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle=lk?'#7A868E':'#1B2A33';emText(g,L.t,x,y+.5)}
   const [px,py]=W2S(P.x,P.y),r=5+Math.sin(now/220)*1.5;g.fillStyle='rgba(229,72,77,.3)';g.beginPath();g.arc(px*k,py*k,r+5,0,6.28);g.fill();g.fillStyle='#E5484D';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px*k,py*k,r,0,6.28);g.fill();g.stroke();g.textAlign='start'}
-function openMap(){if(roomOpen)closeRoom();MAPV.open=true;MAPV.el.hidden=false;mapSize();drawMap(performance.now());mapCenter()}
+function openMap(from){if(roomOpen)closeRoom();MAPV.from=from||null;MAPV.el.querySelector('.mtop').hidden=!from;document.getElementById('mapClose').hidden=!!from;MAPV.open=true;MAPV.el.hidden=false;mapSize();drawMap(performance.now());mapCenter()}
 function mapCenter(){const wr=document.getElementById('mapWrap'),[px,py]=W2S(P.x,P.y);wr.scrollLeft=px*MAPV.k-wr.clientWidth/2;wr.scrollTop=py*MAPV.k-wr.clientHeight/2}
-function closeMap(){MAPV.open=false;MAPV.el.hidden=true}
-document.getElementById('mapBtn').onclick=openMap;document.getElementById('mapClose').onclick=closeMap;
+function closeMap(){MAPV.open=false;MAPV.el.hidden=true;MAPV.from=null}
+function mapBack(){const f=MAPV.from;closeMap();if(f==='menu')menuOpen();else if(f&&f.room)openRoom(f.room,f.door)}
+document.getElementById('mapBtn').onclick=()=>openMap();document.getElementById('mapClose').onclick=closeMap;MAPV.el.querySelector('.mtop').onclick=e=>{const b=e.target.closest('[data-mb]');if(!b)return;if(b.dataset.mb==='back')mapBack();else closeMap()};
 MAPV.el.addEventListener('pointerdown',e=>{if(e.target===MAPV.el)closeMap()});
 let mapDown=null;MAPV.cv.addEventListener('pointerdown',e=>{mapDown={x:e.clientX,y:e.clientY}});
 MAPV.cv.addEventListener('pointerup',e=>{if(!mapDown||Math.hypot(e.clientX-mapDown.x,e.clientY-mapDown.y)>10){mapDown=null;return}mapDown=null;const r=MAPV.cv.getBoundingClientRect(),gx=(e.clientX-r.left)/MAPV.k,gy=(e.clientY-r.top)/MAPV.k;
