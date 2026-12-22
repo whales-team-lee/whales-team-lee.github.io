@@ -997,3 +997,5 @@ Object.assign(window.KE,{"비치 나시 세트":"Beach Tank Set","나시":"Tank 
 Object.assign(window.KE,{"노즈클립 검정":"Nose clip Black","노즈클립 투명":"Nose clip Clear","노즈클립 루비":"Nose clip Ruby","노즈클립 하늘":"Nose clip Azure","노즈클립 주황":"Nose clip Orange","노즈클립 라임":"Nose clip Lime","노즈클립 네이비":"Nose clip Navy","노즈클립 아쿠아":"Nose clip Aqua","노즈클립 차림":"Nose clip style","코에만":"On nose","코 + 목끈":"Nose + cord","목에만":"Around neck","노즈클립을 코에 걸면 마스크는 벗어요":"The mask comes off when the nose clip is on your nose","마스크를 쓰면 노즈클립은 목에 걸어요":"With a mask on, the nose clip hangs around your neck"});
 /* 2026-12-23 SS02 메탈릭 스프링슈트 */
 Object.assign(window.KE,{"메탈릭 스프링슈트":"Metallic Springsuit","골드":"Gold","메탈릭 스프링슈트 레드":"Metallic Springsuit Red","메탈릭 스프링슈트 블루":"Metallic Springsuit Blue","메탈릭 스프링슈트 퍼플":"Metallic Springsuit Purple","메탈릭 스프링슈트 골드":"Metallic Springsuit Gold","메탈릭 스프링슈트는 여자 캐릭터만 입을 수 있어요":"The Metallic Springsuit is for female characters only","메탈릭 스프링슈트는 Lv17부터 살 수 있어요":"The Metallic Springsuit can be bought from Lv17"});
+/* 2026-12-23 부이에서 */
+Object.assign(window.KE,{"훈련 시작":"Start training","해변으로":"Back to beach","부이에서":"At the buoy"});

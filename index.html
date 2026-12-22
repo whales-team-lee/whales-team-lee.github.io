@@ -124,7 +124,8 @@ body .ask .ab button{height:44px;border-radius:11px!important;border:1px solid #
 /* 배 타기 (2026-12-22): 팝업 닫기 ✕, 출발 기다리는 막대, 타 있는 동안 위쪽 버튼·조이스틱은 쉼 */
 body .ask #askX{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border-radius:9px;background:#E5484D;color:#fff;border:0;font:900 14px var(--font)}body .ask #askX[hidden]{display:none}
 .bobar .ab{grid-template-columns:1fr!important;justify-items:center}.bobar .ab button{width:50%}.bobar .ab button:disabled{opacity:.45}
-@media (orientation:landscape) and (max-height:500px){body .bobar{bottom:calc(var(--sab) + 8px);display:flex;align-items:center;justify-content:center;gap:12px;width:auto;padding:7px 10px 7px 16px}body .bobar[hidden]{display:none}body .bobar>b{white-space:nowrap}.bobar .ab{margin:0}.bobar .ab button{width:auto;height:36px;padding:0 16px}}/* 가로: 배를 가리지 않게 맨 아래 한 줄 */
+@media (orientation:landscape) and (max-height:500px){body .bobar{bottom:calc(var(--sab) + 8px);display:flex;align-items:center;justify-content:center;gap:12px;width:auto;padding:7px 10px 7px 16px}body .bobar[hidden]{display:none}body .bobar>b{white-space:nowrap}.bobar .ab{margin:0}.bobar .ab button{width:auto;height:36px;padding:0 16px}}
+/* 2026-12-23 부이에서 [훈련 시작] [해변으로] */#flBar .ab{grid-template-columns:1fr 1fr!important;gap:8px;margin:0}#flBar .ab button{width:100%!important;height:44px}#flGo{background:#FF927E!important;border-color:#FF927E!important;color:#fff!important}/* 가로: 배를 가리지 않게 맨 아래 한 줄 */
 .riding .top,.riding #shoutBtn,.riding #faceBtn,.riding #joy{opacity:.35;pointer-events:none}.riding .top *{pointer-events:none!important}.riding #tut,.riding #ptr{display:none!important}
 body .ask #askYes,body .ask #shoutGo{background:#FF927E!important;border-color:#E87867!important;color:#153D47!important;box-shadow:0 2px 0 #d9766540}
 body .shoutask p{color:#526F78}
@@ -652,7 +653,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V139</div>
+ <div class="dver">V140</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -675,14 +676,15 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="emotes" id="emotes" hidden><div class="emx" id="emx" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false" aria-label="앉기" title="앉기"><img src="act/sit.webp?v=1216" alt="" draggable="false"></button><button class="emo" type="button" data-emo="wave" aria-label="인사" title="인사"><img src="act/wave.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="ok" aria-label="OK" title="OK"><img src="act/ok.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="v" aria-label="브이" title="브이"><img src="act/v.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="heart" aria-label="하트" title="하트"><img src="act/heart.webp?v=1209" alt="" draggable="false"></button></div><button class="zoom" type="button" id="emoT" aria-expanded="false" aria-label="동작 고르기"><img src="act/sit.webp?v=1216" alt="" draggable="false"></button></div>
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="ask bobar" id="boBar" hidden role="status"><b id="boT"></b><div class="ab"><button type="button" id="boOff">내리기</button></div></div>
+<div class="ask bobar" id="flBar" hidden role="group" aria-label="부이에서"><div class="ab"><button type="button" id="flGo">훈련 시작</button><button type="button" id="flOut">해변으로</button></div></div>
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1222c"></script>
-<script src="lang_en.js?v=1223"></script>
+<script src="lang_en.js?v=1223b"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
-<script src="char2/gear/gear.js?v=1222b"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
+<script src="char2/gear/gear.js?v=1223"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -738,13 +740,13 @@ const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)thr
 const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){let ov=await IMG('m13/overview.webp?v=18');
+async function G13(p){let ov=await IMG('m13/overview.webp?v=20');
   /* 전체 지도·작은 바탕 그림에도 공동구매 광고판 덮개(정사각형 판)를 얹음 (2026-12-19). 맵을 다시 만들면 지울 것 */
   try{const cov=await IMG('m13/gbuy_front.svg?v=1219'),c=document.createElement('canvas'),k=ov.width/p.W;c.width=ov.width;c.height=ov.height;const x=c.getContext('2d');x.drawImage(ov,0,0);x.drawImage(cov,2628*k,5250*k,800*k,650*k);ov=c}catch(e){}
   return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=24'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=25'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -805,7 +807,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=44','m13/objects.json?v=19','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=45','m13/objects.json?v=19','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
@@ -1052,8 +1054,8 @@ function colPlan(w){const ch=[];if(!HOOD[w.nh]&&w.nhc!==(COL.hc[hairB(w.nh)]||AV
 const suitCols=(ot,pt)=>ot==='ss02'?Object.keys(SS2).filter(ownSs2C).map(c=>[c,SS2[c],SS2N[c]]):ot==='tank'?Object.entries(TKC[pt==='pc'?'s':'t']).map(([c,v])=>[c,hexRGB(v[0]),v[v.length-1]]):CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).filter(ownMhC).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 const PEARL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="#F4F1EA" stroke="#B9B2A6" stroke-width="1.2"/><circle cx="5.8" cy="5.6" r="1.8" fill="#fff"/></svg>';
 /* 슈트만 (머리·손·발 없이, 2026-12-16): 슈트 색 칸에서 외곽선 두께만큼만 남기고 피부는 지움 → 슈트 크기로 자름 */
-function suitOnly(o){if(o.mat==='tank'){const L=o.lay[c2k('standF')],W=L.width,H=L.height,a=L.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-    const c=document.createElement('canvas'),w=x1-x0+1,h=y1-y0+1,k=.6;c.width=Math.round(w*k);c.height=Math.round(h*k);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L,x0,y0,w,h,0,0,c.width,c.height);return c}/* 나시 세트 칸 그림: 옷만 */
+function suitOnly(o){if(o.mat==='tank'){const L=c2Body(o,c2k('standF')),W=L.width,H=L.height,a=L.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const c=document.createElement('canvas'),w=x1-x0+1,h=y1-y0+1,k=.6;c.width=Math.round(w*k);c.height=Math.round(h*k);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L,x0,y0,w,h,0,0,c.width,c.height);return c}/* 나시 세트·메탈릭 스프링슈트 칸 그림: 몸에 입은 모습(팔·다리 피부 포함, 머리 없음). 2026-12-23 사용자 '실제 슈트와 동일하게' (전에는 옷만) */
   const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.height,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},rd=im=>{const c=cv(),x=c.getContext('2d');x.drawImage(im,0,0);return x.getImageData(0,0,W,H)};
   const b=rd(o.body[K]).data,l=rd(o.lay[K]).data,out=rd(src),m=cv(),mx=m.getContext('2d'),M=mx.createImageData(W,H);
   for(let i=0;i<b.length;i+=4){const sk=c2IsSkin(b[i],b[i+1],b[i+2]);if(sk)out.data[i+3]=0;else if(b[i+3]>200&&l[i+3]>200&&b[i]+b[i+1]+b[i+2]>150)M.data[i+3]=255}
@@ -1937,7 +1939,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
         sh=BELTC.map((c,i)=>`<button class="sw2" type="button" data-bc="${c}" aria-pressed="${cur===c}" aria-label="${BELTN[i]}" style="background:${c}"></button>`).join('')}}
     else{const mine=GCAT.filter(it=>gkIn(it,gk)&&gOwn(it[0]));
       h=seg+(mine.length?`<div class="grid">`+mine.map(it=>{const t={...w,gear:{...g,[it[1]]:it[2]}};if(gk==='fin')t.gear.rail=it[6]||COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';return `<button class="tile" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${g[it[1]]===it[2]&&(!it[6]||g.rail===it[6])}"><i ${gk==='shoe'?avTh(t,'gshoe'):gTh(it[1],t.gear)}></i></button>`}).join('')+`</div>`:`<p class="tip">가진 ${GKIND.find(k=>k[0]===gk)[1]} 장비가 없어요. 스토어에서 살 수 있어요.</p>`);
-      if(gk==='dc'&&g.nclip)h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="노즈클립 차림">${[['clip','코에만'],['worn','코 + 목끈'],['neck','목에만']].map(([k,n])=>`<button type="button" data-nm="${k}" aria-pressed="${(g.nmode||'worn')===k}">${n}</button>`).join('')}</div>`;/* 2026-12-22 사용자: 노즈클립 차림 3가지, 바꾸기 무료 */
+      if(gk==='dc'&&g.nclip)h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="노즈클립 차림">${[['worn','코 + 목끈'],['neck','목에만']]/* 2026-12-23 사용자: 줄은 항상 — '코에만' 없앰 */.map(([k,n])=>`<button type="button" data-nm="${k}" aria-pressed="${(g.nmode||'worn')===k}">${n}</button>`).join('')}</div>`;/* 2026-12-22 사용자: 노즈클립 차림 3가지, 바꾸기 무료 */
       if(gk==='fin'&&g.fin&&GEAR.FLIPFIN.includes(g.fin))h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="핀 방향"><button type="button" class="frot" data-fd="${g.fdir==='up'?'down':'up'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 2.5v5h-5"/></svg>회전</button></div>`;/* 2026-12-21 사용자: 모노핀·머메이드핀 방향 바꾸기 (무료) */
       if(gk==='fin'&&g.fin&&RAILPAY(g.fin))sh=Object.entries(GEAR.railOf(g.fin)).map(([c,hx])=>`<button class="sw2" type="button" data-rl="${c}" aria-pressed="${g.rail===c}" aria-label="레일 ${RAILN[c]}" style="background:${hx}"></button>`).join('')}}
   body.innerHTML=h;sw.innerHTML=sh;
@@ -2676,6 +2678,13 @@ function drawMfg(o,sx,sy){const im=img[o.sheet||'npc_mfg'];if(!im)return;const f
   cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();cx.drawImage(im,f*fw*q,0,fw*q,fh*q,sx-w/2,sy-h+1*cam.s,w,h)}
 // 부이 아래로 내려간 다이빙 로프 (물속으로 흐려지며 살짝 흔들림)
 const BUOYS=[[2915,457.5],[3171,523],[3427,628],[3587,733]];
+/* 2026-12-23 부이 (사용자): 물가에서 약 55m(맵 y 15m)로 옮김. 맵 조각·전체 지도에서 지우고 게임이 그림 — 그림 m13/buoy/(V1.3 buoy-yellow·red, 로프·물결 포함, 부이 가운데 = 그림 (100,60)).
+   게임 좌표 = m × 2, 왼쪽부터 노랑·주황 번갈아. 보트 길(BOP)·내리는 자리(BOB)도 이 자리에 맞춤 */
+var BUOY13=[[70,30],[86,30],[102,30],[118,30]]/* 2026-12-23 B안: 55m, 8m 간격, 배 길에 맞춰 왼쪽으로 */,BUI={};
+function buoyImg(c){if(BUI[c]===undefined){BUI[c]=null;IMG('m13/buoy/'+c+'.webp?v=1223').then(i=>{BUI[c]=i},()=>{delete BUI[c]})}return BUI[c]}
+function drawBuoys(){const s=cam.s;BUOY13.forEach(([gx,gy],i)=>{const im=buoyImg(i%2?'red':'yellow');if(!im)return;const [mx,my]=W2S(gx,gy),x=(mx-cam.x)*s,y=(my-cam.y)*s;if(x<-120*s||x>vw+120*s||y<-300*s||y>vh+80*s)return;cx.drawImage(im,x-100*s,y-60*s,200*s,340*s)})}
+function boatMap(g,k){/* 2026-12-23 전체 지도의 배: 바탕 그림(overview)에서 빼고 지금 자리에 그림 (선착장을 옮김) */if(typeof BO==='undefined')return;for(const b of BO.s){const p=b.p||boAt(b),h=p.h,c=b.i?'orange':'blue',f=h.length>1,[mx,my]=W2S(p.x,p.y);for(const [n,fl] of [['sh_'+h,0],[`${c}_${h[0]}_low`,f],[`${c}_${h[0]}_post`,f],[`${c}_${h}_roof`,0]]){const im=boImg(n);if(!im)continue;g.save();g.translate(mx*k,my*k);g.scale(fl?-1:1,1);g.drawImage(im,-200*k,-200*k,400*k,320*k);g.restore()}}}
+function buoyMap(g,k){BUOY13.forEach(([gx,gy],i)=>{const im=buoyImg(i%2?'red':'yellow');if(!im)return;const [mx,my]=W2S(gx,gy);g.drawImage(im,(mx-100)*k,(my-60)*k,200*k,340*k)})}
 // 버디 매칭 자리: 입장 세모 아래 점과 같은 색. 지금은 숨김 — 서버 작업(썬베드 버디 모집) 때 BUDDY_ON=true로 다시 씀
 const BUDDY_ON=false;
 const BUDDY=[[1261.7,1085],[1365.6,1127],[1470,1169.8],[1566.4,1209],[1670.3,1251.7]];
@@ -2733,7 +2742,7 @@ const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv
 const MAP_LABELS=(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);out.push({t,x:p.x,y:p.y,p})}
   return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(matchMedia('(orientation:landscape) and (max-height:500px)').matches){const c=getComputedStyle(MAPV.el);k=(MAPV.el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/ground.width}/* 가로 휴대폰: 폭에 맞춤 */MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
-function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);PLAZA.mapFloor(g,k);
+function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);PLAZA.mapFloor(g,k);buoyMap(g,k);boatMap(g,k);
   for(const o of objs){if(/^boat-/.test(o.el))continue;/* 전체 지도 그림에 이미 있음 */g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k)}
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L0 of MAP_LABELS){const lk=lvLock(L0.p.id),L={...L0,t:lk?`🔒 ${L0.t}`:L0.t};const [mx,my]=W2S(L.x,L.y);const x=mx*k,y=my*k-10,w=g.measureText(L.t).width+12;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle=lk?'#7A868E':'#1B2A33';emText(g,L.t,x,y+.5)}
@@ -2912,7 +2921,7 @@ const otOn=()=>acIn()&&!AC.stop&&!document.hidden&&(Date.now()>=CHO||!!(AC.me&&A
 const r2=v=>Math.round(v*100)/100;
 function otMe(){const walk=P.path.length>0,a=walk?'':P.sit?'sit':P.clean||P.tclean?'clean':P.emo?P.emo.k:'',ak=a+(P.emo?P.emo.t0:'');if(ak!==OT.ak){OT.ak=ak;OT.n=(OT.n+1)%1e6}
   const o={x:r2(P.x),y:r2(P.y),d:P.dir,n:OT.n};if(a)o.a=a;if(walk){o.w=P.path.slice(0,8).map(p=>[r2(p[0]),r2(p[1])]);if(P.run)o.r=true}
-  if(a==='sit')o.s=[P.sit.z||0,P.sit.stool?1:0,r2(P.sit.ox??.12),r2(P.sit.oy??.12)];const bz=otBusy();if(bz)o.b=bz;return o}
+  if(a==='sit')o.s=[P.sit.z||0,P.sit.stool?1:0,r2(P.sit.ox??.12),r2(P.sit.oy??.12)];const fw=flWorld();if(fw){o.x=r2(fw[0]);o.y=r2(fw[1]);o.d='down';o.a='float';delete o.w;delete o.s;delete o.r;return o}const bz=otBusy();if(bz)o.b=bz;return o}
 async function otSync(){if(OT.busy)return;const now=Date.now();if(OT.m.size&&now-OT.ok>15000)OT.m.clear();if(!otOn())return;if(now<OT.wait)return;
   const o=otMe(),end=o.w?o.w[o.w.length-1].join():o.x+','+o.y,key=[end,o.r,o.a,o.n,o.w?1:0,o.b].join('|'),df=now-OT.sent,joyOn=!!(joy&&(joy.x||joy.y))||keys.size>0;
   if(!(df>=(roomOpen||(!OT.m.size&&key===OT.key)?5000:joyOn?1600:2500)||(key!==OT.key&&!joyOn&&df>=900)))return;/* 새로 움직이거나 앉으면 바로 알림 */
@@ -2943,7 +2952,8 @@ const otClear=(a,b)=>{const m=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5);for(
 function otGot(L){const seen=new Set();for(const d of L){seen.add(d.u);let o=OT.m.get(d.u);const w=d.w||[];
     if(!o){o={u:d.u,x:d.x,y:d.y,dir:d.d||'down',path:[],ph:0,v:P.v,anim:P.anim,al:0};OT.m.set(d.u,o)}
     o.gone=false;o.nick=String(d.n);o.lv=d.lv;if(d.k){o.k=d.k;o.kv=d.v}else if(!o.k)o.k={};o.r=d;if(o.c!==d.c){o.c=d.c;o.t0=performance.now()-Math.min(d.g||0,1e7)}
-    if(d.b){if(!o.wd){o.wd=true;o.path=[];o.wp=0}continue}if(o.wd){o.wd=false;o.path=[]}/* 게임·채팅 중: 서버 자리는 따르지 않고 혼자 돌아다님 */
+    if(d.b){if(!o.wd){o.wd=true;o.path=[];o.wp=0}continue}if(o.wd){o.wd=false;o.path=[]}
+    if(d.a==='float'||o.fl){o.fl=d.a==='float';o.x=d.x;o.y=d.y;o.path=[];o.v=P.v;continue}/* 부이에 떠 있음: 걸어가지 않고 그 자리로 (2026-12-23) *//* 게임·채팅 중: 서버 자리는 따르지 않고 혼자 돌아다님 */
     const goal=w.length?w[w.length-1]:[d.x,d.y],lag=Math.hypot(o.x-d.x,o.y-d.y);
     if(lag>45){o.x=d.x;o.y=d.y;o.al=0;o.path=w.slice()}/* 너무 멀어짐: 바로 그 자리로 */
     else{const first=w[0]||goal,i=o.path.findIndex(p=>Math.hypot(p[0]-first[0],p[1]-first[1])<.6),rest=w.length?w:[goal];/* 걷던 길에 이어 붙임 */
@@ -2967,7 +2977,8 @@ function otStep(dt){for(const o of OT.m.values()){if(o.gone){o.al-=dt*2;if(o.al<
     o.sit=!o.moving&&a==='sit'&&Math.hypot(o.x-d.x,o.y-d.y)<1.5?{z:d.s[0],stool:!!d.s[1],ox:d.s[2],oy:d.s[3]}:null;if(o.sit){o.x=d.x;o.y=d.y}}}
 const otItems=()=>[...OT.m.values()].filter(o=>!boHas(o.u)).map(o=>({t:'ot',o,x:o.x+(o.sit?o.sit.ox:0),y:o.y+(o.sit?o.sit.oy:0)}));
 /* 내 캐릭터 그리는 함수를 그대로 씀: 그리는 동안만 차림과 물속 여부를 이 사람 것으로 */
-function otDraw(o,sx,sy,over){const hk=otLook(o),a=o.wd?'':o.r.a,me=HK.cur,pool=poolNow,sh=(w,h,y)=>{cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,y,w*cam.s,h*cam.s,0,0,6.28);cx.fill()};
+function otDraw(o,sx,sy,over){if(o.r&&o.r.a==='float'&&!o.wd&&!o.fd){o.fd=true;const ov=[],ra=o.r;try{flPose(sx,sy,o.u.length,(x,y)=>{o.sit=null;o.moving=false;o.dir='down';o.nosh=true;o.r={...ra,a:''};otDraw(o,x,y,ov);return ov.length?ov[0][3]:null})}finally{o.r=ra;o.nosh=false;o.fd=false}if(ov[0])over.push(ov[0]);return}
+  const hk=otLook(o),a=o.wd?'':o.r.a,me=HK.cur,pool=poolNow,sh=(w,h,y)=>{cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,y,w*cam.s,h*cam.s,0,0,6.28);cx.fill()};
   let top=sy-92*CH.draw_scale*cam.s,sheet='nc_walk',row=NCROW[o.dir]||0,f=o.moving?1+Math.floor(o.ph*.6)%4:0,y=sy,say='';
   if(o.sit){y=sy-o.sit.z*16*cam.s;const e=(performance.now()-o.t0)/1000;sheet='nc_sit';row=(o.sit.stool?2:0)+(o.dir==='up'?1:0);f=o.sit.stool?(e<.12?0:1):(e<.12?0:e<.3?1:e<.5?2:3)}
   else if(!o.moving&&a==='clean'){sheet='nc_sit';row=3;f=Math.floor(performance.now()/1000)%2}
@@ -2998,28 +3009,29 @@ setInterval(otSync,300);document.addEventListener('visibilitychange',()=>{if(!do
 /* ===== 배 타고 이동 (2026-12-22): 바다 · 보트에서 '보트탑승' → 앉아서 부이까지 → 도착하면 수심 이미지 트레이닝.
    카카오 회원은 같은 배에 함께 탐(한 척 6명) — 자리와 출발 시각은 서버 boat_sync(docs/supabase_boat.sql, 시간 숫자를 바꾸면 함께). 비회원·서버 실패는 혼자.
    타 있는 동안 P(내 자리)는 해변 그대로이고 그림과 화면만 배를 따라감 → 끝나면 해변 선착장. 배 그림은 tools/build_boat.py */
-const BOT={go:11,out:16,back0:13,end:24,cap:6},BOSE=[[.8,-.88],[-.7,.88],[-2.2,-.88],[.8,.88],[-.7,-.88],[-2.2,.88]],/* 자리: 앞뒤·좌우 m */
- BOP=[[[186,130.6],[186,55],[72,55]],[[204,130.6],[204,49],[91,49]]],/* 선착장 → 꺾는 곳 → 부이 옆 */
+const BOT={go:11,out:16,back0:13,end:24,cap:8},BOSE=[[.85,-.88],[-.2,.88],[-1.25,-.88],[-2.3,.88],[.85,.88],[-.2,-.88],[-1.25,.88],[-2.3,-.88]],/* 자리: 앞뒤·좌우 m. 2026-12-23 8자리(4줄, 줄 간격 1.05m) — 서버 boat_sync도 8 */
+ BOP=[[[162,130.6],[162,48],[110,48]],[[144,130.6],[144,54],[78,54]]],/* 선착장 → 꺾는 곳 → 부이 앞. 2026-12-23 사용자 B안: 앞으로 → 왼쪽 한 번만 꺾고 부이 줄보다 해변 쪽에 옆으로 멈춤(사람들은 위쪽 부이로 뛰어듦, 돌아갈 때 온 길을 거꾸로 = 떠 있는 사람 쪽으로 안 감). 55m 부이에 맞추려고 선착장을 왼쪽으로(파랑 186→162, 주황 204→144 = 파랑 왼쪽, 입장 스팟 walk.json sea 195→153). 배는 부이 줄보다 9m 해변 쪽에 멈춤(가까우면 배 그림이 부이를 가림). 주황은 파랑보다 해변 쪽 줄(y 54)로 다녀 두 길이 겹치지 않음. 맵 오른쪽 끝: x−y ≤ 124 */
  BOI={},boImg=n=>{if(BOI[n]===undefined){BOI[n]=null;IMG('m13/boat/'+n+'.webp?v=1222').then(i=>{BOI[n]=i},()=>{delete BOI[n]})}return BOI[n]};
 var BO={me:null,busy:false,at:0,fail:0,ak:'',n:0,s:[0,1].map(i=>({i,dep:0,r:new Map(),c:0,tr:[],o:objs.find(o=>o.el===(i?'boat-orange':'boat-blue'))}))};
-function riding(){return !!(BO&&BO.me)}
+function riding(){return !!(BO&&(BO.me||BO.fl))}
 const boT=b=>b.dep?(Date.now()-b.dep)/1000:-99;
 /* 시각 → 배 자리·보는 쪽. 처음과 끝은 천천히(사다리꼴), 꺾는 곳은 둥글게 */
-function boAt(b){const [A,B,C]=BOP[b.i],t=boT(b),l1=Math.abs(A[1]-B[1]),l2=Math.abs(B[0]-C[0]),L=l1+l2,cr=7;let back=false,u=0;
+function boAt(b){const Q=BOP[b.i],t=boT(b),cr=17,ln=[];/* cr: 꺾는 곳 둥글기(게임 칸). 2026-12-23 7 → 17 (사용자 '가': 지그재그 대신 부드럽게). 가장 짧은 길 조각의 절반보다 작게 */let L=0;for(let i=1;i<Q.length;i++){const l=Math.abs(Q[i][0]-Q[i-1][0])+Math.abs(Q[i][1]-Q[i-1][1]);ln.push(l);L+=l}let back=false,u=0;
   if(t>0&&t<BOT.go)u=t/BOT.go;else if(t>=BOT.go&&t<BOT.back0){u=1;back=t>BOT.back0-.15}else if(t>=BOT.back0&&t<BOT.end){back=true;u=1-(t-BOT.back0)/(BOT.end-BOT.back0)}
-  const a=.18,k=1/(1-a),e=u<a?u*u*k/(2*a):u>1-a?1-(1-u)*(1-u)*k/(2*a):k*(u-a/2),d=e*L;let x,y;
-  if(Math.abs(d-l1)<cr){const q=(d-l1+cr)/(2*cr),p=(v0,v1,v2)=>(1-q)*(1-q)*v0+2*q*(1-q)*v1+q*q*v2;x=p(B[0],B[0],B[0]-cr);y=p(B[1]+cr,B[1],B[1])}
-  else if(d<l1){x=A[0];y=A[1]-d}else{x=B[0]-(d-l1);y=B[1]}
-  return{x,y,t,h:d<l1?(back?'s':'n'):(back?'sl':'nl'),mv:u>0&&u<1}}
+  const a=.18,k=1/(1-a),e=u<a?u*u*k/(2*a):u>1-a?1-(1-u)*(1-u)*k/(2*a):k*(u-a/2),d=e*L;
+  const at=v=>{let c=0;for(let i=0;i<ln.length;i++){if(v<=c+ln[i]||i===ln.length-1){const f=ln[i]?Math.max(0,Math.min(1,(v-c)/ln[i])):0;return[Q[i][0]+(Q[i+1][0]-Q[i][0])*f,Q[i][1]+(Q[i+1][1]-Q[i][1])*f,i]}c+=ln[i]}};
+  let x,y,c=0,sg=at(d)[2];for(let j=1;j<Q.length-1;j++){c+=ln[j-1];if(Math.abs(d-c)<cr){/* 꺾는 곳은 둥글게 */const q=(d-c+cr)/(2*cr),P0=at(c-cr),P2=at(c+cr),B=Q[j],p=(v0,v1,v2)=>(1-q)*(1-q)*v0+2*q*(1-q)*v1+q*q*v2;x=p(P0[0],B[0],P2[0]);y=p(P0[1],B[1],P2[1]);break}}
+  if(x===undefined)[x,y]=at(d);const ys=Q[sg][0]===Q[sg+1][0];/* 앞(y)으로 가는 길 = n·s, 왼쪽(x)으로 = nl·sl */
+  return{x,y,t,h:ys?(back?'s':'n'):(back?'sl':'nl'),mv:u>0&&u<1}}
 const boOff=(h,u,v)=>h==='n'?[2*v,-2*u]:h==='nl'?[-2*u,2*v]:h==='s'?[-2*v,2*u]:[2*u,-2*v];
-function boStep(){for(const b of BO.s){const p=b.p=boAt(b),[mx,my]=W2S(p.x,p.y),o=b.o,w=p.h==='n'||p.h==='s'?[3,8.2]:[8.2,3];if(o){o.x=mx-200;o.y=my-200;o.w=400;o.h=320;if(p.t>BOT.go&&p.t<BOT.out){let x0=o.x,y0=o.y,x1=x0+400,y1=y0+320;for(const q of BOB[b.i]){const [u,v]=W2S(...q);x0=Math.min(x0,u-120);x1=Math.max(x1,u+120);y0=Math.min(y0,v-120);y1=Math.max(y1,v+120)}o.x=x0;o.y=y0;o.w=x1-x0;o.h=y1-y0}/* 배가 화면 밖으로 떠나도 물에 있는 사람은 그림 */o.box=[p.x-w[0],p.x+w[0],p.y-w[1],p.y+w[1]]}
+function boStep(){if(BO.fl){P.path=[];P.onArrive=null;P.run=false}for(const b of BO.s){const p=b.p=boAt(b),[mx,my]=W2S(p.x,p.y),o=b.o,w=p.h==='n'||p.h==='s'?[3,8.2]:[8.2,3];if(o){o.x=mx-200;o.y=my-200;o.w=400;o.h=320;if(p.t>BOT.go&&p.t<BOT.out){let x0=o.x,y0=o.y,x1=x0+400,y1=y0+320;for(const q of BOB[b.i]){const [u,v]=W2S(...q);x0=Math.min(x0,u-120);x1=Math.max(x1,u+120);y0=Math.min(y0,v-120);y1=Math.max(y1,v+120)}o.x=x0;o.y=y0;o.w=x1-x0;o.h=y1-y0}/* 배가 화면 밖으로 떠나도 물에 있는 사람은 그림 */o.box=[p.x-w[0],p.x+w[0],p.y-w[1],p.y+w[1]]}
     const now=performance.now();if(p.h!==b.h){b.h0=b.h;b.h=p.h;b.ht=now}
     if(p.mv&&now-(b.tt||0)>90){b.tt=now;const [dx,dy]=boOff(p.h,-4,0);b.tr.push([p.x+dx,p.y+dy,now])}while(b.tr.length&&now-b.tr[0][2]>1800)b.tr.shift();
     if(b.dep&&p.t>BOT.end&&!(BO.me&&BO.me.b===b)){b.dep=0;b.r.clear()}}
   const m=BO.me;if(!m)return;P.path=[];P.onArrive=null;P.run=false;const p=m.b.p,far=boFar(p.h,BOSE[m.seat][1]);
   if(P.emo&&performance.now()-P.emo.t0>4200)P.emo=null;/* 손동작은 4초 뒤 다시 앉음 */
   if(p.t>BOT.go)P.emo=null;if(!P.emo){if(!m.sit)m.sit={z:0,kind:'boat',ox:0,oy:0};m.sit.stool=far;P.dir=far?'down':'up';/* 뒤 의자는 앞모습·앞 의자는 뒷모습 = 서로 마주봄 */if(P.sit!==m.sit)P.sit=m.sit}
-  if(p.t>=BOT.out){if(p.t>BOT.out+60)boLeave();else if(onMap()&&!document.hidden){boLeave();seaGo()}}}
+  if(p.t>=BOT.out)flStart()}
 const boFar=(h,v)=>h[0]==='n'?v<0:v>0;/* 화면 뒤쪽 의자 */
 /* 배 하나: 물살 → 그림자 → 배 → 탄 사람(뒤에서 앞으로) → 앞 기둥 → 지붕(누가 타면 비침) */
 function boDraw(b,TS,over){window.hkNoCase=true;try{boDraw2(b,TS,over)}finally{window.hkNoCase=false}}/* 보트에서는 하드케이스를 안 그림 */
@@ -3041,14 +3053,14 @@ const boBar=document.getElementById('boBar');let boTx='';
 function boSafe(b,L){const m=BO.me&&BO.me.b===b?BO.me:null;if(L.length!==1||!(m&&m.lo)&&(b.c>1||b.p.t<-3))return null;
   if(!b.sf||Math.abs(b.sfd-b.dep)>9e3){const g=Math.random()<.5?'f':'m',r=a=>a[Math.floor(Math.random()*a.length)];b.sfd=b.dep;b.sf={u:'safety'+b.i,npc:true,nick:'슈퍼세이프티',x:0,y:0,dir:'down',path:[],ph:0,al:1,r:{a:''},t0:-1e9,k:{g,nh:r(C2HAIR[g].filter(h=>!HATS.includes(h[0])))[0],nhc:r(Object.keys(HC2)),sk:'4',ot:'basic',sc:'red',pc:'black'}}}
   const [u,v]=BOSE[L[0].seat]||BOSE[0];return{o:b.sf,seat:BOSE.findIndex(q=>q[0]===u&&q[1]===-v)}}
-/* 내리기 (2026-12-22 사용자): 한 명씩 뛰어들어 부이 둘레에 얼굴만 내밀고 떠 있음. 1~3명은 부이 하나, 4명 2·2, 5명 3·2, 6명 3·3.
+/* 내리기 (2026-12-22 사용자): 한 명씩 뛰어들어 부이 둘레에 얼굴만 내밀고 떠 있음. 1~4명은 부이 하나, 5명 3·2, 6명 3·3, 7명 4·3, 8명 4·4(2026-12-23).
    부이는 왼쪽부터 파랑 배 = 2번째(먼저)·1번째, 주황 배 = 3번째(먼저)·4번째라 두 배가 함께 와도 섞이지 않음 */
-const BOB=[[[74,63],[62,63]],[[86,63],[98,63]]],BOW=[,[[-50,28]],[[-60,16],[60,16]],[[-66,2],[0,66],[66,2]]],BOJ=.65,BOF=77;/* 배마다 부이 자리 · 인원별 뜨는 곳(부이에서 화면 px) · 뛰는 시간(초) · 잠기는 깊이(px, 얼굴만 보이게) */
-const boG=n=>n<4?[n]:[Math.ceil(n/2),Math.floor(n/2)];/* 인원 나누기 */
+const BOB=[[[102,30],[118,30]],[[70,30],[86,30]]],BOW=[,[[-56,18]],[[-62,10],[62,10]],[[-64,10],[0,-40],[64,10]],[[-56,22],[-50,-26],[50,-26],[56,22]]],/* 2026-12-23 사용자: 부이 둘레에 골고루(앞·뒤), 부이 아래 로프 줄(가운데 아래)은 가리지 않게. 왼쪽부터 순서 */BOJ=.65,BOF=77;/* 배마다 부이 자리 · 인원별 뜨는 곳(부이에서 화면 px) · 뛰는 시간(초) · 잠기는 깊이(px, 얼굴만 보이게) */
+const boG=n=>n<=4?[n]:[Math.ceil(n/2),Math.floor(n/2)];/* 인원 나누기: 1~4명 부이 하나 (2026-12-23 사용자, 전에는 4명 2·2), 5명 3·2 … 8명 4·4 */
 function boPlan(b,L){const U=q=>BOSE[q.seat]||BOSE[0],g=boG(L.length),sg=b.i?-1:1;
   [...L].sort((m,n)=>U(n)[1]-U(m)[1]||U(n)[0]-U(m)[0]).forEach((q,i)=>q.e=b.p.t-(BOT.go+.1+i*.27));/* 부이 쪽 의자부터 차례로 */
-  const o=[...L].sort((m,n)=>sg*(U(m)[0]-U(n)[0])||m.seat-n.seat);let k=0;g.forEach((c,j)=>o.slice(k,k+=c).sort((m,n)=>m.x-n.x||m.seat-n.seat).forEach((q,i)=>{q.bu=BOB[b.i][j];q.of=BOW[c][i]}))}
-function boCam(){const b=BO.me.b,p=b.p,a=W2S(p.x,p.y);if(p.t<BOT.go)return a;const q=Math.min(1,(p.t-BOT.go)/1.2),u=BOB[b.i].slice(0,boG(b.r.size+1).length).map(v=>W2S(...v)),m=k=>u.reduce((t,v)=>t+v[k],0)/u.length;return[a[0]+(m(0)-a[0])*q,a[1]+(m(1)-a[1])*q]}
+  const o=[...L].sort((m,n)=>sg*(U(m)[0]-U(n)[0])||m.seat-n.seat);let k=0;g.forEach((c,j)=>o.slice(k,k+=c).sort((m,n)=>m.x-n.x||m.seat-n.seat).forEach((q,i)=>{q.bu=BOB[b.i][j];q.of=BOW[c][i];if(q.me&&BO.me)BO.me.fl={bu:q.bu,of:q.of};else if(q.o&&q.o.npc&&BO.me&&BO.me.b===b)BO.me.sf={o:q.o,bu:q.bu,of:q.of,seat:q.seat}}))}
+function boCam(){if(BO.fl)return W2S(...flWorld());const b=BO.me.b,p=b.p,a=W2S(p.x,p.y);if(p.t<BOT.go)return a;const q=Math.min(1,(p.t-BOT.go)/1.2),u=BOB[b.i].slice(0,boG(b.r.size+1).length).map(v=>W2S(...v)),m=k=>u.reduce((t,v)=>t+v[k],0)/u.length;return[a[0]+(m(0)-a[0])*q,a[1]+(m(1)-a[1])*q]}
 function boRing(x,y,r,al){cx.strokeStyle=`rgba(255,255,255,${al})`;cx.lineWidth=1.4*cam.s;cx.beginPath();cx.ellipse(x,y,r*cam.s,r*.4*cam.s,0,0,6.28);cx.stroke()}
 function boSwim(b,L,TS,over){const s=cam.s,now=performance.now();
   for(const q of L){const [ux,uy]=TS(...W2S(...q.bu));q.wx=ux+q.of[0]*s;q.wy=uy+q.of[1]*s}
@@ -3062,10 +3074,20 @@ function boSwim(b,L,TS,over){const s=cam.s,now=performance.now();
     if(w>=0){if(w<.75){const k=w/.75;boRing(x,wl,8+34*k,.85*(1-k));boRing(x,wl,4+20*k,.7*(1-k));cx.fillStyle=`rgba(255,255,255,${.9*(1-k)})`;for(let i=0;i<9;i++){const a=i/9*Math.PI,v=26+(i%3)*9;cx.beginPath();cx.arc(x+Math.cos(a)*v*k*s,wl-(Math.sin(a)*v*1.7*k-46*k*k)*s,(2.6-1.4*k)*s,0,6.28);cx.fill()}}
       if(dip<1){const k=(now/1500+q.seat*.31)%1;cx.fillStyle='rgba(255,255,255,.28)';cx.beginPath();cx.ellipse(x,wl,17*s,3.6*s,0,0,6.28);cx.fill();boRing(x,wl,17+13*k,.5*(1-k))}}
     if(dip<.5&&top!=null){if(q.me)over.push(['id',G.id,x,top+2*s]);else over.push([q.o.npc?'npc':'ot',q.o.nick,x,top])}}}
-function boHud(){const m=BO.me,t=m?boT(m.b):0,w=!!m&&t<0;document.documentElement.classList.toggle('riding',!!m);if(boBar.hidden===w)boBar.hidden=!w;
+function boHud(){const m=BO.me,t=m?boT(m.b):0,w=!!m&&t<0;document.documentElement.classList.toggle('riding',riding());const fb=document.getElementById('flBar');if(fb&&fb.hidden===!!BO.fl)fb.hidden=!BO.fl;if(boBar.hidden===w)boBar.hidden=!w;
   if(w){const n=Math.max(1,Math.ceil(-t)),x=m.lo?`출발까지 ${n}초`:`출발까지 ${n}초 · ${Math.max(1,m.b.c)}/${BOT.cap}명`;if(x!==boTx){boTx=x;document.getElementById('boT').textContent=x}document.getElementById('boOff').disabled=t>-.8}}
 function boIn(b,seat,lo){BO.me={b,seat,lo,sit:null,at:Date.now()};P.path=[];P.emo=null;P.clean=null;camFree=false;hideAsk();emoOpen(false);syncSitBtn();boHud()}
 function boLeave(){const m=BO.me;if(!m)return;BO.me=null;if(m.lo){BO.at=0}P.dir='down';P.sit=null;P.emo=null;syncSitBtn();boHud()}
+/* 부이에서 떠 있기 (2026-12-23 사용자): 뛰어든 뒤 저절로 훈련을 열지 않고 [훈련 시작] [해변으로]를 누를 때까지 부이 둘레에 떠 있음.
+   다른 다이버에게도 보이게 맵 자리(map_sync)를 그 물 위로 보내고 동작 'float' (서버 map_sync 동작 목록에도 있음). 내 실제 자리 P는 해변 그대로 */
+function boDW(dx,dy){const o=W2S(0,0),a=W2S(1,0),b=W2S(0,1),ax=a[0]-o[0],ay=a[1]-o[1],bx=b[0]-o[0],by=b[1]-o[1],d=ax*by-ay*bx;return[(dx*by-dy*bx)/d,(ax*dy-ay*dx)/d]}/* 맵 px 차이 → 게임 좌표 차이 */
+function flWorld(f){f=f||BO.fl||(BO.me&&BO.me.fl&&boT(BO.me.b)>BOT.go+.6?BO.me.fl:null);if(!f)return null;const d=boDW(f.of[0],f.of[1]);return[f.bu[0]+d[0],f.bu[1]+d[1]]}
+function flStart(){const m=BO.me;if(!m)return;const f=m.fl||{bu:BOB[m.b.i][0],of:BOW[1][0]};BO.fl={bu:f.bu,of:f.of,seat:m.seat,sf:m.sf&&m.sf.o===m.b.sf?m.sf:null};boLeave()}/* 혼자 타서 함께 온 슈퍼세이프티도 옆에 떠 있음 */
+function flEnd(go){if(!BO.fl)return;BO.fl=null;camFree=false;syncSitBtn();boHud();if(go)seaGo()}
+function flPose(x,wy,seed,draw){const s=cam.s,now=performance.now(),wl=wy+17*s,y=wy+Math.sin(now/620+seed*1.7)*1.6*s,pl=poolNow;cx.save();cx.beginPath();cx.rect(x-90*s,wl-160*s,180*s,160*s);cx.clip();poolNow=false;const top=draw(x,y+BOF*s);poolNow=pl;cx.restore();
+  const k=(now/1500+seed*.31)%1;cx.fillStyle='rgba(255,255,255,.28)';cx.beginPath();cx.ellipse(x,wl,17*s,3.6*s,0,0,6.28);cx.fill();boRing(x,wl,17+13*k,.5*(1-k));return top}
+function flDrawMe(TS,over){const f=BO.fl,s=cam.s;if(f.sf){const g=f.sf,o=g.o,[vx,vy]=TS(...W2S(...g.bu));flPose(vx+g.of[0]*s,vy+g.of[1]*s,g.seat,(x,y)=>{const ov=[];o.sit=null;o.moving=false;o.dir='down';o.nosh=true;o.r={a:''};otDraw(o,x,y,ov);o.nosh=false;if(ov[0])over.push(ov[0]);return ov.length?ov[0][3]:null})}
+  const [ux,uy]=TS(...W2S(...f.bu)),x=ux+f.of[0]*s,top=flPose(x,uy+f.of[1]*s,f.seat,(x,y)=>RB?drawNC('nc_walk',0,0,x,y,false):null);if(top!=null)over.push(['id',G.id,x,top+2*s]);if(P.sayT>0&&top!=null)over.push(['say',P.say,x,top-12*s])}
 function seaGo(){openRoom('sea',[P.x,P.y]);roomFromMenu=true;const b=roomEl.querySelector('[data-act="deep"]');if(b)b.click()}/* 2026-12-16 바로 수심 이미지 트레이닝 (뒤로 = 맵) */
 async function boRide(){if(BO.me||BO.get)return;BO.get=true;let r=null;try{if(otOn()){if(JSON.stringify(G.wear)+G.id!==OT.look)await AC.sync();r=await boSync('on')}}finally{BO.get=false}
   if(BO.me)return;if(r&&r.e==='full'){toast(`두 척 모두 자리가 없어요\n약 ${Math.max(1,r.w||1)}초 뒤에 배가 와요`);return}
@@ -3085,6 +3107,7 @@ function boHas(u){for(const b of BO.s)if(b.r.has(u)&&boT(b)<BOT.out+.3)return tr
 setInterval(async()=>{boHud();if(BO.busy||!otOn()||roomOpen||Date.now()<BO.fail)return;const m=BO.me,near=P.y<215&&Math.hypot(P.x-195,P.y-140)<85;if(!m&&!near)return;
   const ak=P.emo&&m?P.emo.k+P.emo.t0:'',df=Date.now()-BO.at;if(df<(m||BO.s.some(b=>b.dep)?1800:otRide()?8000:4000)&&!(m&&ak&&ak!==BO.ak&&df>600))return;BO.busy=true;try{await boSync()}finally{BO.busy=false}},300);
 document.getElementById('boOff').onclick=async()=>{const m=BO.me;if(!m||boT(m.b)>-.8)return;if(m.lo)m.b.dep=0;boLeave();onTri=null;/* 그 자리에서 다시 탈 수 있게 탑승 창을 또 띄움 */if(!m.lo){m.b.c=Math.max(0,m.b.c-1);await boSync('off')}};
+document.getElementById('flGo').onclick=()=>flEnd(true);document.getElementById('flOut').onclick=()=>flEnd(false);
 document.getElementById('askX').onclick=()=>hideAsk();
 let last=performance.now();
 /* 2026-12-09 움직이는 건물(오락실·아쿠아빌라): tools/build_v13_anim.py 가 만든 m13/anim.json. 건물 가림 그림을 그린 바로 뒤 [동작 묶음 → 덮개] 순서로 그림 */
@@ -3350,11 +3373,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   for(const o of A){if(o.kind==='dog'||o.kind==='cat')stepPet(o,dt);else if(o.kind==='turtle')stepTurtle(o,dt);else{o.sx+=o.vx*dt;o.ph+=dt*8;o.bob+=dt*2;if(o.sx<-140||o.sx>ground.width+140)o.dead=true}}
   for(let i=A.length-1;i>=0;i--)if(A[i].dead)A.splice(i,1);
   // camera
-  cam.s+=(zoomK-cam.s)*Math.min(1,dt*10);boStep();const [px,py]=riding()?boCam():W2S(P.x,P.y);const tx=px-vw/2/cam.s,ty=py-vh*.55/cam.s;if(camFree&&(P.path.length||(joy&&(joy.x||joy.y))||!roomEl.hidden))camFree=false;/* 걷기 시작하면 다시 캐릭터를 따라감 */if(!camFree){cam.x+=(tx-cam.x)*Math.min(1,dt*6);cam.y+=(ty-cam.y)*Math.min(1,dt*6)}
+  cam.s+=(zoomK-cam.s)*Math.min(1,dt*10);boStep();const [px,py]=riding()?boCam():W2S(P.x,P.y);const tx=px-vw/2/cam.s,ty=py-vh*.55/cam.s;if(camFree&&(P.path.length||(joy&&(joy.x||joy.y))||!roomEl.hidden))camFree=false;/* 걷기 시작하면 다시 캐릭터를 따라감 */if(!camFree){const ck=Math.min(1,dt*(BO.me?14:6));/* 배를 탄 동안은 빨리 따라감 (2026-12-23) */cam.x+=(tx-cam.x)*ck;cam.y+=(ty-cam.y)*ck}
   cam.x=Math.max(0,Math.min(ground.width-vw/cam.s,cam.x));cam.y=Math.max(0,Math.min(ground.height-vh/cam.s,cam.y));
   // draw
   cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);
-  drawGround13();PLAZA.tick(objs);PLAZA.floor(cx,cam);drawPebbles13();drawRopes(now);drawBuddy();
+  drawGround13();PLAZA.tick(objs);PLAZA.floor(cx,cam);drawBuoys();drawPebbles13();drawRopes(now);drawBuddy();
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
@@ -3383,7 +3406,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(hx,hy,9*cam.s,2.8*cam.s,0,0,6.28);cx.fill();
     cx.save();cx.translate(sx,sy);if(o.vx<0)cx.scale(-1,1);cx.drawImage(img.gull,(Math.floor(o.ph)%4)*m.fw,0,m.fw,m.fh,-m.fw*s/2,-m.ground_y*s,m.fw*s,m.fh*s);cx.restore()}
   // name + speech always on top, so the ID stays visible when the body is behind a building
-  drawCarry13();drawTire13();for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}drawOver(over);tutArrow(now);
+  drawCarry13();drawTire13();if(BO.fl)flDrawMe(TS,over);for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}drawOver(over);tutArrow(now);
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
   if(RB)yogaTick();if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));if(WPL!==sitWave){WPL=sitWave;BGM.k=null;mbIcon()}waveSet(sitWave)}bgmSync();

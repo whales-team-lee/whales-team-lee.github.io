@@ -258,6 +258,8 @@ for e in ent:
     if f in MID:
         at[1] = MID[f]
     x, y = round(at[0] * U, 2), round(at[1] * U, 2)
+    if rid == 'sea':
+        x = 153.0   # 2026-12-23 보트 선착장을 왼쪽으로 옮김(index.html BOP) → 입장 스팟도 두 배 가운데 앞
     portals.append({'id': rid, 'type': 'scene', 'label': name, 'x': x, 'y': y, 'marker': f in mk})
     if f in mk:
         tri.append([rid, x, y, name, f in BLUE])

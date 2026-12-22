@@ -64,7 +64,9 @@ s = strip_group(s, 'shadow-exit-south-east')
 s = strip_group(s, 'road-label-exit-south-east')
 # 다이빙 부이 (2026-12-03): 4개를 가깝게 한 줄로(6m 간격), 색은 노랑·주황만 (핑크·민트 없앰)
 # 2026-12-08: 해변 쪽으로 30% 당김 (y=15 → 31.5, 물가에서 약 55m → 약 38m). 걸을 수 있는 얕은 바다(20m)보다 바깥
-BUOY_POS = [(31, 31.5), (37, 31.5), (43, 31.5), (49, 31.5)]
+# 2026-12-23: 다시 y=15(약 55m)로. 부이는 이제 게임이 그림(index.html BUOY13, 그림 m13/buoy/) — 맵에는 넣지 않음(BUOY_IN_MAP)
+BUOY_POS = [(35, 15), (43, 15), (51, 15), (59, 15)]   # 2026-12-23 B안: 8m 간격 (게임 BUOY13 = 이 값 × 2)
+BUOY_IN_MAP = False
 def grab_group(s, gid):
     i = s.index('<g id="%s"' % gid)
     depth = 0
@@ -87,7 +89,8 @@ for n, (bx, by) in enumerate(BUOY_POS):
                f'<g id="buoy-{n + 1}-{c}" transform="translate({2052 + 32 * (bx - by):.4f} {4 + 16 * (bx + by):.4f})" data-world-center="{bx},{by},0"', bsrc[c], 1)
     new_b += g
 i = s.index('<g id="offshore-diving-buoys">') + len('<g id="offshore-diving-buoys">')
-s = s[:i] + new_b + s[i:]
+if BUOY_IN_MAP:
+    s = s[:i] + new_b + s[i:]
 s, n = re.subn(r'<ellipse id="shadow-trash-\d+"[^>]*/>', '', s)
 assert n == 14, n
 a = s.index('<ellipse cx="1540" cy="4916"')

@@ -62,7 +62,7 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
     select jsonb_agg(jsonb_build_array(a, c) order by i) into pts from (select i, public.map_num(e->0, -20, 560) a, public.map_num(e->1, -20, 560) c from jsonb_array_elements(p->'w') with ordinality q(e, i) where i <= 8) z where a is not null and c is not null;
   end if;
   s := jsonb_strip_nulls(jsonb_build_object('w', pts, 'r', case when p->'r' = 'true' then 1 end,
-    'd', case when p->>'d' in ('up','down','left','right') then p->>'d' end, 'a', case when p->>'a' in ('sit','clean','wave','ok','v','heart') then p->>'a' end,
+    'd', case when p->>'d' in ('up','down','left','right') then p->>'d' end, 'a', case when p->>'a' in ('sit','clean','wave','ok','v','heart','float') then p->>'a' end,   -- float: 배에서 뛰어들어 부이에 떠 있음 (2026-12-23)
     -- 2026-12-21: 게임·채팅·훈련 화면을 연 동안 (다른 사람 화면에 작은 띠)
     'b', case when p->>'b' in ('game','chat','train') then p->>'b' end));
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
