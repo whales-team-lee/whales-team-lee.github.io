@@ -648,7 +648,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V130</div>
+ <div class="dver">V131</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -2045,7 +2045,7 @@ function runPhases(title,phases,onDone,opt){opt=opt||{};stopRun();let i=0,t0=Dat
     if(opt.urge&&!RUN.st){RUN.st=1;if(p.kind==='rest')swStartCue()}
     if(opt.urge&&p.round&&RUN.rd!==k){RUN.rd=k;roomEl.querySelectorAll('#rRnd li').forEach(li=>{const r=+li.dataset.r;li.classList.toggle('done',r<p.round);li.classList.toggle('cur',r===p.round)})}
     if(opt.urge&&k!==i){if(p.kind==='hold')swPlay('hold');else if(k>0)swPlay('breathe')}/* 숨참기 끝 = Breathe (2026-12-19) */
-    if(k!==i){i=k;if(navigator.vibrate)navigator.vibrate(120)}ph.textContent=p.st||p.label;ph.className='rph '+(p.kind||'');const rr=document.getElementById('rRd');if(rr)rr.textContent=p.rd||'';tm.textContent=fmt(acc+p.sec-el);if(opt.urge)nx.textContent='';else nx.textContent=(p.info||'')+(phases[k+1]?` · 다음: ${phases[k+1].label}`:' · 마지막')};/* 2026-12-19 사용자: 테이블은 원 아래 보조설명 없음, 라운드 두 줄 */
+    if(k!==i){i=k}ph.textContent=p.st||p.label;ph.className='rph '+(p.kind||'');const rr=document.getElementById('rRd');if(rr)rr.textContent=p.rd||'';tm.textContent=fmt(acc+p.sec-el);if(opt.urge)nx.textContent='';else nx.textContent=(p.info||'')+(phases[k+1]?` · 다음: ${phases[k+1].label}`:' · 마지막')};/* 2026-12-19 사용자: 테이블은 원 아래 보조설명 없음, 라운드 두 줄 */
   RUN={iv:setInterval(tick,200),back:opt.kind};tick();
   document.getElementById('rStop').onclick=()=>{stopRun();if(opt.urge)swEndTone();openRoom(roomOpen)};
   const ub=document.getElementById('rUrge');if(ub)ub.onclick=()=>{const c=RUN&&RUN.cur;if(!c||c.p.kind!=='hold'){toast('숨 참는 중에 눌러 주세요');return}const sec=(Date.now()-c.start)/1000;urges.push([c.p.label,sec]);document.getElementById('rUL').innerHTML=urges.map(([l,v])=>`<li>${l} <b>${fmt(v)}</b></li>`).join('');document.getElementById('rLog').hidden=false;swDing()}}
@@ -2409,7 +2409,7 @@ function yelInit(){const $=id=>document.getElementById(id);if(!$('ygApp'))return
   function bindCard(b){const i=+b.dataset.p;let pid=null,tm=0,drag=false,ghost=null,tgt=null,x=0,y=0,blk=false;
     const clr=()=>{if(tgt)tgt.classList.remove('drop');tgt=null},clean=()=>{clearTimeout(tm);clr();ghost&&ghost.remove();ghost=null;b.classList.remove('drag');const id=pid;pid=null;drag=false;if(id!==null)try{b.releasePointerCapture(id)}catch(e){}};
     const hit=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#ygGrid .ygc');clr();if(t&&t!==b){tgt=t;t.classList.add('drop')}};
-    b.onpointerdown=e=>{if(pid!==null||!e.isPrimary||e.button!==0)return;blk=false;pid=e.pointerId;x=e.clientX;y=e.clientY;try{b.setPointerCapture(pid)}catch(_){}tm=setTimeout(()=>{if(pid===null)return;drag=blk=true;b.classList.add('drag');ghost=b.cloneNode(true);ghost.className+=' yggh';ghost.style.width=b.offsetWidth+'px';ghost.style.left=x+'px';ghost.style.top=y+'px';document.body.append(ghost);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},420)};
+    b.onpointerdown=e=>{if(pid!==null||!e.isPrimary||e.button!==0)return;blk=false;pid=e.pointerId;x=e.clientX;y=e.clientY;try{b.setPointerCapture(pid)}catch(_){}tm=setTimeout(()=>{if(pid===null)return;drag=blk=true;b.classList.add('drag');ghost=b.cloneNode(true);ghost.className+=' yggh';ghost.style.width=b.offsetWidth+'px';ghost.style.left=x+'px';ghost.style.top=y+'px';document.body.append(ghost)},420)};
     b.onpointermove=e=>{if(pid!==e.pointerId)return;if(!drag){if(Math.hypot(e.clientX-x,e.clientY-y)>12){blk=true;clean()}return}e.preventDefault();ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';hit(e)};
     b.onpointerup=e=>{if(pid!==e.pointerId)return;let d=null;if(drag){hit(e);d=tgt?+tgt.dataset.p:null;blk=true}clean();if(d!==null)move(i,d)};
     b.onpointercancel=()=>{blk=true;clean()};b.oncontextmenu=e=>e.preventDefault();
