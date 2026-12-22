@@ -648,7 +648,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V133</div>
+ <div class="dver">V134</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -675,9 +675,9 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="account.js?v=1222c"></script>
-<script src="lang_en.js?v=1222h"></script>
+<script src="lang_en.js?v=1222i"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
-<script src="char2/gear/gear.js?v=1222a"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
+<script src="char2/gear/gear.js?v=1222b"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
 /* 게임 이름: 실제 이름이 정해지면 이 한 줄만 바꾼다 (2026-12-15 사용자 결정, 임시 이름) */
 const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
@@ -1019,7 +1019,7 @@ function hkCell(o,nm,row,f){const tk=nm+row+'_'+f,ck=tk+(window.hkNoCase&&o.gear
   const hd=im=>x.drawImage(im,ox,oy,512,im.height*512/im.width);/* 헤어 그림은 절반 크기(256칸) → 512칸으로 그림 */
   GEAR.draw(x,o,F,m,'behind');/* 핀 뒤 */hd(hb);
   if(face==='L'){x.save();x.scale(-1,1);x.drawImage(body,-m.neck[0],-m.neck[1]);x.restore()}else x.drawImage(body,-m.neck[0],-m.neck[1]);
-  GEAR.draw(x,o,F,m,'over');/* 신발·웨이트벨트·다이브컴퓨터·핀 끈 */
+  GEAR.draw(x,o,F,m,'over',hd);/* 신발·웨이트벨트·다이브컴퓨터·핀 끈 */
   if(mir){x.save();x.translate(ox+512,0);x.scale(-1,1);x.drawImage(H.c,cx0,oy+cy0);x.restore();x.drawImage(o.ear.right,ox+cx0,oy+cy0)}
   else{x.drawImage(H.c,ox+cx0,oy+cy0);if(view==='side')x.drawImage(o.ear.left,ox+cx0,oy+cy0);if(view==='front'&&(C2EARF.includes(o.w.nh)||o.w.nh==='meshhat'&&o.w.g==='m'))x.drawImage(o.ear.front,ox+cx0,oy+cy0)}
   hd(hf);GEAR.draw(x,o,F,m,'top',hd);/* 마스크 */x.setTransform(1,0,0,1,0,0);
@@ -1063,13 +1063,13 @@ function avThumb(w,kind){const k=hkKey(hkFix(w))+'|'+kind;if(THUMB[k]&&THUMB[k].
 /* 2026-12-21 사용자: 장비 칸은 장비 그림만 크게 (몸 없이). 칸을 누르면 위쪽 캐릭터에 입혀짐 */
 function gThumb(gk,g){const key='g2|'+gk+'|'+JSON.stringify(g[gk]||'')+'|'+(gk==='fin'?g.rail||'':'');if(THUMB[key]&&THUMB[key].u)return [key,`background-image:url(${THUMB[key].u});background-size:contain`];
   if(!THUMB[key]){const V=GEAR.V,P='char2/gear/',v=g[gk];let job;
-    if(gk==='mask')job=hkLoad(`${P}mask/${v}/front.png${V}`);
+    if(gk==='mask')job=hkLoad(`${P}mask/${v}/front.png${V}`);else if(gk==='nclip')job=hkLoad(`${P}nclip/${v}/neck/front-under.png${V}`);
     else if(gk==='dc')job=hkLoad(`${P}dc/${v}/standF_suit.svg${V}`);
     else if(gk==='robe')job=hkLoad(`${P}robe/${v}/standF.webp${V}`);else if(gk==='hcase')job=hkLoad(`${P}hcase/${v}/item.webp${V}`);
     else if(gk==='shoe'){const [a,c]=v.split('_');job=hkLoad(`${P}shoe/${a}/${c}/standF_suit.png${V}`)}
     else if(gk==='belt'){const b=g.belt;job=IMG(URL.createObjectURL(new Blob([beltSVG(b.ws.length?'standB_suit':'standF_suit',b.ws,{band:b.band,buckle:b.buckle},'R')],{type:'image/svg+xml'})))}
     else if(gk==='fin'){const base=`${P}fin/${v}/`;job=fetch(base+'layers.json'+V).then(r=>r.json()).then(lj=>fetch(base+'back_over.svg'+V).then(r=>r.text()).then(t=>{if(lj.rail){const pal=GEAR.railOf(v);t=t.split(lj.rail.token).join(pal[g.rail]||pal[GEAR.RAILDEF[v]]||'#ffffff')}return IMG(URL.createObjectURL(new Blob([t],{type:'image/svg+xml'})))}))}
-    THUMB[key]=Promise.resolve(job).then(im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,vec=!['mask','shoe','robe','hcase'].includes(gk),a=document.createElement('canvas');a.width=W;a.height=H;const ax=a.getContext('2d');ax.drawImage(im,0,0,W,H);const d=ax.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+    THUMB[key]=Promise.resolve(job).then(im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,vec=!['mask','nclip','shoe','robe','hcase'].includes(gk),a=document.createElement('canvas');a.width=W;a.height=H;const ax=a.getContext('2d');ax.drawImage(im,0,0,W,H);const d=ax.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
       for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
       if(x1<x0){x0=0;y0=0;x1=W-1;y1=H-1}const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(168/bw,168/bh),c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.imageSmoothingQuality='high';if(vec){x.save();x.beginPath();x.rect(0,0,192,192);x.clip();x.drawImage(im,(192-bw*k)/2-x0*k,(192-bh*k)/2-y0*k,W*k,H*k);x.restore()}else x.drawImage(a,x0,y0,bw,bh,(192-bw*k)/2,(192-bh*k)/2,bw*k,bh*k);/* 2026-12-21 사용자 '화질 좋게': 벡터 그림은 늘이지 않고 큰 크기로 다시 그림 */
       if(gk==='robe'){c.width=bw;c.height=bh;x.drawImage(a,x0,y0,bw,bh,0,0,bw,bh)}/* 슈트 칸은 세로로 길어 슈트처럼 꽉 채움 */
@@ -1094,18 +1094,20 @@ function sanitize(w){for(const k of ['suit','mask','fin','tee']){const v=w[k];if
    레일·벨트·버클·웨이트 색은 처음 색 무료, 바꿔 저장할 때마다 진주 10 (슈트·헤어와 같음, colPlan) */
 const SHOEN={black:'검정',lavender:'라벤더',lemon:'레몬',mint:'민트',pink:'핑크',sky:'하늘'};
 const CASEN={black:'검정',silver:'은색',blue:'파랑',desert_tan:'베이지',yellow:'노랑',orange:'주황'};
-const GCAT=[['g_robe_a','robe','a','체인지로브',150],/* 2026-12-22: 스토어·꾸미기의 슈트 칸에 진열 */['g_mask_black','mask','black','마스크 검정',30],['g_mask_white','mask','white','마스크 흰색',30],['g_dc_black','dc','black','다이브컴퓨터 검정',50],['g_dc_white','dc','white','다이브컴퓨터 흰색',50],
+const GCAT=[['g_robe_a','robe','a','체인지로브',150],/* 2026-12-22: 스토어·꾸미기의 슈트 칸에 진열 */['g_mask_black','mask','black','마스크 검정',30],['g_mask_white','mask','white','마스크 흰색',30],['g_dc_black','dc','black','다이브컴퓨터 검정',50],...[['black','검정'],['clear','투명'],['ruby','루비'],['azure','하늘'],['orange','주황'],['lime','라임'],['navy','네이비'],['aqua','아쿠아']].map(([c,n])=>['g_nclip_'+c,'nclip',c,'노즈클립 '+n,30,10]),/* 2026-12-22 사용자: 노즈클립 색마다 진주 30, Lv10, 마스크와 같이 못 씀(목에만 걸면 가능) */['g_dc_white','dc','white','다이브컴퓨터 흰색',50],
   ...Object.keys(CASEN).map(c=>['g_hcase_'+c,'hcase',c,'하드케이스 '+CASEN[c],100]),/* 액세서리 칸 */
   ['g_fin_mono1','fin','mono1','모노핀',50],...[['orange','주황'],['mint','민트'],['blue','파랑'],['purple','보라'],['pink','분홍']].map(([c,n])=>['g_fin_mermaid_'+c,'fin','mermaid','머메이드핀 '+n,250,10,c]),/* 6번째 값 = 살 수 있는 레벨 (머메이드핀 Lv10), 7번째 값 = 레일 색 고정 — 머메이드핀은 색마다 따로 파는 상품 (2026-12-21 사용자) */['g_fin_bi2','fin','bi2','바이핀',30],['g_fin_ice_white','fin','ice_white','아이스핀 화이트',20],['g_fin_ice_black','fin','ice_black','아이스핀 블랙',20],['g_fin_aurora_cool','fin','aurora_cool','오로라 블루',30],['g_fin_aurora_warm','fin','aurora_warm','오로라 선셋',30],['g_fin_carbon','fin','carbon','카본핀',65],['g_fin_night_carbon','fin','night_carbon','나이트 카본',75],
   ...Object.keys(SHOEN).map(c=>['g_shoe_flipflop_'+c,'shoe','flipflop_'+c,'조리 '+SHOEN[c],20]),...Object.keys(SHOEN).map(c=>['g_shoe_clog_'+c,'shoe','clog_'+c,'클로그 '+SHOEN[c],40])];
-const gkIn=(it,gk)=>it[1]===gk||gk==='dc'&&it[1]==='hcase';
+/* 마스크 ↔ 노즈클립 (2026-12-22): 코에 거는 노즈클립을 입으면 마스크를 벗고, 마스크를 쓰면 노즈클립은 목에 검 */
+function ncFit(g,k){if(k==='nclip'&&g.mask&&g.nmode!=='neck'){delete g.mask;toast('노즈클립을 코에 걸면 마스크는 벗어요')}else if(k==='mask'&&g.nclip&&g.nmode!=='neck'){g.nmode='neck';toast('마스크를 쓰면 노즈클립은 목에 걸어요')}}
+const gkIn=(it,gk)=>it[1]===gk||gk==='dc'&&(it[1]==='hcase'||it[1]==='nclip');
 const BELT_FEE=50,WT_FEE=15,GKIND=[['mask','마스크'],['dc','액세서리'],['belt','웨이트'],['fin','핀'],['shoe','신발']];
 const BELTC=['#262632','#f4f6f8','#9daab8','#c0262d','#f5c518','#ff8a3d','#ed5099','#7b5cd6','#1f6fd1','#3cc6b0'],BELTN=['검정','흰색','회색','빨강','노랑','주황','핑크','보라','파랑','민트'];
 if(G.own.includes('g_fin_mermaid')){for(const c of ['orange','mint','blue','purple','pink'])if(!G.own.includes('g_fin_mermaid_'+c))G.own.push('g_fin_mermaid_'+c);G.own=G.own.filter(x=>x!=='g_fin_mermaid')}
 const RAILPAY=f=>GEAR.RAILFIN.includes(f)&&f!=='mermaid';/* 레일 색을 저장할 때 요금을 받는 핀 (머메이드핀은 색마다 상품이라 제외) */
 const RAILN={white:'흰색',pink:'핑크',blue:'파랑',red:'빨강',black:'검정',orange:'주황',mint:'민트',purple:'보라'};
 const wtOwn=()=>[1,2,3,4,5].filter(i=>G.own.includes('g_w'+i)).length,gOwn=k=>G.own.includes(k);
-function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc','robe','hcase'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(g.fin&&!gOwn(g.fin==='mermaid'?'g_fin_mermaid_'+g.rail:'g_fin_'+g.fin)){delete g.fin;delete g.rail}if(w.ot==='mh'&&!ownMhC(w.sc)){w.ot='glide';w.sc='purple'}if(w.ot==='tank'&&!ownTank()){w.ot='glide';w.sc='purple';delete w.pc}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
+function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc','robe','hcase','nclip'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(!g.nclip)delete g.nmode;if(g.fin&&!gOwn(g.fin==='mermaid'?'g_fin_mermaid_'+g.rail:'g_fin_'+g.fin)){delete g.fin;delete g.rail}if(w.ot==='mh'&&!ownMhC(w.sc)){w.ot='glide';w.sc='purple'}if(w.ot==='tank'&&!ownTank()){w.ot='glide';w.sc='purple';delete w.pc}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
   if(g.belt){if(!gOwn('g_belt'))delete g.belt;else g.belt.ws=(g.belt.ws||[]).slice(0,wtOwn())}w.gear=g;return w}
 function applyWear(){sanitize(G.wear);gearMine(G.wear);hkApply();save()}
 applyWear();
@@ -1922,6 +1924,7 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
         sh=BELTC.map((c,i)=>`<button class="sw2" type="button" data-bc="${c}" aria-pressed="${cur===c}" aria-label="${BELTN[i]}" style="background:${c}"></button>`).join('')}}
     else{const mine=GCAT.filter(it=>gkIn(it,gk)&&gOwn(it[0]));
       h=seg+(mine.length?`<div class="grid">`+mine.map(it=>{const t={...w,gear:{...g,[it[1]]:it[2]}};if(gk==='fin')t.gear.rail=it[6]||COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';return `<button class="tile" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${g[it[1]]===it[2]&&(!it[6]||g.rail===it[6])}"><i ${gk==='shoe'?avTh(t,'gshoe'):gTh(it[1],t.gear)}></i></button>`}).join('')+`</div>`:`<p class="tip">가진 ${GKIND.find(k=>k[0]===gk)[1]} 장비가 없어요. 스토어에서 살 수 있어요.</p>`);
+      if(gk==='dc'&&g.nclip)h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="노즈클립 차림">${[['clip','코에만'],['worn','코 + 목끈'],['neck','목에만']].map(([k,n])=>`<button type="button" data-nm="${k}" aria-pressed="${(g.nmode||'worn')===k}">${n}</button>`).join('')}</div>`;/* 2026-12-22 사용자: 노즈클립 차림 3가지, 바꾸기 무료 */
       if(gk==='fin'&&g.fin&&GEAR.FLIPFIN.includes(g.fin))h+=`<div class="seg" style="margin-top:10px" role="group" aria-label="핀 방향"><button type="button" class="frot" data-fd="${g.fdir==='up'?'down':'up'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 2.5v5h-5"/></svg>회전</button></div>`;/* 2026-12-21 사용자: 모노핀·머메이드핀 방향 바꾸기 (무료) */
       if(gk==='fin'&&g.fin&&RAILPAY(g.fin))sh=Object.entries(GEAR.railOf(g.fin)).map(([c,hx])=>`<button class="sw2" type="button" data-rl="${c}" aria-pressed="${g.rail===c}" aria-label="레일 ${RAILN[c]}" style="background:${hx}"></button>`).join('')}}
   body.innerHTML=h;sw.innerHTML=sh;
@@ -1942,17 +1945,18 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   else if(b.dataset.hbuy){const id=b.dataset.hbuy;if(!hairNeed(id))return;hairTo(w,id);avDraw();askBuy(hairOf(id)[2],hairNeed(id),'hair_'+id);return}
   else if(b.dataset.cbuy){const o=b.dataset.cbuy;if(ownCamo(o))return;AV.gsel=o;w.ot=o;hkFix(w);avDraw();askBuy(CAMO[o][1],CAMO[o][2],CAMO[o][3]);return}
   else if(b.dataset.gk){AV.gk=b.dataset.gk;AV.gsel=null;if(AV.mode==='shop')AV.try=JSON.parse(JSON.stringify(AV.orig))}
-  else if(b.dataset.gtry||b.dataset.gbuy){const id=b.dataset.gtry||b.dataset.gbuy,it=GCAT.find(x=>x[0]===id);w.gear=w.gear||{};w.gear[it[1]]=it[2];if(it[1]==='fin')w.gear.rail=it[6]||GEAR.RAILDEF[it[2]]||'white';AV.gsel=id;hkFix(w);if(b.dataset.gbuy&&!gOwn(id)){if(it[5]&&lv()<it[5]){toast(`${it[3]}은 Lv${it[5]}부터 살 수 있어요`);return}avDraw();askBuy(it[3],it[4],id,mk?'메시햇과 마스크는 함께 쓸 수 없어요':'');return}}
+  else if(b.dataset.gtry||b.dataset.gbuy){const id=b.dataset.gtry||b.dataset.gbuy,it=GCAT.find(x=>x[0]===id);w.gear=w.gear||{};w.gear[it[1]]=it[2];ncFit(w.gear,it[1]);if(it[1]==='fin')w.gear.rail=it[6]||GEAR.RAILDEF[it[2]]||'white';AV.gsel=id;hkFix(w);if(b.dataset.gbuy&&!gOwn(id)){if(it[5]&&lv()<it[5]){toast(`${it[3]}은 Lv${it[5]}부터 살 수 있어요`);return}avDraw();askBuy(it[3],it[4],id,mk?'메시햇과 마스크는 함께 쓸 수 없어요':'');return}}
   else if(b.dataset.gbt!==undefined){w.gear=w.gear||{};const n=b.dataset.gbt==='1'?Math.min(5,wtOwn()+1):0;w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:Array(n).fill(BELT_DEF.weight)};AV.gsel=n?'wt':'belt'}
   else if(b.dataset.gbb){if(gOwn('g_belt'))return;w.gear=w.gear||{};w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]};AV.gsel='belt';avDraw();askBuy('웨이트벨트',BELT_FEE,'g_belt');return}
   else if(b.dataset.gbw){const n=wtOwn();if(n>=5||!gOwn('g_belt'))return;w.gear=w.gear||{};w.gear.belt={band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:Array(n+1).fill(BELT_DEF.weight)};AV.gsel='wt';avDraw();askBuy('웨이트 1개',WT_FEE,'g_w'+(n+1),`웨이트 ${n+1}개째예요 (최대 5개)`);return}
   else if(b.dataset.gw!==undefined){const id=b.dataset.gw,g=w.gear=w.gear||{},gk=AV.gk;if(!id){if(gk==='belt')delete g.belt;else{delete g[gk];if(gk==='fin')delete g.rail}}
     else if(id==='belt'&&g.belt)delete g.belt;/* 2026-12-21 사용자: '없음' 칸 대신 입은 칸을 다시 누르면 벗기 */
     else if(id==='belt'){let sv=null;try{sv=JSON.parse(COL.hc.belt||'null')}catch(e){}g.belt=sv?{...sv,ws:sv.ws.slice(0,wtOwn())}:{band:BELT_DEF.band,buckle:BELT_DEF.buckle,ws:[]}}
-    else{const it=GCAT.find(x=>x[0]===id);if(g[it[1]]===it[2]&&(!it[6]||g.rail===it[6])){delete g[it[1]];if(it[1]==='fin')delete g.rail}else{g[it[1]]=it[2];if(it[1]==='fin'){if(it[6])g.rail=it[6];else if(GEAR.RAILFIN.includes(it[2]))g.rail=COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';else delete g.rail}}}}
+    else{const it=GCAT.find(x=>x[0]===id);if(g[it[1]]===it[2]&&(!it[6]||g.rail===it[6])){delete g[it[1]];if(it[1]==='fin')delete g.rail}else{g[it[1]]=it[2];ncFit(g,it[1]);if(it[1]==='fin'){if(it[6])g.rail=it[6];else if(GEAR.RAILFIN.includes(it[2]))g.rail=COL.hc['rail_'+it[2]]||GEAR.RAILDEF[it[2]]||'white';else delete g.rail}}}}
   else if(b.dataset.gwn){const g=w.gear,bt=g&&g.belt;if(!bt)return;if(+b.dataset.gwn>0&&bt.ws.length<wtOwn())bt.ws.push(bt.ws[bt.ws.length-1]||BELT_DEF.weight);else if(+b.dataset.gwn<0)bt.ws.pop()}
   else if(b.dataset.bp)AV.bp=b.dataset.bp;
   else if(b.dataset.bc){const bt=w.gear&&w.gear.belt;if(!bt)return;const bp=AV.bp||'band';if(bp==='band')bt.band=b.dataset.bc;else if(bp==='buckle')bt.buckle=b.dataset.bc;else bt.ws[+bp.slice(1)]=b.dataset.bc}
+  else if(b.dataset.nm){const g=w.gear;if(g&&g.nclip){if(b.dataset.nm==='worn')delete g.nmode;else g.nmode=b.dataset.nm;if(g.nmode!=='neck'&&g.mask){delete g.mask;toast('노즈클립을 코에 걸면 마스크는 벗어요')}}}
   else if(b.dataset.fd){if(w.gear&&w.gear.fin){if(b.dataset.fd==='up')w.gear.fdir='up';else delete w.gear.fdir}}
   else if(b.dataset.rl){if(w.gear&&w.gear.fin)w.gear.rail=b.dataset.rl}
   else if(b.dataset.mtry){const c=b.dataset.mtry;AV.gsel='mh_'+c;w.ot='mh';w.sc=c}
@@ -1969,7 +1973,7 @@ function askBuy(name,fee,own,note){if(G.gem<fee){toast(`진주가 ${fee-G.gem}�
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.hno')){el.remove();return}if(!e.target.closest('.hok'))return;if(el.dataset.paid){el.remove();wearNow(own);return}if(G.own.includes(own)||G.gem<fee){el.remove();return}G.gem-=fee;G.own.push(own);save();drawStats();avDraw();
     /* 구매 뒤 바로 적용 (2026-12-17 사용자) */el.dataset.paid='1';el.setAttribute('aria-label',name+' 구매 완료');el.querySelector('.hs').textContent='구매 완료! 바로 적용할까요?';el.querySelector('.hno').textContent='나중에';el.querySelector('.hok').textContent='바로 적용'});document.body.appendChild(el);el.querySelector('.hno').focus()}
 /* 방금 산 것만 지금 차림에 더해 입음 (입어 보던 다른 것은 빼고) */
-function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))hairTo(w,own.slice(5));else if(own.startsWith('g_')){w.gear=w.gear||{};const it=GCAT.find(x=>x[0]===own);if(it){w.gear[it[1]]=it[2];if(it[1]==='fin'){if(t.gear&&t.gear.rail)w.gear.rail=t.gear.rail;else delete w.gear.rail}}else if(t.gear&&t.gear.belt){const ob=w.gear.belt;w.gear.belt={band:ob?ob.band:BELT_DEF.band,buckle:ob?ob.buckle:BELT_DEF.buckle,ws:[...(ob?ob.ws:[]),...Array(Math.max(0,t.gear.belt.ws.length-(ob?ob.ws.length:0))).fill(BELT_DEF.weight)]}}gearMine(w)}else{w.ot=t.ot;w.sc=t.sc;if(t.pc)w.pc=t.pc;else delete w.pc}
+function wearNow(own){const w=JSON.parse(JSON.stringify(AV.orig)),t=AV.try;if(own.startsWith('hair_'))hairTo(w,own.slice(5));else if(own.startsWith('g_')){w.gear=w.gear||{};const it=GCAT.find(x=>x[0]===own);if(it){w.gear[it[1]]=it[2];ncFit(w.gear,it[1]);if(it[1]==='fin'){if(t.gear&&t.gear.rail)w.gear.rail=t.gear.rail;else delete w.gear.rail}}else if(t.gear&&t.gear.belt){const ob=w.gear.belt;w.gear.belt={band:ob?ob.band:BELT_DEF.band,buckle:ob?ob.buckle:BELT_DEF.buckle,ws:[...(ob?ob.ws:[]),...Array(Math.max(0,t.gear.belt.ws.length-(ob?ob.ws.length:0))).fill(BELT_DEF.weight)]}}gearMine(w)}else{w.ot=t.ot;w.sc=t.sc;if(t.pc)w.pc=t.pc;else delete w.pc}
   G.wear=hkFix(w);applyWear();colSeed();AV.orig=JSON.parse(JSON.stringify(G.wear));AV.try=JSON.parse(JSON.stringify(G.wear));AV.gsel=null;avDraw()}
 document.getElementById('avSave').onclick=()=>{const p=colPlan(hkFix(AV.try));if(!p.fee){avCommit();return}
   if(G.gem<p.fee){toast(`진주가 ${p.fee-G.gem}개 모자라요. 출석·퀴즈·쓰레기 줍기로 모아 보세요`);return}
