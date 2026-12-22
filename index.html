@@ -652,7 +652,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V135</div>
+ <div class="dver">V136</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1228,7 +1228,11 @@ function portFix(){const phone=navigator.maxTouchPoints>0&&Math.min(screen.width
 for(const e of [roomEl,PORT_AV])new MutationObserver(portFix).observe(e,{attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',portFix);addEventListener('orientationchange',()=>setTimeout(portFix,60));if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(portFix,60));
 /* 안쪽 화면(iframe)의 스크롤 막대도 숨김: 받은 파일은 고치지 않고 열릴 때 끼움 */
-document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME')try{const d=f.contentDocument,s=d.createElement('style');s.textContent='*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}';d.head.append(s)}catch(_){}},true);
+/* 2026-12-22 사용자: 그림 퍼가기 막기 — 길게 눌러 이미지 저장·복사·공유 메뉴, 오른쪽 클릭, 끌어 가져가기. 글자(이메일 등)·입력칸 복사는 그대로. 게임 안 창(마린커넥트·로그북·NPC 화면)에도 같이 */
+const NOSAVE_CSS='img,svg,canvas,picture{-webkit-touch-callout:none!important;-webkit-user-drag:none!important;user-drag:none!important}';
+function noSave(d){if(!d||d.__ns)return;d.__ns=1;const pic=t=>t&&t.closest&&t.closest('img,svg,canvas,picture');d.addEventListener('contextmenu',e=>{if(pic(e.target))e.preventDefault()},true);d.addEventListener('dragstart',e=>{if(pic(e.target))e.preventDefault()},true)}
+noSave(document);{const st=document.createElement('style');st.textContent=NOSAVE_CSS;document.head.append(st)}
+document.addEventListener('load',e=>{const f=e.target;if(f&&f.tagName==='IFRAME')try{const d=f.contentDocument,s=d.createElement('style');s.textContent='*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important}'+NOSAVE_CSS;d.head.append(s);noSave(d)}catch(_){}},true);
 /* 2026-12-21 사용자: 아쿠아빌라에서 연 게임 아래가 잘림 → 게임 틀이 틀 윗자리부터 화면 아래(안전 영역 뺌)까지 꽉 채움 */
 /* 게임 화면 가득: 게임이 제대로 열리지 않으면(오류·15초 넘게 안 열림) 위쪽 띠를 다시 보여 나갈 수 있게. 게임 첫 화면의 나가기 버튼은 WR_PUZZLE_EXIT를 부름 */
 window.WR_PUZZLE_EXIT=()=>{const b=roomEl.querySelector('iframe.mcw')&&roomEl.querySelector('.rx.back');if(b)b.click()};
