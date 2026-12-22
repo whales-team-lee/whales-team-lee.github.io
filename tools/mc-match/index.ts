@@ -62,6 +62,8 @@ function start(ids: string[], seed: number) {
 const streak = (previous: number, last: number, now: number) => now - last <= 3000 ? previous + 1 : 1
 const IDS = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(3, '0'))
 const week = (now: number) => Math.floor((now + 9 * 3600000 - 4 * 86400000) / 604800000)
+/** 2026-12-22 사용자: 다 들어오면 3·2·1·READY·START (5초) 뒤 시작. 시작 시각은 서버가 정해 모든 휴대폰이 같은 순간에 시작 */
+export const CD = 5000
 const NEVER = -1e15 // 원본의 -Infinity (표에 저장하려고 숫자로)
 
 /* ---------- 대전 규칙 (match.mjs 의 2·4명 부분을 그대로, 방 하나씩 다룸) ---------- */
@@ -104,7 +106,7 @@ export function join(r: Room | null, q: Room, now: number, uid: string, tok: str
   r.players = r.players.filter((p: Room) => p.uid !== uid) // 같은 사람이 다시 들어오면 옛 자리 지움
   r.players.forEach((p: Room, i: number) => p.team = i % 2)
   r.players.push({ id: q.id, uid, tok, team: r.players.length % 2, seen: now, lock: -1, until: 0 })
-  if (r.players.length === mode) { r.begin = now; r.end = now + 120000 }
+  if (r.players.length === mode) { r.begin = now + CD; r.end = r.begin + 120000 }
   return r
 }
 // 방 안에서 한 번 (poll · tap · leave). 응답은 원본과 같은 모양
@@ -124,7 +126,9 @@ export function act(r: Room, tok: string, q: Room, now: number) {
   const b: Tile[] = r.tiles
   const last = b.length === 2
   const locked = (i: number) => r.players.some((a: Room) => a !== p && !a.departed && a.until > now && a.lock >= 0 && (a.lock === i || last))
-  if (q.op === 'tap' && r.begin && !r.done && q.rev === r.rev && Number.isInteger(q.i) && b.some((t, j) => t.y * 6 + t.x === q.i && open(b, t) && !locked(j))) {
+  // 2026-12-22 사용자: 동시에 누를 때 한 사람이 안 눌림 → 판 번호(rev)가 달라도 그 칸에 같은 생물(q.id)이 그대로 있고 판을 새로 섞기 전이면 받음
+  const fresh = q.rev === r.rev || (typeof q.id === 'string' && Number.isInteger(q.rev) && q.rev >= (r.dealt || 0) && q.rev < r.rev)
+  if (q.op === 'tap' && r.begin && now >= r.begin && !r.done && fresh && Number.isInteger(q.i) && b.some((t, j) => t.y * 6 + t.x === q.i && (typeof q.id !== 'string' || t.id === q.id) && open(b, t) && !locked(j))) {
     const i = b.findIndex(t => t.y * 6 + t.x === q.i)
     if (p.until <= now) p.lock = -1
     if (p.lock === i) p.lock = -1
@@ -150,7 +154,7 @@ export function act(r: Room, tok: string, q: Room, now: number) {
         r.hits.push({ rev: r.rev, seat: r.players.indexOf(p), team: p.team, combo: chain.count, id: a.id,
           line: line.map(({ x, y }) => ({ x, y })).filter((v, j, list) => !j || v.x !== list[j - 1].x || v.y !== list[j - 1].y) })
         if (r.hits.length > 6) r.hits.shift()
-        r.tiles = next.length && !move(next) ? deal(next, r.seed + r.rev).board : next
+        if (next.length && !move(next)) { r.tiles = deal(next, r.seed + r.rev).board; r.dealt = r.rev } else r.tiles = next
         for (const x of r.players) { x.lock = -1; x.previous = -1 }
         if (!next.length || r.extra) finish(r)
       }
@@ -158,9 +162,9 @@ export function act(r: Room, tok: string, q: Room, now: number) {
   }
   return { hits: r.hits.slice(), extra: !!r.extra, streaks: r.streaks.map((c: Room) => ({ best: c.best, count: now - c.last <= 3000 ? c.count : 0, left: Math.max(0, 3000 - now + c.last) })),
     seat: r.players.indexOf(p), team: p.team, count: r.players.length, departed: r.players.map((a: Room) => !!a.departed), forfeited: !!p.departed,
-    tiles: r.begin ? Array.from({ length: 42 }, (_, i) => r.tiles.find((t: Tile) => t.y * 6 + t.x === i)?.id || '') : [], rev: r.rev,
+    tiles: r.begin && now >= r.begin ? Array.from({ length: 42 }, (_, i) => r.tiles.find((t: Tile) => t.y * 6 + t.x === i)?.id || '') : [], rev: r.rev,
     locks: r.players.map((a: Room) => [a.until > now && b[a.lock] ? b[a.lock].y * 6 + b[a.lock].x : -1, a.team]), score: r.score, started: !!r.begin,
-    elapsed: r.begin ? now - r.begin : 0, left: Math.max(0, r.end - now), out: r.out }
+    elapsed: r.begin ? now - r.begin : 0, left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
 }
 
 /* ---------- 저장 (mc_rooms 표, 버전 번호가 같을 때만 바꿈 → 동시에 눌러도 하나씩) ---------- */
@@ -173,7 +177,7 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
     const tok = code + '.' + crypto.randomUUID()
     for (let n = 0; n < 8; n++) {
       const row = await store.get(code)
-      const r = join(row ? row.state : null, q, Date.now(), uid, tok)
+      const r = join(row ? row.state : null, q, now, uid, tok)
       if (await store.put(code, row ? row.ver : null, r)) return { token: tok }
     }
     throw Error('busy')
@@ -183,7 +187,7 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
   for (let n = 0; n < 8; n++) {
     const row = await store.get(code)
     if (!row) throw Error('session')
-    const res = act(row.state, tok, q, Date.now())
+    const res = act(row.state, tok, q, now)
     if (await store.put(code, row.ver, row.state)) return res
   }
   throw Error('busy')

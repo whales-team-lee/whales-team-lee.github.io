@@ -333,6 +333,48 @@ PATCH += [
   # 28. 타임어택·대전 결과 창 SUCCESS! 글자가 왼쪽으로 치우침 (2026-12-22 사용자) → 가운데
   ('src/arena2.css', "html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px);height:auto}",
    "html body dialog#pop.battleRes[open] h2.resultWord{text-align:center}html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px);height:auto;display:block;margin:0 auto!important}"),
+  # 29. 결과 창 WIN·LOSE 글자가 여전히 왼쪽 (2026-12-22 사용자) → 창 제목 공통 규칙의 폭 제한(max-width)이 제목 칸을 좁혀 왼쪽에 붙임. 결과 제목만 풀어 줌
+  #     + 30번 카운트다운 글자 모양
+  ('src/arena2.css', "html body dialog#pop.battleRes[open] h2.resultWord{text-align:center}html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px)",
+   "html body dialog#pop.battleRes[open] h2.resultWord{text-align:center;max-width:none!important;width:auto!important}"
+   ".cdown{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:#04294a99;color:#fff;font-family:inherit;font-weight:900;font-size:min(36vw,150px);line-height:1;letter-spacing:.02em;text-shadow:0 6px 0 #0b3a66,0 0 26px #0009;pointer-events:auto;user-select:none;-webkit-user-select:none}"
+   ".cdown.word{font-size:min(18vw,80px);color:#FFD23F}.cdown.pop{animation:cdPop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes cdPop{from{transform:scale(.35);opacity:0}}"
+   "html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px)"),
+  # 30. 시작 신호 (2026-12-22 사용자: 접속자가 들어오면 3초 카운트 → READY → START). 대전은 서버가 정한 시작 시각(elapsed가 음수인 동안)을,
+  #     타임어택은 이 기기에서 5초를 센 뒤 판을 받음. 그동안은 판을 가리고 누르기를 막음 (서버 tools/mc-match/index.ts CD와 같은 5초)
+  ('src/arena.ts', " if(!r.started){waiting(r);return}",
+   """ if(!r.started){waiting(r);return}
+ if(!trial&&r.elapsed<0){waiting(r);cdRun(performance.now()-r.elapsed);return}"""),
+  ('src/arena.ts', "function render(r:any){",
+   """let cdEl:HTMLElement|null=null
+function cdRun(at:number){
+ if(cdEl)return
+ const box=el('div','cdown');cdEl=box;document.body.append(box);let last=''
+ const iv=setInterval(()=>{
+  const left=at-performance.now()
+  const t=left>4000?'3':left>3000?'2':left>2000?'1':left>0?'READY':'START!'
+  if(t!==last){last=t;box.textContent=t;box.className='cdown'+(t.length>1?' word':'');void box.offsetWidth;box.classList.add('pop');sound.sfx(t==='START!'?'match3':'tap')}
+  if(left<=0){clearInterval(iv);if(!trial&&playing&&!busy)queue=queue.then(()=>send({op:'poll'}));setTimeout(()=>{box.remove();cdEl=null},800)}
+ },50)
+}
+function render(r:any){"""),
+  ('src/arena.ts', " mode=n;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')\n",
+   " mode=n;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')\n if(trial){note.textContent='';cdRun(performance.now()+5000);await new Promise(res=>setTimeout(res,5000))}\n"),
+  # 31. 동시에 누르기 (2026-12-22 사용자: 한 명이 안 눌림): 누른 칸의 생물 이름(id)도 보내 서버가 판 번호가 바뀌어도 같은 생물이면 받음.
+  #     먼저 누른 사람이 가져가 내 누르기가 진 경우(상대가 그 칸·마지막 두 칸을 잡음)는 실패 소리 + 진동. 이미 상대 색이던 칸은 tapSounds가 소리를 냄
+  ('src/arena.ts', "import {applyQuality} from './preferences'", "import {applyQuality,vibrate} from './preferences'"),
+  ('src/arena.ts', " busy=true\n try{const r=await api(data);lastContact=Date.now();render(r)}catch{",
+   " busy=true\n let out:any=null\n try{const r=await api(data);lastContact=Date.now();render(r);out=r}catch{"),
+  ('src/arena.ts', "finally{busy=false}\n}", "finally{busy=false}\n return out\n}"),
+  ('src/arena.ts', "b.append(img);b.onclick=()=>{const version=rev;queue=queue.then(()=>send({op:'tap',i,rev:version}))}",
+   "b.append(img);b.onclick=()=>{const version=rev,taken=b.hasAttribute('data-team')&&!b.classList.contains('mine');queue=queue.then(()=>send({op:'tap',i,rev:version,id:tile})).then((x:any)=>{if(!trial&&!taken&&x&&x.rev===version&&x.locks?.[x.seat]?.[0]!==i&&x.locks.some(([k]:any,s:number)=>s!==x.seat&&k>=0&&(k===i||x.tiles.filter(Boolean).length===2))){sound.sfx('wrong');vibrate(25)}})}"),
+  # 32. 상대가 먼저 고른 칸을 누르면 실패 소리 + 진동 (전에는 고를 때와 같은 tap 소리)
+  ('src/battleEffects.ts', "{sound.sfx('tap');return}/* 다른 사람이 고른 칸 */", "{sound.sfx('wrong');vibrate(25);return}/* 다른 사람이 고른 칸 */"),
+  # 33. '다시 대전' (2026-12-22 사용자: 누르면 나가짐, 같은 상대와 한 번 더) → 첫 화면 대신 같은 방 코드·같은 인원으로 바로 다시 들어가 상대를 기다림
+  ('src/arena.ts', "again:()=>location.href='./arena.html?mode=2&code='+code.value.toUpperCase(),",
+   "again:()=>{sessionStorage.setItem('mc:again',String(mode));location.href='./arena.html?mode=2&code='+code.value.toUpperCase()},"),
+  ('src/arena.ts', " battleLobby()\n try{",
+   " battleLobby()\n {const ag=Number(sessionStorage.getItem('mc:again'));sessionStorage.removeItem('mc:again');if((ag===2||ag===4)&&!sessionStorage.getItem(sessionKey))void go(ag)}\n try{"),
 ]
 
 def tile_art(src, out):
