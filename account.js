@@ -2,11 +2,11 @@
    - 로그인: 회원 기록이 서버에 있으면 받아 오고, 처음이면 0부터 시작. 그 기기의 비회원 기록은 따로 두었다가 로그아웃하면 되돌림
    - 저장: 20초마다·화면을 떠날 때, 바뀐 것이 있을 때만. 다른 기기에서 더 새로 저장했으면(rev) 그쪽을 받아 옴
    - KEY에는 공개 키(publishable/anon)만. service_role 키·카카오 시크릿은 절대 넣지 않는다. 공개 키는 원래 공개용이고 기록은 RLS(docs/supabase.sql)가 지킨다
-   운영전고칠것: 진주·XP를 기기가 계산해 보내므로 고쳐 보낼 수 있음 → 서버에서 검증 */
+   저장할 때 서버가 하루 진주·XP 증가와 한 번 받은 표시를 검사함(docs/supabase_econ.sql, 2026-12-23). 운영전고칠것: 산 물건 목록은 아직 검사하지 않음 */
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
-  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|whales:(art:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
+  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
 /* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
   MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-|whales:)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
@@ -34,17 +34,25 @@ async function pull(){const r=await table().select('data,rev').eq('user_id',AC.u
   take(r.data);return true}
 async function push(){if(!live||AC.stop)return false;const data=pick(send),h=hash(data);if(h===g('ac_sent'))return true;
   const rev=+g('ac_rev')||0;s('ac_try',h);
-  const r=rev?await table().update({data,rev:rev+1}).eq('user_id',AC.uid).eq('rev',rev).select('rev'):await table().insert({user_id:AC.uid,data,rev:1}).select('rev');
+  const r=rev?await table().update({data,rev:rev+1}).eq('user_id',AC.uid).eq('rev',rev).select(SEL):await table().insert({user_id:AC.uid,data,rev:1}).select(SEL);
   if(AC.stop)return false;
   if(r.error&&r.error.code==='23503'){await clear('이미 탈퇴한 계정이에요');return false}/* 다른 기기에서 이미 탈퇴함 */
   if(r.error&&r.error.code!=='23505'){if(!warned&&navigator.onLine){warned=true;AC.say('기록을 서버에 저장하지 못했어요.\n잠시 뒤 다시 저장할게요')}return false}
   if(r.error||!r.data.length){await pull();return false}
-  s('ac_rev',r.data[0].rev);s('ac_sent',h);L.removeItem('ac_try');warned=false;return true}
+  s('ac_rev',r.data[0].rev);s('ac_sent',h);L.removeItem('ac_try');warned=false;
+  /* 2026-12-23 저장 검사(docs/supabase_econ.sql): 서버가 진주·XP나 한 번 받은 표시를 고쳐 저장했으면 서버 기록을 받아 맞춤 */
+  const v=r.data[0];if(FIX.some(([a,k])=>(v[a]??null)!==(data[k]??null))){const f=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(!f.error&&f.data)take(f.data)}
+  return true}
+const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],['sp','wr_sprefund'],['cf','wr_cfref'],['t','wr_tm']],SEL='rev,'+FIX.map(([a,k])=>a+':data->>'+k).join(',');
 async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
   const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
-  AC.stop=true;if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
+  AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
   wipe();['ac_rev','ac_sent','ac_try'].forEach(k=>L.removeItem(k));s('ac_uid',uid);s('wr_join','kakao');
-  if(r.data)take(r.data);else{s('ac_rev',0);adult();reload()}}
+  if(r.data)take(r.data);else{put(carry);s('ac_rev',0);adult();reload()}}
+/* 비회원 → 처음 가입 (2026-12-23 사용자 '튜토리얼·레벨만'): 튜토리얼 임무 진행과 레벨 XP(비회원은 Lv3까지 = 최대 230), 튜토리얼에서 산 조리만 넘김. 진주·옷·기록은 0부터(가입 축하 100) */
+let carry={};
+function guestCarry(){const o={};try{const t=JSON.parse(g('wr_tm')||'null');if(t&&!t.done&&t.L){o.wr_tm=JSON.stringify({L:Math.min(+t.L||1,3),k:+t.k||0,c:t.c||{},bank:0,sav:0});o.wr_exp=String(Math.min(+g('wr_exp')||0,230))}
+  const own=(JSON.parse(g('wr_own2')||'[]')||[]).filter(x=>/^g_shoe_flipflop_[a-z]+$/.test(x)).slice(0,1);if(own.length){o.wr_own2=JSON.stringify(own);const w=JSON.parse(g('wr_wear')||'null');if(w&&w.gear&&w.gear.shoe==='flipflop_'+own[0].slice(16))o.wr_wear=JSON.stringify({g:w.g,gear:{shoe:w.gear.shoe}})}}catch(e){}return o}
 async function login(){if(!AC.ok){AC.say('카카오 로그인 준비중');return}
   const {error}=await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}});if(error)AC.say('카카오 로그인을 열지 못했어요.\n잠시 뒤 다시 해 주세요')}
 async function logout(){/* 다 저장한 뒤에만 나감. 못 했으면 false */
