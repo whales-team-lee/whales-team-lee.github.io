@@ -1013,3 +1013,6 @@ Object.assign(window.KE,{"바닥을 눌러 걸어 보세요": "Tap the ground to
 window.KEP=window.KEP||[];window.KEP.push([/^중고로 팔기 · 진주 (\d+)$/,'Sell used · $1 pearls'],[/^중고로 팔면 진주 (\d+)개를 받아요\.$/,'Selling gives you $1 pearls.'],[/^진주 (\d+)개를 받았어요$/,'You got $1 pearls'],[/^졸업 선물 진주 (\d+)개를 받았어요\.$/,'You got a $1-pearl graduation gift.']);
 /* 2026-12-23 비회원 안내·저장 검사 */
 Object.assign(window.KE,{"비회원 기록은 저장되지 않아요": "Guest progress is not saved", "비회원으로 둘러보기": "Look around as a guest", "비회원 기록은 서버에 저장되지 않아요. 앱을 지우거나 기록을 지우면 사라지고, 다른 기기에서 이어갈 수 없어요.": "Guest progress isn't saved on our server. It disappears if you delete the app or clear your data, and you can't continue on another device.", "카카오로 시작하기": "Start with Kakao", "비회원으로 계속": "Continue as a guest", "저장 검사 기록": "Save check log", "하루 최대치를 넘은 진주·XP, 지우려던 한 번 받은 표시 (90일 보관)": "Pearls/XP over the daily limit and one-time flags someone tried to remove (kept 90 days)", "걸린 기록이 없어요": "Nothing flagged"});
+
+/* V150 레벨업 세레머니 */
+Object.assign(window.KE,{"이제 살 수 있어요": "Now available to buy", "유료 헤어": "Premium hairstyles", "캣후드": "Cat hood", "다이브컴퓨터": "Dive computer", "오로라핀": "Aurora fins"});
