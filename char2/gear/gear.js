@@ -5,7 +5,7 @@
    그리는 순서: 핀 뒤 → 헤어 뒤 → 몸 → 신발 → 웨이트벨트 → 다이브컴퓨터 → 핀 위(끈) → 두상·귀 → 헤어 앞 → 마스크
    운영전고칠것: 보유 확인(G.own) 없이 값만 맞으면 그림 — 스토어·꾸미기를 넣을 때 canWear로 거를 것 */
 const GEAR=(()=>{
-  const P='char2/gear/',V='?v=1223c';
+  const P='char2/gear/',V='?v=1223d';
   const NCLIP=['black','clear','ruby','azure','orange','lime','navy','aqua'],NMODE=['worn','neck'];/* 노즈클립 V03: 코 + 목끈 worn(기본) · 목에만 neck. 코에만 clip은 2026-12-23 없앰(줄 항상) */
   const MASK2=['haenyeo_black','haenyeo_white','jjapollo_black','jjapollo_black_blue','jjapollo_black_pink','jjapollo_black_purple','jjapollo_white','jjapollo_white_gold','jjapollo_white_pink','jjapollo_white_purple','mirror_black','mirror_white'];/* 2026-12-23 해녀·트윈(파일 이름 jjapollo)·미러 마스크: mask/<이름>/{worn,raised}/방향.png, 값 mup:'up'이면 머리에 올림 (기본 쓰기). 베이직 black·white는 올린 모습 하나 */
   const MASK=['black','white',...MASK2],DC=['black','white'],FIN=['mono1','bi2','carbon','ice_white','ice_black','aurora_cool','aurora_warm','night_carbon','mermaid'];
@@ -65,7 +65,7 @@ const GEAR=(()=>{
     else if(stage==='over'){if(g.shoe)asBody(x,g.shoe[F.k],m,L);if(g.nclip&&hd&&!g.robe){const im=g.nclip[(F.view==='side'?(F.face==='R'?'right':'left'):F.view)+'U'];if(im)hd(im)}/* 노즈클립 목끈: 머리와 같은 자리 (몸 위, 머리 아래) */if(g.belt&&!g.robe)asBody(x,g.belt[F.k+s],m,L);
       if(g.dc&&!g.robe){const im=g.dc[F.k+s];if(im){if(L)x.drawImage(im,-(m.w-m.neck[0]),-m.neck[1]);else x.drawImage(im,-m.neck[0],-m.neck[1])}}/* 왼쪽 보기 시계는 뒤집은 몸 좌표로 그려 둔 그림 */
       if(g.robe&&g.robe[F.k]){const r=g.rc=g.rc||{};put(x,r[F.k]=r[F.k]||window.hkSkin(g.robe[F.k],g.sk),m,RP[nk(F.k)],L)}/* 로브 그림의 손은 내 피부색으로 */
-      if(!g.robe||F.view!=='front')fin(x,o,F,'over');
-      if(c){if(q&&!q[2])put(x,c[F.k],m,q,L);else if(/^sit/.test(F.k))caseSit(x,g,F,m)}}
+      if(c){if(q&&!q[2])put(x,c[F.k],m,q,L);else if(/^sit/.test(F.k))caseSit(x,g,F,m)}
+      if(!g.robe||F.view!=='front')fin(x,o,F,'over')}/* 2026-12-23 사용자: 핀이 케이스(가방)보다 바깥 — 케이스 다음에 핀 */
     else if(stage==='top'&&hd){const d=F.view==='side'?(F.face==='R'?'right':'left'):F.view;if(g.mask&&g.mask[d])hd(g.mask[d]);if(g.nclip&&g.nclip[d])hd(g.nclip[d])}}
   return{fix,key,load,draw,NCLIP,NMODE,HCASE,MASK,MASK2,DC,FIN,SHOE,RAIL,RAILFIN,RAILDEF,railOf,V,FLIPFIN}})();

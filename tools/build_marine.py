@@ -377,6 +377,22 @@ function render(r:any){"""),
    " battleLobby()\n {const ag=Number(sessionStorage.getItem('mc:again'));sessionStorage.removeItem('mc:again');if((ag===2||ag===4)&&!sessionStorage.getItem(sessionKey))void go(ag)}\n try{"),
 ]
 
+PATCH += [
+  # 34. (2026-12-23 튜토리얼 임무, 지침 1-3) 스테이지 한 판이 끝나면(이기든 지든) 리조트 WR_PEARL.played(), 임무 중(WR_PEARL.tut())에는 하트를 쓰지 않음
+  ('src/wallet.ts',
+   "win?():number,face?():string}",
+   "win?():number,face?():string,played?():void,tut?():boolean}"),
+  ('src/play.ts',
+   "   change(w=>{if(w.hearts>0){if(w.hearts>=5)w.at=Date.now();w.hearts--}})\n",
+   "   if(!resort()?.tut?.())change(w=>{if(w.hearts>0){if(w.hearts>=5)w.at=Date.now();w.hearts--}})\n"),
+  ('src/play.ts',
+   "   if(!read().hearts){\n",
+   "   if(!read().hearts&&!resort()?.tut?.()){\n"),
+  ('src/play.ts',
+   "(n,d)=>sound.sfx(n,d)).then(()=>result());return}\n",
+   "(n,d)=>sound.sfx(n,d)).then(()=>result());return}\n   try{resort()?.played?.()}catch{}\n"),
+]
+
 def tile_art(src, out):
     """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
     납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""
