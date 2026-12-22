@@ -5,7 +5,7 @@
    그리는 순서: 핀 뒤 → 헤어 뒤 → 몸 → 신발 → 웨이트벨트 → 다이브컴퓨터 → 핀 위(끈) → 두상·귀 → 헤어 앞 → 마스크
    운영전고칠것: 보유 확인(G.own) 없이 값만 맞으면 그림 — 스토어·꾸미기를 넣을 때 canWear로 거를 것 */
 const GEAR=(()=>{
-  const P='char2/gear/',V='?v=1223b';
+  const P='char2/gear/',V='?v=1223c';
   const NCLIP=['black','clear','ruby','azure','orange','lime','navy','aqua'],NMODE=['worn','neck'];/* 노즈클립 V03: 코 + 목끈 worn(기본) · 목에만 neck. 코에만 clip은 2026-12-23 없앰(줄 항상) */
   const MASK2=['haenyeo_black','haenyeo_white','jjapollo_black','jjapollo_black_blue','jjapollo_black_pink','jjapollo_black_purple','jjapollo_white','jjapollo_white_gold','jjapollo_white_pink','jjapollo_white_purple','mirror_black','mirror_white'];/* 2026-12-23 해녀·트윈(파일 이름 jjapollo)·미러 마스크: mask/<이름>/{worn,raised}/방향.png, 값 mup:'up'이면 머리에 올림 (기본 쓰기). 베이직 black·white는 올린 모습 하나 */
   const MASK=['black','white',...MASK2],DC=['black','white'],FIN=['mono1','bi2','carbon','ice_white','ice_black','aurora_cool','aurora_warm','night_carbon','mermaid'];
@@ -14,7 +14,7 @@ const GEAR=(()=>{
   const SHOE={flipflop:['black','lavender','lemon','mint','pink','sky'],clog:['black','lavender','lemon','mint','pink','sky']};
   /* 체인지로브·하드케이스 (2026-12-22 사용자): 받은 SVG를 빈 가장자리만 잘라 webp로. 값 = 몸 그림 왼쪽 위에서 뺀 자리 [x,y,(1이면 몸 뒤)]. 원본 원본보관/장비_5종/아이템_1222/
      로브는 슈트 위에 덧입음(gear.robe:'a') — 벨트·시계·앞쪽 핀 끈은 가려짐. 케이스(gear.hcase:색)는 오른손에 들고, 앉으면 몸 옆 바닥에 측면으로, 인사·OK·브이·하트와 보트(window.hkNoCase)에서는 안 보임 */
-  const HCASE=['black','silver','blue','desert_tan','yellow','orange'],ROBE=['a'],RP={heart:[-2,-13],ok:[-5,-6],sitB_cross:[-5,-10],sitB_squat:[-3,-13],sitF_cross:[-2,-10],sitF_squat:[-6,-13],standB:[-6,-13],standF:[-6,-13],standS:[51,-17],vee:[-6,-6],walkB_0:[-6,-13],walkB_1:[-6,-13],walkB_2:[-1,-13],walkB_3:[1,-13],walkF_0:[-2,-13],walkF_1:[-2,-13],walkF_2:[-2,-13],walkF_3:[-2,-13],walkS_0:[-20,-14],walkS_1:[15,-14],walkS_2:[-20,-14],walkS_3:[15,-14],wave_0:[-5,-6],wave_1:[-5,-6]},
+  const HCASE=['black','silver','blue','desert_tan','yellow','orange'],ROBE=['a','rd','nv','ol','bb','tl','sk','pl','or']/* 2026-12-23 체인지로브 9색 (a = 차콜) */,RP={heart:[-2,-13],ok:[-5,-6],sitB_cross:[-5,-10],sitB_squat:[-3,-13],sitF_cross:[-2,-10],sitF_squat:[-7,-13],standB:[-6,-13],standF:[-6,-13],standS:[51,-17],vee:[-6,-6],walkB_0:[-7,-13],walkB_1:[-6,-13],walkB_2:[-1,-13],walkB_3:[0,-13],walkF_0:[-2,-13],walkF_1:[-2,-13],walkF_2:[-2,-13],walkF_3:[-2,-13],walkS_0:[-20,-14],walkS_1:[15,-14],walkS_2:[-20,-14],walkS_3:[15,-14],wave_0:[-5,-6],wave_1:[-5,-6]},
     CP={standB:[-260,-271],standF:[1,-271],standS:[12,-282],walkB_0:[-249,-125,1],walkB_1:[-265,-264],walkB_2:[-235,-244],walkB_3:[-263,-237],walkF_0:[1,-238],walkF_1:[1,-253],walkF_2:[-22,-70],walkF_3:[-19,-119],walkS_0:[63,-196],walkS_1:[-80,-283],walkS_2:[68,-195],walkS_3:[-80,-283]},nk=k=>k.replace('_suit','');
   const HEX=/^#[0-9a-f]{6}$/i,FINJ={};
   const FLIPFIN=['mono1','mermaid'];/* 2026-12-21 사용자: 위아래 방향을 바꿀 수 있는 핀. 기본 = 발 넣는 곳이 위, fdir:'up' = 날이 위 (layers.json up: 그림 이름) */
