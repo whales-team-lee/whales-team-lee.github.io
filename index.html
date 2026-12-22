@@ -648,7 +648,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V132</div>
+ <div class="dver">V133</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -674,8 +674,8 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 <div class="room" id="room" hidden role="dialog" aria-label="건물 화면"></div>
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
-<script src="account.js?v=1222b"></script>
-<script src="lang_en.js?v=1222f"></script>
+<script src="account.js?v=1222c"></script>
+<script src="lang_en.js?v=1222h"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1222a"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -929,10 +929,20 @@ const CAMO={wcamo:['camo','카모 슈트',350,'suit_camo'],wredcamo:['redcamo','
 /* MH슈트 (2026-12-21 사용자: 민소매 하이넥, 진주 65·Lv15, 전용 4색, 사면 4색 모두). 그림 char2/mh/(몸 맨팔·재질), 로고·색 입히기는 글라이드스킨과 같음 */
 const MH_FEE=65,MH_LV=15,SLV={black:[42,44,54],red:[200,72,68],blue:[35,95,185],purple:[92,70,148]},SLVN={black:'블랙',red:'레드',blue:'블루',purple:'퍼플'},ownMhC=c=>G.own.includes('suit_mh_'+c),ownMh=()=>Object.keys(SLV).some(ownMhC);/* 2026-12-21 사용자: MH슈트는 색마다 따로 파는 상품 (산 색끼리는 무료로 갈아입음). 예전에 산 suit_mh는 4색 모두 */
 if(G.own.includes('suit_mh')){for(const c of Object.keys(SLV))if(!G.own.includes('suit_mh_'+c))G.own.push('suit_mh_'+c);G.own=G.own.filter(x=>x!=='suit_mh')}
-const suitRGB=w=>CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:w.ot==='mh'?SLV[w.sc]:BASC[w.sc];
+/* 2026-12-22 비치 나시 세트 (사용자): 남자 전용 한 벌, Lv5, 진주 50, 처음 색 무료. 나시(sc)·보드숏(pc) 색을 따로, 저장 한 번에 진주 10. 그림 char2/tank (tools/build_tank.py) */
+const TANK_FEE=50,TANK_LV=5,ownTank=()=>G.own.includes('suit_tank'),TKC={t:{wh:['#FFFFFF','#DCE3EB','흰색'],bk:['#3A3D47','#282A32','검정'],gy:['#B9C1CA','#949EAB','회색'],nv:['#203554','#132239','네이비'],mt:['#83E1CE','#57BAAD','민트'],cr:['#FF776D','#DC544D','코랄']},
+  s:{nv:['#203554','#132239','#FFFFFF','네이비'],bk:['#3A3D47','#282A32','#FFFFFF','검정'],kh:['#61755B','#46563D','#FFFFFF','카키'],bl:['#2879BD','#1C5692','#FFFFFF','블루'],rd:['#DF454B','#AA2C39','#FFFFFF','레드'],be:['#E2C9A1','#B39874','#5A3E28','베이지']}},
+  hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),TKSVG={};
+/* 나시·보드숏 층: SVG의 색만 바꿔 그림 (보드숏 → 나시 순서로 한 장에) */
+function tankLay(k,w){const one=(d,rp)=>{const u='char2/tank/'+d+'/'+k+'.svg'+C2V;const t=TKSVG[u]||(TKSVG[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{delete TKSVG[u];throw e}));
+    return t.then(s=>new Promise((ok,no)=>{for(const [id,a,v] of rp)s=s.replace(new RegExp('(<[^>]*id="'+id+'"[^>]*>)'),m=>m.replace(new RegExp(a+'="#[0-9A-Fa-f]{6}"'),a+'="'+v+'"'));const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}))},
+  T=TKC.t[w.sc]||TKC.t.wh,S=TKC.s[w.pc]||TKC.s.nv;
+  return Promise.all([one('shorts',[['shorts_base','fill',S[0]],['shorts_shade','fill',S[1]],['shorts_cord','stroke',S[2]]]),one('tank',[['tank_base','fill',T[0]],['tank_shade','fill',T[1]]])]).then(([a,b])=>{const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const x=c.getContext('2d');x.drawImage(a,0,0);x.drawImage(b,0,0);return c})}
+const suitRGB=w=>w.ot==='tank'?hexRGB((TKC.t[w.sc]||TKC.t.wh)[0]):CAMO[w.ot]?[60,60,60]:w.ot==='glide'?GLIDE[w.sc]:w.ot==='mh'?SLV[w.sc]:BASC[w.sc];
 function hkFix(w){const g=w.g==='m'?'m':'f';w.g=g;if(!C2HAIR[g].some(h=>h[0]===w.nh))w.nh=C2HAIR[g][0][0];if(!HC2[w.nhc])w.nhc='dbrown';if(!(w.sk>=0&&w.sk<5))w.sk=1;
-  if(w.ot!=='glide'&&w.ot!=='basic'&&w.ot!=='mh'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
-  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else if(w.ot==='mh'){delete w.pc;if(!SLV[w.sc])w.sc='black'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}GEAR.fix(w);if(w.nh==='meshhat')delete w.gear.mask;return w}
+  if(w.ot==='tank'&&g!=='m'){w.ot='glide';w.sc='purple'}/* 나시 세트는 남자 전용 */
+  if(w.ot!=='glide'&&w.ot!=='basic'&&w.ot!=='mh'&&w.ot!=='tank'&&!CAMO[w.ot]){w.ot='basic';w.sc='black';w.pc='gold'}/* 처음·옛 옷은 기본 사이드패널 슈트(검정·골드)로 (2026-12-09, 전에는 글라이드스킨 퍼플) */
+  if(CAMO[w.ot]){delete w.pc;w.sc='camo'}else if(w.ot==='basic'){if(!BASC[w.sc])w.sc='black';if(!BASC[w.pc])w.pc='gold'}else if(w.ot==='mh'){delete w.pc;if(!SLV[w.sc])w.sc='black'}else if(w.ot==='tank'){if(!TKC.t[w.sc])w.sc='wh';if(!TKC.s[w.pc])w.pc='nv'}else{delete w.pc;if(w.ot==='glide'?!GLIDE[w.sc]:!HC2[w.sc])w.sc=w.ot==='glide'?'purple':'mint'}GEAR.fix(w);if(w.nh==='meshhat')delete w.gear.mask;return w}
 // 피부 칸 고르기: 살색 계열(색상 5~45°, 채도 0.08~0.45). 슈트·검은 외곽선은 그대로
 function c2IsSkin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<40)return false;const d=mx-mn,s=d/mx;if(s<.08||s>.45)return false;
   let h;if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);if(h<0)h+=360;return h>=5&&h<=45}
@@ -971,8 +981,8 @@ function c2Head(k,g){const f=g==='f',hk=k+(f?'f':'');if(HK.head[hk])return HK.he
     for(const v in CR){const [sx,sy,w,h]=CR[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o}).catch(e=>{delete HK.head[hk];delete HK.svgs[src];throw e})}
 function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
-  const mat=w.ot==='glide'||w.ot==='mh'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',mhd=w.ot==='mh'?'char2/mh/':'',DIRS=['front','back','left','right'],EARS=['front','left','right'];
-  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'suit/'+mat+'_'+k+'.webp'+C2V)),
+  const mat=w.ot==='tank'?'tank':w.ot==='glide'||w.ot==='mh'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',mhd=w.ot==='mh'?'char2/mh/':w.ot==='tank'?'char2/tank/':'',DIRS=['front','back','left','right'],EARS=['front','left','right'];
+  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>mat==='tank'?tankLay(k,w):hkLoad((mhd||'char2/')+'suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkHair(w,d,n))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
     ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
     ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null)),GEAR.load(w,C2KEYS)];/* 장비 그림 (gear.js) *//* 기본 슈트: 패널 자리 *//* 글라이드스킨 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
@@ -990,7 +1000,7 @@ function c2BodyPx(b,l,pa,p){const {P,T,N,C,med,camo,glide,ident}=p,lum=(r,g,bb)=
     const t=Math.min(1,lum(b[i],b[i+1],b[i+2])/(lb*.5)),f=a/255;for(let j=0;j<3;j++)b[i+j]=Math.round(Math.min(255,Math.max(0,b[i+j]*(1-f)+o3[j]*t*f)))}}
 function c2Par(o,key){const T=suitRGB(o.w),N=(T[0]+T[1]+T[2])/3,camo=!!CAMO[o.w.ot],glide=o.mat==='glideskin'||camo;return{P:BASC[o.w.pc]||BASC.gold,T,N,C:T.map(v=>v-N),med:(HKMETA.suit[key]||{}).med||100,camo,glide,ident:camo||o.w.ot==='glide'&&o.w.sc==='purple'}}
 const c2Px=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,c.width,c.height)};
-function c2Body(o,key){if(o.bc&&o.bc[key])return o.bc[key];const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),sz=im=>{if(im.width===W&&im.height===H)return c2Px(im).data;const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(im,0,0);return c2Px(q).data};
+function c2Body(o,key){if(o.bc&&o.bc[key])return o.bc[key];if(o.mat==='tank'){const c=c2Skin(o.body[key],SKT[o.w.sk]);c.getContext('2d').drawImage(o.lay[key],0,0);return c}/* 나시 세트: 맨살 몸 위에 옷 층 */const W0=o.body[key],c=c2Skin(W0,SKT[o.w.sk]),W=c.width,H=c.height,x=c.getContext('2d'),B=x.getImageData(0,0,W,H),sz=im=>{if(im.width===W&&im.height===H)return c2Px(im).data;const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(im,0,0);return c2Px(q).data};
   c2BodyPx(B.data,sz(o.lay[key]),o.panel&&o.panel[key]?sz(o.panel[key]):null,c2Par(o,key));
   x.putImageData(B,0,0);if(o.logo&&o.logo[key])x.drawImage(o.logo[key],0,0);/* 로고는 슈트 색과 상관없이 흰색 80% (그림에 이미 반영) */return c}
 // 게임 칸 → 그림: walk 줄 0앞·1왼·2오른·3뒤 (0칸 서기, 1~4칸 걷기) / sit 줄 0앞 양반·1뒤 양반·2앞 의자·3뒤 쪼그려(치우기) (0칸 서기)
@@ -1015,25 +1025,27 @@ function hkCell(o,nm,row,f){const tk=nm+row+'_'+f,ck=tk+(window.hkNoCase&&o.gear
   hd(hf);GEAR.draw(x,o,F,m,'top',hd);/* 마스크 */x.setTransform(1,0,0,1,0,0);
   const d=x.getImageData(0,0,220,320).data;let t=0;for(let yy=0;yy<320&&!t;yy++)for(let xx=0;xx<220;xx++)if(d[(yy*220+xx)*4+3]>60){t=305-yy;break}o.tops[tk]=t||245;return o.cells[ck]=c}
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
-const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh'){const c=COL.hc.mh;w.sc=c&&ownMhC(c)?c:Object.keys(SLV).find(ownMhC)||'black'}else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
-const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],['mh','MH슈트'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
+const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh'){const c=COL.hc.mh;w.sc=c&&ownMhC(c)?c:Object.keys(SLV).find(ownMhC)||'black'}else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else if(o==='tank')[w.sc,w.pc]=(COL.hc.tank||'wh|nv').split('|');else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
+const SUITMAT=[['glide','글라이드스킨'],['basic','사이드패널'],['mh','MH슈트'],['tank','비치 나시 세트'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
 /* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드스킨 5색 = 무료 기본형. 기본 사이드패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 운영전고칠것: 서버에서 계정당 1번).
    이미 사이드패널을 입고 있던 기기는 가진 것으로 봄(산 것이 아니라 환급 없음). 처음 차림은 글라이드스킨 */
 const BASIC_FEE=80,COL_FEE=10,ownBasic=()=>G.own.includes('suit_basic'),spBack=()=>ownBasic()&&!store('wr_sprefund');
-if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMhC(G.wear.sc):G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
+if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMhC(G.wear.sc):G.wear.ot==='tank'?!ownTank():G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
 /* 색 변경 (2026-12-17): 슈트·헤어 공통, 바꾼 색을 저장할 때마다 진주 10(한 번 저장 = 10, 미리보기 무료). 첫 색은 무료 — 산 헤어는 하나마다, 무료 헤어는 다 같이 한 번, 사이드패널 한 번.
    산 헤어는 하나마다, 무료 헤어는 다 같이 자기 색을 기억함: COL.hc = 저장한 색, COL.used = 첫 색을 이미 쓴 것 */
 const COL=Object.assign({hc:{},used:{}},jget('wr_col',null)||{}),hairB=id=>{const h=hairOf(id);return h&&h[3]?id:'free'},hairCol=(w,id)=>hairB(id)===hairB(w.nh)?w.nhc:COL.hc[hairB(id)]||w.nhc,hairTo=(w,id)=>{w.nhc=hairCol(w,id);w.nh=id};
-function colSeed(){const w=G.wear,gg=w.gear||{};if(gg.fin&&gg.rail)COL.hc['rail_'+gg.fin]=gg.rail;if(gg.belt)COL.hc.belt=JSON.stringify(gg.belt);COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;if(w.ot==='mh')COL.hc.mh=w.sc;store('wr_col',JSON.stringify(COL))}
-function colPlan(w){const ch=[];if(!HOOD[w.nh]&&w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');
+function colSeed(){const w=G.wear,gg=w.gear||{};if(gg.fin&&gg.rail)COL.hc['rail_'+gg.fin]=gg.rail;if(gg.belt)COL.hc.belt=JSON.stringify(gg.belt);COL.hc[hairB(w.nh)]=w.nhc;if(w.ot==='basic')COL.hc.basic=w.sc+'|'+w.pc;if(w.ot==='glide')COL.hc.glide=w.sc;if(w.ot==='mh')COL.hc.mh=w.sc;if(w.ot==='tank')COL.hc.tank=w.sc+'|'+w.pc;store('wr_col',JSON.stringify(COL))}
+function colPlan(w){const ch=[];if(!HOOD[w.nh]&&w.nhc!==(COL.hc[hairB(w.nh)]||AV.orig.nhc))ch.push(hairB(w.nh));if(w.ot==='basic'&&(w.sc+'|'+w.pc)!==(COL.hc.basic||'black|gold'))ch.push('basic');if(w.ot==='tank'&&(w.sc+'|'+w.pc)!==(COL.hc.tank||'wh|nv'))ch.push('tank');/* 나시·보드숏 둘 다 바꿔도 저장 한 번 = 10 */
   {const g=w.gear||{};if(g.fin&&RAILPAY(g.fin)){const sv=COL.hc['rail_'+g.fin]||((AV.orig.gear||{}).fin===g.fin?(AV.orig.gear||{}).rail:null);if(sv&&g.rail!==sv)ch.push('rail_'+g.fin)}
    if(g.belt){let sv=null;try{sv=JSON.parse(COL.hc.belt||'null')}catch(e){}sv=sv||(AV.orig.gear||{}).belt;if(sv){const n=Math.min(sv.ws.length,g.belt.ws.length);if(sv.band!==g.belt.band||sv.buckle!==g.belt.buckle||g.belt.ws.slice(0,n).some((c,i)=>c!==sv.ws[i]))ch.push('belt')}}}/* 장비 색 (2026-12-21) */
   const back=w.ot==='basic'&&spBack()&&(AV.tab==='cloth'||ch.includes('basic'));if(back&&!ch.includes('basic'))ch.push('basic');/* 검정·골드 그대로 저장해도 첫 색 */
   return{ch,back,fee:ch.some(b=>COL.used[b])?COL_FEE:0,first:ch.some(b=>!COL.used[b])}}
-const suitCols=ot=>CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).filter(ownMhC).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
+const suitCols=(ot,pt)=>ot==='tank'?Object.entries(TKC[pt==='pc'?'s':'t']).map(([c,v])=>[c,hexRGB(v[0]),v[v.length-1]]):CAMO[ot]?[]:ot==='mh'?Object.keys(SLV).filter(ownMhC).map(c=>[c,SLV[c],SLVN[c]]):ot==='glide'?Object.keys(GLIDE).map(c=>[c,GLIDE[c],GLIDEN[c]]):Object.keys(BASC).map(c=>[c,BASC[c],BASCN[c]]);
 const PEARL='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="#F4F1EA" stroke="#B9B2A6" stroke-width="1.2"/><circle cx="5.8" cy="5.6" r="1.8" fill="#fff"/></svg>';
 /* 슈트만 (머리·손·발 없이, 2026-12-16): 슈트 색 칸에서 외곽선 두께만큼만 남기고 피부는 지움 → 슈트 크기로 자름 */
-function suitOnly(o){const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.height,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},rd=im=>{const c=cv(),x=c.getContext('2d');x.drawImage(im,0,0);return x.getImageData(0,0,W,H)};
+function suitOnly(o){if(o.mat==='tank'){const L=o.lay[c2k('standF')],W=L.width,H=L.height,a=L.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const c=document.createElement('canvas'),w=x1-x0+1,h=y1-y0+1,k=.6;c.width=Math.round(w*k);c.height=Math.round(h*k);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(L,x0,y0,w,h,0,0,c.width,c.height);return c}/* 나시 세트 칸 그림: 옷만 */
+  const K=c2k('standF'),src=c2Body(o,K),W=src.width,H=src.height,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},rd=im=>{const c=cv(),x=c.getContext('2d');x.drawImage(im,0,0);return x.getImageData(0,0,W,H)};
   const b=rd(o.body[K]).data,l=rd(o.lay[K]).data,out=rd(src),m=cv(),mx=m.getContext('2d'),M=mx.createImageData(W,H);
   for(let i=0;i<b.length;i+=4){const sk=c2IsSkin(b[i],b[i+1],b[i+2]);if(sk)out.data[i+3]=0;else if(b[i+3]>200&&l[i+3]>200&&b[i]+b[i+1]+b[i+2]>150)M.data[i+3]=255}
   mx.putImageData(M,0,0);const d=cv(),dx=d.getContext('2d');for(let q=0;q<24;q++)for(const R of [3,6])dx.drawImage(m,Math.cos(q*Math.PI/12)*R,Math.sin(q*Math.PI/12)*R);dx.drawImage(m,0,0);
@@ -1093,7 +1105,7 @@ if(G.own.includes('g_fin_mermaid')){for(const c of ['orange','mint','blue','purp
 const RAILPAY=f=>GEAR.RAILFIN.includes(f)&&f!=='mermaid';/* 레일 색을 저장할 때 요금을 받는 핀 (머메이드핀은 색마다 상품이라 제외) */
 const RAILN={white:'흰색',pink:'핑크',blue:'파랑',red:'빨강',black:'검정',orange:'주황',mint:'민트',purple:'보라'};
 const wtOwn=()=>[1,2,3,4,5].filter(i=>G.own.includes('g_w'+i)).length,gOwn=k=>G.own.includes(k);
-function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc','robe','hcase'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(g.fin&&!gOwn(g.fin==='mermaid'?'g_fin_mermaid_'+g.rail:'g_fin_'+g.fin)){delete g.fin;delete g.rail}if(w.ot==='mh'&&!ownMhC(w.sc)){w.ot='glide';w.sc='purple'}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
+function gearMine(w){const g=w.gear||{};for(const k of ['mask','dc','robe','hcase'])if(g[k]&&!gOwn('g_'+k+'_'+g[k]))delete g[k];if(g.fin&&!gOwn(g.fin==='mermaid'?'g_fin_mermaid_'+g.rail:'g_fin_'+g.fin)){delete g.fin;delete g.rail}if(w.ot==='mh'&&!ownMhC(w.sc)){w.ot='glide';w.sc='purple'}if(w.ot==='tank'&&!ownTank()){w.ot='glide';w.sc='purple';delete w.pc}if(g.shoe&&!gOwn('g_shoe_'+g.shoe))delete g.shoe;
   if(g.belt){if(!gOwn('g_belt'))delete g.belt;else g.belt.ws=(g.belt.ws||[]).slice(0,wtOwn())}w.gear=g;return w}
 function applyWear(){sanitize(G.wear);gearMine(G.wear);hkApply();save()}
 applyWear();
@@ -1187,7 +1199,7 @@ function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카�
   const I=!ic?'':`<span class="lbi"><img src="logbook/icons/${ic.slice(4).includes('.')?ic.slice(4):ic.slice(4)+'.webp'}" alt=""></span>`;
   return `${I}<span class="lbtx"><b>${t}</b>${ex||d?`<small>${ex||d}</small>`:''}</span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
 function openRoom(k,door){roomEl.classList.remove('chat','kb');
-  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1221" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
+  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1222" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1221b" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx back" data-act="coback" hidden>← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 local.html·marine-data.json은 2026-12-18 지움(git 기록에 있음) */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1221b" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${tfcHTML()}${histBlock(['tfc'])}<p class="warn">${WARN}</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;tfcInit();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}${mfHTML()}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;mfInit();return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);if(k==='home'){const c=r.a.find(x=>x[1]==='gbme'),n=acIn()&&AC.me?+AC.me.gb||0:0;c[2]=n?`새 글 ${n}개가 있어요`:'다른 다이버가 남긴 한마디'}const NOTE=r.yoga?`<p class="warn">${WARN}</p>`:(r.note||'');if(k==='lobby')r.a=r.a.map(it=>it==='|'?it:[mt(it[1])||it[0],...it.slice(1)]);if(r.yoga)r.a=[['엠티렁 스트레칭','yel','','img:t_el.svg'],['풀렁 스트레칭','yfl','','img:t_fl.svg'],'|',['빈 매트로 가서 앉기','mat','','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.inv?langBar()+(acIn()?'':`<button type="button" class="kkb" data-act="acct"><img src="logbook/icons/kakao.svg" alt="">${mt('acct')}</button>`)+`<button type="button" class="rinv" data-act="invite"><img src="logbook/icons/buddy.webp" alt="">${mt('invite')}</button>`:'')+(r.top?'':NOTE)+`<div class="ra${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.filter(it=>it[1]!=='acct'||acIn()).map(it=>{if(it==='|')return k==='lobby'?'<hr class="rhr">':'<i class="rgap"></i>';/* 2026-12-18 안내소는 가로줄로 성격 구분 */const [t,act]=it;
@@ -1239,7 +1251,14 @@ function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}<
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">KOR</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">ENG</button></div>`+/* 2026-12-15 언어는 안내소·☰ 메뉴와 같은 값(LANG) */
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}<button type="button" class="opt" data-act="tutre" style="width:100%;margin-top:14px">${l==='en'?'Start the tutorial again':'튜토리얼 처음부터 다시 보기'}</button>`}
 function sub(html){roomEl.classList.remove('chat','kb');const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
-let roomFromMenu=false;function closeRoom(){roomFromMenu=false;try{BD.tr=null}catch(e){}stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */roomOpen=null}
+let roomFromMenu=false,roomMenu=false,roomMenuTop='';/* roomMenu = ☰ 메뉴에서 연 화면: 첫 화면 '← 뒤로' = ☰ 메뉴 (2026-12-22 사용자) */
+function menuOpen(){document.getElementById('drawer').hidden=false}
+function menuFix(){if(!roomMenu||roomEl.hidden)return;const x=roomEl.querySelector(':scope>.rx[data-act="exit"]');if(!x)return;let b=roomEl.querySelector(':scope>.rx.back');
+  if(b&&!b.hidden&&b.dataset.act!=='exit'&&b.dataset.act!==roomMenuTop)return;/* 안쪽 화면은 원래 '뒤로' 그대로, 첫 화면의 '뒤로'(탭을 바꿔도)만 ☰ 메뉴로 */
+  if(!b){b=document.createElement('button');b.type='button';b.className='rx back';b.textContent=KT('← 뒤로');x.before(b)}
+  b.hidden=false;b.dataset.act='menuback'}
+new MutationObserver(menuFix).observe(roomEl,{childList:true});
+function closeRoom(){roomFromMenu=false;roomMenu=false;roomMenuTop='';try{BD.tr=null}catch(e){}stopRun();roomEl.hidden=true;roomEl.querySelectorAll('iframe').forEach(f=>f.remove());/* 숨긴 방의 iframe 소리(바다 트레이닝 등)가 계속 나지 않게 */roomOpen=null}
 let quizState=null;
 let QB=null;
 function qDay(){let d={};try{d=JSON.parse(store('wr_qd')||'{}')}catch(e){}if(d.d!==today())d={d:today(),n:0,seen:[],fail:0};return d}
@@ -1267,7 +1286,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   if(a==='home'){const lb=roomEl.querySelector('iframe.lbw');try{if(lb&&lb.contentWindow.lbBack&&lb.contentWindow.lbBack())return}catch(e){}
     const yr=roomEl.querySelector('#ygRun');if(yr&&!yr.hidden){stopRun();return}/* 요가는 끝내면 그 화면의 설정이 나옴 */
     const run=[['#tfcRun','tfc'],['#dpRun','deep']].find(([q])=>{const e=roomEl.querySelector(q);return e&&!e.hidden})||(RUN&&RUN.back?[0,RUN.back]:null);if(run){const t=document.createElement('button');t.type='button';t.dataset.act=run[1];t.hidden=true;stopRun();roomEl.appendChild(t);t.click();t.remove();return}}
-  if(a==='home'){if(roomFromMenu){closeRoom();return}openRoom(roomOpen);return}/* 메뉴에서 연 화면은 뒤로 = 맵으로 */
+  if(a==='menuback'){closeRoom();menuOpen();return}
+  if(a==='home'){if(roomFromMenu){const m=roomMenu;closeRoom();if(m)menuOpen();return}openRoom(roomOpen);return}/* 메뉴에서 연 화면은 뒤로 = ☰ 메뉴로 (2026-12-22, 바다 보트에서 연 것은 맵으로) */
   if(a==='tutre'){closeRoom();tutStart();return}
   if(a==='checkin'){if(store('wr_checkin')!==today()){store('wr_checkin',today());reward(20,10,'오늘 출석 완료')}openRoom('lobby')}
   else if(a==='lang_ko'||a==='lang_en'){setLang(a==='lang_en'?'en':'ko');const bk=b.dataset.back;if(bk){const t=document.createElement('button');t.type='button';t.dataset.act=bk;t.hidden=true;roomEl.appendChild(t);t.click();t.remove()}else{const fm=roomFromMenu;openRoom('lobby');roomFromMenu=fm}}
@@ -1300,8 +1320,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1222" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/index.html?v=1222" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);gFull()}
+  else if(a==='myaqua'){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1222b" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1222b')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -1656,7 +1676,7 @@ const JM=['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split(''),
 /* 짧은 풀장 이름 (2026-12-21 사용자): 버디 게시판에서만. 풀장가이드는 정식 이름. 정식 이름으로 찾아도 나옴. 정해 둔 이름 말고는 뒤의 '다이빙풀·잠수풀·스쿠버풀'만 뺌 */
 const BDSN={'문수실내수영장 다이빙풀':'문수다이빙풀장','사직실내수영장 다이빙풀':'사직다이빙풀장','창원실내수영장 다이빙풀':'창원다이빙풀장','송도해양레포츠센터 잠수풀':'부산송도잠수풀','여수시청소년해양교육원 잠수풀':'여수잠수풀','고성해양레포츠아카데미':'고성해양레포츠','밀양 아리랑 잠수풀':'밀양아리랑','전북잠수전문학교 익산점':'전북잠수학교','전주완산수영장 다이빙풀':'전주 완산 다이빙풀','다이브자이언트 제주교육센터':'다이브자이언트'};
 const bdPn=n=>BDSN[n]||String(n).replace(/(\S{3,}) (다이빙풀|잠수풀|스쿠버풀)$/,'$1');
-async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1221');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].filter(m=>m[2] in BDPR).map(m=>({n:bdPn(m[1]),r:m[2],k:bdKey(bdPn(m[1])+' '+m[1]+' '+m[2])}))}/* 버디 게시판은 국내 풀장만 (2026-12-21 사용자) */catch(e){}return BD.pools||[]}
+async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1222');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].filter(m=>m[2] in BDPR).map(m=>({n:bdPn(m[1]),r:m[2],k:bdKey(bdPn(m[1])+' '+m[1]+' '+m[2])}))}/* 버디 게시판은 국내 풀장만 (2026-12-21 사용자) */catch(e){}return BD.pools||[]}
 /* 목록 (2026-12-19 사용자): 풀장·바다 탭, 지역·날짜·장소 이름으로 걸러 보기(화면 안에서), 글 칸의 레벨·지역·장소 버튼을 누르면 그것으로 걸러 봄 */
 /* 정렬 (2026-12-21 사용자): 마감은 늘 맨 아래, 같으면 날짜가 빠른 순. 고른 순서는 기억 */
 const BDO={day:'빠른 날짜순',new:'최근 올린 순',seat:'자리 많은 순',lv:'낮은 레벨순'},bdO=()=>{const v=BD.tr&&BD.tr.o||store('wr_bdsort');return v in BDO?v:'day'};
@@ -1813,8 +1833,9 @@ function menuAct(a){if(a==='pwa'){pwaAsk();return true}
   return false}
 document.getElementById('drawer').addEventListener('click',e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact,dr=document.getElementById('drawer');if(a==='lang_ko'||a==='lang_en'){setLang(a==='lang_en'?'en':'ko');return}/* 언어는 메뉴를 닫지 않고 바로 바꿈 */dr.hidden=true;
   if(a==='close')return;
-  if(menuAct(a))return;
-  openRoom('lobby');roomFromMenu=true;const t=document.createElement('button');t.type='button';t.dataset.act=a;t.hidden=true;roomEl.appendChild(t);t.click();t.remove()});
+  const mk=()=>{if(roomEl.hidden)return;roomMenu=true;if(roomOpen!=='train')roomFromMenu=true;const b=roomEl.querySelector(':scope>.rx.back');roomMenuTop=b&&!b.hidden?b.dataset.act:'';menuFix()};/* 훈련 도구는 도구에서 뒤로 = 목록 그대로 */
+  if(menuAct(a)){mk();return}
+  openRoom('lobby');roomFromMenu=true;const t=document.createElement('button');t.type='button';t.dataset.act=a;t.hidden=true;roomEl.appendChild(t);t.click();t.remove();mk()});
 
 // ---- 닉네임 길이: 화면 폭 기준 최대 12칸 (한글 2칸·영문/숫자 1칸 → 한글 6자, 영문 12자). 넘는 글자는 입력 즉시 지움
 const NICK_MAX=12,nickW=v=>[...v].reduce((n,c)=>n+(c.charCodeAt(0)>255?2:1),0);
@@ -1874,7 +1895,8 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
   if(AV.mode==='shop'){const soon=(n,c)=>Array.from({length:n},()=>`<div class="it"><button class="tile ${c||''}" type="button" disabled aria-label="입고 예정"><em style="position:static;font-size:11px">입고 예정</em></button></div>`).join(''),
       pb=(attr,id,fee,own,n)=>own?`<button class="pb" type="button" disabled>보유</button>`:`<button class="pb" type="button" data-${attr}="${id}" aria-label="${n} 진주 ${fee}개로 사기">${PEARL}${fee}</button>`;
     /* 2026-12-16 사용자: 보조설명 없음(아이템이 없는 칸만), 슈트는 머리 없이 슈트만 크게, 값은 진주 그림 버튼 */
-    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+Object.keys(SLV).map(c=>`<div class="it"><button class="tile st" type="button" data-mtry="${c}" aria-label="MH슈트 ${SLVN[c]} 입어 보기" aria-pressed="${AV.gsel==='mh_'+c}"><i ${avTh({...w,ot:'mh',sc:c},'suit')}></i></button>${!ownMhC(c)&&lv()<MH_LV?`<button class="pb" type="button" disabled>Lv${MH_LV}</button>`:pb('mbuy',c,MH_FEE,ownMhC(c),'MH슈트 '+SLVN[c])}</div>`).join('')+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+GCAT.filter(it=>it[1]==='robe').map(it=>`<div class="it"><button class="tile st" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${gTh('robe',{robe:it[2]})}></i></button>${pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`).join('')+`</div>`;
+    if(AV.tab==='suit')h=`<div class="grid"><div class="it"><button class="tile st" type="button" data-btry="1" aria-label="사이드패널 슈트 입어 보기" aria-pressed="${AV.gsel==='basic'}"><i ${avTh({...w,ot:'basic',sc:'black',pc:'gold'},'suit')}></i></button>${pb('bbuy','1',BASIC_FEE,ownBasic(),'사이드패널 슈트')}</div>`+Object.keys(SLV).map(c=>`<div class="it"><button class="tile st" type="button" data-mtry="${c}" aria-label="MH슈트 ${SLVN[c]} 입어 보기" aria-pressed="${AV.gsel==='mh_'+c}"><i ${avTh({...w,ot:'mh',sc:c},'suit')}></i></button>${!ownMhC(c)&&lv()<MH_LV?`<button class="pb" type="button" disabled>Lv${MH_LV}</button>`:pb('mbuy',c,MH_FEE,ownMhC(c),'MH슈트 '+SLVN[c])}</div>`).join('')+
+      (w.g==='m'?`<div class="it"><button class="tile st" type="button" data-ttry="1" aria-label="비치 나시 세트 입어 보기" aria-pressed="${AV.gsel==='tank'}"><i ${avTh({...w,ot:'tank',sc:(COL.hc.tank||'wh|nv').split('|')[0],pc:(COL.hc.tank||'wh|nv').split('|')[1]},'suit')}></i></button>${!ownTank()&&lv()<TANK_LV?`<button class="pb" type="button" disabled>Lv${TANK_LV}</button>`:pb('tbuy','1',TANK_FEE,ownTank(),'비치 나시 세트')}</div>`:'')+Object.keys(CAMO).map(o=>`<div class="it"><button class="tile st" type="button" data-ctry="${o}" aria-label="${CAMO[o][1]} 입어 보기" aria-pressed="${AV.gsel===o}"><i ${avTh({...w,ot:o,sc:'camo'},'suit')}></i></button>${pb('cbuy',o,CAMO[o][2],ownCamo(o),CAMO[o][1])}</div>`).join('')+GCAT.filter(it=>it[1]==='robe').map(it=>`<div class="it"><button class="tile st" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${gTh('robe',{robe:it[2]})}></i></button>${pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`).join('')+`</div>`;
     else if(AV.tab==='hair'){const sell=hkSale(w.g);
       h=sell.length?`<div class="grid">`+sell.map(([id,n,fee])=>`<div class="it"><button class="tile" type="button" data-nh="${id}" aria-label="${n} 해 보기" aria-pressed="${w.nh===id}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>${pb('hbuy',id,fee,!hairNeed(id),n)}</div>`).join('')+`</div>`:`<p class="tip">${w.g==='m'?'남자':'여자'} 헤어가 곧 진열돼요.</p>`}
     else if(AV.tab==='gear'){const gk=AV.gk,seg=`<div class="seg gks">${GKIND.map(([k,n])=>`<button type="button" data-gk="${k}" aria-pressed="${gk===k}">${n}</button>`).join('')}</div>`;
@@ -1884,9 +1906,10 @@ function avDraw(){const w=hkFix(AV.try),body=document.getElementById('avBody'),s
       else h=seg+`<div class="grid">`+GCAT.filter(it=>gkIn(it,gk)).map(it=>{const t={...w,gear:{...w.gear,[it[1]]:it[2]}};if(gk==='fin')t.gear.rail=it[6]||GEAR.RAILDEF[it[2]]||'white';return `<div class="it"><button class="tile" type="button" data-gtry="${it[0]}" aria-label="${it[3]} 입어 보기" aria-pressed="${AV.gsel===it[0]}"><i ${gk==='shoe'?avTh(t,'gshoe'):gTh(it[1],t.gear)}></i></button>${it[5]&&!gOwn(it[0])&&lv()<it[5]?`<button class="pb" type="button" disabled>Lv${it[5]}</button>`:pb('gbuy',it[0],it[4],gOwn(it[0]),it[3])}</div>`}).join('')+`</div>`}}
   else if(AV.tab==='skin'){sh=SKT.map((t,i)=>sw2('sk',i,t,w.sk===i,SKN[i])).join('')}
   else if(AV.tab==='cloth'){
-    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o==='mh'?ownMh():o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+GCAT.filter(it=>it[1]==='robe'&&gOwn(it[0])).map(it=>`<button class="tile st" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${(w.gear||{}).robe===it[2]}"><i ${gTh('robe',{robe:it[2]})}></i></button>`).join('')+`</div>`+
-      (w.ot==='basic'?`<div class="seg" style="margin-top:8px">${[['sc','바탕색'],['pc','패널색']].map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'');
-    {const pt=w.ot==='basic'&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
+    h=`<div class="grid">`+SUITMAT.filter(([o])=>CAMO[o]?ownCamo(o):o==='mh'?ownMh():o==='tank'?ownTank()&&w.g==='m':o!=='basic'||ownBasic()).map(([o,n])=>`<button class="tile st" type="button" data-ot="${o}" aria-label="${n}" aria-pressed="${w.ot===o}"><i ${avTh((t=>{setOt(t,o);return t})({...w}),'suit')}></i></button>`).join('')+GCAT.filter(it=>it[1]==='robe'&&gOwn(it[0])).map(it=>`<button class="tile st" type="button" data-gw="${it[0]}" aria-label="${it[3]}" aria-pressed="${(w.gear||{}).robe===it[2]}"><i ${gTh('robe',{robe:it[2]})}></i></button>`).join('')+`</div>`+
+      (w.ot==='basic'||w.ot==='tank'?`<div class="seg" style="margin-top:8px">${(w.ot==='tank'?[['sc','나시'],['pc','보드숏']]:[['sc','바탕색'],['pc','패널색']]).map(([k,n])=>`<button type="button" data-part="${k}" aria-pressed="${(AV.part||'sc')===k}">${n}</button>`).join('')}</div>`:'')+
+      (w.ot==='tank'?`<p class="tip" style="text-align:center;margin:6px 0 0">한 번 저장에 진주 10 (위·아래 함께 바꿔도 10)</p>`:'');/* 2026-12-22 사용자 문구 */
+    {const pt=(w.ot==='basic'||w.ot==='tank')&&AV.part==='pc'?'pc':'sc';sh=suitCols(w.ot,pt).map(([c,rgb,n])=>sw2(pt,c,rgb,w[pt]===c,n)).join('')}}
   else if(AV.tab==='hair'){h=`<div class="seg">${['f','m'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${w.g===g}">${g==='f'?'여자':'남자'}</button>`).join('')}</div><div class="grid">`+
       hkList(w.g).filter(([id])=>!hairNeed(id)).map(([id,n])=>`<button class="tile" type="button" data-nh="${id}" aria-pressed="${w.nh===id}" aria-label="${n}"><i ${avTh({...w,nh:id,nhc:hairCol(w,id)},'hair')}></i></button>`).join('')+`</div>`;
     sh=HOOD[w.nh]?'':Object.keys(HC2).map(c=>sw2('nhc',c,HC2[c],w.nhc===c,HC2N[c])).join('')}
@@ -1911,7 +1934,7 @@ document.getElementById('avL').onclick=()=>{AV.dir=(AV.dir+3)%4;avDraw()};docume
 document.getElementById('avTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AV.tab=b.dataset.t;if(AV.mode==='shop'){AV.gsel=null;AV.try=JSON.parse(JSON.stringify(AV.orig))}avTabs();avDraw()};
 AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!b.closest('#avBody,#avSw'))return;const w=AV.try,mk=(b.dataset.gtry||b.dataset.gbuy||b.dataset.gw||'').startsWith('g_mask')&&w.nh==='meshhat';
   if(mk&&!b.dataset.gbuy){toast('메시햇과 마스크는 함께 쓸 수 없어요');return}if((b.dataset.nh||b.dataset.hbuy)==='meshhat'&&w.gear&&w.gear.mask)toast('메시햇과 마스크는 함께 쓸 수 없어요');
-  if(AV.mode==='shop'&&w.gear){const d=b.dataset;if(d.btry||d.bbuy||d.mtry||d.mbuy||d.ctry||d.cbuy||d.gbt!==undefined||d.gbb||d.gbw||(d.gtry||d.gbuy||'').startsWith('g_dc_'))delete w.gear.robe}/* 스토어: 로브에 가려지는 것(슈트·웨이트벨트·다이브컴퓨터)을 입어 볼 때만 로브를 벗겨서 보여 줌. 신발·마스크·핀·하드케이스는 로브를 입은 채로 (2026-12-22 사용자) */
+  if(AV.mode==='shop'&&w.gear){const d=b.dataset;if(d.btry||d.bbuy||d.mtry||d.mbuy||d.ttry||d.tbuy||d.ctry||d.cbuy||d.gbt!==undefined||d.gbb||d.gbw||(d.gtry||d.gbuy||'').startsWith('g_dc_'))delete w.gear.robe}/* 스토어: 로브에 가려지는 것(슈트·웨이트벨트·다이브컴퓨터)을 입어 볼 때만 로브를 벗겨서 보여 줌. 신발·마스크·핀·하드케이스는 로브를 입은 채로 (2026-12-22 사용자) */
   if(b.dataset.g){const ng=b.dataset.g,pg=PROF().g;if(w.g!==ng){if(TEST_FREE_GENDER&&pg&&ng!==pg){const p=PROF();p.g=ng;PROFSET(p)}else if(pg&&ng!==pg){if(profLock('g')){toast(`성별은 ${profLeft('g')}일 뒤에 진주 ${GEN_FEE}개로 바꿀 수 있어요`);return}confirmGen(ng);return}const ob=w.nh;w.g=ng;w.nh='';hkFix(w);const nb=w.nh;w.nh=ob;hairTo(w,nb)}}
   else if(b.dataset.gpay){const ng=b.dataset.gpay;if(G.gem<GEN_FEE){toast(`진주 ${GEN_FEE}개가 필요해요`);return}G.gem-=GEN_FEE;const p=PROF();p.g=ng;p.gAt=Date.now();PROFSET(p);drawStats();w.g=ng;w.nh='';hkFix(w);G.wear.g=ng;hairTo(G.wear,w.nh);w.nhc=G.wear.nhc;G.ch=ng;store('wr_char',ng);save();applyWear();toast('성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요')}
   else if(b.dataset.nh)hairTo(w,b.dataset.nh);else if(b.dataset.nhc)w.nhc=b.dataset.nhc;else if(b.dataset.sk)w.sk=+b.dataset.sk;
@@ -1933,6 +1956,8 @@ AV.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   else if(b.dataset.fd){if(w.gear&&w.gear.fin){if(b.dataset.fd==='up')w.gear.fdir='up';else delete w.gear.fdir}}
   else if(b.dataset.rl){if(w.gear&&w.gear.fin)w.gear.rail=b.dataset.rl}
   else if(b.dataset.mtry){const c=b.dataset.mtry;AV.gsel='mh_'+c;w.ot='mh';w.sc=c}
+  else if(b.dataset.ttry){AV.gsel='tank';w.ot='';setOt(w,'tank')}
+  else if(b.dataset.tbuy){if(ownTank())return;if(w.g!=='m'){toast('비치 나시 세트는 남자 캐릭터만 입을 수 있어요');return}if(lv()<TANK_LV){toast(`비치 나시 세트는 Lv${TANK_LV}부터 살 수 있어요`);return}AV.gsel='tank';w.ot='';setOt(w,'tank');hkFix(w);avDraw();askBuy('비치 나시 세트',TANK_FEE,'suit_tank');return}
   else if(b.dataset.mbuy){const c=b.dataset.mbuy;if(ownMhC(c))return;if(lv()<MH_LV){toast(`MH슈트는 Lv${MH_LV}부터 살 수 있어요`);return}AV.gsel='mh_'+c;w.ot='mh';w.sc=c;hkFix(w);avDraw();askBuy('MH슈트 '+SLVN[c],MH_FEE,'suit_mh_'+c);return}
   else if(b.dataset.ctry)AV.gsel=w.ot=b.dataset.ctry;
   else if(b.dataset.btry){AV.gsel='basic';setOt(w,'basic')}
@@ -2677,7 +2702,12 @@ function toggleSit(){if(riding()){P.emo=null;return}if(P.sit){P.sit=null;syncSit
 if(RB){
   document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{emoLast=b.dataset.emo;emoOpen(false);startEmo(b.dataset.emo)});document.getElementById('sitBtn').onclick=()=>{emoLast='sit';emoOpen(false);toggleSit()};document.getElementById('emoT').onclick=()=>{if(P.sit&&!riding()){emoOpen(false);toggleSit();return}emoOpen(document.getElementById('emx').hidden)};document.addEventListener('pointerdown',e=>{if(!document.getElementById('emx').hidden&&!e.target.closest('#emotes'))emoOpen(false)},true);setTimeout(goLink,900);setTimeout(guestAsk,3500)}
 /* 바로 가는 주소 (2026-12-21): ?go=wish → 바라는 점 화면. 맵이 준비된 뒤 한 번, 첫 화면(가입)이 떠 있으면 닫힌 뒤 */
-function goLink(){let g=new URLSearchParams(location.search).get('go');try{if(sessionStorage.getItem('wr_go')==='wish'){g='wish';sessionStorage.removeItem('wr_go')}}catch(e){}if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
+function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go');try{const v=sessionStorage.getItem('wr_go');if(v==='wish'||/^mc:/.test(v)){g=v;sessionStorage.removeItem('wr_go')}}catch(e){}
+  if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
+    go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}
+      if(!acIn()){try{sessionStorage.setItem('wr_go','mc:'+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
+      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1222b')};go();return}/* 대전 초대 링크 (2026-12-22) */
+  if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
 const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv'),open:false,k:1};
@@ -2905,7 +2935,12 @@ function otGot(L){const seen=new Set();for(const d of L){seen.add(d.u);let o=OT.
   for(const o of OT.m.values())if(!seen.has(o.u))o.gone=true;
   const use=new Set([...OT.m.values(),...BO.s.flatMap(b=>[...b.r.values(),...(b.sf?[b.sf]:[])])].map(o=>o.hkk));for(const k of OT.hk.keys())if(!use.has(k))OT.hk.delete(k)}
 function otLook(o){if(o.kr!==o.k){o.kr=o.k;o.w=hkFix({...o.k,sk:+o.k.sk});o.hkk=hkKey(o.w)}const w=o.w,k=o.hkk;const h=OT.hk.get(k);if(h)return o.hk=h;
-  if(!OT.building&&performance.now()>(OT.bw||0)){OT.building=true;hkBuild(w).then(h=>{OT.hk.set(k,h)}).catch(()=>{OT.bw=performance.now()+8000}).finally(()=>{OT.building=false})}return o.hk}/* 한 사람씩 만들고, 만드는 동안은 옛 차림 그대로 */
+  const now=performance.now(),F=OT.fail||(OT.fail=new Map());
+  if(!OT.building&&now>(F.get(k)||0)){OT.building=true;let done=false;const end=ok=>{if(done)return;done=true;if(!ok)F.set(k,performance.now()+8000);OT.building=false};
+    hkBuild(w).then(h=>{OT.hk.set(k,h);end(true)}).catch(()=>end(false));setTimeout(()=>end(false),10000)}/* 10초 넘게 걸리면 건너뛰고 다른 사람부터 (2026-12-22) */
+  return o.hk||otDef(w.g)}/* 한 사람씩 만들고, 만드는 동안은 옛 차림 — 처음 보는 사람은 기본 모습 */
+function otDef(g){g=g==='f'?'f':'m';const D=OT.def||(OT.def={});if(D[g]&&D[g].cells)return D[g];
+  if(!D[g]){D[g]={};hkBuild(hkFix({g,sk:1})).then(h=>{D[g]=h}).catch(()=>{setTimeout(()=>{if(D[g]&&!D[g].cells)delete D[g]},8000)})}return null}
 function otStep(dt){for(const o of OT.m.values()){if(o.gone){o.al-=dt*2;if(o.al<=0)OT.m.delete(o.u);continue}o.al=Math.min(1,o.al+dt*3);
     if(o.wd&&!o.path.length){const now=performance.now();if(!o.wp)o.wp=now+rnd(3000,8000);else if(now>o.wp){o.wp=0;for(let i=0;i<40;i++){const x=rnd(W.origin[0],W.origin[0]+W.cols*W.cell),y=rnd(W.origin[1],W.origin[1]+W.rows*W.cell);if(Math.hypot(x-o.x,y-o.y)<30||!petLand(x,y))continue;const a=astar(o.x,o.y,x,y);if(a&&a.length){o.path=a;o.v=P.v;break}}}}
     o.moving=walkAlong(o,dt);const d=o.r,a=o.wd?'':d.a;if(!o.moving&&!o.wd){o.dir=d.d||o.dir}
@@ -2935,8 +2970,8 @@ function otWho(o,sh){if(document.querySelector('.hsheet')||roomOpen)return;const
     else if(w==='blk')c.innerHTML=`${HX}<b class="ht">${ESC(n)}님을 차단할까요?</b><p class="hs">이 사람의 캐릭터와 말, 쪽지가 나에게만 안 보여요.<br>상대에게는 알리지 않아요.</p><button type="button" data-w="blk2" class="go">차단하기</button><button type="button" data-w="back" class="nn">뒤로</button>`;
     else{c.querySelectorAll('button').forEach(z=>z.disabled=true);const rp=b.dataset.r,r=rp?sh?await chRpc('sh_report',{p_id:sh.id,p_reason:rp}):await chRpc('dm_report_who',{p_u:u,p_reason:rp}):await chRpc('dm_block',{p_u:u});end();if(r.err||r.d.e){chErr(r.d);return}if(!rp)OT.m.delete(u);if(!rp||sh)shoutDrop(rp?x=>x.id===sh.id:x=>x.u===u);toast(rp?'신고했어요':'차단했어요')}})}
 /* 몸 그림은 픽셀 계산이 무거워(한 장 0.1초 안팎) Worker에서 만듦 → 화면이 끊기지 않음. 준비됐으면 true */
-function otBody(hk,k){hk.bc=hk.bc||{};if(hk.bc[k])return true;if(OT.wk===undefined)try{const bl=new Blob([`const c2IsSkin=${c2IsSkin};${c2SkinPx};${c2BodyPx};onmessage=e=>{const {b,l,pa,t,p}=e.data;c2SkinPx(b,t);c2BodyPx(b,l,pa,p);postMessage(b,[b.buffer])}`],{type:'text/javascript'});OT.wk=new Worker(URL.createObjectURL(bl));OT.wk.onerror=()=>{OT.wk=null;OT.wkb=false}}catch(e){OT.wk=null}
-  if(!OT.wk)return true;if(OT.wkb)return false;OT.wkb=true;const W0=hk.body[k],W=W0.width,H=W0.height,fit=im=>{const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,W,H).data},b=fit(W0),l=fit(hk.lay[k]),pa=hk.panel[k]?fit(hk.panel[k]):null;
+function otBody(hk,k){hk.bc=hk.bc||{};if(hk.bc[k])return true;if(hk.mat==='tank'){hk.bc[k]=c2Body(hk,k);return true}if(OT.wk===undefined)try{const bl=new Blob([`const c2IsSkin=${c2IsSkin};${c2SkinPx};${c2BodyPx};onmessage=e=>{const {b,l,pa,t,p}=e.data;c2SkinPx(b,t);c2BodyPx(b,l,pa,p);postMessage(b,[b.buffer])}`],{type:'text/javascript'});OT.wk=new Worker(URL.createObjectURL(bl));OT.wk.onerror=()=>{OT.wk=null;OT.wkb=false}}catch(e){OT.wk=null}
+  if(!OT.wk)return true;if(OT.wkb&&performance.now()-OT.wkt<3000)return false;OT.wkb=true;OT.wkt=performance.now();/* 답이 3초 넘게 없으면 다시 보냄 */const W0=hk.body[k],W=W0.width,H=W0.height,fit=im=>{const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,W,H).data},b=fit(W0),l=fit(hk.lay[k]),pa=hk.panel[k]?fit(hk.panel[k]):null;
   OT.wk.onmessage=e=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.putImageData(new ImageData(e.data,W,H),0,0);if(hk.logo[k])x.drawImage(hk.logo[k],0,0);hk.bc[k]=c;OT.wkb=false};
   OT.wk.postMessage({b,l,pa,t:SKT[hk.w.sk],p:c2Par(hk,k)},[b.buffer,l.buffer,...(pa?[pa.buffer]:[])]);return false}
 setInterval(otSync,300);document.addEventListener('visibilitychange',()=>{if(!document.hidden)OT.sent=0});
@@ -3110,6 +3145,7 @@ async function wishMine(){const L=document.getElementById('wishL');if(!L)return;
 async function wishSend(){const I=document.getElementById('wishT'),t=(I&&I.value||'').trim();if(t.length<2){toast('두 글자 이상 적어 주세요');return}const b=document.querySelector('[data-act=wishadd]');if(b)b.disabled=true;
   const r=await chRpc('wish_send',{p_body:t});if(b)b.disabled=false;if(r.err){toast(r.err==='PGRST202'?'준비중':'보내지 못했어요. 인터넷 연결을 확인해 주세요');return}
   if(r.d&&r.d.e){toast(WISHE[r.d.e]||'보내지 못했어요');return}I.value='';toast('바라는 점을 보냈어요. 고마워요!');wishMine()}
+function mcOpen(path){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/${path}" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);gFull()}
 function wishOpen(pre){roomDoor=null;openRoom('lobby');sub(wishView(pre))}window.wishFromPool=()=>wishOpen('[풀장가이드] ');window.wishFrom=t=>wishOpen(t?'['+t+'] ':'');/* 최우수쌤(coach.html) 등 안쪽 화면에서 부름 *//* 풀장가이드(pools.html) 제보 안내에서 부름 */
 /* 비회원 로그인 권하기 (2026-12-21 사용자): 첫날(이 기기에서 처음 켠 날)은 그대로, 둘째 날부터 켤 때 하루 한 번 창 + 진주·XP를 처음 얻을 때 하루 한 번 말풍선. 로그인하면 안 나옴 */
 function gDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}

@@ -320,6 +320,21 @@ type Hit={"""),
   ('src/mc.css', "@keyframes aqTip{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}", "@keyframes aqTip{from{transform:translateY(8px) scale(.9);opacity:0}}"),
 ]
 
+PATCH += [
+  # 26. 대전 초대 링크 (2026-12-22 사용자: 카카오톡에서 404) — 주소에 marine-connect/가 빠져 있었음. 리조트 주소로 보내
+  #     리조트가 로그인 뒤 오락실 대전 화면에 그 방 코드를 넣어 엶(index.html goLink ?go=mc&code=)
+  ('src/battleUi.ts', " const url=location.origin+'./arena.html?mode=2&code='+code\n", " const url=new URL('../?go=mc&code='+code,location.href).href\n"),
+  # 27. 방 코드 칸이 입력칸으로 안 보임 (2026-12-22 사용자: 코드를 넣는 창이 없어요) → 안내 글·연필 그림, 누르면 글자 모두 선택, 사용법에 순서
+  ('src/arena.ts', "c.append(el('p','label',tr('방 코드','Room code')),code,row)",
+   "c.append(el('p','label',tr('방 코드 · 눌러서 친구 코드 입력','Room code · tap to enter a friend\\'s code')),code,row);code.onfocus=code.onclick=()=>setTimeout(()=>code.select(),0)"),
+  ('src/arena.ts', ":RULES())", ":RULES()+tr('\\n\\n친구와 대전하는 법\\n1. 한 사람이 초대하기로 방 코드를 보내요.\\n2. 친구는 방 코드 칸을 눌러 같은 코드를 넣어요.\\n3. 두 사람 모두 1 : 1 대전을 누르면 시작해요.','\\n\\nPlay with a friend\\n1. One player sends the room code with Invite.\\n2. The friend taps the room code box and enters the same code.\\n3. Both tap 1 vs 1 to start.'))"),
+  ('src/arena2.css', ".ar input.code:focus{border-color:#2a86d6}",
+   ".ar input.code:focus{border-color:#2a86d6}.ar input.code{padding-right:44px;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z' fill='%23ffd34d' stroke='%23123F50' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M14 7l3 3' stroke='%23123F50' stroke-width='1.8'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 14px center;background-size:22px}"),
+  # 28. 타임어택·대전 결과 창 SUCCESS! 글자가 왼쪽으로 치우침 (2026-12-22 사용자) → 가운데
+  ('src/arena2.css', "html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px);height:auto}",
+   "html body dialog#pop.battleRes[open] h2.resultWord{text-align:center}html body dialog#pop.battleRes[open] h2.resultWord img{width:min(70%,240px);height:auto;display:block;margin:0 auto!important}"),
+]
+
 def tile_art(src, out):
     """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
     납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""

@@ -990,3 +990,6 @@ Object.assign(window.KE,{
 Object.assign(window.KE,{"마필고수 · 마우스필 계산기":"Mouthfill Coach · Mouthfill calculator","185맨 · 성문 컨트롤":"Glottis Coach · Glottis control","최우수쌤 · 자격증 과정":"Best Instructor · Certification paths","풀장가이드 · 다이빙풀 지도":"Dive Pool Guide · Dive pool map"});
 window.KEP.push([/^레벨 (\d+) 이상만 보기$/,'Show level $1+ only'],[/^(.+)만 보기$/,(m,a)=>'Show only '+K(a)]);
 Object.assign(window.KE,{"풀장·장소 이름 찾기":"Search pool or place","모든 지역":"All regions"});
+Object.assign(window.KE,{"대전은 카카오 회원만 할 수 있어요":"Battles are for Kakao members only"});
+/* 2026-12-22 비치 나시 세트 */
+Object.assign(window.KE,{"비치 나시 세트":"Beach Tank Set","나시":"Tank top","보드숏":"Board shorts","한 번 저장에 진주 10 (위·아래 함께 바꿔도 10)":"10 pearls per save (top and bottom together is still 10)","비치 나시 세트는 남자 캐릭터만 입을 수 있어요":"The Beach Tank Set is for male characters only","비치 나시 세트는 Lv5부터 살 수 있어요":"The Beach Tank Set can be bought from Lv5"});
