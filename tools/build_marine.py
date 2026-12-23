@@ -24,7 +24,7 @@
 운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)는 데모 — 실제 광고로
 운영전고칠것: 상점 묶음 구매는 기기 안 지갑(하트·아이템) — 서버 저장·검증
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
-운영전고칠것: 마린커넥트 하트·아이템·생물이 기기가 계산한 값 그대로 저장됨 → 서버에서 검증
+운영전고칠것: 마린커넥트 하트·아이템·생물이 기기가 계산한 값 그대로 저장됨 → 서버에서 검증 (실시간 대전 진주·목표 보상은 V156부터 서버 mc_battle_pay)
 """
 import os, sys, shutil, subprocess, zipfile
 
@@ -391,6 +391,29 @@ PATCH += [
   ('src/play.ts',
    "(n,d)=>sound.sfx(n,d)).then(()=>result());return}\n",
    "(n,d)=>sound.sfx(n,d)).then(()=>result());return}\n   try{resort()?.played?.()}catch{}\n"),
+]
+
+PATCH += [
+  # 35. (2026-12-23 V156) 실시간 대전 보상은 서버가 셈: 경기가 끝나면 리조트 WR_MC.pay(경기 번호표) → 서버 mc_battle_pay(docs/supabase_mc.sql)가
+  #     한 판 진주(하루 20)·목표 보상을 정함. 판 진주는 지갑(하루 상한 안), 목표 보상은 리조트가 서버 기록 뒤 바로 더함.
+  #     비회원·서버 문장을 아직 안 돌렸으면(null) 예전처럼 기기 계산. 서버 오류면 보상 없음
+  ('src/battleRewards.ts',
+   "export const RELEASE_DAILY=10",
+   "export async function battleRewardSrv(key:string,kind:keyof typeof BATTLE_PAY):Promise<BattleReward>{\n"
+   " let d:any=null;try{d=await (parent as any).WR_MC?.pay?.(key)}catch{d={e:'net'}}\n"
+   " if(!d)return battleReward(key,kind)\n"
+   " if(d.e)return {pearls:0,capped:false,goals:[]}\n"
+   " if(d.p>0)change(w=>{w.pearls+=d.p})\n"
+   " const goals=(d.goals||[]).map((g:any)=>{const x=BATTLE_GOALS.find(b=>b[0]===g.k);return {ko:x?x[1]:g.k,en:x?x[2]:g.k,pearls:+g.p||0}})\n"
+   " return {pearls:+d.p||0,capped:!!d.capped,goals}\n"
+   "}\n\nexport const RELEASE_DAILY=10"),
+  ('src/arena.ts',
+   "import {battleReward,type BattleReward} from './battleRewards'",
+   "import {battleReward,battleRewardSrv,type BattleReward} from './battleRewards'"),
+  ('src/arena.ts', "function finish(r:any){\n const matchKey=", "async function finish(r:any){\n const matchKey="),
+  ('src/arena.ts',
+   " const pay=r.forfeited?'':payLine(battleReward(matchKey,win?'win':'lose'))",
+   " const pay=r.forfeited?'':payLine(await battleRewardSrv(matchKey,win?'win':'lose'))"),
 ]
 
 def tile_art(src, out):
