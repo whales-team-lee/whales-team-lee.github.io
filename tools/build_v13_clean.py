@@ -187,6 +187,11 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'streetlamp-26': (-3.30, 0.00),   # 191.2,176.1 → 187.9,176.1 (2026-12-16 공동구매 샵 진입로 자리라 왼쪽으로)
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }
+# 2026-12-23 사용자: 단체사진 스팟 깃발(97.5, 94 m)을 보트 입장 스팟(76.5, 72.5 m)과 같은 줄, 오른쪽 8 m(84.5, 72.5 m)로. 게임 walk.json photo (169, 145)
+# OLD=1 이면 옛 자리·옛 산호 (바뀐 곳만 맵 조각에 덮으려고 옛 그림과 비교할 때만)
+OLD = os.environ.get('OLD') == '1'
+if not OLD:
+    TREE_MOVE['beach-activity-flag'] = (84.5 - 97.5, 72.5 - 94.0)
 for gid, (dxm, dym) in TREE_MOVE.items():
     dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
     for g_ in (gid, 'shadow-' + gid):
@@ -621,6 +626,13 @@ def shore_y(x):
     return shore[0][1] if x < shore[0][0] else shore[-1][1]
 boats = [b['centerM'] for f in M['facilities'] for b in f.get('boats', [])]
 buoys = [list(b) for b in BUOY_POS]
+# 2026-12-23 사용자: 보트 둘레와 가는 길만 산호를 비우고(폭 8 m) 나머지는 더 풍부하게. 길 = 게임 index.html BOP(게임 좌표 ÷ 2 = m): 선착장 → 앞으로 → 왼쪽
+LANES = [[(81, 65.3), (81, 24), (55, 24)], [(72, 65.3), (72, 27), (39, 27)]]
+def seg_d(px_, py_, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((px_ - a[0]) * dx + (py_ - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+    return math.hypot(px_ - a[0] - t * dx, py_ - a[1] - t * dy)
+def near_lane(px_, py_):
+    return any(seg_d(px_, py_, a, b) < 4 for L in LANES for a, b in zip(L, L[1:])) or any(math.hypot(px_ - L[0][0], py_ - L[0][1]) < 6 for L in LANES)
 CORAL = {}
 for n in range(1, 6):
     t = open(os.path.join(root, '03_Props/01_Code_Vector/Corals', f'coral_{n}.svg'), encoding='utf-8').read()
@@ -632,16 +644,18 @@ def ok_pt(px_, py_):
     d = shore_y(px_) - py_                      # 물가에서 바다 쪽 거리(m)
     if not (4.5 < d < 19.5):
         return None
-    if any(math.hypot(px_ - bx, py_ - by) < 7 for bx, by in boats) or any(math.hypot(px_ - bx, py_ - by) < 3.5 for bx, by in buoys):
+    if OLD and any(math.hypot(px_ - bx, py_ - by) < 7 for bx, by in boats) or any(math.hypot(px_ - bx, py_ - by) < 3.5 for bx, by in buoys):
+        return None
+    if not OLD and near_lane(px_, py_):
         return None
     return d
 items = []
 x = shore[0][0] + 2
 while x < shore[-1][0] - 2:
-    for _ in range(rng.randint(1, 2)):          # 같은 x 근처에 무리 1~2개 (가깝게·멀게)
+    for _ in range(rng.randint(1, 2) if OLD else rng.randint(2, 3)):          # 같은 x 근처에 무리 1~2개 (가깝게·멀게), 2026-12-23 '풍부하게' 2~3개
         cxm = x + rng.uniform(-1.5, 1.5); dd = rng.uniform(6, 17); cym = shore_y(cxm) - dd
         R = rng.uniform(2.2, 4.8) * (0.7 + dd / 30)
-        n = int(R * R * rng.uniform(1.6, 2.4))
+        n = int(R * R * (rng.uniform(1.6, 2.4) if OLD else rng.uniform(2.0, 2.9)))
         for _ in range(n):
             a_, r_ = rng.uniform(0, math.tau), R * math.sqrt(rng.random())
             px_, py_ = cxm + r_ * math.cos(a_), cym + r_ * math.sin(a_) * .8
@@ -651,7 +665,7 @@ while x < shore[-1][0] - 2:
             sc = rng.uniform(.38, .62) + (d - 5) / 14 * rng.uniform(.15, .4)   # 바깥일수록 큼
             items.append((px_, py_, rng.choices([1, 2, 3, 4, 5], [3, 3, 3, 2, 2])[0], sc, rng.random() < .5, d))
     x += rng.uniform(4, 7)
-for _ in range(220):                            # 무리 사이 홀로 있는 작은 산호
+for _ in range(220 if OLD else 380):            # 무리 사이 홀로 있는 작은 산호
     px_ = rng.uniform(shore[0][0] + 1, shore[-1][0] - 1); py_ = shore_y(px_) - rng.uniform(5, 19)
     d = ok_pt(px_, py_)
     if d is not None:
@@ -664,5 +678,8 @@ reef = defs + '<g id="coral-reef-beds">' + ''.join(
 print('산호', len(items))
 i = s.index('<g id="beach"')
 s = s[:i] + reef + s[i:]
+if os.environ.get('NOBOAT') == '1':     # 보트는 게임이 따로 그림(m13/boat): 맵 조각과 비교할 때 보트를 뺀 그림으로
+    for gid in ('boat-blue', 'boat-orange', 'boat-water-shadows'):
+        s = strip_group(s, gid)
 open(sys.argv[2], 'w', encoding='utf-8').write(s)
 print('ok', len(s))

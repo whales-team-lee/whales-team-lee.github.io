@@ -259,7 +259,7 @@ for e in ent:
         at[1] = MID[f]
     x, y = round(at[0] * U, 2), round(at[1] * U, 2)
     if rid == 'sea':
-        x = 153.0   # 2026-12-23 보트 선착장을 왼쪽으로 옮김(index.html BOP) → 입장 스팟도 두 배 가운데 앞
+        x, y = 153.0, 145.0   # 2026-12-23 보트 선착장을 왼쪽으로 옮김(index.html BOP) → 입장 스팟도 두 배 가운데 앞, 보트 끝에서 약 3 m 앞 모래 (사용자)
     portals.append({'id': rid, 'type': 'scene', 'label': name, 'x': x, 'y': y, 'marker': f in mk})
     if f in mk:
         tri.append([rid, x, y, name, f in BLUE])
@@ -290,7 +290,7 @@ pxb, pyb = round((BUDDY_O[0] + 8.6) * U, 2), round((BUDDY_O[1] + .55) * U, 2)
 portals.append({'id': 'buddy', 'type': 'scene', 'label': '버디 매칭방', 'x': pxb, 'y': pyb, 'marker': True})
 tri.append(['buddy', pxb, pyb, '버디 매칭방', False])
 flag = MAP['beachActivityFlag']
-photo = {'x': flag['worldCenterM'][0] * U, 'y': flag['worldCenterM'][1] * U, 'r': flag['circleDiameterM'] / 2 * U}
+photo = {'x': 169.0, 'y': 145.0, 'r': flag['circleDiameterM'] / 2 * U}   # 2026-12-23 사용자: 깃발을 입장 스팟 오른쪽 8 m로 (tools/build_v13_clean.py TREE_MOVE 'beach-activity-flag')
 # 길 끝 안내 (숙소·NEW 맵): 바닥 글씨 자리
 # 2026-12-08: 숙소가 아쿠아빌라로 옮겨 숙소 길 끝(exit-south-east)은 없앰 (길이 아쿠아빌라 앞에서 끝남)
 exits = [{'id': r['exitId'], 'text': r['text'], 'x': r['worldCenterM'][0] * U, 'y': (179.85 if r['exitId'] == 'exit-south-west' else r['worldCenterM'][1]) * U}
