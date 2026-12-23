@@ -38,7 +38,7 @@ declare g jsonb; ot text := w->>'ot'; sc text := w->>'sc'; need text; k text; v 
   end if;
   g := w->'gear';
   if jsonb_typeof(g) = 'object' then
-    foreach k in array array['mask','dc','robe','hcase','nclip'] loop
+    foreach k in array array['mask','dc','robe','bag','hcase','nclip'] loop
       v := g->>k;
       if v is not null and not (o ? ('g_' || k || '_' || v)) then g := g - k; end if;
     end loop;
@@ -67,9 +67,10 @@ declare w jsonb; r jsonb; g jsonb; gg jsonb; o jsonb; begin
   -- 2026-12-21: 장비(마스크·시계·핀·레일·핀 방향·신발·웨이트벨트)도 남에게 보임. 이름은 영문·숫자만, 색은 #rrggbb만, 웨이트 5개까지
   -- 2026-12-22: 체인지로브(robe)·하드케이스(hcase)도
   -- 2026-12-22: 노즈클립(nclip)·노즈클립 차림(nmode)도
+  -- 2026-12-23: 메쉬백팩(bag)도
   g := w->'gear';
   if jsonb_typeof(g) = 'object' then
-    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','dc','fin','rail','fdir','shoe','robe','hcase','nclip','nmode']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
+    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','dc','fin','rail','fdir','shoe','robe','bag','hcase','nclip','nmode']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
     if jsonb_typeof(g->'belt') = 'object' and (g->'belt'->>'band') ~ '^#[0-9a-fA-F]{6}$' and (g->'belt'->>'buckle') ~ '^#[0-9a-fA-F]{6}$' then
       gg := gg || jsonb_build_object('belt', jsonb_build_object('band', g->'belt'->>'band', 'buckle', g->'belt'->>'buckle',
         'ws', coalesce((select jsonb_agg(e) from (select e from jsonb_array_elements_text(case when jsonb_typeof(g->'belt'->'ws') = 'array' then g->'belt'->'ws' else '[]' end) with ordinality q(e, i) where e ~ '^#[0-9a-fA-F]{6}$' and i <= 5) z), '[]')));
@@ -115,7 +116,7 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
 end $$;
 
 -- 2026-12-22 전송량 줄이기: 맵에 있을 때 2.5초마다 부르는 함수 하나. 맵 자리(m)와 함께, 때가 된 것만 같이 받음 (따로 부르면 응답마다 머리글이 붙어 전송량이 늘어남)
--- p.xt: st(작은 쓰레기) · sh {after}(외치기) · bt 슬롯(큰 쓰레기) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
+-- p.xt: st(작은 쓰레기) · sh {after}(외치기) · bt 슬롯(큰 쓰레기) · pb {after,h}(조약돌) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
 create or replace function public.map_tick(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if auth.uid() is null then return '{"e":"login"}'; end if;
@@ -124,6 +125,7 @@ declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if x ? 'sh' then begin r := r || jsonb_build_object('sh', public.sh_poll(nullif(x->'sh'->>'after', '')::bigint)); exception when others then r := r || '{"sh":{"e":"x"}}'; end; end if;
   if x ? 'me' then begin r := r || jsonb_build_object('me', public.chat_me()); exception when others then r := r || '{"me":{"e":"x"}}'; end; end if;
   if x ? 'st' then begin r := r || jsonb_build_object('st', public.st_sync()); exception when others then r := r || '{"st":{"e":"x"}}'; end; end if;
+  if x ? 'pb' then begin r := r || jsonb_build_object('pb', public.peb_sync(coalesce(x->'pb', '{}'))); exception when others then r := r || '{"pb":{"e":"x"}}'; end; end if;   -- 조약돌 (docs/supabase_peb.sql, 2026-12-23)
   if x ? 'bo' then begin r := r || jsonb_build_object('bo', public.boat_sync(coalesce(x->'bo', '{}') - 'op')); exception when others then r := r || '{"bo":{"e":"x"}}'; end; end if;
   if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1))); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
   return r;

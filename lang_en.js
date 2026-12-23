@@ -802,6 +802,7 @@ window.KEP=[
  [/^(리조트|해변) 쓰레기 (\d+)\/10$/,(m,a,n)=>`${K(a)} trash ${n}/10`],
  [/^옆에 서 있으면 (\d+)(분|초) 동안 치워요\. 진주 \+(\d+)$/,(m,n,u,p)=>`Stand next to it for ${n} ${u==='분'?'min':'sec'} to clean it. Pearls +${p}`],
  [/^(조약돌|조개껍질)을 누르면 주워요$/,(m,a)=>`Tap the ${K(a)} to pick it up`],
+ [/^다른 다이버가 먼저 들었어요$/,'Another diver picked it up first'],[/^(조약돌|조개껍질)이 제자리로 돌아갔어요$/,(m,a)=>`The ${K(a)} went back to its place`],[/^(조약돌|조개껍질)을 들지 못했어요$/,(m,a)=>`Could not pick up the ${K(a)}`],[/^(조약돌|조개껍질)을 옮기지 못했어요$/,(m,a)=>`Could not move the ${K(a)}`],
  [/^(조약돌|조개껍질)을 들었어요$/,(m,a)=>`Picked up the ${K(a)}`],
  [/^(조약돌|조개껍질)은 해변에서만 옮길 수 있어요$/,(m,a)=>`The ${K(a)} can only be moved on the beach`],
  [/^성별은 (\d+)일 뒤에 진주 (\d+)개로 바꿀 수 있어요$/,'You can change gender in $1 days for $2 pearls'],
@@ -1018,3 +1019,5 @@ window.KEP=window.KEP||[];window.KEP.push([/^중고로 팔기 · 진주 (\d+)$/,
 /* 2026-12-23 비회원 안내·저장 검사 */
 Object.assign(window.KE,{"비회원 기록은 저장되지 않아요": "Guest progress is not saved", "비회원으로 둘러보기": "Look around as a guest", "비회원 기록은 서버에 저장되지 않아요. 앱을 지우거나 기록을 지우면 사라지고, 다른 기기에서 이어갈 수 없어요.": "Guest progress isn't saved on our server. It disappears if you delete the app or clear your data, and you can't continue on another device.", "카카오로 시작하기": "Start with Kakao", "비회원으로 계속": "Continue as a guest", "저장 검사 기록": "Save check log", "하루 최대치를 넘은 진주·XP, 지우려던 한 번 받은 표시 (90일 보관)": "Pearls/XP over the daily limit and one-time flags someone tried to remove (kept 90 days)", "걸린 기록이 없어요": "Nothing flagged"});
 Object.assign(window.KE,{"비회원은 연습만 할 수 있어요 (진주·XP 없음)": "Guests can only practice (no pearls or XP)", "지금은 살 수 없는 물건이에요": "This item can't be bought right now", "가진 물건이 아니에요": "You don't own this item", "오늘은 더 팔 수 없어요": "You can't sell any more today", "하루 최대치를 넘은 진주·XP, 산 기록 없는 물건, 지우려던 한 번 받은 표시 (90일 보관)": "Pearls/XP over the daily limit, items with no purchase record, and one-time flags someone tried to remove (kept 90 days)"});
+/* 2026-12-23 메쉬백팩 */
+Object.assign(window.KE,{"메쉬백팩": "Mesh backpack", "메쉬백팩 블랙": "Mesh backpack Black", "메쉬백팩 라벤더": "Mesh backpack Lavender", "메쉬백팩 스카이": "Mesh backpack Sky", "메쉬백팩 라임": "Mesh backpack Lime", "메쉬백팩 민트": "Mesh backpack Mint", "메쉬백팩 핑크": "Mesh backpack Pink"});
