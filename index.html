@@ -689,7 +689,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V153</div>
+ <div class="dver">V154</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -857,7 +857,7 @@ const jget=(k,d)=>{try{return JSON.parse(store(k))||d}catch(e){return d}};
 /* 사용법 말풍선(조약돌·시간 쓰레기·큰 쓰레기)은 튜토리얼 중에, 아직 안 해 본 것만 한 번 (2026-12-17, 전의 HINT1 '첫 접속 때만'을 옮김) */
 const HINTS={},tutHint=k=>tmHint(k);/* 사용법 말풍선은 그 튜토리얼 임무 중에만 (2026-12-23 임무 튜토리얼) */
 const hintOnce=k=>!HINTS[k]&&tutHint(k)&&!!(HINTS[k]=1),hintSay=k=>{const n=performance.now();if(HINTS[k])return n<HINTS[k];if(!tutHint(k))return false;HINTS[k]=n+3500;return true};/* hintSay: 처음 뜬 때부터 3.5초만 */
-/* 운영전고칠것: 진주·XP가 기기 안(localStorage)에 있어 고칠 수 있음 → 서버 저장·검증. 시험 기록은 0부터 */
+/* 진주·XP는 기기 안(localStorage)에 두고 회원은 서버에 저장. 저장할 때 서버가 하루 증가 상한·한 번 보상·산 물건을 검사(docs/supabase_econ.sql, V149·V152). 운영전고칠것: 출시 때 시험 기록은 0부터 */
 const G={exp:+(store('wr_exp')||0),gem:+(store('wr_pearl')||0),own:jget('wr_own2',[]),
   wear:jget('wr_wear',{g:'m',hair:'m01',hc:'brown',suit:null,tee:'white',mask:null,fin:null}),
   id:store('wr_id')||('diver'+Math.floor(100+Math.random()*900)),ch:store('wr_char')||'f',seen:jget('wr_seen',[])};
@@ -875,7 +875,7 @@ const LVNPC={yogat:6,t185:9,mfg:9};/* 열리기 전에는 '🔒 LvN에 열려요
 localStorage.removeItem('wr_testopen');const lvAll=()=>false;/* 2026-12-21 베타: 시험용 전체 열기(?open=1)·레벨 10 채우기 없앰 */
 const lvLock=id=>!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
 const lvMsg=n=>`🔒 Lv${n}부터 열려요`,npcLock=id=>!lvAll()&&(LVNPC[id]||1)>lv()?LVNPC[id]:0,npcLine=id=>npcLock(id)?`🔒 Lv${npcLock(id)}에 열려요`:LINES[id];
-/* 운영전고칠것: 졸업 보상은 서버에서 계정당 1번으로 (지금은 기기 기준) */
+/* 졸업 보상: 회원은 서버 econ_pay가 계정당 한 번만 줌(V149) */
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);/* 옛 Lv9 졸업 진주 100은 없앰 — 임무 튜토리얼 Lv9·Lv10 보상(tmStep·tmGrad) */
   if(!seen||L<=seen){if(!seen)store('wr_lvseen',L);return}store('wr_lvseen',L);
   setTimeout(()=>lvUp(L),2200)}
@@ -976,7 +976,7 @@ played(){tmEv('mc')},tut(){const c=tmCur();return !!c&&(c.id==='mc3'||c.id==='mc
 function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,10,`${why} (오늘 ${n+1}/4)`)}/* 2026-12-21 채팅: 훈련 진주 1→10 (XP 10, 하루 4회 그대로) */
 save();drawStats();
 /* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
-/* 운영전고칠것: 가입 축하는 서버에서 계정당 1번으로 (지금은 기기 기준이라 저장을 지우면 또 받음) */
+/* 가입 축하: 회원은 서버 econ_pay가 계정당 한 번만 줌(V149) */
 /* 서버 검증 (2026-12-23, docs/supabase_econ.sql): 계정당 한 번 받는 보상·중고 판매·마린커넥트 상한 밖 보상은 회원이면 서버(econ_pay)에 먼저 기록하고, 서버가 준다고 한 만큼만 진주를 더함.
    못 보냈으면 이 기기 줄(wr_payq, 이 기기에만 — account.js LOCAL)에 두었다가 다시 보냄. 비회원은 기기에서 바로 */
 function payQ(k,a,why){a=Math.round(+a||0);if(a<=0)return;if(!acIn()){G.gem+=a;if(why)gWhy=why;save();drawStats();return}const q=jget('wr_payq',[]);q.push({k,a,w:why||''});store('wr_payq',JSON.stringify(q));setTimeout(payFlush,0)}
@@ -1129,7 +1129,7 @@ function hkCell(o,nm,row,f){const tk=nm+row+'_'+f,ck=tk+(window.hkNoCase&&o.gear
 const hkTop=(o,nm,row,f)=>(hkCell(o,nm,row,f),o.tops[nm+row+'_'+f]);
 const setOt=(w,o)=>{if(w.ot===o)return;w.ot=o;if(CAMO[o])w.sc='camo';else if(o==='mh'){const c=COL.hc.mh;w.sc=c&&ownMhC(c)?c:Object.keys(SLV).find(ownMhC)||'black'}else if(o==='basic')[w.sc,w.pc]=(COL.hc.basic||'black|gold').split('|');else if(o==='tank')[w.sc,w.pc]=(COL.hc.tank||'wh|nv').split('|');else if(o==='ss02'){delete w.pc;const c=COL.hc.ss02;w.sc=c&&ownSs2C(c)?c:Object.keys(SS2).find(ownSs2C)||'bl'}else if(o==='ss01'){delete w.pc;const c=COL.hc.ss01;w.sc=c&&ownSs1C(c)?c:Object.keys(SS1).find(ownSs1C)||'wh'}else w.sc=COL.hc.glide||'purple'};/* 저장해 둔 색으로 돌아옴 */
 const SUITMAT=[['glide','글라이드 슈트'],['basic','패널 슈트'],['mh','민소매 슈트'],['tank','비치 세트'],['ss01','컬러 스프링슈트'],['ss02','메탈 스프링슈트'],...Object.keys(CAMO).map(o=>[o,CAMO[o][1]])];
-/* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드 슈트 5색 = 무료 기본형. 기본 패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 운영전고칠것: 서버에서 계정당 1번).
+/* 2026-12-17 슈트 개편 (사용자 확정, CLAUDE.md 6장): 글라이드 슈트 5색 = 무료 기본형. 기본 패널 슈트 = 진주 80, 사고 첫 색을 저장하면 80 환급(한 번, wr_sprefund — 회원은 서버 econ_pay가 계정당 한 번, V149).
    이미 패널을 입고 있던 기기는 가진 것으로 봄(산 것이 아니라 환급 없음). 처음 차림은 글라이드 슈트 */
 const BASIC_FEE=400,BASIC_LV=10,COL_FEE=10,ownBasic=()=>G.own.includes('suit_basic'),spBack=()=>false;/* 2026-12-23 지침: 패널 슈트 400·Lv10, 첫 색 80 환급 규칙 없앰(spBack 늘 false) */
 if(G.wear.ot==='basic'?!ownBasic():G.wear.ot==='mh'?!ownMhC(G.wear.sc):G.wear.ot==='tank'?!ownTank():G.wear.ot==='ss02'?!ownSs2C(G.wear.sc):G.wear.ot==='ss01'?!ownSs1C(G.wear.sc):G.wear.ot!=='glide'&&!CAMO[G.wear.ot]){G.wear.ot='glide';G.wear.sc='purple'}
@@ -1207,7 +1207,7 @@ function ncFit(g,k){if(k==='nclip'&&g.mask&&g.nmode!=='neck'){delete g.mask;toas
 const gkIn=(it,gk)=>it[1]===gk||gk==='dc'&&(it[1]==='hcase'||it[1]==='nclip');
 const BELT_FEE=50,WT_FEE=15,GKIND=[['mask','마스크'],['dc','액세서리'],['belt','웨이트'],['fin','핀'],['shoe','신발']];
 const BELTC=['#262632','#f4f6f8','#9daab8','#c0262d','#f5c518','#ff8a3d','#ed5099','#7b5cd6','#1f6fd1','#3cc6b0'],BELTN=['검정','흰색','회색','빨강','노랑','주황','핑크','보라','파랑','민트'];
-/* 2026-12-23 지침 3-3·7장 (운영전고칠것: 기기 기준 → 서버에서 계정당 1번): 카본핀을 산 계정은 진주 65 돌려주고 뺌, 패널 슈트를 사고 80 환급을 못 받은 계정은 80 */
+/* 2026-12-23 지침 3-3·7장 (회원은 서버 econ_pay가 계정당 한 번, V149): 카본핀을 산 계정은 진주 65 돌려주고 뺌, 패널 슈트를 사고 80 환급을 못 받은 계정은 80 */
 var ACC23=[];if(G.own.includes('g_fin_carbon')&&!store('wr_cfref')){G.own=G.own.filter(x=>x!=='g_fin_carbon');payQ('cfref',65,'');store('wr_cfref','1');if(G.wear&&G.wear.gear&&G.wear.gear.fin==='carbon'){delete G.wear.gear.fin;delete G.wear.gear.rail}ACC23.push('카본핀이 스토어에서 빠져\n진주 65를 돌려드렸어요')}
 if(G.own.includes('suit_basic')&&!store('wr_sprefund')){payQ('sprefund',80,'');store('wr_sprefund','1');ACC23.push('패널 슈트 환급 진주 80을 드렸어요')}
 if(ACC23.length){save();setTimeout(()=>ACC23.forEach((t,i)=>setTimeout(()=>toast(t),i*3500)),4000)}
@@ -1564,7 +1564,7 @@ function chatAct(a,b){
   else if(a==='chdo')chDo(+b.dataset.id,b.dataset.k);else return false;return true}
 /* ===== 쪽지 (2026-12-17 사용자): 카카오 회원끼리 1:1, 200자, 30일 보관. 채팅방에서 상대를 눌러 시작, 모르는 사람에게는 첫 쪽지 1통만(답하면 계속). ☰ 메뉴·안내소의 쪽지함.
    규칙은 서버 함수(docs/supabase_chat.sql dm_*)가 판단. 신고는 채팅방과 같은 '신고 확인'으로 감 */
-const DM_FEE=3;/* 2026-12-18 사용자: 맵에서 캐릭터를 눌러 처음 보내는 쪽지만 진주 3. 채팅방에서 보내기·답장·이어지는 대화·신고·차단은 무료. 보내지 못하면 쓰지 않음. 운영전고칠것: 진주를 기기에서 뺌 → 서버에서 */
+const DM_FEE=3;/* 2026-12-18 사용자: 맵에서 캐릭터를 눌러 처음 보내는 쪽지만 진주 3. 채팅방에서 보내기·답장·이어지는 대화·신고·차단은 무료. 보내지 못하면 쓰지 않음. 서버에는 econ_fee('dm')로 쓴 것을 알림(V152). 운영전고칠것: 진주를 기기에서 뺌 → 서버가 쪽지를 보낼 때 직접 기록 */
 const DM={pay:false,first:false,u:'',back:'dm',m:[],tok:0,last:0,quiet:0,n:'',why:null,sending:false};
 const DMW={wait:'상대가 답하면 계속 보낼 수 있어요',off:'지금은 쪽지를 받지 않는 사람이에요',iblk:'차단한 사람이에요',myoff:'쪽지 받기를 켜야 보낼 수 있어요',many:'새로운 사람에게는 하루 10명까지 보낼 수 있어요'};
 Object.assign(CHE,DMW,{long2:'200자까지 보낼 수 있어요',gone:'찾을 수 없는 사람이에요'});
@@ -2967,7 +2967,7 @@ function nameTag(t,sx,sy,col){t=KT(t);cx.font=`700 ${Math.round(8.8*Math.max(.9,
    임무가 아닌 XP는 TM.bank에 모았다가 졸업 때 최대 370까지 더함(save()가 G.exp를 그 레벨 처음 값으로 묶음). 저장 wr_tm.
    숨 참기 도구(레인풀장·요가·TFC)는 사용법을 끝까지 보면(확인) 완료 — 튜토리얼에서 실제 숨 참기를 시키지 않음.
    Lv9: 진주 50 + 적금 50(잠김) · Lv10 졸업: 350 + 적금 50 = 400 (패널 슈트가 이미 있으면 350 없음, 옛 졸업 진주 100을 받은 계정은 Lv9 보상 없이 졸업 때 400까지만 채움). 비회원은 Lv3까지.
-   운영전고칠것: 임무·보상·적금이 기기 안 기록(wr_tm) → 서버에서 계정당 한 번·검증 */
+   보상(Lv9·졸업)은 회원이면 서버 econ_pay가 계정당 한 번, 졸업한 기록은 저장 검사가 되돌림(V149). 진행 기록 wr_tm은 기기 */
 const tutTri=id=>()=>TRI.find(t=>t.id===id),tutNpc=id=>NPCS.find(n=>n.id===id),tutNear=L=>{let b=null,bd=1e9;for(const o of L||[]){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;b=o}}return b};
 const tutIsTimed=t=>!!TT13[t.k.slice(4)];
 const tmTrash=res=>()=>tutNear(TRASH.filter(t=>!t.got&&!t.busy&&!tutIsTimed(t)&&!!t.res===res));
@@ -3372,7 +3372,7 @@ async function wishAdmin(done){const H=`<div class="q">바라는 점 확인</div
 async function wishOk(b){b.disabled=true;const r=await chRpc('wish_admin_done',{p_id:+b.dataset.id,p_ok:b.dataset.ok==='1'});if(r.err||!r.d||r.d.e){b.disabled=false;toast('바꾸지 못했어요');return}wishAdmin(b.dataset.ok!=='1')}
 
 /* ---- 외치기 (2026-12-18 서버 연결): 카카오 회원 모두에게 보임. 새 외침은 15초씩 차례로 진하게, 평소엔 지난 외침이 흐릿하게 흘러가고, 30분간 없으면 숨김. 줄을 누르면 최근 외침 목록(신고·차단·쪽지).
-   규칙(5분에 한 번·기다리는 외침 5개·Lv10·욕설)은 서버 함수 docs/supabase_chat.sql sh_*. 운영전고칠것: 진주를 기기에서 뺌 → 서버에서 확인하고 빼기 ---- */
+   규칙(5분에 한 번·기다리는 외침 5개·Lv10·욕설)은 서버 함수 docs/supabase_chat.sql sh_*. 진주는 기기에서 빼고, 서버는 외침을 받을 때 쓴 것을 기록(econ_shout, V152) — 안 빼면 하루 진주 검사에 걸림 ---- */
 var shoutFee=()=>store('wr_shout1')?SHOUT_FEE:0,/* 2026-12-23 지침: 첫 외치기 무료 */SHOUT_FEE=5,SHOUT_MS=15000,SHOUT_CD=5*60*1000,SHOUT_IDLE=30*60*1000,SHOUT_POLL=10000;
 const SHO={l:[],last:0,at:0,busy:false,sending:false,shut:false,seen:new Set()};
 Object.assign(CHE,{long4:'40자까지 외칠 수 있어요',shlv:'Lv10부터 외칠 수 있어요',full:'기다리는 외침이 많아요.\n잠시 뒤 다시 외쳐 주세요',soon:'준비중'});

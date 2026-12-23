@@ -2,7 +2,7 @@
    - 로그인: 회원 기록이 서버에 있으면 받아 오고, 처음이면 0부터 시작. 그 기기의 비회원 기록은 따로 두었다가 로그아웃하면 되돌림
    - 저장: 20초마다·화면을 떠날 때, 바뀐 것이 있을 때만. 다른 기기에서 더 새로 저장했으면(rev) 그쪽을 받아 옴
    - KEY에는 공개 키(publishable/anon)만. service_role 키·카카오 시크릿은 절대 넣지 않는다. 공개 키는 원래 공개용이고 기록은 RLS(docs/supabase.sql)가 지킨다
-   저장할 때 서버가 하루 진주·XP 증가와 한 번 받은 표시를 검사함(docs/supabase_econ.sql, 2026-12-23). 운영전고칠것: 산 물건 목록은 아직 검사하지 않음 */
+   저장할 때 서버가 하루 진주·XP 증가와 한 번 받은 표시를 검사함(docs/supabase_econ.sql, 2026-12-23). 산 물건 목록도 서버 기록과 대조(V152) */
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
