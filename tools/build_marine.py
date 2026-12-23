@@ -433,6 +433,13 @@ PATCH += [
    "  try{(window.parent as any).WR_TA?.end?.(TARUN,TAPS.slice())}catch{}\n"),
 ]
 
+PATCH += [
+  # 37. (2026-12-23 V160 사용자) 아쿠아리움 아래 이름표: 어느 수조든 크기·버튼 자리가 같고 글씨는 가운데 한 줄
+  ('src/mc.css', "opacity:0;pointer-events:none}/* 2026-12-21 WHALES: 탭하면 올라옴 */",
+   "opacity:0;pointer-events:none}/* 2026-12-21 WHALES: 탭하면 올라옴 */\n"
+   "#viewer .vcount{box-sizing:border-box;width:min(350px,calc(100% - 16px));height:50px;padding:0 10px;gap:6px;justify-content:center;font-size:12px;line-height:1.2;white-space:nowrap}#viewer .vcount span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}#viewer .vcount .sw{flex:none;display:grid;place-items:center}#viewer .vcount .star{flex:none;display:grid;place-items:center;width:72px;padding:0}"),
+]
+
 def tile_art(src, out):
     """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
     납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""

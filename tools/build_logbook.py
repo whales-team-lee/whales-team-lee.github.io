@@ -157,6 +157,14 @@ rep("body{margin:0;background:#e6f3ef;", "body{margin:0;background:transparent;"
 rep("min-height:100dvh;background:var(--bg);box-shadow:0 0 28px #174d5020;", "min-height:100dvh;background:var(--bg);")
 rep("준비 중입니다.", "준비중")
 
+# 15. (2026-12-23 V160 사용자) '필수'는 모두 항목 이름 바로 오른쪽 · 다이빙 줄의 톱니바퀴 → 화살표(SESSION 카드와 같은 모양), 분류·속도 칸은 처음부터 펼침
+#     expanded 는 이제 '접은' 다이빙 목록 (비어 있으면 모두 펼침)
+rep("""수심/거리<br>(${units.depth===units.distance?units.depth:units.depth+'/'+units.distance})${RQ}</span>""",
+    """수심/거리${RQ}<br><span class="muted">(${units.depth===units.distance?units.depth:units.depth+'/'+units.distance})</span></span>""")
+rep("""${IB('settings','diveOpen',expanded.has(d.id)?'selected':'',id(d.id),'다이빙 상세 설정')}</div>${expanded.has(d.id)?`""",
+    """${IB(expanded.has(d.id)?'down':'up','diveOpen','ghost',id(d.id)+` aria-expanded="${!expanded.has(d.id)}"`,'다이빙 상세 설정')}</div>${!expanded.has(d.id)?`""")
+rep("/* 필수 표시 */", "/* 필수 표시 */\n.drow .req .reqb{margin-left:3px;padding:1px 5px}")
+
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)
