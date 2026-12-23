@@ -689,7 +689,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V156</div>
+ <div class="dver">V157</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -964,10 +964,12 @@ function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(why)}
 const ARC_GAMES=['mc'];window.WR_GAME='mc';
 const arcDay=g=>JSON.parse(store('wr_'+g+'_'+today())||'{"w":0,"g":0}'),arcSum=f=>ARC_GAMES.reduce((a,g)=>a+(arcDay(g)[f]||0),0);
 /* 마린커넥트 주간 타임어택 (2026-12-21 베타): 기록은 카카오 회원만 서버에(docs/supabase_ta.sql), 순위는 누구나. 게임이 iframe 안에서 parent.WR_TA를 부름 */
-window.WR_TA={p:null,submit(ms){if(!acIn())return;this.p=chRpc('ta_submit',{p_ms:Math.round(ms)}).catch(()=>{});return this.p},
+/* 2026-12-23 V157: 타임어택 기록은 대전 서버(mc-match)가 확인 — start = 시작 시각을 서버에 적고 시작 번호를 받음, end = 누른 순서를 보내면 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 순위(ta_put)에 올림. 비회원은 기록 없음 */
+window.WR_TA={p:null,start(){if(!acIn())return null;return WR_MC.api({op:'ta_start'}).then(j=>j.run||null).catch(()=>null)},
+ end(run,taps){if(!acIn()||!run)return;this.p=Promise.resolve(run).then(r=>r?WR_MC.api({op:'ta_end',run:r,taps}):null).catch(()=>null);return this.p},
  async rank(me){if(this.p)await this.p;const r=await chRpc('ta_rank');if(r.err||!r.d)throw Error('rank');const m=x=>({id:x.me?me:x.n,ms:x.ms});return{list:(r.d.l||[]).map(m),previous:(r.d.p||[]).map(m),mine:r.d.m||null,entitlements:[]}}};
 /* 마린커넥트 실시간 대전 (2026-12-21 베타 4단계): Supabase Edge Function mc-match (코드 tools/mc-match/index.ts, 방 표 docs/supabase_mc.sql). 들어갈 때만 로그인 확인, 그 뒤는 방 번호표(token) */
-window.WR_MC={async api(d){const h={'Content-Type':'application/json'};if(d.op==='join'){const t=acIn()&&await AC.tok();if(!t)throw Error('login');h.Authorization='Bearer '+t}
+window.WR_MC={async api(d){const h={'Content-Type':'application/json'};if(d.op==='join'||d.op==='ta_start'||d.op==='ta_end'){const t=acIn()&&await AC.tok();if(!t)throw Error('login');h.Authorization='Bearer '+t}
  const r=await fetch('https://wbspqgciwsnqiiblmvzi.supabase.co/functions/v1/mc-match',{method:'POST',headers:h,body:JSON.stringify(d),signal:AbortSignal.timeout(6000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.e||'net');return j},
  /* 2026-12-23 V156: 실시간 대전이 끝나면 서버(mc_battle_pay, docs/supabase_mc.sql)가 판 진주·목표 보상을 정함. 목표 보상은 서버가 기록한 뒤 여기서 더함. null = 비회원·옛 서버(게임이 예전처럼 계산) */
  async pay(t){if(!acIn())return null;const r=await chRpc('mc_battle_pay',{p_token:String(t||'')});if(r.err==='PGRST202')return null;if(r.err||!r.d)return {e:'net'};if(+r.d.goal>0){G.gem+=Math.round(+r.d.goal);gQuiet=true;save();drawStats();gQuiet=false}return r.d}};
@@ -1437,8 +1439,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1223b" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){mcOpen('index.html?v=1223b')}
+  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1223c" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1223c')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -2903,7 +2905,7 @@ function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go')
   if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
     go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}
       if(!acIn()){try{sessionStorage.setItem('wr_go','mc:'+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
-      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1223b')};go();return}/* 대전 초대 링크 (2026-12-22) */
+      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1223c')};go();return}/* 대전 초대 링크 (2026-12-22) */
   if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감

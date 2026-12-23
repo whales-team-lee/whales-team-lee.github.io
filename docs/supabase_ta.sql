@@ -3,7 +3,8 @@
 -- 판은 휴대폰에서 돌리고(받은 대전 규칙 그대로), 끝난 시간만 여기로 보낸다. 주는 월요일 00:00(한국)에 바뀐다 — 게임(match.mjs week)과 같은 계산.
 -- 기록 보내기는 카카오 회원만, 순위 보기는 누구나. 순위에는 닉네임과 기록이 보인다(개인정보 처리방침).
 -- 보관: 8주. 회원이 탈퇴하면 함께 지워진다.
--- 운영전고칠것: 휴대폰이 잰 시간을 그대로 받음 → 서버에서 판을 검증하기 (조작 방지)
+-- 2026-12-23 V157: 기록은 대전 서버(Edge Function mc-match, tools/mc-match/index.ts의 ta_start·ta_end)만 올림 — 시작 시각을 서버가 적고, 끝에 누른 순서로 판을 다시 풀어 본 뒤
+--   서버가 잰 시간으로 ta_put을 부름. 휴대폰이 시간을 보내던 ta_submit은 닫음(남겨 두기만).
 create extension if not exists pg_cron;
 
 create table if not exists public.ta_times (
@@ -33,6 +34,17 @@ declare me uuid := auth.uid(); w integer := public.ta_week(); old integer; begin
   return jsonb_build_object('ok', true, 'best', least(coalesce(old, p_ms), p_ms));
 end $$;
 
+-- 기록 올리기 (서버 키로만: mc-match가 판을 확인한 뒤) — 이번 주, 더 빠를 때만 바꿈. 돌려주는 값 = 이번 주 내 최고 기록(ms), 정지 계정은 0
+create or replace function public.ta_put(p_uid uuid, p_ms integer) returns integer language plpgsql security definer set search_path = '' as $$
+declare w integer := public.ta_week(); old integer; begin
+  if p_uid is null or p_ms is null or p_ms < 5000 or p_ms > 3600000 then return 0; end if;
+  if public.chat_ban(p_uid, 'account') is not null then return 0; end if;
+  select ms into old from public.ta_times where week = w and user_id = p_uid;
+  if old is null then insert into public.ta_times(week, user_id, ms) values (w, p_uid, p_ms);
+  elsif p_ms < old then update public.ta_times set ms = p_ms, at = now() where week = w and user_id = p_uid; end if;
+  return least(coalesce(old, p_ms), p_ms);
+end $$;
+
 -- 순위: 이번 주·지난주 위 50명 (닉네임·기록, 내 줄은 me), m = 이번 주 내 순위·기록
 create or replace function public.ta_rank() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare w integer := public.ta_week(); me uuid := auth.uid(); begin
@@ -50,10 +62,10 @@ create or replace function public.ta_clean() returns void language sql security 
 select cron.unschedule('ta-clean') where exists (select 1 from cron.job where jobname = 'ta-clean');
 select cron.schedule('ta-clean', '27 4 * * *', 'select public.ta_clean()');
 
--- 부를 수 있는 함수만 열기: ta_rank는 누구나, ta_submit은 회원만
+-- 부를 수 있는 함수만 열기: ta_rank는 누구나, ta_put은 서버 키만 (ta_submit은 V157부터 아무도 못 부름)
 do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'ta\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n = 'ta_rank' then execute format('grant execute on function %s to anon, authenticated', f.s);
-    elsif f.n = 'ta_submit' then execute format('grant execute on function %s to authenticated', f.s); end if;
+    elsif f.n = 'ta_put' then execute format('grant execute on function %s to service_role', f.s); end if;
   end loop; end $$;

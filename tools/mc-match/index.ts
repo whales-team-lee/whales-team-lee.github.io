@@ -1,7 +1,7 @@
 // 마린커넥트 실시간 대전 서버 (2026-12-21 베타 4단계) — Supabase Edge Function 'mc-match'
 // 배포: Supabase → Edge Functions → Deploy a new function → Via Editor → 이름 mc-match → 이 파일 내용을 그대로 붙여 넣기 → Deploy
 //       → 그 함수의 Details(설정)에서 'Verify JWT with legacy secret'(JWT 확인)을 끔 (로그인 확인은 아래 join에서 직접 함)
-// 먼저 docs/supabase_mc.sql 을 SQL Editor에서 실행해 둘 것 (방 표 mc_rooms).
+// 먼저 docs/supabase_mc.sql 을 SQL Editor에서 실행해 둘 것 (방 표 mc_rooms). 타임어택 확인(ta_start·ta_end)은 docs/supabase_ta.sql 의 ta_put도 필요.
 // 규칙은 받은 게임의 대전 규칙(marine-connect src/match.mjs)을 그대로 옮김. 방 상태는 mc_rooms 표에 저장(버전 번호로 동시에 쓰기 막음).
 // 키는 코드에 없음: SUPABASE_URL · SUPABASE_SERVICE_ROLE_KEY(또는 SUPABASE_SECRET_KEYS)는 Supabase가 Edge Function에 자동으로 넣어 주는 값.
 // 이 파일은 node(--experimental-strip-types 없이 node 22.6+)로도 읽히게 Deno 전용 코드는 맨 아래에만 둠 (시험: tools/mc-match/test.mjs).
@@ -171,9 +171,58 @@ export function act(r: Room, tok: string, q: Room, now: number) {
     elapsed: r.begin ? now - r.begin : 0, miss, left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
 }
 
+/* ---------- 주간 타임어택 확인 (2026-12-23 V157) ----------
+   판은 휴대폰에서 돌리고(한 주 같은 판, 씨앗 = 주 번호), 서버는 시작·끝 두 번만 받음.
+   시작(ta_start) 때 시각을 적어 두고, 끝(ta_end)에 받은 누른 순서 [칸 번호, 판 번호]로 같은 판을 처음부터 다시 풀어 봄
+   (match.mjs 의 1명 규칙 그대로). 다 지워졌을 때만 서버가 잰 시간(끝 − 시작 − 카운트다운 5초)으로 기록(ta_put). */
+export const TA_TAP = 250 // 한 번 누르는 데 걸리는 가장 짧은 평균 시간(ms) — 이보다 빠르면 사람이 아님
+export function taReplay(taps: unknown, wk: number) {
+  if (!Array.isArray(taps) || taps.length > 400) return { left: -1, taps: 0 }
+  let b = start(IDS, wk).board, rev = 0, lock = -1
+  for (const t of taps) {
+    if (!Array.isArray(t) || !Number.isInteger(t[0]) || !Number.isInteger(t[1])) return { left: -1, taps: 0 }
+    const [i, v] = t as number[]
+    if (v !== rev) continue
+    const j = b.findIndex(x => x.y * 6 + x.x === i)
+    if (j < 0 || !open(b, b[j])) continue
+    if (lock === j) lock = -1
+    else if (lock < 0 || b[lock].id !== b[j].id) lock = j
+    else {
+      const a = b[lock], c = b[j], line = route(b, a, c)
+      lock = -1
+      if (line) { const next = b.filter(x => x !== a && x !== c); rev++; b = next.length && !move(next) ? deal(next, wk + rev).board : next }
+    }
+  }
+  return { left: b.length, taps: taps.length }
+}
+const runCode = () => 'T' + Array.from(crypto.getRandomValues(new Uint8Array(7)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('')
+export async function taHandle(q: Room, store: Room, user: (t: string) => Promise<string | null>, auth: string, now: number) {
+  const uid = await user(auth)
+  if (!uid) throw Error('login')
+  if (q.op === 'ta_start') {
+    const code = runCode()
+    if (!await store.put(code, null, { ta: 1, uid, at: now, wk: week(now) })) throw Error('busy')
+    return { run: code }
+  }
+  const code = String(q.run || '')
+  if (!/^T[A-Z0-9]{7}$/.test(code)) throw Error('run')
+  const row = await store.get(code)
+  if (!row || !row.state.ta || row.state.uid !== uid || row.state.used) throw Error('run')
+  row.state.used = 1
+  if (!await store.put(code, row.ver, row.state)) throw Error('run')
+  const ms = now - row.state.at - CD
+  if (week(now) !== row.state.wk) return { e: 'week' }
+  const v = taReplay(q.taps, row.state.wk)
+  if (v.left !== 0) return { e: 'unsolved' }
+  if (ms < Math.max(5000, v.taps * TA_TAP)) return { e: 'fast' }
+  const best = await store.taPut(uid, ms)
+  return { ok: true, ms, best }
+}
+
 /* ---------- 저장 (mc_rooms 표, 버전 번호가 같을 때만 바꿈 → 동시에 눌러도 하나씩) ---------- */
 // store: get(code) → {ver,state}|null, put(code,ver|null,state) → true(저장됨)|false(누가 먼저 바꿈)
 export async function handle(q: Room, store: Room, user: (t: string) => Promise<string | null>, auth: string, now = Date.now()) {
+  if (q.op === 'ta_start' || q.op === 'ta_end') return taHandle(q, store, user, auth, now)
   if (q.op === 'join') {
     const uid = await user(auth)
     if (!uid) throw Error('login')
@@ -219,6 +268,10 @@ if (D && D.serve) {
       const r = await fetch(`${URL0}/rest/v1/mc_rooms?code=eq.${code}&ver=eq.${ver}`, { method: 'PATCH', headers: { ...H0, Prefer: 'return=representation' }, body: JSON.stringify({ ver: ver + 1, state, upd: new Date().toISOString() }) })
       if (!r.ok) throw Error('db'); const a = await r.json(); return a.length === 1
     },
+    async taPut(uid: string, ms: number) { // 주간 기록 (docs/supabase_ta.sql ta_put, 서버 키로만 부를 수 있음)
+      const r = await fetch(`${URL0}/rest/v1/rpc/ta_put`, { method: 'POST', headers: H0, body: JSON.stringify({ p_uid: uid, p_ms: ms }) })
+      if (!r.ok) throw Error('db'); return await r.json()
+    },
   }
   const user = async (auth: string) => {
     if (!auth) return null
@@ -232,7 +285,7 @@ if (D && D.serve) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return new Response('{}', { status: 403, headers: cors })
     try {
-      const raw = await req.text(); if (raw.length > 4096) throw Error('big')
+      const raw = await req.text(); if (raw.length > 8192) throw Error('big')
       const res = await handle(JSON.parse(raw), store, user, req.headers.get('authorization') || '')
       return new Response(JSON.stringify(res), { headers: { ...cors, 'Content-Type': 'application/json' } })
     } catch (e) {

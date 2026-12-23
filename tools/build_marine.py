@@ -20,7 +20,7 @@
   - 방생: 하루 10 제한 없음(방생할 때마다 1, 2026-12-19 사용자 '나'), 누적 보너스는 하루 20 안
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
   - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중'
-운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 휴대폰이 잰 시간을 그대로 받음 → 서버 검증. 주간 순위 보상(특별 생물)은 아직 없음
+운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 V157부터 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 올림(36). 주간 순위 보상(특별 생물)은 아직 없음
 운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)는 데모 — 실제 광고로
 운영전고칠것: 상점 묶음 구매는 기기 안 지갑(하트·아이템) — 서버 저장·검증
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
@@ -414,6 +414,23 @@ PATCH += [
   ('src/arena.ts',
    " const pay=r.forfeited?'':payLine(battleReward(matchKey,win?'win':'lose'))",
    " const pay=r.forfeited?'':payLine(await battleRewardSrv(matchKey,win?'win':'lose'))"),
+  # 36. (2026-12-23 V157) 타임어택 조작 막기: 판은 그대로 휴대폰에서 돌리고(한 주 같은 판), 시작할 때 리조트 WR_TA.start()가 서버(mc-match ta_start)에 시각을 적고,
+  #     끝나면 WR_TA.end(시작 번호, 누른 순서 [칸, 판 번호])를 보냄 → 서버가 같은 판을 다시 풀어 본 뒤 서버가 잰 시간으로 순위에 올림.
+  #     외우기 막기: 시작할 때마다 판의 생물 10종을 100종 중에서 새로 뽑아 바꿔 그림(자리·길은 그대로, 사용자 결정). 판 규칙은 원래 번호로 돌림
+  ('src/arena.ts',
+   "async function api(data:object){\n if(LOCAL){",
+   "let TAPS:number[][]=[],TAMAP:Record<string,string>={},TARUN:Promise<any>|null=null\n"
+   "function taNew(){TAPS=[];TAMAP={};const pool=catalog.map((t:any)=>t.id);for(let n=1;n<=10;n++){const k=Math.floor(Math.random()*pool.length);TAMAP[String(n).padStart(3,'0')]=pool.splice(k,1)[0]}\n"
+   " try{const TA=(window.parent as any).WR_TA;TARUN=TA?.start?Promise.resolve(TA.start()).catch(()=>null):null}catch{TARUN=null}}\n"
+   "function taView(r:any,data:any){if(data.op==='tap')TAPS.push([data.i,data.rev]);if(r?.tiles)r.tiles=r.tiles.map((t:string)=>t?TAMAP[t]||t:t);if(r?.hits)r.hits=r.hits.map((h:any)=>({...h,id:TAMAP[h.id]||h.id}));return r}\n"
+   "async function api(data:object){\n if(LOCAL){"),
+  ('src/arena.ts', "return LOCAL({token,...data})}", "return taView(LOCAL({token,...data}),data)}"),
+  ('src/arena.ts',
+   " if(trial){note.textContent='';cdRun(performance.now()+5000)",
+   " if(trial){note.textContent='';taNew();cdRun(performance.now()+5000)"),
+  ('src/arena.ts',
+   "  try{(window.parent as any).WR_TA?.submit(r.elapsed)}catch{}\n",
+   "  try{(window.parent as any).WR_TA?.end?.(TARUN,TAPS.slice())}catch{}\n"),
 ]
 
 def tile_art(src, out):
