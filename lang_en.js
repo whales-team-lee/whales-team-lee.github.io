@@ -209,8 +209,8 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
 "쪽지 · 방명록 · 신고 · 차단": "Message · Guestbook · Report · Block",
 "연습으로 한 번씩 눌러 보기": "Practice each one once",
 "방명록": "Guestbook",
-"아쿠아빌라 › 내 방명록": "Aqua Villa › My guestbook",
-"아쿠아빌라에서 내 방명록을 열어 보세요": "Open your guestbook in the Aqua Villa",
+"아쿠아빌라 › 방명록": "Aqua Villa › Guestbook",
+"아쿠아빌라에서 방명록을 열어 보세요": "Open your guestbook in the Aqua Villa",
 "함께할 버디 찾기": "Find a buddy",
 "버디 매칭방에 들어가 보세요": "Go into Buddy Match",
 "버디 게시판 연습": "Buddy board practice",
@@ -955,7 +955,7 @@ window.KEP.push(
 Object.assign(window.KE,{"그대로 시작":"Start anyway","자유":"Free","머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.":"This is the nickname shown above your head. Up to 6 Korean or 12 English characters."});
 /* 2026-12-22 영어 5단계: 최우수쌤·로컬다이버·풀장가이드·로그북 (게임 안 창, index.html kFrame). 장소 이름·주소·요금·운영 시간 같은 자료는 한국어 그대로 */
 Object.assign(window.KE,{
-"어서 와! 어느 단체 과정이 궁금해?":"Welcome! Which agency's courses do you want to know about?","단계별로 무엇을 배우고 어떤 기준을 통과해야 하는지 알려줄게.":"I'll tell you what you learn at each level and what you need to pass.",
+"어서 와! 어느 단체 과정이 궁금해?":"Welcome! Which agency's courses do you want to know about?","단계별로 배우는 것과 통과 기준을 알려줄게.":"I'll tell you what you learn at each level and what you need to pass.",
 "베이직 ~ 퍼포먼스":"Basic ~ Performance","베이직 ~ 마스터":"Basic ~ Master","디스커버 ~ 마스터":"Discover ~ Master","Discovery ~ 3스타":"Discovery ~ 3 Star",
 "안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?":"Want another agency added, or found a mistake?","바라는 점으로 알려 주기":"Tell us in Wishes","단체 추가 요청":"Request an agency","← 단체 목록":"← Agencies",
 "베이직 프리다이버":"Basic Freediver","어드밴스드 프리다이버":"Advanced Freediver","퍼포먼스 프리다이버":"Performance Freediver","마스터 프리다이버":"Master Freediver","디스커버 프리다이버":"Discover Freediver","프리다이버 / 오픈워터 프리다이버":"Freediver / Open Water Freediver","Discovery 압네아 다이버":"Discovery Apnea Diver","1스타 압네아 다이버":"1 Star Apnea Diver","2스타 압네아 다이버":"2 Star Apnea Diver","3스타 압네아 다이버":"3 Star Apnea Diver",
