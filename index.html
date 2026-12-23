@@ -689,7 +689,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V154</div>
+ <div class="dver">V155</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1564,7 +1564,7 @@ function chatAct(a,b){
   else if(a==='chdo')chDo(+b.dataset.id,b.dataset.k);else return false;return true}
 /* ===== 쪽지 (2026-12-17 사용자): 카카오 회원끼리 1:1, 200자, 30일 보관. 채팅방에서 상대를 눌러 시작, 모르는 사람에게는 첫 쪽지 1통만(답하면 계속). ☰ 메뉴·안내소의 쪽지함.
    규칙은 서버 함수(docs/supabase_chat.sql dm_*)가 판단. 신고는 채팅방과 같은 '신고 확인'으로 감 */
-const DM_FEE=3;/* 2026-12-18 사용자: 맵에서 캐릭터를 눌러 처음 보내는 쪽지만 진주 3. 채팅방에서 보내기·답장·이어지는 대화·신고·차단은 무료. 보내지 못하면 쓰지 않음. 서버에는 econ_fee('dm')로 쓴 것을 알림(V152). 운영전고칠것: 진주를 기기에서 뺌 → 서버가 쪽지를 보낼 때 직접 기록 */
+const DM_FEE=3;/* 2026-12-18 사용자: 맵에서 캐릭터를 눌러 처음 보내는 쪽지만 진주 3. 채팅방에서 보내기·답장·이어지는 대화·신고·차단은 무료. 보내지 못하면 쓰지 않음. 맵에서 보낸 첫 쪽지는 서버 dm_send(p_map)가 쓴 것으로 직접 기록(V155, 예전 서버면 econ_fee). '맵에서 보냈는지'는 게임이 알려 주는 값 */
 const DM={pay:false,first:false,u:'',back:'dm',m:[],tok:0,last:0,quiet:0,n:'',why:null,sending:false};
 const DMW={wait:'상대가 답하면 계속 보낼 수 있어요',off:'지금은 쪽지를 받지 않는 사람이에요',iblk:'차단한 사람이에요',myoff:'쪽지 받기를 켜야 보낼 수 있어요',many:'새로운 사람에게는 하루 10명까지 보낼 수 있어요'};
 Object.assign(CHE,DMW,{long2:'200자까지 보낼 수 있어요',gone:'찾을 수 없는 사람이에요'});
@@ -1595,8 +1595,8 @@ function dmDraw(){const L=document.getElementById('dmL'),top=L.scrollTop;let h='
     const same=p&&p.me===x.me&&chTime(p.at)===t,tm=nx&&nx.me===x.me&&chTime(nx.at)===t&&chDay(nx.at)===d?'':`<time>${t}</time>`;p=x;
     h+=x.me?`<div class="chm me${same?' sm':''}"><div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div>`:`<div class="chm${same?' sm':''}" data-id="${x.id}">${same?'<i class="chfc no"></i>':`<button type="button" class="chfc" data-act="dmwho" data-id="${x.id}" aria-label="신고" ${chFace(DM.k)}></button>`}<div><div class="chb"><p>${ESC(x.t)}</p>${tm}</div></div></div>`});
   L.innerHTML=h||'<p class="chnone">쪽지는 30일 뒤에 지워져요.</p>';L.scrollTop=top}
-async function dmSend(){const I=document.getElementById('dmI'),t=I.value.trim(),tok=DM.tok,pay=DM.pay;if(!t||DM.sending)return;if(pay&&DM.first&&G.gem<DM_FEE){toast(`진주가 ${DM_FEE-G.gem}개 모자라요`);return}DM.sending=true;I.value='';const r=await chRpc('dm_send',{p_u:DM.u,p_body:t});DM.sending=false;
-  if(pay&&!r.err&&r.d.id&&r.d.first){G.gem=Math.max(0,G.gem-DM_FEE);chRpc('econ_fee',{p_kind:'dm'});save();drawStats();toast(`쪽지를 보냈어요 · 진주 -${DM_FEE}`)}if(!dmLive(tok))return;
+async function dmSend(){const I=document.getElementById('dmI'),t=I.value.trim(),tok=DM.tok,pay=DM.pay;if(!t||DM.sending)return;if(pay&&DM.first&&G.gem<DM_FEE){toast(`진주가 ${DM_FEE-G.gem}개 모자라요`);return}DM.sending=true;I.value='';let r=await chRpc('dm_send',pay?{p_u:DM.u,p_body:t,p_map:true}:{p_u:DM.u,p_body:t});if(pay&&r.err==='PGRST202')r=await chRpc('dm_send',{p_u:DM.u,p_body:t});/* 서버 문장을 아직 안 돌렸으면 예전 방식 */DM.sending=false;
+  if(pay&&!r.err&&r.d.id&&r.d.first){G.gem=Math.max(0,G.gem-DM_FEE);if(!r.d.fee)chRpc('econ_fee',{p_kind:'dm'});/* 2026-12-23: 새 서버는 dm_send가 직접 기록(fee) */save();drawStats();toast(`쪽지를 보냈어요 · 진주 -${DM_FEE}`)}if(!dmLive(tok))return;
   if(r.err||r.d.e){if(r.d&&r.d.e==='ban'){DM.tok++;dmSub(dmGone(r),DM.back);return}if(!I.value)I.value=t;if(r.d&&r.d.e==='nick')AC.sync();chErr(r.d);if(r.d&&DMW[r.d.e]){I.value='';dmPoll(tok)}return}
   clearTimeout(DM.t);await dmPoll(tok);if(dmLive(tok))dmLoop(tok)}
 /* 받은 쪽지 신고 */
@@ -2200,8 +2200,8 @@ function stTake(r){
   TRASH.length=0;TRASH.push(...out)}
 async function stPick(t,TT){t.busy=true;const r=await chRpc('st_pick',{p_zone:t.sz,p_n:t.sn,p_gen:t.sg});t.busy=false;const i=TRASH.indexOf(t);if(i>=0)TRASH.splice(i,1);
   if(r.err||!r.d){toast('쓰레기를 줍지 못했어요\n잠시 뒤 다시 해 주세요');stSync();return}if(!r.d.ok){toast('다른 다이버가 먼저 주웠어요');return}
-  const ck0=t.res?'r':'n',nk='wr_tn13_'+today(),nn=jget(nk,{n:0,r:0});nn[ck0]=(nn[ck0]||0)+1;store(nk,JSON.stringify(nn));
-  const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':ck0,cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;store(tk,JSON.stringify(tp));
+  const ck0=t.res?'r':'n',nk='wr_tn13_'+today(),nn=jget(nk,{n:0,r:0}),sv=r.d.p!=null;nn[ck0]=sv?+r.d.c||0:(nn[ck0]||0)+1;store(nk,JSON.stringify(nn));/* 2026-12-23: 서버가 진주·하루 상한을 정함(docs/supabase_trash.sql st_pick). 예전 서버면 게임 계산 */
+  const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':ck0,cap=TT?15:10,gem=sv?Math.max(0,+r.d.p||0):Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=sv?+r.d.u||0:(tp[ck]||0)+gem;store(tk,JSON.stringify(tp));
   G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;if(!TT)tmEv(t.res?'res':'sand');const gt=tp[ck]>=cap?trLast(ck):'';
   toast((TT?`${TT[2]}를 치웠어요`:`${t.res?'리조트':'해변'} 쓰레기를 주웠어요 (오늘 ${nn[ck0]}개)`)+(gt?'\n'+gt:''))}
 setInterval(()=>{if(acIn()&&(!STV.ok||Date.now()-Math.max(STV.at,STV.tr||0)>(otRide()?11000:7000)))stSync()},2000);

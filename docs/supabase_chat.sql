@@ -277,7 +277,9 @@ begin
   return null;
 end $$;
 
-create or replace function public.dm_send(p_u text, p_body text) returns jsonb language plpgsql security definer set search_path = '' as $$
+-- 2026-12-23: p_map = 맵에서 캐릭터를 눌러 보낸 쪽지. 첫 쪽지면 진주 3을 쓴 것으로 서버가 직접 기록(econ_log fee, 하루 진주 검사에 들어감)
+drop function if exists public.dm_send(text, text);
+create or replace function public.dm_send(p_u text, p_body text, p_map boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace(coalesce(p_body, ''), '\s+', ' ', 'g')); o uuid; y text; n bigint; f boolean; begin
   if me is null then return '{"e":"login"}'; end if;
   perform pg_advisory_xact_lock(hashtextextended('dm' || me::text, 0));
@@ -295,6 +297,10 @@ declare me uuid := auth.uid(); b jsonb; w record; t text := btrim(regexp_replace
   if (select count(*) from public.dm_messages where sender = me and created_at > now() - interval '10 seconds') >= 5 then return '{"e":"fast"}'; end if;
   f := public.dm_first(me, o);
   insert into public.dm_messages(sender, recipient, nick, body) values (me, o, w.nick, t) returning id into n;
+  if p_map and f then
+    begin insert into public.econ_log(user_id, kind, amount) values (me, 'fee', 3); exception when undefined_table then null; end;
+    return jsonb_build_object('id', n, 'first', f, 'fee', 3);
+  end if;
   return jsonb_build_object('id', n, 'first', f);
 end $$;
 
