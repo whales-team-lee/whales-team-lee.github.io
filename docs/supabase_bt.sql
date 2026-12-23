@@ -2,11 +2,11 @@
 -- 먼저 docs/supabase.sql → docs/supabase_chat.sql 을 실행해 둔 상태여야 한다(chat_ban 함수를 씀).
 -- 카카오 회원은 모두 같은 큰 쓰레기 2개(해변 왼쪽 끝·오른쪽 끝)를 본다. 비회원은 지금처럼 자기 기기에서만 치운다.
 -- 규칙 (CLAUDE.md 5장·진주경제 문서, 2026-12-21 채팅): 혼자 1배 · 2명 2배 · 3명 4배, 최대 3명, 진행률 50% 전까지만 새로 참여,
---   끝나는 순간 옆에서 치우고 있던 사람만 보상(각자 전부, 혼자/함께에 따라 다름 — 보상 계산과 하루 2회 제한은 게임 쪽), 치우면 30분 뒤 새 쓰레기.
+--   끝나는 순간 옆에서 치우고 있던 사람만 보상(각자 전부, 혼자/함께에 따라 다름), 치우면 30분 뒤 새 쓰레기.
+--   2026-12-23: 보상(진주·XP)과 하루 2회(한국 날짜, 계정마다)는 서버가 정함 — bt_sync가 돌려주는 w의 p·x·n, 3번째부터 full
 --   걸리는 시간: 플라스틱 더미 30분, 나머지 1시간 (혼자 기준). 게임은 4초마다 bt_sync를 부르고, 10초 넘게 소식이 없으면 빠진 것으로 본다.
 -- 자리 번호는 m13/walk.json 의 bigTrash[쪽] 목록 번호(왼쪽 751곳·오른쪽 803곳). 목록을 다시 만들면 아래 bt_spots 숫자도 고칠 것.
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다.
--- 운영전고칠것: 보상(진주·XP)과 하루 2회 제한은 게임이 계산 → 서버에서 검증
 create extension if not exists pg_cron;
 
 create table if not exists public.bt_slots (
@@ -38,8 +38,15 @@ create table if not exists public.bt_wins (               -- 끝나는 순간 �
   at      timestamptz not null default now(),
   primary key (slot, round, user_id)
 );
+-- 2026-12-23: 하루에 보상 받은 횟수 (한국 날짜, 2회까지)
+create table if not exists public.bt_paid (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day     date not null,
+  n       smallint not null default 0,
+  primary key (user_id, day)
+);
 do $$ declare t text; begin
-  foreach t in array array['bt_slots','bt_people','bt_wins'] loop
+  foreach t in array array['bt_slots','bt_people','bt_wins','bt_paid'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop; end $$;
@@ -50,6 +57,11 @@ create or replace function public.bt_need(p_kind text) returns double precision 
   select case when p_kind = 'plastic' then 1800.0 else 3600.0 end $$;
 create or replace function public.bt_rate(n integer) returns double precision language sql immutable set search_path = '' as $$
   select case when n <= 0 then 0.0 else power(2, least(n, 3) - 1)::double precision end $$;
+
+-- 보상 [XP, 진주]: 혼자 30·15 / 함께 20·10, 플라스틱 혼자 15·8 / 함께 10·5 (2026-12-21 채팅, 게임 BT_PAY와 같음)
+create or replace function public.bt_pay(p_kind text, p_team boolean) returns integer[] language sql immutable set search_path = '' as $$
+  select case when p_kind = 'plastic' then (case when p_team then array[10, 5] else array[15, 8] end)
+              else (case when p_team then array[20, 10] else array[30, 15] end) end $$;
 
 -- 처음 한 번: 쓰레기 2개 놓기
 insert into public.bt_slots(slot, kind, spot)
@@ -82,7 +94,8 @@ end $$;
 
 -- 게임이 4초마다: 지금 치우는 쓰레기(p_slot, 없으면 -1)를 알리고 두 쓰레기 상태를 받음. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
 create or replace function public.bt_sync(p_slot integer default -1) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; w jsonb; begin
+declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; w jsonb := '[]'; r2 record; c smallint; pay integer[];
+  d date := (now() at time zone 'Asia/Seoul')::date; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
   perform public.bt_adv();
@@ -101,8 +114,19 @@ declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smalli
       end if;
     end if;
   end if;
-  with d as (delete from public.bt_wins where user_id = me returning slot, kind, team)
-    select coalesce(jsonb_agg(jsonb_build_object('slot', slot, 'k', kind, 'team', team)), '[]') into w from d;
+  -- 끝난 쓰레기의 내 보상: 하루 2회까지 p(진주)·x(XP)·n(오늘 몇 번째), 넘으면 full
+  for r2 in delete from public.bt_wins where user_id = me returning slot, kind, team loop
+    c := null;
+    insert into public.bt_paid as bp(user_id, day, n) values (me, d, 1)
+      on conflict (user_id, day) do update set n = bp.n + 1 where bp.n < 2
+      returning bp.n into c;
+    if c is null then
+      w := w || jsonb_build_array(jsonb_build_object('slot', r2.slot, 'k', r2.kind, 'team', r2.team, 'full', true));
+    else
+      pay := public.bt_pay(r2.kind, r2.team);
+      w := w || jsonb_build_array(jsonb_build_object('slot', r2.slot, 'k', r2.kind, 'team', r2.team, 'x', pay[1], 'p', pay[2], 'n', c));
+    end if;
+  end loop;
   return jsonb_build_object('deny', deny, 'w', w, 's', (select jsonb_agg(jsonb_build_object(
       'slot', b.slot, 'round', b.round, 'k', b.kind, 'spot', b.spot, 'p', b.p, 'done', b.done,
       'next', case when b.next is null then null else greatest(0, extract(epoch from b.next - now()) * 1000)::bigint end,
@@ -115,7 +139,8 @@ end $$;
 -- 지난 참여 기록·안 받아 간 보상 지우기 (하루 한 번)
 create or replace function public.bt_clean() returns void language sql security definer set search_path = '' as $$
   delete from public.bt_people p using public.bt_slots s where p.slot = s.slot and p.round < s.round - 1;
-  delete from public.bt_wins where at < now() - interval '1 day' $$;
+  delete from public.bt_wins where at < now() - interval '1 day';
+  delete from public.bt_paid where day < (now() at time zone 'Asia/Seoul')::date - 2 $$;
 select cron.unschedule('bt-clean') where exists (select 1 from cron.job where jobname = 'bt-clean');
 select cron.schedule('bt-clean', '37 4 * * *', 'select public.bt_clean()');
 

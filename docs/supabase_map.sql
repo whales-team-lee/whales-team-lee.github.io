@@ -22,9 +22,47 @@ revoke all on public.map_here from anon, authenticated;
 create or replace function public.map_num(p jsonb, lo real, hi real) returns real language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(p) = 'number' then greatest(lo::numeric, least(hi::numeric, round((p #>> '{}')::numeric, 2)))::real end $$;
 -- 저장된 게임 기록에서 차림만
+-- 2026-12-23: 남에게 보이는 차림은 산 것만 (게임 gearMine·슈트 확인과 같은 규칙). 산 물건 목록 wr_own2는 저장할 때 econ_check가 검사한 것.
+--   안 산 슈트 → 글라이드스킨 퍼플, 안 산 유료 헤어 → 기본 머리(여 단발·남 사이드 파트), 안 산 장비 → 뺌, 웨이트는 산 개수만큼
+create or replace function public.map_own_fix(w jsonb, o jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
+declare g jsonb; ot text := w->>'ot'; sc text := w->>'sc'; need text; k text; v text; nw integer; begin
+  if w is null or jsonb_typeof(w) <> 'object' then return w; end if;
+  if o is null or jsonb_typeof(o) <> 'array' then o := '[]'; end if;
+  need := case ot when 'basic' then 'suit_basic' when 'wcamo' then 'suit_camo' when 'wredcamo' then 'suit_redcamo' when 'tank' then 'suit_tank'
+    when 'mh' then 'suit_mh_' || coalesce(sc, '') when 'ss01' then 'suit_ss01_' || coalesce(sc, '') when 'ss02' then 'suit_ss02_' || coalesce(sc, '')
+    when 'glide' then null else '-' end;
+  if need is not null and not (o ? need) then w := (w - 'pc') || '{"ot":"glide","sc":"purple"}'; end if;
+  if (w->>'nh') in ('space_buns','high_bun','hush','long_wavy','ponytail','meshhat','cathood_white','cathood_pink','perm','allback','pomade','wolf','dread','mushroom')
+     and not (o ? ('hair_' || (w->>'nh'))) then
+    w := w || jsonb_build_object('nh', case when w->>'g' = 'm' then 'side_part' else 'bob' end);
+  end if;
+  g := w->'gear';
+  if jsonb_typeof(g) = 'object' then
+    foreach k in array array['mask','dc','robe','hcase','nclip'] loop
+      v := g->>k;
+      if v is not null and not (o ? ('g_' || k || '_' || v)) then g := g - k; end if;
+    end loop;
+    if g->>'nclip' is null then g := g - 'nmode'; end if;
+    v := g->>'fin';
+    if v is not null and not (o ? (case when v = 'mermaid' then 'g_fin_mermaid_' || coalesce(g->>'rail', '') else 'g_fin_' || v end)) then g := g - 'fin' - 'rail' - 'fdir'; end if;
+    if g->>'shoe' is not null and not (o ? ('g_shoe_' || (g->>'shoe'))) then g := g - 'shoe'; end if;
+    if jsonb_typeof(g->'belt') = 'object' then
+      if not (o ? 'g_belt') then g := g - 'belt';
+      else
+        select count(*) into nw from unnest(array['g_w1','g_w2','g_w3','g_w4','g_w5']) x where o ? x;
+        g := jsonb_set(g, '{belt,ws}', coalesce((select jsonb_agg(e) from (select e from jsonb_array_elements(case when jsonb_typeof(g->'belt'->'ws') = 'array' then g->'belt'->'ws' else '[]' end) with ordinality q(e, i) where i <= nw order by i) z), '[]'));
+      end if;
+    end if;
+    w := jsonb_set(w, '{gear}', g);
+  end if;
+  return w;
+end $$;
+
 create or replace function public.map_look(p uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare w jsonb; r jsonb; g jsonb; gg jsonb; begin
+declare w jsonb; r jsonb; g jsonb; gg jsonb; o jsonb; begin
   select (data->>'wr_wear')::jsonb into w from public.player_saves where user_id = p;
+  select (data->>'wr_own2')::jsonb into o from public.player_saves where user_id = p;
+  w := public.map_own_fix(w, o);
   select coalesce(jsonb_object_agg(k, w->>k), '{}') into r from unnest(array['g','nh','nhc','sk','ot','sc','pc']) k where (w->>k) ~ '^[a-z0-9_]{1,20}$';
   -- 2026-12-21: 장비(마스크·시계·핀·레일·핀 방향·신발·웨이트벨트)도 남에게 보임. 이름은 영문·숫자만, 색은 #rrggbb만, 웨이트 5개까지
   -- 2026-12-22: 체인지로브(robe)·하드케이스(hcase)도
