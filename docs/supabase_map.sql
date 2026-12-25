@@ -103,10 +103,12 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
   s := jsonb_strip_nulls(jsonb_build_object('w', pts, 'r', case when p->'r' = 'true' then 1 end,
     'd', case when p->>'d' in ('up','down','left','right') then p->>'d' end, 'a', case when p->>'a' in ('sit','clean','wave','ok','v','heart','float') then p->>'a' end,   -- float: 배에서 뛰어들어 부이에 떠 있음 (2026-12-23)
     -- 2026-12-21: 게임·채팅·훈련 화면을 연 동안 (다른 사람 화면에 작은 띠)
-    'b', case when p->>'b' in ('game','chat','train') then p->>'b' end));
+    'b', case when p->>'b' in ('game','chat','train') then p->>'b' end,
+    -- 2026-12-25: 산책시키는 강아지와 동작 (Lv10부터 — 레벨은 아래 update에서 확인)
+    'dg', case when p->>'dg' in ('white','yellow','baduki') then p->>'dg' end, 'da', case when p->>'dg' in ('white','yellow','baduki') and p->>'da' in ('run','rest','sniff') then p->>'da' end));
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
   n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
-  update public.map_here set x = mx, y = my, st = s, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;
+  update public.map_here set x = mx, y = my, st = case when lv >= 10 then s else s - 'dg' - 'da' end, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;
   -- 2026-12-22 전송량 줄이기: p.kv = 이미 받은 차림 ['태그:번호', …]. 그 차림이 그대로면 k(차림)를 빼고 보냄. kv가 없는 옛 게임은 늘 k를 받음
   return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('u', q.tag, 'n', q.nick, 'lv', q.lv, 'x', q.x, 'y', q.y, 'c', q.act_n, 'g', floor(extract(epoch from now() - q.act_at) * 1000)) || q.st
       || case when jsonb_typeof(p->'kv') = 'array' and p->'kv' ? (q.tag || ':' || left(md5(q.look::text), 6)) then '{}' else jsonb_build_object('k', q.look, 'v', left(md5(q.look::text), 6)) end), '[]')

@@ -339,7 +339,7 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
 "규칙을 어기면 채팅이나 계정이 정지될 수 있어요.": "Breaking the rules can suspend your chat or account.",
 "대화는 24시간 뒤에 지워져요.": "Messages are deleted after 24 hours.",
 "채팅방 입장하기": "Enter the chat",
-"입점 문의": "Partner inquiry",
+"입점 문의하기": "Partner inquiry",
 "공동구매": "Group buy",
 "사용법": "How to use",
 "불러오지 못했어요. 잠시 뒤 다시 들어와 주세요.": "Couldn't load. Please come back in shortly.",
@@ -1028,5 +1028,5 @@ Object.assign(window.KE,{"메쉬 슬링백": "Mesh sling bag", "메쉬 슬링백
 Object.assign(window.KE,{"단체사진 찍기": "Take a group photo", "스팟에 모인 다이버와 줄 맞춰 한 장": "Line up with divers at the spot", "사진을 만드는 중이에요": "Making the photo"});
 
 /* 2026-12-25 강아지 산책 */
-Object.assign(window.KE,{"흰둥이":"Snowy","황구":"Amber","바둑이":"Patch","산책 가자! 멍!":"Let's go for a walk! Woof!","산책하기":"Walk","산책 갈래? 멍!":"Walk with me? Woof!","또 가자! 멍!":"Let's go again! Woof!","그만하기":"Stop","해변으로 가요":"Head to the beach","중앙광장으로 가요":"Head to the plaza","푸드코트로 가요":"Head to the food court","수영장으로 가요":"Head to the pool","오락실로 가요":"Head to the arcade","아쿠아빌라로 가요":"Head to the Aqua Villa","강의실로 가요":"Head to the classroom","버디 매칭방으로 가요":"Head to Buddy Match","신나게 뛰고 있어요":"Running around happily","잠깐 쉬고 있어요":"Taking a short rest","냄새를 맡고 있어요":"Sniffing around","킁킁":"Sniff sniff","헥헥":"Pant pant"});
-window.KEP.push([/^(흰둥이|황구|바둑이) 산책 · (\d)\/3$/,(m,a,b)=>`Walking ${K(a)} · ${b}/3`],[/^(흰둥이|황구|바둑이)와 산책했어요$/,(m,a)=>`You walked ${K(a)}`]);
+Object.assign(window.KE,{"흰둥이":"Snowy","황구":"Amber","바둑이":"Patch","산책 가자! 멍!":"Let's go for a walk! Woof!","산책하기":"Walk","오늘의 퀘스트":"Today's quests","강아지 산책시키기":"Walk a dog","산책 중":"Walking","배에서 내린 뒤에 할 수 있어요":"You can do this after getting off the boat","산책 갈래? 멍!":"Walk with me? Woof!","또 가자! 멍!":"Let's go again! Woof!","그만하기":"Stop","해변으로 가요":"Head to the beach","중앙광장으로 가요":"Head to the plaza","푸드코트로 가요":"Head to the food court","수영장으로 가요":"Head to the pool","오락실로 가요":"Head to the arcade","아쿠아빌라로 가요":"Head to the Aqua Villa","강의실로 가요":"Head to the classroom","버디 매칭방으로 가요":"Head to Buddy Match","신나게 뛰고 있어요":"Running around happily","잠깐 쉬고 있어요":"Taking a short rest","냄새를 맡고 있어요":"Sniffing around","킁킁":"Sniff sniff","헥헥":"Pant pant"});
+window.KEP.push([/^Lv(\d+)부터 산책할 수 있어요$/,'You can walk dogs from Lv$1'],[/^(\d+)초 뒤 강아지가 달아나요$/,'Your dog runs off in $1s'],[/^(흰둥이|황구|바둑이)가 달아났어요$/,(m,a)=>`${K(a)} ran away`],[/^(흰둥이|황구|바둑이) 산책 · (\d)\/3$/,(m,a,b)=>`Walking ${K(a)} · ${b}/3`],[/^(흰둥이|황구|바둑이)와 산책했어요$/,(m,a)=>`You walked ${K(a)}`]);
