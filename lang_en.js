@@ -1023,3 +1023,5 @@ Object.assign(window.KE,{"비회원은 연습만 할 수 있어요 (진주·XP �
 Object.assign(window.KE,{"메쉬백팩": "Mesh backpack", "메쉬백팩 블랙": "Mesh backpack Black", "메쉬백팩 라벤더": "Mesh backpack Lavender", "메쉬백팩 스카이": "Mesh backpack Sky", "메쉬백팩 라임": "Mesh backpack Lime", "메쉬백팩 민트": "Mesh backpack Mint", "메쉬백팩 핑크": "Mesh backpack Pink"});
 /* 2026-12-25 메쉬 슬링백 */
 Object.assign(window.KE,{"메쉬 슬링백": "Mesh sling bag", "메쉬 슬링백 라임": "Mesh sling bag Lime", "메쉬 슬링백 민트": "Mesh sling bag Mint", "메쉬 슬링백 스카이": "Mesh sling bag Sky", "메쉬 슬링백 라벤더": "Mesh sling bag Lavender", "메쉬 슬링백 핑크": "Mesh sling bag Pink"});
+/* 2026-12-25 단체사진 */
+Object.assign(window.KE,{"단체사진 찍기": "Take a group photo", "스팟에 모인 다이버와 줄 맞춰 한 장": "Line up with divers at the spot", "사진을 만드는 중이에요": "Making the photo"});

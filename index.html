@@ -692,7 +692,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V165</div>
+ <div class="dver">V166</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -721,7 +721,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1223"></script>
-<script src="lang_en.js?v=1225"></script>
+<script src="lang_en.js?v=1225b"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1107,14 +1107,15 @@ function c2Head(k,g){const f=g==='f',hk=k+(f?'f':'');if(HK.head[hk])return HK.he
   return HK.head[hk]=(HK.svgs[src]||(HK.svgs[src]=AGAIN(()=>fetch(src+C2V).then(r=>{if(!r.ok)throw r.status;return r.text()})))).then(t=>{const u=URL.createObjectURL(new Blob([f?t.replace(/fill:\s*#(efc8b2|f4cbb4)/ig,'fill: '+hex):t.replace(/fill:\s*#f3cab3/i,'fill: '+hex)],{type:'image/svg+xml'}));return IMG(u)}).then(H=>{const o={};
     for(const v in CR){const [sx,sy,w,h]=CR[v],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(H,sx,sy,w,h,0,0,w,h);
       const d=x.getImageData(0,0,w,h).data;let x0=1e9,y0=1e9;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(yy<y0)y0=yy}o[v]={c,b:{x0,y0}}}return o}).catch(e=>{delete HK.head[hk];delete HK.svgs[src];throw e})}
-function hkBuild(w){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w);if(HK.out[key])return HK.out[key];
-  const mat=w.ot==='tank'||w.ot==='ss02'||w.ot==='ss01'?'tank':w.ot==='glide'||w.ot==='mh'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',mhd=w.ot==='mh'?'char2/mh/':w.ot==='tank'||w.ot==='ss02'||w.ot==='ss01'?'char2/tank/':'',DIRS=['front','back','left','right'],EARS=['front','left','right'];
-  const jobs=[c2Head(w.sk,w.g),...C2KEYS.map(k=>hkLoad((mhd||'char2/')+'body/'+k+'.webp'+C2V)),...C2KEYS.map(k=>mat==='tank'?(w.ot==='ss02'||w.ot==='ss01'?ss2Lay(k,w):tankLay(k,w)):hkLoad((mhd||'char2/')+'suit/'+mat+'_'+k+'.webp'+C2V)),
+/* one = 단체사진용: 그 동작 하나, 앞모습만 받음(받는 그림이 훨씬 적음). 기억해 두지 않음 */
+function hkBuild(w,one){w=hkFix(JSON.parse(JSON.stringify(w)));const key=hkKey(w),KS=one?[one]:C2KEYS;if(!one&&HK.out[key])return HK.out[key];
+  const mat=w.ot==='tank'||w.ot==='ss02'||w.ot==='ss01'?'tank':w.ot==='glide'||w.ot==='mh'?'glideskin':CAMO[w.ot]?CAMO[w.ot][0]:'basic',mhd=w.ot==='mh'?'char2/mh/':w.ot==='tank'||w.ot==='ss02'||w.ot==='ss01'?'char2/tank/':'',DIRS=one?['front']:['front','back','left','right'],EARS=one?['front']:['front','left','right'];
+  const jobs=[c2Head(w.sk,w.g),...KS.map(k=>hkLoad((mhd||'char2/')+'body/'+k+'.webp'+C2V)),...KS.map(k=>mat==='tank'?(w.ot==='ss02'||w.ot==='ss01'?ss2Lay(k,w):tankLay(k,w)):hkLoad((mhd||'char2/')+'suit/'+mat+'_'+k+'.webp'+C2V)),
     ...DIRS.flatMap(d=>['face_behind','face_front'].map(n=>hkHair(w,d,n))),...EARS.map(n=>hkLoad('char2/ear_'+n+'.webp'+C2V)),
-    ...C2KEYS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
-    ...C2KEYS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null)),GEAR.load(w,C2KEYS)];/* 장비 그림 (gear.js) *//* 기본 슈트: 패널 자리 *//* 글라이드 슈트 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
-  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},panel:{},cells:{},tops:{}};for(const k of C2KEYS)o.body[k]=r[i++];for(const k of C2KEYS)o.lay[k]=r[i++];
-    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of C2KEYS)o.logo[k]=r[i++];for(const k of C2KEYS)o.panel[k]=r[i++];o.gear=r[i++];return hkHood(o)});
+    ...KS.map(k=>(mat==='glideskin'&&(HKMETA.suit[k]||{}).logo)||(mat==='basic'&&(HKMETA.suit[k]||{}).blogo)?hkLoad('char2/suit/'+mat+'_'+k+'_logo.webp'+C2V):Promise.resolve(null)),
+    ...KS.map(k=>mat==='basic'?hkLoad('char2/suit/basic_'+k+'_panel.webp'+C2V):Promise.resolve(null)),GEAR.load(w,KS)];/* 장비 그림 (gear.js) *//* 기본 슈트: 패널 자리 *//* 글라이드 슈트 WHALES 로고 (V19, 2026-12-09): 색을 입힌 뒤 그대로 얹음 */
+  const p=Promise.all(jobs).then(r=>{let i=0;const o={w,id:key,mat,head:r[i++],body:{},lay:{},hair:{},ear:{},logo:{},panel:{},cells:{},tops:{}};for(const k of KS)o.body[k]=r[i++];for(const k of KS)o.lay[k]=r[i++];
+    for(const d of DIRS)o.hair[d]=[r[i++],r[i++]];for(const n of EARS)o.ear[n]=c2Skin(r[i++],SKT[w.sk]);for(const k of KS)o.logo[k]=r[i++];for(const k of KS)o.panel[k]=r[i++];o.gear=r[i++];return hkHood(o)});if(one)return p;
   const keys=Object.keys(HK.out);if(keys.length>8)delete HK.out[keys[0]];HK.out[key]=p;p.catch(()=>{delete HK.out[key]});return p}
 // 몸 한 장: 피부색을 입히고, 재질 그림(프레임 좌표로 옮긴 것)에 슈트 색을 입혀 슈트 칸에 덮음. 외곽선·피부는 몸 그림 그대로
 function c2BodyPx(b,l,pa,p){const {P,T,N,C,med,camo,glide,ident}=p,lum=(r,g,bb)=>.2126*r+.7152*g+.0722*bb;
@@ -1314,7 +1315,7 @@ const ROOMS={
  dm:{en:'MESSAGES',name:'쪽지함',bg:'#E6F6F2',d:'',a:[],lb:1},/* ☰ 메뉴 쪽지함 */
  notice:{en:'NOTICE',name:'공지사항',bg:'#EEF3FF',d:'',a:[]},
  bug:{en:'BUG REPORT',name:'버그 신고',bg:'#FFF1EE',d:'',a:[]},
- photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['지금 화면 캡처하기','capture','지금 모습을 사진으로 남기기','img:pin'],['공식 단체사진 시간',null,'오전 08:50 · 오후 12:50 · 스팟 안에 있으면 자동 촬영','img:calendar']],lb:1},
+ photo:{en:'PHOTO SPOT',name:'단체사진 스팟',bg:'#FFF0F4',d:'여기서 함께 사진을 남겨요.',a:[['단체사진 찍기','capture','스팟에 모인 다이버와 줄 맞춰 한 장','img:pin'],['공식 단체사진 시간',null,'오전 08:50 · 오후 12:50 · 스팟 안에 있으면 자동 촬영','img:calendar']],lb:1},
  home:{en:'AQUA VILLA',name:'아쿠아빌라',bg:'#E8F7F1',d:'',a:[['프리다이버 찾기','fsearch','','img:buddy'],'|',['방명록','gbme','','img:m_gb.svg'],['MY 아쿠아리움','myaqua','','img:whale'],['로그북','logbook','','img:book'],['훈련기록','tlog','','img:chart']],lb:1},
  npc_mf:{en:'MOUTHFILL COACH',name:'마필고수',bg:'#E1F8F7',d:'',a:[]},
  npc_tfc:{en:'GLOTTIS COACH',name:'185맨',bg:'#E1F8F7',d:'',a:[]},
@@ -1451,7 +1452,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='sw'){showStopwatch();safeOnce('pool')}
   else if(a==='co2'){showTable('co2');safeOnce('pool')}
   else if(a==='o2'){showTable('o2');safeOnce('pool')}
-  else if(a==='capture')capturePhoto();
+  else if(a==='capture')groupShot();
   else if(a==='tlog'){sub(tlogView())}
   else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1223" title="로그북" allow="geolocation"></iframe>`);requestAnimationFrame(fitMcw)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
   else if(a==='bugsend'){sendBug()}
@@ -2770,14 +2771,44 @@ function photoTick(){if(osCd||riding()||BO.fl)return;const m=clockMin(),d=Math.h
     if(m>=t-5&&m<t&&d<40&&!osSaid[today()+k]){osSaid[today()+k]=1;toast('5분 뒤 공식 단체사진이에요\n사진 스팟 안에 서 있으면 자동으로 찍혀요')}
     if(m>=t&&m<t+1&&d<PHOTO.r&&!roomOpen){osShot(k);return}}}
 function osShot(k){let n=3;const el=document.createElement('div');el.className='oscd';document.body.appendChild(el);osCd=el;startEmo('v');
-  const step=()=>{if(n>0){el.textContent=n;n--;setTimeout(step,1000);return}el.remove();osCd=null;if(osMark(k)){capturePhoto();setTimeout(()=>reward(10,0,'공식 단체사진 참여'),700)}};step()}
+  const step=()=>{if(n>0){el.textContent=n;n--;setTimeout(step,1000);return}el.remove();osCd=null;if(osMark(k)){groupShot();setTimeout(()=>reward(10,0,'공식 단체사진 참여'),700)}};step()}
 function boatOfficial(){const m=BO.me;if(!m)return;const at=clockMin()-(Date.now()-(m.at||Date.now()))/60000;
   for(const [id,a,b] of OSES.bo)if(at>=a&&at<b&&osMark('bo_'+id)){reward(10,0,'공식 보트 탑승 참여');return}}
-// 단체사진: 화면 캡처
-function capturePhoto(){closeRoom();hideAsk();setTimeout(()=>{try{const url=cv.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
+/* 단체사진 (2026-12-25 사용자): 스팟에 모인 다이버를 줄 맞춰 세워 한 장으로. 사진에서만 줄을 서고 실제 자리는 그대로, 인원에 맞춰 축소, 이름표는 15명까지, 쓰레기·입장 표식·NPC는 안 그림.
+   사람 목록은 서버 photo_people(docs/supabase_map.sql, 스팟 3 m 안 최대 100명, 모두에게 같은 순서). 비회원·서버 실패는 지금 보이는 다이버로. 혼자면 화면 그대로(capturePhoto) */
+const GSH={n:0,U:2.7,V:4,W:390,H:844};
+async function gsPeople(){const me={me:1,n:G.id,k:G.wear};if(otOn()){const r=await chRpc('photo_people',{});if(!r.err&&r.d&&Array.isArray(r.d.l)&&r.d.l.some(p=>p.me))return r.d.l.map(p=>p.me?me:p)}
+  return[me,...[...OT.m.values()].filter(o=>!o.gone&&!o.wd&&!o.fl&&Math.hypot(o.r.x-PHOTO.x,o.r.y-PHOTO.y)<6).map(o=>({n:o.nick,k:o.k,u:o.u})).sort((a,b)=>a.u<b.u?-1:1)]}
+/* 줄: 2~5명 한 줄, 그 뒤 인원에 따라 8줄까지. 앞뒤 줄은 반 칸씩 어긋나게, 두 줄부터 맨 앞줄은 앉음 */
+function gsRows(n){const R=n<6?1:n<17?2:n<28?3:n<41?4:n<56?5:n<76?6:n<89?7:8,b=Math.floor(n/R),x=n%R;return Array.from({length:R},(_,i)=>b+(i<x?1:0))}
+function gsPlan(n){const rows=gsRows(n),R=rows.length,wm=Math.max(...rows)*GSH.U,yc=Math.max(146,139+(wm/2+R*GSH.V/2)/2),cu=PHOTO.x-yc,cv0=PHOTO.x+yc,out=[];
+  rows.forEach((c,ri)=>{const d=R<2?0:(ri%2?1:-1)*(c%2?1:-1)*.25,v=cv0+(ri-(R-1)/2)*GSH.V;for(let j=0;j<c;j++){const u=cu+(j-(c-1)/2+d)*GSH.U;out.push({x:(u+v)/2,y:(v-u)/2,sit:R>1&&ri===R-1,row:ri})}});
+  return{out,R,u:cu,v:cv0,s:Math.min(1.05,GSH.W/(wm*16+70),GSH.H*.55/(R*GSH.V*8+110))}}
+/* 한 사람씩 앞모습 한 장만 만듦. 못 만들면 기본 모습 */
+async function gsCell(w,q,mem){const F=c2Frame(...q),key=hkKey(w)+'#'+F.k;if(mem.has(key))return mem.get(key);
+  let c=null;try{const hk=await Promise.race([hkBuild(w,F.k),new Promise((_,no)=>setTimeout(()=>no('slow'),10000))]),t0=performance.now();while(!otBody(hk,F.k)&&performance.now()-t0<6000)await new Promise(r=>setTimeout(r,12));c=hkCell(hk,...q)}catch(e){}
+  if(c)mem.set(key,c);return c}
+async function groupShot(){const id=++GSH.n;let L;try{L=await gsPeople()}catch(e){L=[]}if(id!==GSH.n)return;if(L.length<2){capturePhoto();return}L=L.slice(0,100);
+  closeRoom();hideAsk();roomDoor=null;openRoom('photo');sub('<div class="q" id="gsT"></div>');const T=document.getElementById('gsT'),live=()=>id===GSH.n&&document.body.contains(T)&&!roomEl.hidden,say=k=>{T.textContent=KT('사진을 만드는 중이에요')+' '+k+' / '+L.length};say(0);
+  const P0=gsPlan(L.length),mem=new Map(),QS=[['photo',0,0],['photo',0,1],['photo',0,0],['emote',1,3]],SIT=['sit',0,3],dw=g=>hkFix({g:g==='f'?'f':'m',sk:1});let nx=0,dn=0;
+  gsDraw(P0,L,[]);/* 배경 조각을 미리 받기 시작 */
+  const run=async()=>{while(nx<L.length&&live()){const i=nx++,p=L[i],s=P0.out[i],q=s.sit?SIT:QS[i%4];let w;try{w=hkFix(JSON.parse(JSON.stringify({...p.k,sk:+(p.k||{}).sk>=0?+p.k.sk:1})))}catch(e){w=dw('m')}s.c=await gsCell(w,q,mem)||await gsCell(dw(w.g),q,mem);dn++;if(live())say(dn)}};
+  await Promise.all([run(),run(),run(),run()]);const t0=performance.now();while(live()&&performance.now()-t0<6000&&!gsTiles(P0))await new Promise(r=>setTimeout(r,150));
+  if(!live())return;capturePhoto(gsDraw(P0,L,P0.out))}
+function gsCam(P0){const[mx,my]=W2S((P0.u+P0.v)/2,(P0.v-P0.u)/2),s=P0.s;return{x:Math.max(0,Math.min(ground.width-GSH.W/s,mx-GSH.W/2/s)),y:Math.max(0,Math.min(ground.height-GSH.H/s,my-35-GSH.H*.62/s)),s}}
+function gsTiles(P0){const c=gsCam(P0),T=ground.T;for(let r=Math.floor(c.y/T);r<=Math.min(ground.tr-1,Math.floor((c.y+GSH.H/c.s)/T));r++)for(let k=Math.floor(c.x/T);k<=Math.min(ground.tc-1,Math.floor((c.x+GSH.W/c.s)/T));k++){const im=ground.t[r+'_'+k];if(im&&!im.complete)return false}return true}
+/* 맵 캔버스를 잠깐 사진 크기로 바꿔 그리고 되돌림 (다음 화면이 그려지기 전에 끝나 깜빡이지 않음) */
+function gsDraw(P0,L,S){const K0=[vw,vh,dpr,cam,cv.width,cv.height],o=document.createElement('canvas');try{vw=GSH.W;vh=GSH.H;dpr=2;cam=gsCam(P0);cv.width=o.width=vw*2;cv.height=o.height=vh*2;cx.setTransform(2,0,0,2,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);drawGround13();drawBuoys();drawPebbles13();
+  const TS=(x,y)=>[(x-cam.x)*cam.s,(y-cam.y)*cam.s],x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40,vis=objs.filter(q=>q.x<x1&&q.x+q.w>cam.x-40&&q.y<y1&&q.y+q.h>cam.y-40);for(const q of vis){const m=img[q.src];if(!m.src&&!/^boat-/.test(q.el))m.src=q.src+'?v=17'}
+  const ps=S.map((p,i)=>{let k=-1;for(const q of vis)if(q.idx>k&&objBehind(q,p.x,p.y))k=q.idx;return{k:k+.5,p,i}}),it=[...vis.map(q=>({k:q.idx,o:q})),...ps].sort((a,b)=>a.k-b.k||(a.p?a.p.x+a.p.y:0)-(b.p?b.p.x+b.p.y:0)),[cw,ch]=NC.cell,z=NCS(),tag=[];
+  for(const t of it){if(t.o){const q=t.o;if(q.el==='boat-blue'||q.el==='boat-orange'){boDraw(BO.s[q.el==='boat-blue'?0:1],TS,[]);continue}const m=img[q.src];if(m.complete&&m.naturalWidth)cx.drawImage(m,...TS(q.x,q.y),q.w*cam.s,q.h*cam.s);continue}
+    const p=t.p,[a,b]=TS(...W2S(p.x,p.y));cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(a,b,(p.sit?11:9)*cam.s,3.2*cam.s,0,0,6.28);cx.fill();if(p.c)cx.drawImage(p.c,0,0,cw,ch,a-cw*z/2,b-NC.feet*z,cw*z,ch*z);tag.push([L[t.i].n,a,p.sit?b+14:b-250*z])}
+  if(L.length<=15)for(const t of tag)nameTag(String(t[0]),t[1],t[2]);o.getContext('2d').drawImage(cv,0,0)}finally{[vw,vh,dpr,cam]=K0;cv.width=K0[4];cv.height=K0[5]}return o}
+// 단체사진: 화면 캡처 (pic = 줄 맞춰 그린 단체사진, 없으면 지금 화면)
+function capturePhoto(pic){pic=pic instanceof HTMLCanvasElement?pic:null;const src=pic||cv;closeRoom();hideAsk();setTimeout(()=>{try{const url=src.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
     const TXT=LANG==='en'?'Photo from '+KT(GAME_NAME):GAME_NAME+'에서 찍은 사진',LINK=location.href.split('#')[0];let FILE=null,DL=null;
     /* 클릭 전에 파일과 저장 기능을 미리 준비 (클릭 직후 바로 호출해야 아이폰이 막지 않음) */
-    cv.toBlob(b=>{if(b)FILE=new File([b],'whales_resort_photo.png',{type:'image/png'})},'image/png');
+    src.toBlob(b=>{if(b)FILE=new File([b],'whales_resort_photo.png',{type:'image/png'})},'image/png');
     try{window.claude&&window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
     const canFile=()=>FILE&&navigator.canShare&&navigator.canShare({files:[FILE]});
     const dlSave=()=>{if(!DL||!FILE)return false;DL.save({filename:'whales_resort_photo.png',data:FILE}).then(()=>toast('사진을 저장했어요')).catch(()=>toast('사진을 길게 눌러 ‘사진 앱에 저장’을 골라 주세요'));return true};

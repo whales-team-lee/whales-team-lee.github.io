@@ -131,6 +131,22 @@ declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   return r;
 end $$;
 
+-- 단체사진 (2026-12-25): 사진 스팟(게임 좌표 169, 145 = m13/walk.json photo) 3 m 안에 있는 회원을 100명까지. 찍을 때만 부름, 저장하지 않음
+--   모두의 사진에서 줄이 같게 순서는 날짜와 표시(tag)로 정함. 내가 스팟에 없으면 빈 목록. 게임·채팅·훈련 화면을 연 사람, 차단한 사람은 뺌
+create or replace function public.photo_people() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid(); begin
+  if me is null then return '{"e":"login"}'; end if;
+  if public.chat_closed(me) then return '{"e":"soon"}'; end if;
+  if not exists(select 1 from public.map_here where user_id = me and at > now() - interval '12 seconds' and (x - 169) ^ 2 + (y - 145) ^ 2 < 64) then return '{"l":[]}'; end if;
+  return jsonb_build_object('l', (select coalesce(jsonb_agg(case when q.user_id = me then '{"me":1}'::jsonb else jsonb_build_object('n', q.nick, 'k', q.look) end order by q.o), '[]')
+    from (select m.user_id, m.nick, m.look, md5(m.tag || current_date) o from public.map_here m
+      where m.user_id = me or (m.at > now() - interval '12 seconds' and (m.x - 169) ^ 2 + (m.y - 145) ^ 2 < 36 and not (m.st ? 'b')
+        and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = m.user_id))
+      order by (m.user_id = me) desc, (m.x - 169) ^ 2 + (m.y - 145) ^ 2 limit 100) q));
+end $$;
+revoke all on function public.photo_people() from public, anon;
+grant execute on function public.photo_people() to authenticated;
+
 do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'map\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
