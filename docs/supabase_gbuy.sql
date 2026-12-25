@@ -2,7 +2,7 @@
 -- 먼저 docs/supabase.sql → docs/supabase_chat.sql 을 실행해 둔 상태여야 한다(운영자 표 chat_admins, chat_who·chat_tag·chat_ban 함수를 씀).
 -- 기준 문서: 공동구매 개발지침서 V01. 진주는 여기 어디에도 쓰지 않는다. 결제·배송·환불은 스마트스토어가 하고, 여기에는 주문자 이름·주소·연락처를 저장하지 않는다.
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다.
---   누구나(비회원 포함): gbuy_list  /  회원: gbuy_code·gbuy_claim·gbuy_my  /  운영자: gbuy_admin_*
+--   누구나(비회원 포함): gbuy_list  /  회원: gbuy_code·gbuy_click·gbuy_claim·gbuy_my  /  운영자: gbuy_admin_*
 -- 보관: 구매코드는 탈퇴할 때까지 / 주문번호 신청·사은품 지급 기록은 만든 날부터 1년 (하루 한 번 자동 삭제). 회원이 탈퇴하면 함께 지워진다.
 -- 사진: Storage 'gbuy' 칸(누구나 볼 수 있음, 올리기·지우기는 운영자만). 사진 주소만 gbuy_images에 적는다.
 create extension if not exists pg_cron;
@@ -80,6 +80,14 @@ create table if not exists public.gbuy_codes (
   user_id    uuid not null unique references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
+-- '스토어로 가기'를 누른 기록 (2026-12-25): 관리자 '사은품 지급' 목록에 '결제 확인 전'으로 나옴. 결제했다는 뜻은 아님. 사은품을 켠 공동구매만, 한 사람에 한 줄
+create table if not exists public.gbuy_clicks (
+  gbuy_id    bigint not null references public.gbuy_items(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  clicked_at timestamptz not null default now(),
+  primary key (gbuy_id, user_id)
+);
+create index if not exists gbuy_clicks_u on public.gbuy_clicks(user_id);
 -- 구매코드를 빠뜨린 사람이 주문번호로 낸 신청
 create table if not exists public.gbuy_claims (
   id         bigint generated always as identity primary key,
@@ -106,7 +114,7 @@ create table if not exists public.gbuy_grants (
 create index if not exists gbuy_grants_u on public.gbuy_grants(user_id);
 
 do $$ declare t text; begin
-  foreach t in array array['gbuy_items','gbuy_images','gbuy_gifts','gbuy_news','gbuy_feed','gbuy_codes','gbuy_claims','gbuy_grants'] loop
+  foreach t in array array['gbuy_items','gbuy_images','gbuy_gifts','gbuy_news','gbuy_feed','gbuy_codes','gbuy_claims','gbuy_grants','gbuy_clicks'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop; end $$;
@@ -205,6 +213,16 @@ declare me uuid := auth.uid(); o text := regexp_replace(coalesce(p_order, ''), '
   if (select count(*) from public.gbuy_claims where user_id = me and created_at > now() - interval '1 day') >= 5 then return '{"e":"many"}'; end if;
   insert into public.gbuy_claims(gbuy_id, user_id, order_no) values (p_gb, me, o)
     on conflict (gbuy_id, user_id) where status = 'wait' do update set order_no = excluded.order_no, created_at = now();
+  return '{"ok":true}';
+end $$;
+-- 스토어로 가기를 누름
+create or replace function public.gbuy_click(p_gb bigint) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); begin
+  if me is null then return '{"e":"login"}'; end if;
+  if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
+  if not exists(select 1 from public.gbuy_items where id = p_gb and not archived and gift_on and status in ('open','reached') and now() between order_start and order_end
+      and (not public.gbuy_hid(status, title) or exists(select 1 from public.chat_admins where user_id = me))) then return '{"e":"gone"}'; end if;
+  insert into public.gbuy_clicks(gbuy_id, user_id) values (p_gb, me) on conflict (gbuy_id, user_id) do update set clicked_at = now();
   return '{"ok":true}';
 end $$;
 -- 내 사은품: have = 지금 가진 아이템, gone = 회수된 아이템(다른 공동구매로 같은 것을 가졌으면 빠짐), wait = 기다리는 신청
@@ -353,6 +371,27 @@ declare u uuid; c text := upper(btrim(coalesce(p_code, ''))); n integer; begin p
   n := public.gbuy_give(p_gb, u, 'code', c);
   return jsonb_build_object('ok', true, 'n', n);
 end $$;
+-- 여러 명에게 한꺼번에 지급 (p_codes = 구매코드 목록, 200명까지). n = 이번에 받은 사람 수, 이미 받은 사람은 건너뜀
+create or replace function public.gbuy_admin_give_many(p_gb bigint, p_codes jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare r record; n integer := 0; begin perform public.gbuy_need_admin();
+  if jsonb_typeof(p_codes) <> 'array' or jsonb_array_length(p_codes) not between 1 and 200 then return '{"e":"value"}'; end if;
+  if not exists(select 1 from public.gbuy_due_gifts(p_gb)) then return '{"e":"nogift"}'; end if;
+  for r in select k.user_id, k.code from public.gbuy_codes k where k.code in (select upper(btrim(x)) from jsonb_array_elements_text(p_codes) x)
+      and not exists(select 1 from public.gbuy_grants g where g.gbuy_id = p_gb and g.user_id = k.user_id and g.revoked_at is null) loop
+    if public.gbuy_give(p_gb, r.user_id, 'code', r.code) > 0 then n := n + 1; end if;
+  end loop;
+  return jsonb_build_object('ok', true, 'n', n);
+end $$;
+-- 한 공동구매의 구매자 목록: 스토어로 간 사람 + 사은품을 받았던 사람. st: wait 결제 확인 전 / on 지급함 / off 회수함
+create or replace function public.gbuy_admin_buyers(p_gb bigint) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin perform public.gbuy_need_admin();
+  return (select coalesce(jsonb_agg(jsonb_build_object('code', q.code, 'nick', coalesce(w.nick, '다이버'), 'lv', w.lv, 'at', q.at, 'st', q.st) order by q.st = 'wait' desc, q.at desc), '[]') from (
+    select b.user_id, (select code from public.gbuy_codes where user_id = b.user_id) code, max(b.at) at,
+      case when bool_or(b.k = 'on') then 'on' when bool_or(b.k = 'off') then 'off' else 'wait' end st
+    from (select user_id, clicked_at at, 'wait' k from public.gbuy_clicks where gbuy_id = p_gb
+      union all select user_id, granted_at, case when revoked_at is null then 'on' else 'off' end from public.gbuy_grants where gbuy_id = p_gb) b
+    group by b.user_id order by max(b.at) desc limit 500) q, lateral public.chat_who(q.user_id) w where q.code is not null);
+end $$;
 create or replace function public.gbuy_admin_take(p_gb bigint, p_code text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare u uuid; begin perform public.gbuy_need_admin();
   select user_id into u from public.gbuy_codes where code = upper(btrim(coalesce(p_code, '')));
@@ -406,6 +445,7 @@ end $$;
 create or replace function public.gbuy_clean() returns void language sql security definer set search_path = '' as $$
   delete from public.gbuy_grants where granted_at < now() - interval '1 year';
   delete from public.gbuy_claims where created_at < now() - interval '1 year';
+  delete from public.gbuy_clicks where clicked_at < now() - interval '1 year';
 $$;
 
 -- 부를 수 있는 함수만 열기 (gbuy_list는 비회원도)
@@ -413,7 +453,7 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'gbuy\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n = 'gbuy_list' then execute format('grant execute on function %s to anon, authenticated', f.s);
-    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_del','gbuy_admin_qty','gbuy_admin_news','gbuy_admin_news_set',
+    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_click','gbuy_admin_buyers','gbuy_admin_give_many','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_del','gbuy_admin_qty','gbuy_admin_news','gbuy_admin_news_set',
       'gbuy_admin_img_add','gbuy_admin_img_del','gbuy_admin_img_ord','gbuy_admin_gift_add','gbuy_admin_gift_on','gbuy_admin_gift_set','gbuy_admin_find','gbuy_admin_give','gbuy_admin_take',
       'gbuy_admin_claims','gbuy_admin_claim_act','gbuy_admin_grants','gbuy_admin_give_all') then
       execute format('grant execute on function %s to authenticated', f.s); end if;

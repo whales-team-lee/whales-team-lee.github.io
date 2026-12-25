@@ -48,7 +48,7 @@ input:disabled,select:disabled,textarea:disabled{background:#F1F3F2;color:#7B8C9
 .btn.go{background:var(--c);border-color:#E87867;color:#153D47}
 .btn.no{background:#fff;color:var(--r);border-color:#F3C7BB}
 .btn.sm{min-height:34px;padding:0 10px;font-size:13px}
-.row input+.btn,.row select+.btn,.op3 .btn{min-height:42px}.news .row{margin-top:6px}
+.row input+.btn,.row select+.btn,.op3 .btn{min-height:42px}.news .row{margin-top:6px}.news .nw{display:flex;align-items:flex-start;gap:6px}.nw>div{flex:1;min-width:0;overflow-wrap:anywhere}.btn.xs{min-height:28px;padding:0 9px;border-radius:8px;font-size:12px;flex:none}
 .btn:disabled{opacity:.45;cursor:default}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
 .imgs.det{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
@@ -70,14 +70,18 @@ input:disabled,select:disabled,textarea:disabled{background:#F1F3F2;color:#7B8C9
 .gate{max-width:420px;margin:12vh auto;padding:0 14px;text-align:center}
 .gate .card{padding:24px}
 .gate a{color:var(--a);font-weight:700}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#123F50;color:#fff;padding:10px 16px;border-radius:11px;font-weight:700;z-index:30;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.endbar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--a);border-radius:11px;box-shadow:0 -2px 10px #365c4e22}
+.endbar span{margin-right:auto;color:#A64B3B;font-size:12px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#123F50;color:#fff;padding:10px 16px;border-radius:11px;font-weight:700;z-index:30;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 .arch{margin-top:6px;font-size:13px}.arch summary{cursor:pointer;color:var(--m);font-weight:700}
 .arch button{display:block;border:0;background:none;color:var(--a);padding:4px 0;cursor:pointer;text-align:left}
 .list{list-style:none;margin:8px 0 0;padding:0}.list li{padding:10px 0;border-bottom:1px solid #DCE9E3}.list li:last-child{border-bottom:0}
 .li1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.li1 span{color:var(--m);font-size:12px}.li1 .r{margin-left:auto}.li2{font-size:13px;margin-top:3px}.li2.dim{color:var(--m);font-size:12px}.list .row{margin-top:8px}
-.who1{margin-top:12px;padding:10px 12px;border-radius:11px;background:#E3F7F2;border:1px solid #16978E;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.who1 b{font:900 16px var(--font)}.who1 span{color:var(--m);font-size:13px}
-.gstate{margin:10px 0}.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--m);cursor:pointer}.chk input{margin:0;width:18px;height:18px;accent-color:#008183}.sel{-webkit-user-select:all;user-select:all;letter-spacing:1px}
+
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.gtabs button{min-width:0;padding:9px 10px;border:1px solid var(--l);border-radius:11px;background:var(--card);text-align:left;cursor:pointer}.gtabs button[aria-pressed=true]{background:#C9F1E8;border-color:#16978E}.gtabs b{display:block;font-size:13px}.gtabs small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m);font-size:12px}.gtabs em{font-style:normal;background:var(--r);color:#fff;border-radius:99px;padding:0 6px;margin-left:5px;font-size:11px}
+.buy{display:flex;align-items:center;gap:8px}.buy label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;cursor:pointer}.buy input,.buy i{flex:none;width:18px;height:18px;margin:0;accent-color:#008183}.buy .code{flex:none;width:62px;font-weight:900;letter-spacing:1px}.buy label span{min-width:0}.buy label span b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.buy small{color:var(--m);font-size:12px}.buy .tag{flex:none}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--m);cursor:pointer}.chk input{margin:0;width:18px;height:18px;accent-color:#008183}.sel{-webkit-user-select:all;user-select:all;letter-spacing:1px}
 @media (max-width:560px){
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--l);background:#FFFDF8f2;scrollbar-width:none}
@@ -141,7 +145,7 @@ function draw(){const m=$('main');if(tab==='gift'){drawGift();return}
   if(String(sel).startsWith('new'))h+=formHTML(null,+String(sel).slice(3));
   else if(g)h+=formHTML(g,g.slot);
   else h+='<div class="card empty-note">위에서 공동구매를 고르거나 새로 만드세요.</div>';
-  m.innerHTML=h;
+  m.innerHTML=h;back();m.oninput=e=>keep(e.target.closest('.op3')?'op':e.target.id);
   m.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=+b.dataset.sel;draw()});
   m.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{sel='new'+b.dataset.new;draw()});
   bind(g);
@@ -161,9 +165,9 @@ function formHTML(g,slot){
     <label class="f">주문 시작<input type="datetime-local" id="fOs" value="${g?kst(g.os):''}"${dis}></label>
     <label class="f">주문 마감<input type="datetime-local" id="fOe" value="${g?kst(g.oe):''}"${dis}></label>
     <label class="f">발송 예정일<input type="date" id="fSd" value="${v('sd')}"${dis}></label>
-    <label class="f">발주·입고 기간<input type="text" id="fLead" placeholder="예: 약 2~3주" maxlength="30" value="${v('lead')}"></label></div>
-    <div class="row" style="margin-top:12px"><button type="button" class="btn go" id="fSave">${g?'저장':'공동구매 만들기'}</button>${g?'':`<small style="color:var(--m)">사진·사은품은 만든 뒤에 넣어요</small>`}</div></div>`;
-  if(!g)return h;
+    <label class="f">발주·입고 기간<input type="text" id="fLead" placeholder="비우면 안 보여요 (예: 약 2~3주)" maxlength="30" value="${v('lead')}"></label></div>
+    </div>`;
+  if(!g)return h+endBar(null);
   const ph=g.img.filter(i=>i.k==='photo'),dt=g.img.filter(i=>i.k==='detail');
   h+=`<div class="card"><h3>상품 사진 <small>최대 5장 · 1번이 대표 사진</small></h3><div class="imgs">${ph.map((i,n)=>imgHTML(i,n,ph.length)).join('')}</div>
     ${ph.length<5?'<label class="drop">사진 올리기 (1080 × 1080 권장)<input type="file" id="upPhoto" accept="image/*" multiple hidden></label>':''}</div>
@@ -178,15 +182,24 @@ function formHTML(g,slot){
       <input type="number" id="gTier" min="1" placeholder="단계 수량 (비우면 기본)" style="width:180px"><button type="button" class="btn sm" id="gAdd">더하기</button></div>`
       :'<p class="lock" style="background:#F6FCFA;color:var(--m);border-color:var(--l)">게임 사은품 아이템 준비중 — 공동구매가 정해지면 아이템을 넣어요</p>'}${g.gon?'':'</div>'}</div>`;
   h+=`<div class="card"><h3>진행 관리</h3><div class="grid">
-    <label class="f">지금 구매 수<div class="row"><input type="number" id="fQ" min="0" inputmode="numeric" value="${g.q}" style="flex:1"><button type="button" class="btn sm" id="fQSave">저장</button></div><span>취소한 주문은 빼고 넣어요</span></label>
-    <label class="f">상태<div class="row"><select id="fSt" style="flex:1">${ST.map(([k,n])=>`<option value="${k}"${g.st===k?' selected':''}>${n}</option>`).join('')}</select><button type="button" class="btn sm" id="fStSave">저장</button></div></label></div>
+    <label class="f">지금 구매 수<input type="number" id="fQ" min="0" inputmode="numeric" value="${g.q}"><span>취소한 주문은 빼고 넣어요</span></label>
+    <label class="f">상태<select id="fSt"${g.st==='ready'?' disabled':''}>${ST.map(([k,n])=>`<option value="${k}"${g.st===k?' selected':''}>${n}</option>`).join('')}</select>${g.st==='ready'?"<span>'상품 올리기'를 누르면 진행중이 돼요</span>":''}</label></div>
     <div class="pv" id="pv">${pvHTML(g,g.q)}</div>
     <div class="row" style="margin-top:12px"><button type="button" class="btn no sm" id="fArch">${g.arch?'다시 칸에 올리기':'지난 공동구매로 보내기 (칸 비우기)'}</button>${/^\s*\[시험\]/.test(g.title)?'<button type="button" class="btn no sm" id="fDel">시험 공동구매 지우기</button>':''}</div></div>
   <div class="card"><h3>공지</h3><textarea id="nBody" maxlength="1000" placeholder="손님 화면 '공지' 탭에 나와요"></textarea>
-    <div class="row" style="margin-top:8px"><button type="button" class="btn go sm" id="nAdd">올리기</button></div>
-    <ul class="news">${g.news.map(n=>`<li data-nw="${n.id}"><div>${esc(n.b)}</div><small>${kstText(n.at)}</small><div class="row"><button type="button" class="btn sm" data-ned="${n.id}">고치기</button><button type="button" class="btn no sm" data-ndel="${n.id}">지우기</button></div></li>`).join('')}</ul></div>`;
-  return h;
+    <div class="row" style="margin-top:8px"><button type="button" class="btn go sm" id="nAdd">공지 올리기</button></div>
+    <ul class="news">${g.news.map(n=>`<li class="nw"><div>${esc(n.b)}<small>${kstText(n.at)}</small></div><button type="button" class="btn xs" data-ned="${n.id}">수정</button><button type="button" class="btn no xs" data-ndel="${n.id}">삭제</button></li>`).join('')}</ul></div>`;
+  return h+endBar(g);
 }
+/* 맨 아래 마지막 버튼 (2026-12-25): 새로 만들 때 '상품 만들기' → 준비중이면 '임시 저장'·'상품 올리기' → 올린 뒤 '수정하기'. 글·가격·구매 수·상태를 한 번에 저장 */
+const endBar=g=>`<div class="endbar"><span id="dirty"></span>${!g?'<button type="button" class="btn go" id="fSave">상품 만들기</button>':g.st==='ready'?'<button type="button" class="btn" id="fSave">임시 저장</button><button type="button" class="btn go" id="fUp">상품 올리기</button>':'<button type="button" class="btn go" id="fSave">수정하기</button>'}</div>`;
+/* 쓰던 글 지키기: 사진 올리기·사은품 더하기처럼 화면을 다시 그려도 저장 전 글이 남음. DR[고른 상품]={v:{칸:값},o:옵션 줄,d:저장할 것 있음} */
+const DR={},FID=['fTitle','fUrl','fStory','fLp','fP','fTq','fMq','fOs','fOe','fSd','fLead','fQ','fSt'];
+const opNow=()=>[...document.querySelectorAll('.op3')].map(r=>[r.querySelector('.on3').value,r.querySelector('.ov3').value.split(',').map(s=>s.trim())]);
+function keep(id){const x=DR[sel]||(DR[sel]={v:{},d:false});if(id==='op'){x.o=opNow();x.d=true}else if(id==='nBody')x.n=$('nBody').value;else if(FID.includes(id)){x.v[id]=$(id).value;x.d=true}else return;dirty()}
+function dirty(){const e=$('dirty');if(e)e.textContent=DR[sel]&&DR[sel].d?'아직 저장하지 않았어요':String(sel).startsWith('new')?'사진·사은품은 만든 뒤에 넣어요':''}
+function back(){const x=DR[sel];if(x){for(const k in x.v){const e=$(k);if(e&&!e.disabled)e.value=x.v[k]}if(x.o&&$('fOpts'))$('fOpts').innerHTML=x.o.map(opRow).join('');if(x.n&&$('nBody'))$('nBody').value=x.n}dirty()}
+window.addEventListener('beforeunload',e=>{if(Object.values(DR).some(x=>x.d))e.preventDefault()});
 /* 옵션 저장 모양: 분류가 있으면 '색상<탭>블랙<탭>블루' 한 칸, 없으면 선택지마다 한 칸 (index.html gyOpts와 같음) */
 function optRows(g){const a=g&&g.opt||[],r=a.filter(o=>o.includes('\t')).map(o=>{const[n,...v]=o.split('\t');return[n,v]}),p=a.filter(o=>!o.includes('\t'));if(p.length)r.unshift(['',p]);return r.length?r:[['',[]]]}
 const opRow=([n,v])=>`<div class="op3"><input type="text" class="on3" maxlength="12" placeholder="분류 (색상)" aria-label="분류 이름" value="${esc(n)}"><input type="text" class="ov3" placeholder="선택지 (블랙, 블루)" aria-label="선택지" value="${esc(v.join(', '))}"><button type="button" class="btn no sm" data-opx aria-label="이 분류 빼기">✕</button></div>`;
@@ -203,24 +216,29 @@ function check(f){if(!f.title)return'상품명을 넣어 주세요';if(f.ops.som
   if(new Date(f.oe)<=new Date(f.os))return'마감이 시작보다 늦어야 해요';if(new Date(f.sd+'T23:59:59+09:00')<new Date(f.oe))return'발송 예정일이 마감보다 빨라요';return''}
 const act=async(fn,ok)=>{if(busy)return;busy=true;try{await fn();await load();draw();if(ok)toast(ok)}catch(e){fail(e)}finally{busy=false}};
 function bind(g){const m=$('main');
-  const oa=$('fOpAdd');if(oa){const B=$('fOpts'),u=()=>oa.hidden=B.children.length>=3;u();oa.onclick=()=>{B.insertAdjacentHTML('beforeend',opRow(['',[]]));u();B.lastElementChild.querySelector('.on3').focus()};
-    B.onclick=e=>{const x=e.target.closest('[data-opx]');if(!x)return;x.closest('.op3').remove();if(!B.children.length)B.innerHTML=opRow(['',[]]);u()}}
+  const oa=$('fOpAdd');if(oa){const B=$('fOpts'),u=()=>oa.hidden=B.children.length>=3;u();oa.onclick=()=>{B.insertAdjacentHTML('beforeend',opRow(['',[]]));u();keep('op');B.lastElementChild.querySelector('.on3').focus()};
+    B.onclick=e=>{const x=e.target.closest('[data-opx]');if(!x)return;x.closest('.op3').remove();if(!B.children.length)B.innerHTML=opRow(['',[]]);u();keep('op')}}
   const go=$('gOn');if(go)go.onchange=()=>{const on=go.checked;if(busy){go.checked=!on;return}act(()=>rpc('gbuy_admin_gift_on',{p_id:g.id,p_on:on}),on?'손님 화면에 사은품이 보여요':'손님 화면에서 사은품을 숨겼어요').then(()=>{const c=$('gOn'),n=cur();if(c&&n)c.checked=!!n.gon})};
-  const sv=$('fSave');if(sv)sv.onclick=()=>{const f=readForm();if(g&&g.started){f.os=g.os;f.oe=g.oe}/* 잠긴 시각은 원래 값 그대로(입력칸은 초를 버림) */const e=check(f);if(e)return toast(e);
-    if(!g&&new Date(f.os)<=new Date()&&!confirm('주문 시작 시각이 이미 지났어요. 만들면 가격·목표·날짜가 바로 잠겨요. 만들까요?'))return;
-    act(async()=>{const r=await rpc('gbuy_admin_save',{p_id:g?g.id:null,p:g?f:{...f,slot:+String(sel).slice(3)}});sel=r.id},g?'저장했어요':'만들었어요')};
+  const save=up=>{const f=readForm();if(g&&g.started){f.os=g.os;f.oe=g.oe}/* 잠긴 시각은 원래 값 그대로(입력칸은 초를 버림) */const e=check(f);if(e)return toast(e);
+    if(!g){if(new Date(f.os)<=new Date()&&!confirm('주문 시작 시각이 이미 지났어요. 만들면 가격·목표·날짜가 바로 잠겨요. 만들까요?'))return;const was=sel;
+      return act(async()=>{const r=await rpc('gbuy_admin_save',{p_id:null,p:{...f,slot:+String(sel).slice(3)}});delete DR[was];sel=r.id},'만들었어요. 이제 사진을 넣어 주세요').then(()=>{if(sel!==was)$('upPhoto')?.closest('.card').scrollIntoView({block:'center'})})}
+    const q=+$('fQ').value,st=up?'open':$('fSt').value,test=/^\[시험\]/.test(f.title);if($('fQ').value.trim()===''||!Number.isInteger(q)||q<0)return toast('구매 수를 확인해 주세요');
+    if(up&&!g.img.some(i=>i.k==='photo'))return toast('상품 사진을 먼저 올려 주세요');
+    const show=st!=='ready'&&!test&&(g.hid||g.st==='ready');
+    if(show&&!confirm('저장하면 모든 손님에게 보여요. 올릴까요?'))return;if(up&&test&&!confirm('[시험] 상품이라 운영자에게만 보여요. 올릴까요?'))return;
+    if(q<g.q&&!confirm(`구매 수를 ${g.q} → ${q}로 줄일까요? (취소·반품 반영)`))return;
+    const id=g.id;act(async()=>{await rpc('gbuy_admin_save',{p_id:id,p:f});if(q!==g.q)await rpc('gbuy_admin_qty',{p_id:id,p_q:q});if(st!==g.st)await rpc('gbuy_admin_status',{p_id:id,p_st:st,p_arch:g.arch});const n=DR[id]&&DR[id].n;delete DR[id];if(n)DR[id]={v:{},d:false,n}},up?'상품을 올렸어요':g.st==='ready'?'저장했어요':'수정했어요')};
+  const sv=$('fSave');if(sv)sv.onclick=()=>save(false);const fu=$('fUp');if(fu)fu.onclick=()=>save(true);
   if(!g)return;
-  const pv=$('pv');$('fQ').oninput=e=>pv.innerHTML=pvHTML(g,e.target.value);
-  $('fQSave').onclick=()=>{const q=+$('fQ').value;if(!Number.isInteger(q)||q<0)return toast('구매 수를 확인해 주세요');if(q<g.q&&!confirm(`구매 수를 ${g.q} → ${q}로 줄일까요? (취소·반품 반영)`))return;act(()=>rpc('gbuy_admin_qty',{p_id:g.id,p_q:q}),'구매 수를 저장했어요')};
-  $('fStSave').onclick=()=>act(()=>rpc('gbuy_admin_status',{p_id:g.id,p_st:$('fSt').value,p_arch:g.arch}),'상태를 바꿨어요');
+  const pv=$('pv');pv.innerHTML=pvHTML(g,$('fQ').value);$('fQ').oninput=e=>pv.innerHTML=pvHTML(g,e.target.value);
   $('fArch').onclick=()=>{if(!g.arch&&!confirm('이 공동구매를 지난 공동구매로 보내고 칸을 비울까요? 손님 화면에서 사라져요.'))return;act(()=>rpc('gbuy_admin_status',{p_id:g.id,p_st:g.st,p_arch:!g.arch}),g.arch?'칸에 다시 올렸어요':'지난 공동구매로 보냈어요')};
   const dl=$('fDel');if(dl)dl.onclick=()=>{if(!confirm('이 시험 공동구매를 사진·소식·지급 기록까지 모두 지울까요? 되돌릴 수 없어요.'))return;act(async()=>{const r=await rpc('gbuy_admin_del',{p_id:g.id});if(r.paths.length)await sb.storage.from('gbuy').remove(r.paths)},'지웠어요')};
-  $('nAdd').onclick=()=>{const b=$('nBody').value.trim();if(!b)return toast('공지 내용을 넣어 주세요');act(()=>rpc('gbuy_admin_news',{p_id:g.id,p_body:b}),'올렸어요')};
-  m.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{if(!confirm('이 공지를 지울까요?'))return;act(()=>rpc('gbuy_admin_news_set',{p_news:+b.dataset.ndel,p_body:''}),'지웠어요')});
-  m.querySelectorAll('[data-ned]').forEach(b=>b.onclick=()=>{const n=g.news.find(x=>x.id===+b.dataset.ned),li=b.closest('li');
-    li.innerHTML='<textarea maxlength="1000" aria-label="공지 고치기"></textarea><div class="row"><button type="button" class="btn go sm">저장</button><button type="button" class="btn sm">취소</button></div>';
+  $('nAdd').onclick=()=>{const b=$('nBody').value.trim();if(!b)return toast('공지 내용을 넣어 주세요');act(async()=>{await rpc('gbuy_admin_news',{p_id:g.id,p_body:b});if(DR[g.id])delete DR[g.id].n},'공지를 올렸어요')};
+  m.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{if(!confirm('이 공지를 삭제할까요?'))return;act(()=>rpc('gbuy_admin_news_set',{p_news:+b.dataset.ndel,p_body:''}),'삭제했어요')});
+  m.querySelectorAll('[data-ned]').forEach(b=>b.onclick=()=>{const n=g.news.find(x=>x.id===+b.dataset.ned),li=b.closest('li');li.className='';
+    li.innerHTML='<textarea maxlength="1000" aria-label="공지 수정"></textarea><div class="row"><button type="button" class="btn go sm">저장</button><button type="button" class="btn sm">취소</button></div>';
     const t=li.querySelector('textarea'),[ok,no]=li.querySelectorAll('button');t.value=n.b;t.focus();no.onclick=()=>{if(!busy)draw()};
-    ok.onclick=()=>{const v=t.value.trim();if(!v)return toast('공지 내용을 넣어 주세요');act(()=>rpc('gbuy_admin_news_set',{p_news:n.id,p_body:v}),'고쳤어요')}});
+    ok.onclick=()=>{const v=t.value.trim();if(!v)return toast('공지 내용을 넣어 주세요');act(()=>rpc('gbuy_admin_news_set',{p_news:n.id,p_body:v}),'수정했어요')}});
   m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('이 사진을 지울까요?'))return;act(async()=>{const r=await rpc('gbuy_admin_img_del',{p_img:+b.dataset.del});if(r.path)await sb.storage.from('gbuy').remove([r.path])},'지웠어요')});
   m.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const id=+b.dataset.mv,i=g.img.find(x=>x.id===id),L=g.img.filter(x=>x.k===i.k).map(x=>x.id),k=L.indexOf(id),j=k+(+b.dataset.d);[L[k],L[j]]=[L[j],L[k]];act(()=>rpc('gbuy_admin_img_ord',{p_ids:L}))});
   m.querySelectorAll('[data-gon],[data-goff]').forEach(b=>b.onclick=()=>{const on=!!b.dataset.gon;if(!on&&!confirm('이 사은품을 끌까요?'))return;act(()=>rpc('gbuy_admin_gift_set',{p_gift:+(b.dataset.gon||b.dataset.goff),p_on:on}),on?'켰어요':'껐어요')});
@@ -239,50 +257,54 @@ function bind(g){const m=$('main');
 /* ===== 사은품 지급 (개발지침서 5-4): 구매코드로 찾기 · 주문번호 신청 · 단계 달성 일괄 지급 · 지급 기록 ===== */
 const GE={nocode:'일치하는 캐릭터가 없어요',have:'이미 이 공동구매의 사은품을 받은 사람이에요',nogift:'지금 줄 수 있는 사은품이 없어요 (켜진 사은품·달성 단계 확인)',none:'회수할 사은품이 없어요',cold:'이미 처리된 신청이에요'};
 Object.assign(ERR,GE);
-let F={find:null,fgb:null,claims:[],call:false,grants:[],ggb:'',gst:'all',gq:''};
+/* 공동구매별 탭 (2026-12-25): F.gb = 보고 있는 공동구매, buy = 구매자 목록, pick = 체크한 구매코드, add = 코드로 찾아 더한 사람. 화면을 열어 두면 10초마다 새로 받음 */
+let F={gb:null,buy:[],pick:new Set(),add:[],claims:[],call:false,grants:[],gst:'all',gq:'',bq:''};
 const giftName=it=>{const f=GIFT_ITEMS.find(x=>x[0]===it);return f?f[1]:it};
-const gbOpts=(v,all)=>(all?'<option value="">모든 공동구매</option>':'')+D.items.map(g=>`<option value="${g.id}"${String(v)===String(g.id)?' selected':''}>${esc(g.title)}${g.arch?' (지난)':''} · ${STN[g.st]}</option>`).join('');
-async function loadGift(){const[c,r]=await Promise.all([rpc('gbuy_admin_claims',{p_all:F.call}),rpc('gbuy_admin_grants',{p_gb:F.ggb?+F.ggb:null,p_st:F.gst})]);F.claims=c||[];F.grants=r||[]}
-async function drawGift(){const m=$('main');m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">불러오는 중…</div>';try{await loadGift()}catch(e){fail(e);return}if(tab!=='gift')return;renderGift()}
-function renderGift(){const m=$('main'),f=F.find;if(F.fgb==null&&D.items.length)F.fgb=(D.items.find(x=>!x.arch)||D.items[0]).id;
-  const got=f&&f.got.includes(+F.fgb);
-  let h=`<h2>사은품 지급</h2>
-  <div class="card"><h3>구매코드로 찾기</h3>
-    <div class="row"><input type="text" id="fCode" maxlength="8" autocomplete="off" placeholder="예: 4821K" value="${f?esc(f.code):''}" style="flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:900"><button type="button" class="btn" id="fFind">찾기</button></div>
-    ${f?`<div class="who1"><b>${esc(f.nick)}</b><span>게임 Lv${+f.lv||1} · ${esc(f.code)}</span></div>
-      <label class="f" style="margin-top:10px">공동구매<select id="fGb">${gbOpts(F.fgb)}</select></label>
-      <p class="gstate">${got?'<span class="tag">이 공동구매 사은품을 받고 있어요</span>':'<span class="tag ready">아직 받지 않았어요</span>'}</p>
-      <div class="row"><button type="button" class="btn go" id="fGive"${got?' disabled':''}>지급</button><button type="button" class="btn no" id="fTake"${got?'':' disabled'}>회수 (반품)</button></div>`:''}</div>`;
-  const wait=F.claims.filter(c=>c.st==='wait');
-  h+=`<div class="card"><h3>주문번호 신청 <small>스마트스토어 주문 내역과 맞춰 본 뒤 지급해 주세요</small></h3>
-    <label class="chk"><input type="checkbox" id="cAll"${F.call?' checked':''}> 처리한 신청도 보기</label>
-    ${F.claims.length?`<ul class="list">${F.claims.map(c=>`<li><div class="li1"><b>${esc(c.nick)}</b><span>Lv${+c.lv||1} · ${esc(c.code||'코드 없음')}</span><span class="r">${kstText(c.at)}</span></div>
-      <div class="li2">${esc(c.title)}</div><div class="li2">주문번호 <b class="sel">${esc(c.order)}</b></div>
-      ${c.st==='wait'?`<div class="row"><button type="button" class="btn go sm" data-cok="${c.id}">지급</button><button type="button" class="btn no sm" data-cno="${c.id}">거절</button></div>`:`<div class="li2"><span class="tag${c.st==='ok'?'':' failed'}">${c.st==='ok'?'지급함':'거절함'}</span> ${c.done?kstText(c.done):''}</div>`}</li>`).join('')}</ul>`:`<p class="empty-note" style="padding:12px">${F.call?'신청이 없어요':'기다리는 신청이 없어요'}</p>`}</div>`;
-  const tiered=D.items.filter(g=>g.gift.some(x=>x.t!=null&&x.on));
-  h+=`<div class="card"><h3>단계 달성 일괄 지급 <small>이미 사은품을 받은 사람에게 새 단계 사은품을 줘요</small></h3>
-    ${tiered.length?`<ul class="list">${tiered.map(g=>`<li><div class="li1"><b>${esc(g.title)}</b><span class="r">${g.q}개 구매</span></div><div class="li2">${g.gift.filter(x=>x.t!=null&&x.on).map(x=>`${x.t}개 ${g.q>=x.t?'달성':'미달'} · ${esc(giftName(x.it))}`).join(' / ')}</div>
-      <div class="row"><button type="button" class="btn sm" data-all="${g.id}">한꺼번에 지급</button></div></li>`).join('')}</ul>`:'<p class="empty-note" style="padding:12px">단계 사은품이 있는 공동구매가 없어요</p>'}</div>`;
-  const q=F.gq.trim().toUpperCase(),rows=F.grants.filter(r=>!q||[r.nick,r.code,r.ref].some(v=>String(v||'').toUpperCase().includes(q)));
-  h+=`<div class="card"><h3>지급 기록 <small>1년 뒤 자동 삭제</small></h3>
-    <div class="grid"><label class="f">공동구매<select id="gGb">${gbOpts(F.ggb,1)}</select></label><label class="f">상태<select id="gSt">${[['all','전체'],['on','지급 중'],['off','회수됨']].map(([k,n])=>`<option value="${k}"${F.gst===k?' selected':''}>${n}</option>`).join('')}</select></label>
-    <label class="f w">찾기<input type="text" id="gQ" value="${esc(F.gq)}" placeholder="닉네임 · 구매코드 · 주문번호"></label></div>
-    ${rows.length?`<ul class="list">${rows.map(r=>`<li><div class="li1"><b>${esc(r.nick)}</b><span>Lv${+r.lv||1} · ${r.src==='code'?'코드 '+esc(r.ref):'주문번호 '+esc(r.ref)}</span><span class="r">${r.off?'<span class="tag failed">회수됨</span>':'<span class="tag">지급 중</span>'}</span></div>
-      <div class="li2">${esc(r.title)} · ${r.t!=null?r.t+'개 달성 ':'기본 '}${esc(giftName(r.it))}</div><div class="li2 dim">지급 ${kstText(r.at)}${r.off?' · 회수 '+kstText(r.off):''}</div></li>`).join('')}</ul>`:'<p class="empty-note" style="padding:12px">기록이 없어요</p>'}</div>`;
-  m.innerHTML=h;bindGift()}
+const fgb=()=>D.items.find(x=>x.id===F.gb);
+async function loadGift(){if(!fgb()){const f=D.items.find(x=>!x.arch)||D.items[0];F.gb=f?f.id:null}const id=F.gb;
+  const[c,b,r]=await Promise.all([rpc('gbuy_admin_claims',{p_all:F.call}),id?rpc('gbuy_admin_buyers',{p_gb:id}):[],id?rpc('gbuy_admin_grants',{p_gb:id,p_st:F.gst}):[]]);if(id!==F.gb)return false;F.claims=c||[];F.buy=b||[];F.grants=r||[];return true}
+async function drawGift(){const m=$('main');m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">불러오는 중…</div>';try{if(!await loadGift())return}catch(e){fail(e);return}if(tab!=='gift')return;renderGift()}
+const people=()=>[...F.add.filter(a=>!F.buy.some(b=>b.code===a.code)),...F.buy];
+function tabsHTML(){const w=id=>F.claims.filter(c=>c.st==='wait'&&c.gb===id).length,live=D.items.filter(x=>!x.arch).sort((a,b)=>a.slot-b.slot),arch=D.items.filter(x=>x.arch);
+  return`<div class="gtabs">${live.map(g=>`<button type="button" data-gt="${g.id}" aria-pressed="${g.id===F.gb}"><b>공동구매 ${g.slot}${w(g.id)?`<em>${w(g.id)}</em>`:''}</b><small>${esc(g.title)}</small></button>`).join('')}</div>${arch.length?`<label class="f" style="margin-bottom:12px">지난 공동구매<select id="gArch"><option value="">고르기</option>${arch.map(g=>`<option value="${g.id}"${g.id===F.gb?' selected':''}>${esc(g.title)}</option>`).join('')}</select></label>`:''}`}
+function buyHTML(){const q=F.bq.trim().toUpperCase(),L=people().filter(p=>!q||p.nick.toUpperCase().includes(q)||p.code.includes(q)),T={wait:['결제 확인 전','ready'],on:['지급함',''],off:['회수함','failed']};
+  return`${L.length?`<ul class="list">${L.map(p=>`<li class="buy"><label>${p.st==='on'?'<i></i>':`<input type="checkbox" data-pk="${esc(p.code)}"${F.pick.has(p.code)?' checked':''}>`}<b class="code">${esc(p.code)}</b><span><b>${esc(p.nick)}</b><small>Lv${+p.lv||1}${p.at?' · '+kstText(p.at):''}</small></span></label><span class="tag ${T[p.st][1]}">${T[p.st][0]}</span>${p.st==='on'?`<button type="button" class="btn no xs" data-tk="${esc(p.code)}">회수</button>`:''}</li>`).join('')}</ul>`:`<p class="empty-note" style="padding:14px">${q?'목록에 없어요. 구매코드라면 찾기를 눌러 주세요':'아직 스토어로 간 사람이 없어요'}</p>`}`}
+function claimHTML(){const L=F.claims.filter(c=>c.gb===F.gb);return L.length?`<ul class="list">${L.map(c=>`<li><div class="li1"><b>${esc(c.nick)}</b><span>Lv${+c.lv||1} · ${esc(c.code||'코드 없음')}</span><span class="r">${kstText(c.at)}</span></div><div class="li2">주문번호 <b class="sel">${esc(c.order)}</b></div>
+      ${c.st==='wait'?`<div class="row"><button type="button" class="btn go sm" data-cok="${c.id}">지급</button><button type="button" class="btn no sm" data-cno="${c.id}">거절</button></div>`:`<div class="li2"><span class="tag${c.st==='ok'?'':' failed'}">${c.st==='ok'?'지급함':'거절함'}</span> ${c.done?kstText(c.done):''}</div>`}</li>`).join('')}</ul>`:`<p class="empty-note" style="padding:12px">${F.call?'신청이 없어요':'기다리는 신청이 없어요'}</p>`}
+function grantHTML(){const q=F.gq.trim().toUpperCase(),rows=F.grants.filter(r=>!q||[r.nick,r.code,r.ref].some(v=>String(v||'').toUpperCase().includes(q)));
+  return rows.length?`<ul class="list">${rows.map(r=>`<li><div class="li1"><b>${esc(r.nick)}</b><span>Lv${+r.lv||1} · ${r.src==='code'?'코드 '+esc(r.ref):'주문번호 '+esc(r.ref)}</span><span class="r">${r.off?'<span class="tag failed">회수함</span>':'<span class="tag">지급함</span>'}</span></div>
+      <div class="li2">${r.t!=null?r.t+'개 달성 ':'기본 '}${esc(giftName(r.it))}</div><div class="li2 dim">지급 ${kstText(r.at)}${r.off?' · 회수 '+kstText(r.off):''}</div></li>`).join('')}</ul>`:'<p class="empty-note" style="padding:12px">기록이 없어요</p>'}
+function pickN(){const b=$('gGive');if(b){b.disabled=!F.pick.size;b.textContent=F.pick.size?`선택한 ${F.pick.size}명에게 지급`:'선택한 사람에게 지급'}}
+function renderGift(){const m=$('main'),g=fgb();if(!g){m.innerHTML='<h2>사은품 지급</h2><div class="card empty-note">공동구매를 먼저 만들어 주세요.</div>';return}
+  for(const c of[...F.pick])if(!people().some(p=>p.code===c&&p.st!=='on'))F.pick.delete(c);
+  const tiers=g.gift.filter(x=>x.t!=null&&x.on);
+  m.innerHTML=`<h2>사은품 지급</h2>${tabsHTML()}`+(!g.gon?'<div class="card empty-note">게임 사은품을 켜지 않은 공동구매예요.</div>':`
+  <div class="card"><h3>구매자 <small>주문서의 구매코드와 맞는 사람만 골라 지급해 주세요</small></h3>
+    <div class="row"><input type="text" id="bQ" maxlength="12" autocomplete="off" placeholder="구매코드 · 닉네임" value="${esc(F.bq)}" style="flex:1"><button type="button" class="btn" id="bFind">찾기</button></div>
+    <div id="gBuy">${buyHTML()}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn go" id="gGive"></button></div></div>
+  <div class="card"><h3>주문번호 신청 <small>스마트스토어 주문 내역과 맞춰 본 뒤 지급해 주세요</small></h3>
+    <label class="chk"><input type="checkbox" id="cAll"${F.call?' checked':''}> 처리한 신청도 보기</label><div id="gClaim">${claimHTML()}</div></div>
+  ${tiers.length?`<div class="card"><h3>단계 달성 일괄 지급 <small>이미 사은품을 받은 사람에게 새 단계 사은품을 줘요</small></h3><p style="margin:0 0 8px">${tiers.map(x=>`${x.t}개 ${g.q>=x.t?'달성':'미달'} · ${esc(giftName(x.it))}`).join('<br>')}</p><button type="button" class="btn sm" id="gAll">한꺼번에 지급</button></div>`:''}
+  <div class="card"><h3>지급 기록 <small>1년 뒤 자동 삭제</small></h3><div class="grid"><label class="f">상태<select id="gSt">${[['all','전체'],['on','지급함'],['off','회수함']].map(([k,n])=>`<option value="${k}"${F.gst===k?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="f">찾기<input type="text" id="gQ" value="${esc(F.gq)}" placeholder="닉네임 · 구매코드 · 주문번호"></label></div><div id="gRec">${grantHTML()}</div></div>`);
+  bindGift(g)}
 const gact=async(fn,ok)=>{if(busy)return;busy=true;try{await fn();await load();await loadGift();if(tab==='gift')renderGift();if(ok)toast(ok)}catch(e){fail(e)}finally{busy=false}};
-function bindGift(){const m=$('main');
-  const find=async()=>{const c=$('fCode').value.trim().toUpperCase();if(!/^[0-9]{4}[A-Z]$/.test(c))return toast('구매코드는 숫자 4자리 + 영문 1자예요');try{F.find=await rpc('gbuy_admin_find',{p_code:c});renderGift()}catch(e){F.find=null;renderGift();$('fCode').value=c;fail(e)}};
-  $('fFind').onclick=find;$('fCode').onkeydown=e=>{if(e.key==='Enter')find()};
-  const fg=$('fGb');if(fg)fg.onchange=()=>{F.fgb=+fg.value;renderGift()};
-  const gv=$('fGive');if(gv)gv.onclick=()=>gact(async()=>{const r=await rpc('gbuy_admin_give',{p_gb:+F.fgb,p_code:F.find.code});F.find=await rpc('gbuy_admin_find',{p_code:F.find.code});toast(`사은품 ${r.n}개를 지급했어요`)});
-  const tk=$('fTake');if(tk)tk.onclick=()=>{if(!confirm(`${F.find.nick}의 이 공동구매 사은품을 모두 회수할까요? (반품 처리)`))return;gact(async()=>{await rpc('gbuy_admin_take',{p_gb:+F.fgb,p_code:F.find.code});F.find=await rpc('gbuy_admin_find',{p_code:F.find.code})},'회수했어요')};
+const goGb=id=>{F.gb=id;F.pick.clear();F.add=[];F.bq=F.gq='';drawGift()};
+function bindGift(g){const m=$('main');m.oninput=null;
+  m.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>goGb(+b.dataset.gt));const ar=$('gArch');if(ar)ar.onchange=()=>{if(ar.value)goGb(+ar.value)};
+  if(!g.gon)return;pickN();
+  $('bQ').oninput=e=>{F.bq=e.target.value;$('gBuy').innerHTML=buyHTML()};$('bQ').onkeydown=e=>{if(e.key==='Enter')find()};
+  const find=async()=>{const c=$('bQ').value.trim().toUpperCase();if(!/^[0-9]{4}[A-Z]$/.test(c))return toast('구매코드는 숫자 4자리 + 영문 1자예요');if(!people().some(p=>p.code===c))try{const r=await rpc('gbuy_admin_find',{p_code:c});F.add.unshift({code:r.code,nick:r.nick,lv:r.lv,st:'wait'})}catch(e){return fail(e)}
+    const p=people().find(x=>x.code===c);if(p.st!=='on')F.pick.add(c);$('gBuy').innerHTML=buyHTML();pickN()};$('bFind').onclick=find;
+  $('gBuy').onchange=e=>{const c=e.target.dataset.pk;if(!c)return;e.target.checked?F.pick.add(c):F.pick.delete(c);pickN()};
+  $('gBuy').onclick=e=>{const b=e.target.closest('[data-tk]');if(!b)return;const p=people().find(x=>x.code===b.dataset.tk);if(!confirm(`${p.nick}의 이 공동구매 사은품을 모두 회수할까요? (반품 처리)`))return;gact(()=>rpc('gbuy_admin_take',{p_gb:g.id,p_code:p.code}),'회수했어요')};
+  $('gGive').onclick=()=>{const L=[...F.pick];if(!L.length||!confirm(`${L.length}명에게 사은품을 지급할까요?`))return;gact(async()=>{let n=0;for(let i=0;i<L.length;i+=200)n+=(await rpc('gbuy_admin_give_many',{p_gb:g.id,p_codes:L.slice(i,i+200)})).n;F.pick.clear();F.bq='';toast(`${n}명에게 지급했어요`)})};
   $('cAll').onchange=e=>{F.call=e.target.checked;gact(()=>Promise.resolve())};
-  m.querySelectorAll('[data-cok]').forEach(b=>b.onclick=()=>gact(async()=>{const r=await rpc('gbuy_admin_claim_act',{p_claim:+b.dataset.cok,p_ok:true});toast(`지급했어요 (사은품 ${r.n}개)`)}));
-  m.querySelectorAll('[data-cno]').forEach(b=>b.onclick=()=>{if(!confirm('이 신청을 거절할까요?'))return;gact(()=>rpc('gbuy_admin_claim_act',{p_claim:+b.dataset.cno,p_ok:false}),'거절했어요')});
-  m.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{if(!confirm('이 공동구매 사은품을 받고 있는 사람 모두에게 새 단계 사은품을 줄까요?'))return;gact(async()=>{const r=await rpc('gbuy_admin_give_all',{p_gb:+b.dataset.all});toast(r.n?`사은품 ${r.n}개를 더 지급했어요`:'새로 줄 사은품이 없어요')})});
-  $('gGb').onchange=e=>{F.ggb=e.target.value;gact(()=>Promise.resolve())};$('gSt').onchange=e=>{F.gst=e.target.value;gact(()=>Promise.resolve())};
-  $('gQ').oninput=e=>{F.gq=e.target.value;const p=e.target.selectionStart;renderGift();const g=$('gQ');g.focus();g.setSelectionRange(p,p)}}
+  $('gClaim').onclick=e=>{const a=e.target.closest('[data-cok]'),b=e.target.closest('[data-cno]');if(a)gact(()=>rpc('gbuy_admin_claim_act',{p_claim:+a.dataset.cok,p_ok:true}),'지급했어요');else if(b&&confirm('이 신청을 거절할까요?'))gact(()=>rpc('gbuy_admin_claim_act',{p_claim:+b.dataset.cno,p_ok:false}),'거절했어요')};
+  const ga=$('gAll');if(ga)ga.onclick=()=>{if(!confirm('이 공동구매 사은품을 받은 사람 모두에게 새 단계 사은품을 줄까요?'))return;gact(async()=>{const r=await rpc('gbuy_admin_give_all',{p_gb:g.id});toast(r.n?`사은품 ${r.n}개를 더 지급했어요`:'새로 줄 사은품이 없어요')})};
+  $('gSt').onchange=e=>{F.gst=e.target.value;gact(()=>Promise.resolve())};$('gQ').oninput=e=>{F.gq=e.target.value;$('gRec').innerHTML=grantHTML()}}
+setInterval(async()=>{if(tab!=='gift'||document.hidden||busy||!$('gBuy'))return;const id=F.gb;try{const[b,c]=await Promise.all([rpc('gbuy_admin_buyers',{p_gb:id}),rpc('gbuy_admin_claims',{p_all:F.call})]);if(busy||id!==F.gb||!$('gBuy'))return;
+  if(JSON.stringify(b)!==JSON.stringify(F.buy)){F.buy=b;$('gBuy').innerHTML=buyHTML()}if(JSON.stringify(c)!==JSON.stringify(F.claims)){F.claims=c;$('gClaim').innerHTML=claimHTML()}}catch(e){}},10000);
 /* 사진 줄이기: 상품 사진은 긴 쪽 1080, 상세는 가로 1000·세로 3000씩 나눔. JPG, 한 장 1MB 아래가 될 때까지 화질을 낮춤 */
 async function shrink(file,kind){
   const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('사진을 읽지 못했어요'));i.src=u});
