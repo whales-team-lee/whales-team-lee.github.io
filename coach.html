@@ -104,11 +104,15 @@ const AGENCIES=[
   4:{name:"마스터 프리다이버",status:"확인",theory:1,exam:1,age:"18세 이상",prereq:"2년 이내 응급처치",
    cw:[["STA","3:30"],["DYN","75m"],["DNF","30m"],["토잉","50m"]],
    ow:[["CWT","최소 34m"],["CNF","최소 15m"],["블랙아웃 레스큐","20m"],["노 마스크 상승","20m"],["암스온리 상승","20m"],["토잉","50m"]]}}},
- {id:"cmas",name:"CMAS",desc:"Discovery ~ 3스타",status:"준비중",checked:"2026-11-27",levels:{
-  1:{name:"Discovery 압네아 다이버",status:"준비중",age:"확인중"},
-  2:{name:"1스타 압네아 다이버",status:"준비중",age:"확인중"},
-  3:{name:"2스타 압네아 다이버",status:"준비중",age:"확인중"},
-  4:{name:"3스타 압네아 다이버",status:"준비중",age:"확인중"}}}
+ {id:"cmas",name:"CMAS",desc:"디스커버리 ~ 3스타",status:"확인",checked:"2026-12-25",levels:{
+  1:{name:"디스커버리 프리다이버",status:"확인",theory:1,exam:1,age:"8세 이상",
+   cw:[["STA","1:00"],["DYN","15m"]],ow:[["CWT","2m"]]},
+  2:{name:"1스타 프리다이버",status:"확인",theory:1,exam:1,age:"13세 이상",
+   cw:[["STA","2:00"],["DYN","40m"]],ow:[["CWT","10~15m"],["FIM","10~15m"]]},
+  3:{name:"2스타 프리다이버",status:"확인",theory:1,exam:1,age:"16세 이상",prereq:"2년 이내 응급처치",
+   cw:[["STA","3:00"],["DYN","60m"]],ow:[["CWT","20~25m"],["FIM","20~25m"]]},
+  4:{name:"3스타 프리다이버",status:"확인",theory:1,exam:1,age:"18세 이상",prereq:"2년 이내 응급처치 · 산소 공급자",
+   cw:[["STA","3:30"],["DYN","75m"]],ow:[["CWT","30~35m"],["FIM","30~35m"],["레스큐","15m"],["토잉","30m"]]}}}
 ];
 
 const view=document.getElementById("view");
