@@ -267,7 +267,7 @@ body .btbar button.btx{position:absolute;top:8px;right:8px;width:30px;height:30p
 .room .gytb button[aria-selected=true]{color:#008183;border-bottom-color:#008183!important}
 .room .gytp{padding:10px 0 0;min-height:60px;text-align:left}.room .gystory{white-space:pre-wrap;font-size:14px;line-height:1.7;margin:0}.room .gydi{display:block;width:100%;height:auto}
 .room .gynw{list-style:none;margin:0;padding:0}.room .gynw li{padding:8px 0;border-bottom:1px solid #DCE9E3;font-size:13px;white-space:pre-wrap}.room .gynw small{display:block;color:#526F78;font-size:11px}
-.room .hcard .gypc2{display:block;margin:4px 0 12px;font:900 32px/1.2 var(--font);letter-spacing:4px;text-align:center;color:#008183;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}.room .gycode{display:flex;align-items:center;gap:10px;margin-top:16px}.room .gycode span{font-size:13px;color:#526F78}.room .gycode b{flex:1;font:900 22px var(--font);letter-spacing:2px;color:#123F50;-webkit-user-select:all;user-select:all}
+.room .hcard .gypcr{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px}.room .hcard .gycp{flex:none;width:auto;min-width:84px;height:40px;margin:0;padding:0 12px;border:1px solid #B6D6D0;border-radius:11px;background:#E4F5F1;color:#0B6E70;font:700 14px var(--font);cursor:pointer}.room .hcard .gypc2{display:block;margin:0;font:900 32px/1.2 var(--font);letter-spacing:4px;text-align:center;color:#008183;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}.room .gycode{display:flex;align-items:center;gap:10px;margin-top:16px}.room .gycode span{font-size:13px;color:#526F78}.room .gycode b{flex:1;font:900 22px var(--font);letter-spacing:2px;color:#123F50;-webkit-user-select:all;user-select:all}
 .room .gycode button{flex:none;height:36px!important;min-height:0!important;margin:0!important;padding:0 14px!important;border:1px solid #B6D6D0!important;border-radius:10px!important;background:#EAF9F5!important;color:#008183;font:700 13px var(--font)}
 .room .gycode.off b{color:#B6C3C6}.room .gycode.hl{animation:gyhl 1.2s 2}@keyframes gyhl{50%{box-shadow:0 0 0 3px #FF927E}}
 .room button.gybuy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px!important;min-height:0!important;margin:12px 0 0!important;border:1px solid #E87867!important;border-radius:11px!important;background:#FF927E!important;color:#153D47;font:900 16px var(--font)}
@@ -563,7 +563,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .room.tt.lbt iframe.plw{margin:0 0 12px!important}
 .room.tt.lbt input[type=checkbox]{accent-color:#008183;width:22px;height:22px}
 /* 넓은 화면(PC·태블릿): 방 안 칸을 모두 같은 폭(540)으로 가운데에 (2026-12-19, CO2 테이블 설정·시작·히스토리가 왼쪽에 붙던 것). 휴대폰 폭에는 걸리지 않음 */
-@media (min-width:577px){.room.room.room>*:not(.rsub):not(.rx),.room.room.room>#tGo,.room.room.room>#swStart{margin-left:auto!important;margin-right:auto!important}}
+@media (min-width:577px){.room.room.room>*:not(.rsub):not(.rx),.room.room.room>#tGo,.room.room.room>#swStart{margin-left:auto!important;margin-right:auto!important}.room.room.room.room.room>.hsheet{margin:0!important;max-width:none!important;width:auto!important}/* 팝업 배경은 화면 전체 */}
 /* 위쪽 줄 통일 (2026-12-19 사용자): ☰ · 배경음악 · 지도 · 확성기 · 내 캐릭터 · Lv 칸 모두 흰 바탕, 아이콘은 로그북 그림체(테두리 3.5), 지도는 ☰ 메뉴의 리조트 지도와 같은 핀 그림 */
 #menuBtn,#mapBtn,#shoutBtn,#faceBtn{background:#fff!important;border:0!important;box-shadow:0 2px 8px rgba(10,30,40,.25)!important}
 #menuBtn svg path{stroke:#0B3A3F}
@@ -696,7 +696,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V176</div>
+ <div class="dver">V177</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -726,7 +726,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1225"></script>
-<script src="lang_en.js?v=1226"></script>
+<script src="lang_en.js?v=1227"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1743,10 +1743,10 @@ function gyTab(g,k){if(k==='story')return g.story?`<p class="gystory">${ESC(g.st
 async function gyCopy(){const c=GY.code;try{await navigator.clipboard.writeText(c);toast(`구매코드 ${c}가 복사됐어요`);return true}catch(e){toast('코드를 길게 눌러 복사해 주세요');const b=document.getElementById('gyCode');if(b){b.classList.remove('hl');void b.offsetWidth;b.classList.add('hl')}return false}}
 /* 스토어로 가기 전 구매코드 안내 (2026-12-25 사용자): 복사하기를 눌러야 스토어로 가기가 켜짐. 스토어로 가면 관리자 목록에 '결제 확인 전'으로 남음(gbuy_click) */
 function gyStore(g){const w=window.open(g.url,'_blank');if(w)try{w.opener=null}catch(e){}else toast('스토어 창을 열지 못했어요. 다시 눌러 주세요');return !!w}
-function gyGo(g){if(roomEl.querySelector('.hsheet'))return;const el=chSheet(`<b class="ht">구매코드를 꼭 넣어 주세요</b><p class="hs">스토어 주문서의 '구매코드' 칸에 붙여넣어야<br>게임 사은품을 받을 수 있어요.</p><b class="gypc2 nok">${ESC(GY.code)}</b><button type="button" class="go" data-w="cp">복사하기</button><button type="button" class="go" data-w="st" disabled>스토어로 가기</button>`,'구매코드 안내');
+function gyGo(g){if(roomEl.querySelector('.hsheet'))return;const el=chSheet(`<b class="ht">구매코드를 꼭 넣어 주세요</b><p class="hs">스토어 주문서의 '구매코드' 칸에 붙여넣어야<br>게임 사은품을 받을 수 있어요.</p><div class="gypcr"><b class="gypc2 nok">${ESC(GY.code)}</b><button type="button" class="gycp" data-w="cp">복사하기</button></div><button type="button" class="go" data-w="st" disabled>스토어로 가기</button>`,'구매코드 안내');
   el.addEventListener('click',async e=>{if(e.target===el){el.remove();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.w==='no'){el.remove();return}
-    if(b.dataset.w==='cp'){const ok=await gyCopy();if(ok)b.textContent='복사됐어요';el.querySelector('[data-w="st"]').disabled=false;return}
-    if(b.dataset.w==='st'&&gyStore(g)){gyRpc('gbuy_click',{p_gb:g.id}).catch(()=>{});el.remove()}})}
+    if(b.dataset.w==='cp'){if(b.disabled)return;b.disabled=true;const ok=await gyCopy();b.disabled=false;el.querySelector('[data-w="st"]').disabled=false;if(!ok||!el.isConnected)return;b.textContent='복사됐어요'}/* 2026-12-25 사용자: 복사되면 스토어로 바로 연결. 새 창이 막히면 팝업이 남아 '스토어로 가기'로 */
+    if(gyStore(g)){gyRpc('gbuy_click',{p_gb:g.id}).catch(()=>{});el.remove()}})}
 function gyClaim(g){const el=chSheet(`<b class="ht">주문번호로 사은품 받기</b><p class="chq">스마트스토어 주문 내역의 주문번호를 넣어 주세요. 운영자가 확인한 뒤 상품이 발송되면 게임 사은품이 들어와요.</p><input type="text" id="gyOrd" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="주문번호 (숫자)"><button type="button" class="chbtn" data-w="ok">보내기</button>`,'주문번호로 사은품 받기');
   const inp=el.querySelector('#gyOrd');setTimeout(()=>inp.focus(),50);
   el.addEventListener('click',async e=>{if(e.target===el||e.target.closest('[data-w="no"]')){el.remove();return}if(!e.target.closest('[data-w="ok"]'))return;const o=inp.value.replace(/[^0-9]/g,'');if(o.length<8){toast('주문번호를 확인해 주세요');return}
@@ -2381,7 +2381,7 @@ function showStopwatch(){stopRun();const cf=jget('wr_swc',{relax:90,fin:30,voice
 /* ---- 훈련 도구 공통 (2026-12-15): 제목 줄 오른쪽 위 '사용법', −/+ 조절 줄 ---- */
 const ttl=(t,k,desc)=>`<div class="ttl"><div class="q">${t}${desc?`<small class="tdsc">${desc}</small>`:''}</div><div class="ttr"><button type="button" class="thelp" data-act="thelp" data-k="${k}" aria-label="사용법 보기"><i>?</i>사용법</button></div></div>`/* 2026-12-19 제목 옆 설명(desc) */;
 const THELP={
-  gbuy:['공동구매',['<strong>바로구매</strong>바로구매를 누르면 내 구매코드가 나와요. 복사한 뒤 스토어로 가요.','<strong>구매코드 붙여넣기</strong>스마트스토어에서 결제할 때 구매코드 칸에 붙여넣어요.','<strong>목표 수량</strong>마감일까지 목표 수량이 모이면 발송해요. 못 모이면 마감 후 안내하고 전액 환불해요.','<strong>게임 사은품</strong>사은품이 있는 상품은 발송되면 게임 사은품이 들어와요.'],'',['공동구매 조건',['카카오 로그인한 캐릭터만 구매할 수 있어요','진주는 쓰지 않아요 · 스마트스토어 결제 (카드·네이버페이)','목표 미달 시 마감 후 안내하고 전액 환불','단계를 달성하면 게임 사은품이 늘어나요','게임 사은품은 발송 후 지급 · 반품하면 회수','여러 개를 사도 게임 사은품은 한 번만 지급','한정 수량이 다 차면 바로 마감','구매코드가 없으면 게임 사은품을 줄 수 없어요 (주문번호로 신청 가능)','배송·교환·환불은 스마트스토어 기준']]],
+  gbuy:['공동구매',['<strong>바로구매</strong>바로구매를 누르면 내 구매코드가 나와요. 복사하면 스토어가 열려요.','<strong>구매코드 붙여넣기</strong>스마트스토어에서 결제할 때 구매코드 칸에 붙여넣어요.','<strong>목표 수량</strong>마감일까지 목표 수량이 모이면 발송해요. 못 모이면 마감 후 안내하고 전액 환불해요.','<strong>게임 사은품</strong>사은품이 있는 상품은 발송되면 게임 사은품이 들어와요.'],'',['공동구매 조건',['카카오 로그인한 캐릭터만 구매할 수 있어요','진주는 쓰지 않아요 · 스마트스토어 결제 (카드·네이버페이)','목표 미달 시 마감 후 안내하고 전액 환불','단계를 달성하면 게임 사은품이 늘어나요','게임 사은품은 발송 후 지급 · 반품하면 회수','여러 개를 사도 게임 사은품은 한 번만 지급','한정 수량이 다 차면 바로 마감','구매코드가 없으면 게임 사은품을 줄 수 없어요 (주문번호로 신청 가능)','배송·교환·환불은 스마트스토어 기준']]],
  tfc:['TFC 성문 컨트롤',['<strong>준비호흡</strong>무릎을 구부리고 양팔을 머리 뒤로 뻗은 채 허리를 바닥에 붙이고 준비호흡을 합니다.<img class="hpi" src="tfc/h1.webp" alt="">','<strong>날숨</strong>입으로 폐의 공기를 모두 내쉽니다. 무리하게 공기를 내보내지 않습니다.<img class="hpi" src="tfc/h2.webp" alt="">','<strong>HOLD</strong>성문을 닫고 입을 벌린 채로 숨을 참습니다. 입과 혀의 긴장을 풀어줍니다.<img class="hpi" src="tfc/h3.webp" alt="">','<strong>BREATHE</strong>HOLD를 끝내고 회복호흡을 합니다.<img class="hpi" src="tfc/h1.webp" alt="">'],WARN],
  sta:['스태틱 스톱워치',['준비호흡 사용 또는 바로 시작을 골라요.','이완호흡·최종호흡 시간을 −/+로 맞춰요.','시작을 누르고 음성 안내에 맞춰 호흡한 뒤 숨을 참아요(HOLD).','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','종료 후 저장하면 히스토리와 아쿠아빌라 훈련기록에 남아요.'],WARN],
  co2:['CO2 테이블',['최고 기록 기준 추천이나 목표 시간 기준 추천을 누르거나, −/+로 직접 맞춰요.','HOLD 시간은 같고, BREATHE 시간이 라운드마다 줄어들어요. 아래 표에서 BREATHE 칸을 눌러 한 칸씩 고칠 수도 있어요.','시작을 누르고 화면과 음성 안내를 따라요.','숨 참는 중 참기 힘든 느낌이 오면 호흡충동 기록을 눌러요.','끝내거나 30초 이상 하고 종료하면 기록이 저장돼요.'],WARN],
