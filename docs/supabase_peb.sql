@@ -1,5 +1,5 @@
 -- 조약돌·조개껍질 함께 옮기기 (2026-12-23 사용자). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 옮긴 자리는 그대로 남는다.
--- 카카오 회원은 모두 같은 자리의 돌 127개(조약돌 36 · 12.25 글자 돌 43 · 조개껍질 48)를 본다. 비회원은 예전처럼 자기 기기에서만.
+-- 카카오 회원은 모두 같은 자리의 돌 127개(조약돌 79 · 조개껍질 48, 처음 자리는 WHALES 글자 — tools/build_peb_text.py)를 본다. 비회원도 같은 자리를 보기만 한다(peb_view, 2026-12-25).
 -- 한 사람이 든 돌은 다른 사람이 못 든다. 든 채 30초 동안 소식이 없으면 원래 있던 자리로 돌아간다. 자동 초기화는 없고 운영자만 '처음 배치로'(peb_reset).
 -- 돌 번호 = m13/walk.json pebbles 번호. x·y가 null이면 walk.json 처음 자리. 돌을 더하거나 빼면 아래 목록도 고치고 다시 실행할 것.
 -- v = 바뀐 순서 번호. 게임은 마지막에 받은 번호 뒤로 바뀐 돌만 받는다(전송량 줄이기). 번호가 저장 순서와 어긋나지 않게 바꾸는 일은 peb_lock 하나씩.
@@ -35,6 +35,11 @@ declare me uuid := auth.uid(); a bigint; r jsonb; begin
       case when held_at is null or holder is null then null when holder = me then '1' else public.chat_tag(holder) end) order by id) filter (where v > a), '[]')) into r from public.peb_pos;
   return r;
 end $$;
+
+-- 비회원이 보기: 돌 자리만. 누가 들고 있는지는 보내지 않음 (2026-12-25)
+create or replace function public.peb_view(p_after bigint) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('v', coalesce(max(v), 0), 's', coalesce(jsonb_agg(jsonb_build_array(id, x, y, v) order by id) filter (where v > coalesce(p_after, -1)), '[]')) from public.peb_pos;
+$$;
 
 -- 들기: 다른 사람이 들고 있으면 held
 create or replace function public.peb_take(p_id text) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -73,4 +78,5 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'peb\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n in ('peb_sync', 'peb_take', 'peb_put', 'peb_reset') then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.n = 'peb_view' then execute format('grant execute on function %s to anon, authenticated', f.s); end if;
   end loop; end $$;

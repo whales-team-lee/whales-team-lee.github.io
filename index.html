@@ -698,7 +698,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V179</div>
+ <div class="dver">V180</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -814,28 +814,30 @@ let im=TIM13[k];if(!im){im=TIM13[k]=new Image();im.src='m13/trash/'+k+'.webp?v=1
   else if(over&&Math.hypot(o.x-P.x,o.y-P.y)<3.2&&hintSay('trash')){const m2=TT[0]>=60?(TT[0]/60)+'분':TT[0]+'초';over.push(['say',`옆에 서 있으면 ${m2} 동안 치워요. 진주 +${TT[1]}`,sx,sy-ay*s-6*s,undefined,'obj'])}}
 
 /* 조약돌 (V1.3): 눌러서 하나씩 들기 → 해변 안 원하는 곳을 누르면 걸어가 내려놓기. 해변 밖으로 나가면 마지막 해변 자리에 내려놓음.
-   2026-12-23: 카카오 회원은 모두 같은 자리를 봄 — 서버 docs/supabase_peb.sql(peb_sync·peb_take·peb_put). 비회원(또는 서버 함수가 없을 때)은 이 기기에 저장(wr_peb13b).
+   2026-12-23: 카카오 회원은 모두 같은 자리를 봄 — 서버 docs/supabase_peb.sql(peb_sync·peb_take·peb_put).
+   2026-12-25 사용자: 비회원도 같은 배치를 봄(peb_view, 자리만 받음). 비회원이 옮긴 것은 이 화면에만 보이고 저장하지 않음. 서버에서 못 받으면 walk.json 처음 자리(WHALES).
    p.hb = 들고 있는 사람 표시(다른 다이버 태그, 그 사람 손에 그림) · p.v = 서버 순서 번호(늦게 온 옛 소식은 버림) · p.pd = 서버 답을 기다리는 수 */
 let PEB13=null,PEBC=null,PEBLAST=null;const PIM13={};
 var PBV={ok:false,fail:false,busy:false,at:0,tr:0,v:-1,q:Promise.resolve(),nt:false};
 const pbSv=()=>acIn()&&!PBV.fail;
-function pbLocal(){const sv=pbSv()?{}:jget('wr_peb13b',{});W.pebbles.forEach((q,i)=>{const p=PEB13[i],k=sv[q[0]];p.x=k?k[0]:q[2];p.y=k?k[1]:q[3];p.hb='';p.v=0})}
+function pbLocal(){W.pebbles.forEach((q,i)=>{const p=PEB13[i];p.x=q[2];p.y=q[3];p.hb='';p.v=0})}
+/* 로그인 상태가 바뀌면 처음부터 다시 받음 */
+function pbMode(){const g=!acIn();if(g!==PBV.g){PBV.g=g;PBV.v=-1;PBV.ok=PBV.fail=false;PBV.at=PBV.tr=0}}
 function pbArg(){PBV.re=false;const a={after:PBV.v};if(PEBC)a.h=PEBC.id;return a}
-function pbDue(now){return !PBV.busy&&!!PEB13&&!(PBV.fail&&now-PBV.at<6e5)&&now-Math.max(PBV.at,PBV.tr)>=(!PBV.ok||PEBC||P.y<262?3800:20000)}/* 해변 가까이면 4초, 멀면 20초, 서버 함수가 없으면 10분마다 */
+function pbDue(now){pbMode();if(PBV.g&&PBV.ok&&P.y>=262)return false;/* 비회원은 해변 가까이에서만 다시 받음 */return !PBV.busy&&!!PEB13&&!(PBV.fail&&now-PBV.at<6e5)&&now-Math.max(PBV.at,PBV.tr)>=(PBV.g?20000:!PBV.ok||PEBC||P.y<262?3800:20000)}/* 해변 가까이면 4초, 멀면 20초, 비회원은 20초, 서버 함수가 없으면 10분마다 */
 function pbTake(r){PBV.at=Date.now();if(r.err||!r.d||r.d.e||!r.d.s){if(!PBV.ok&&!PBV.fail&&r.err==='PGRST202'){PBV.fail=true;if(!PEBC)pbLocal()}return}
   const all=PBV.v<0||PBV.fail,V=+r.d.v||0;if(PBV.fail){PBV.fail=false;PEBC=null;pbLocal()}PBV.ok=true;PBV.v=PBV.re?-1:V;const D=new Map(r.d.s.map(q=>[q[0],q]));
-  W.pebbles.forEach((o,i)=>{const p=PEB13[i],q=D.get(o[0]);if(!q&&!all)return;const v=q?+q[3]:0;if(p.pd||(p.v||0)>v)return;
+  W.pebbles.forEach((o,i)=>{const p=PEB13[i],q=D.get(o[0]);if(!q&&!all||PBV.g&&p===PEBC)return;const v=q?+q[3]:0;if(p.pd||(p.v||0)>v)return;
     p.v=v;p.x=q&&q[1]!=null?q[1]:o[2];p.y=q&&q[2]!=null?q[2]:o[3];p.hb=q&&q[4]&&q[4]!=='1'?q[4]:'';if(p===PEBC&&(!q||q[4]!=='1')){PEBC=null;toast(pebName(p)+'이 제자리로 돌아갔어요')}})}
-async function pbSync(){if(PBV.busy||!acIn()||document.hidden)return;PBV.busy=true;PBV.tr=Date.now();const r=await chRpc('peb_sync',{p:pbArg()});PBV.busy=false;pbTake(r)}
+async function pbSync(){if(PBV.busy||document.hidden)return;pbMode();const g=PBV.g;PBV.busy=true;PBV.tr=Date.now();const r=await(g?chRpc('peb_view',{p_after:PBV.v}):chRpc('peb_sync',{p:pbArg()}));PBV.busy=false;if(g===!acIn())pbTake(r)}
 /* 들기·내려놓기는 바로 보이게 하고 서버에는 차례대로 보냄. 서버가 안 된다고 하면 처음부터 다시 받아 맞춤 */
 function pbSend(p,fn,a,bad){p.pd=(p.pd||0)+1;PBV.q=PBV.q.then(async()=>{const r=await chRpc(fn,a);p.pd--;if(!r.err&&r.d&&r.d.ok){p.v=Math.max(p.v||0,+r.d.v||0);return}p.v=0;PBV.v=-1;PBV.re=true;bad(r.d&&r.d.e);PBV.at=PBV.tr=0}).catch(()=>{})}
 function pbGrab(p){pbSend(p,'peb_take',{p_id:p.id},e=>{if(PEBC===p)PEBC=null;toast(e==='held'?'다른 다이버가 먼저 들었어요':pebName(p)+'을 들지 못했어요\n잠시 뒤 다시 해 주세요')})}
 function pbPut(p){pbSend(p,'peb_put',{p_id:p.id,p_x:+p.x.toFixed(2),p_y:+p.y.toFixed(2)},e=>{if(!PEBC)toast(pebName(p)+'을 옮기지 못했어요\n잠시 뒤 다시 해 주세요')})}
-setInterval(()=>{if(acIn()&&!document.hidden&&pbDue(Date.now()-(otRide()&&!PBV.nt?4000:0)))pbSync()},2000);
-function peb13Init(){if(PEB13)return;const sv=pbSv()?{}:jget('wr_peb13b',{});PEB13=W.pebbles.map(([id,a,x,y,r,k])=>{const q=sv[id];return{id,a,x:q?q[0]:x,y:q?q[1]:y,r:r*Math.PI/180,k:k||1}})}
-function peb13Save(){if(pbSv())return;const o={};for(const q of W.pebbles)o[q[0]]=q;const sv={};for(const p of PEB13){const q=o[p.id];if(Math.abs(q[2]-p.x)>.01||Math.abs(q[3]-p.y)>.01)sv[p.id]=[+p.x.toFixed(2),+p.y.toFixed(2)]}store('wr_peb13b',JSON.stringify(sv))}
+setInterval(()=>{if(!document.hidden&&pbDue(Date.now()-(otRide()&&!PBV.nt?4000:0)))pbSync()},2000);
+function peb13Init(){if(PEB13)return;PBV.t0=performance.now();PEB13=W.pebbles.map(([id,a,x,y,r,k])=>({id,a,x,y,r:r*Math.PI/180,k:k||1}))}
 function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=3'}return im}
-function drawPebbles13(){peb13Init();const s=cam.s,x0=cam.x-20,y0=cam.y-20,x1=cam.x+vw/s+20,y1=cam.y+vh/s+20;
+function drawPebbles13(){peb13Init();if(!PBV.ok&&!PBV.fail&&performance.now()-PBV.t0<6000)return;/* 처음 받을 때까지(최대 6초) 기다림: 처음 자리가 잠깐 보였다 바뀌지 않게 */const s=cam.s,x0=cam.x-20,y0=cam.y-20,x1=cam.x+vw/s+20,y1=cam.y+vh/s+20;
   for(const p of PEB13){if(p===PEBC||p.hb)continue;const [mx,my]=W2S(p.x,p.y);if(mx<x0||mx>x1||my<y0||my>y1)continue;const im=pebImg(p.a);if(!im.complete||!im.naturalWidth)continue;
     const z=(p.a.startsWith('shell')?6.5:20)*p.k;/* 조약돌 2배(2026-12-09) */cx.save();cx.translate((mx-cam.x)*s,(my-cam.y)*s);cx.rotate(p.r);cx.drawImage(im,-z*s,-z*s,2*z*s,2*z*s);cx.restore()}}
 const pebName=p=>p&&p.a.startsWith('shell')?'조개껍질':'조약돌';
@@ -849,7 +851,7 @@ const TB13=[];function drawTire13(){drawFX13();const s=cam.s;
     const bw=50*s,bx=sx-bw/2,r=Math.min(1,o.p/TT[0]);cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     const left=Math.max(0,Math.ceil(TT[0]-o.p)),tx=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
   TB13.length=0}
-function peb13Drop(x,y,msg){if(!PEBC)return;tmEv('peb');const nm=pebName(PEBC);PEBC.x=x;PEBC.y=y;const pc=PEBC;PEBC=null;if(pbSv())pbPut(pc);else peb13Save();if(msg)toast(nm+msg)}
+function peb13Drop(x,y,msg){if(!PEBC)return;tmEv('peb');const nm=pebName(PEBC);PEBC.x=x;PEBC.y=y;const pc=PEBC;PEBC=null;if(pbSv())pbPut(pc);if(msg)toast(nm+msg)}
 let PEBTIP=false;function peb13Tick(){if(!PEBC){if(!PEBTIP&&tutHint('peb')&&PEB13&&!P.path.length){for(const p of PEB13)if(Math.abs(p.x-P.x)<3&&Math.abs(p.y-P.y)<3){PEBTIP=true;toast(pebName(p)+'을 누르면 주워요\n해변 안 원하는 곳을 누르면 그 자리에 내려놓아요');break}}return}if(inPoly13(W.trash.poly,P.x,P.y)&&canWalk(P.x,P.y))PEBLAST=[P.x,P.y];
   else{const [x,y]=PEBLAST||[PEBC.x-.5,PEBC.y-.5];peb13Drop(x,y,'은 해변에서만 옮길 수 있어요\n마지막 해변 자리에 내려놓았어요')}}
 /* 길 끝 'NEW 맵' 차단대 2m 앞에 오면 준비중 안내 (멀어졌다 다시 오면 또 안내) */
@@ -871,7 +873,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=48','m13/objects.json?v=20','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=49','m13/objects.json?v=20','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}

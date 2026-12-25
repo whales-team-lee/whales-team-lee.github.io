@@ -416,6 +416,7 @@ for st in MAP['commemorativeStones']:
     if 150 < xg < 165 and 174 < yg < 178.5:          # V1.3 날짜 글씨 돌(26.12.08)은 빼고 아래에서 새 날짜로 다시 놓음
         continue
     peb.append([st['id'][-3:], a, round(xg, 3), round(yg, 3), round(st.get('rotationDegrees', 0), 1)])
+# !! 2026-12-25부터 글자는 WHALES — 이 도구를 돌린 뒤 tools/build_peb_text.py를 다시 돌릴 것 (아래 '12.25'는 그 도구의 바탕)
 # 해변 날짜 글씨 '12.25' (2026-12-09 사용자 요청): 사람이 하나씩 놓은 것처럼 듬성듬성·조금씩 어긋나게, 돌 2배 크기(6번째 값 = 크기 배율)
 # 글자는 옛 날짜처럼 화면에서 똑바로 서고, 줄은 화면 오른쪽 아래로 기울어짐(땅 x 방향). 크기는 화면 px(맵 1배, 게임 1칸 = 가로 16px)
 import random, math
