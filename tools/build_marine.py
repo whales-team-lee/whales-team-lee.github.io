@@ -21,10 +21,9 @@
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
   - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중'
 운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 V157부터 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 올림(36). 주간 순위 보상(특별 생물)은 아직 없음
-운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)는 데모 — 실제 광고로
-운영전고칠것: 상점 묶음 구매는 기기 안 지갑(하트·아이템) — 서버 저장·검증
+운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)·광고 +30초는 '광고 예시' 화면(39, 2026-12-25 사용자 '지금은 예시로') — 실제 광고로
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
-운영전고칠것: 마린커넥트 하트·아이템·생물이 기기가 계산한 값 그대로 저장됨 → 서버에서 검증 (실시간 대전 진주·목표 보상은 V156부터 서버 mc_battle_pay)
+하트·아이템·생물·깬 단계·아쿠아리움 단계는 저장할 때 서버가 검사(docs/supabase_mcsave.sql, 38). 상점 가격·수조 가격·판 보상 규칙을 바꾸면 그 SQL도 같이 (실시간 대전 진주·목표 보상은 V156부터 서버 mc_battle_pay)
 """
 import os, sys, shutil, subprocess, zipfile
 
@@ -438,6 +437,29 @@ PATCH += [
   ('src/mc.css', "opacity:0;pointer-events:none}/* 2026-12-21 WHALES: 탭하면 올라옴 */",
    "opacity:0;pointer-events:none}/* 2026-12-21 WHALES: 탭하면 올라옴 */\n"
    "#viewer .vcount{box-sizing:border-box;width:min(350px,calc(100% - 16px));height:50px;padding:0 10px;gap:6px;justify-content:center;font-size:12px;line-height:1.2;white-space:nowrap}#viewer .vcount span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}#viewer .vcount .sw{flex:none;display:grid;place-items:center}#viewer .vcount .star{flex:none;display:grid;place-items:center;width:72px;padding:0}"),
+]
+
+PATCH += [
+  # 38. (2026-12-25 사용자 '지금 검사') 상점·아쿠아리움 열기는 먼저 서버(mc_buy, docs/supabase_mcsave.sql)에 적은 뒤에 진주를 뺌.
+  #     리조트 WR_PEARL.buy(이름) → true 사도 됨 · 'had' 이미 산 수조(진주 안 뺌) · false 안 됨. 비회원·서버 문장 실행 전이면 true
+  ('src/wallet.ts', "tut?():boolean}", "tut?():boolean,buy?(k:string):Promise<true|'had'|false>}"),
+  ('src/wallet.ts', "/** 리조트 레벨 (단독 실행이면 저장값, 없으면 1) */",
+   "/** 살 때 서버에 먼저 적기 */\nexport async function serverBuy(k:string){const R=resort();if(!R?.buy)return true;try{return await R.buy(k)}catch{return false}}\n"
+   "/** 리조트 레벨 (단독 실행이면 저장값, 없으면 1) */"),
+  ('src/home.ts', "import {tr,en,read,change,level,face} from './wallet'", "import {tr,en,read,change,level,face,serverBuy,adCard} from './wallet'\nlet buying=false\nasync function buyOk(k:string){if(buying)return false;buying=true;const r=await serverBuy(k);buying=false;if(!r)await ask(tr('지금은 살 수 없어요. 잠시 뒤 다시 해 주세요','Cannot buy right now. Please try again soon'),tr('확인','OK'),'');return r}"),
+  ('src/home.ts', "tr('구매','Buy'),tr('취소','Cancel')))return;if(change(", "tr('구매','Buy'),tr('취소','Cancel')))return;if(!await buyOk(img+':'+(hearts||Math.max(...items))))return;if(change("),
+  ('src/home.ts', "   const ok=change(w=>{if(w.pearls<next.price)return false;w.pearls-=next.price;return true})\n",
+   "   const paid=await buyOk('tier:'+(tier+1));if(!paid)return\n   const ok=change(w=>{if(paid==='had')return true;if(w.pearls<next.price)return false;w.pearls-=next.price;return true})\n"),
+  # 39. (2026-12-25 사용자 '지금은 예시로 만들기') 광고 자리 예시 화면: 하트 +1(상점)·+30초(실패 창) 공통
+  ('src/wallet.ts', "/** 살 때 서버에 먼저 적기 */",
+   "/** 광고 예시 그림 (실제 광고가 들어올 자리) */\nexport function adCard(){const d=document.createElement('div');d.style.cssText='position:relative;width:100%;aspect-ratio:16/10;margin:10px 0;border-radius:14px;overflow:hidden;background:linear-gradient(#04294a99,#04294a99),url(./ui/ocean_runtime.webp) center/cover;display:grid;place-content:center;gap:6px;text-align:center;color:#fff;text-shadow:0 2px 4px #04294acc';"
+   "d.innerHTML='<b style=\"font-size:20px\"></b><span style=\"font-size:14px\"></span>';"
+   "d.querySelector('b')!.textContent=tr('이 자리에 광고가 나와요','Your ad goes here');d.querySelector('span')!.textContent=tr('광고 문의 · 리조트 안내소','Ads · Resort INFORMATION');return d}\n"
+   "/** 살 때 서버에 먼저 적기 */"),
+  ('src/home.ts', "show(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT','green');let elapsed=0", "show(tr('광고 예시','Sample ad'),'','green');d.append(adCard());let elapsed=0"),
+  ('src/play.ts', "import {change,read,resort,en as english} from './wallet'", "import {change,read,resort,adCard,en as english} from './wallet'"),
+  ('src/play.ts', "     dialog(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT')\n     const pic=document.createElement('img');pic.src='./ui/ocean_runtime.webp';pic.style.cssText='width:100%;height:auto';sheet.append(pic)\n",
+   "     dialog(tr('광고 예시','Sample ad'),'')\n     sheet.append(adCard())\n"),
 ]
 
 def tile_art(src, out):

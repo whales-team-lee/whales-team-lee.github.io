@@ -43,7 +43,7 @@ async function push(){if(!live||AC.stop)return false;const data=pick(send),h=has
   /* 2026-12-23 저장 검사(docs/supabase_econ.sql): 서버가 진주·XP나 한 번 받은 표시를 고쳐 저장했으면 서버 기록을 받아 맞춤 */
   const v=r.data[0];if(FIX.some(([a,k])=>(v[a]??null)!==(data[k]??null))){const f=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(!f.error&&f.data)take(f.data)}
   return true}
-const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],['sp','wr_sprefund'],['cf','wr_cfref'],['t','wr_tm']],SEL='rev,'+FIX.map(([a,k])=>a+':data->>'+k).join(',');
+const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],['sp','wr_sprefund'],['cf','wr_cfref'],['t','wr_tm'],['mf','wr_mcfix']],SEL='rev,'+FIX.map(([a,k])=>a+':data->>'+k).join(',');
 async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
   const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
   AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */

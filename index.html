@@ -695,7 +695,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V169</div>
+ <div class="dver">V170</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -723,7 +723,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
-<script src="account.js?v=1223"></script>
+<script src="account.js?v=1225"></script>
 <script src="lang_en.js?v=1225b"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
@@ -881,7 +881,7 @@ const jget=(k,d)=>{try{return JSON.parse(store(k))||d}catch(e){return d}};
 /* 사용법 말풍선(조약돌·시간 쓰레기·큰 쓰레기)은 튜토리얼 중에, 아직 안 해 본 것만 한 번 (2026-12-17, 전의 HINT1 '첫 접속 때만'을 옮김) */
 const HINTS={},tutHint=k=>tmHint(k);/* 사용법 말풍선은 그 튜토리얼 임무 중에만 (2026-12-23 임무 튜토리얼) */
 const hintOnce=k=>!HINTS[k]&&tutHint(k)&&!!(HINTS[k]=1),hintSay=k=>{const n=performance.now();if(HINTS[k])return n<HINTS[k];if(!tutHint(k))return false;HINTS[k]=n+3500;return true};/* hintSay: 처음 뜬 때부터 3.5초만 */
-/* 진주·XP는 기기 안(localStorage)에 두고 회원은 서버에 저장. 저장할 때 서버가 하루 증가 상한·한 번 보상·산 물건을 검사(docs/supabase_econ.sql, V149·V152). 운영전고칠것: 출시 때 시험 기록은 0부터 */
+/* 진주·XP는 기기 안(localStorage)에 두고 회원은 서버에 저장. 저장할 때 서버가 하루 증가 상한·한 번 보상·산 물건을 검사(docs/supabase_econ.sql, V149·V152). 출시 때도 시험 기록을 그대로 이어 감(2026-12-25 사용자) */
 const G={exp:+(store('wr_exp')||0),gem:+(store('wr_pearl')||0),own:jget('wr_own2',[]),
   wear:jget('wr_wear',{g:'m',hair:'m01',hc:'brown',suit:null,tee:'white',mask:null,fin:null}),
   id:store('wr_id')||('diver'+Math.floor(100+Math.random()*900)),ch:store('wr_char')||'f',seen:jget('wr_seen',[])};
@@ -1000,7 +1000,10 @@ window.WR_MC={async api(d){const h={'Content-Type':'application/json'};if(d.op==
 window.WR_PEARL={get:()=>G.gem,lv:()=>lv(),face:()=>{try{return document.getElementById('faceCv').toDataURL()}catch(e){return ''}},
 /* free = 하루 상한 밖 보상(마린커넥트 대전 목표 보상, 한 번씩) */
 add(n,free){n=Math.round(+n||0);if(!n)return 0;if(n>0&&free&&acIn()){payQ('mc',n,'');return n}/* 상한 밖(대전 목표·방생): 회원은 서버 기록 뒤 */if(n>0&&!free){const g=window.WR_GAME,c=arcDay(g);n=Math.min(n,Math.max(0,20-c.g),Math.max(0,40-arcSum('g')));c.g+=n;store('wr_'+g+'_'+today(),JSON.stringify(c))}else n=-Math.min(-n,G.gem);G.gem+=n;gQuiet=true;save();drawStats();gQuiet=false;return n},
-played(){tmEv('mc')},tut(){const c=tmCur();return !!c&&(c.id==='mc3'||c.id==='mc2')},/* 튜토리얼 임무: 한 판이 끝나면(이기든 지든) 알림, 임무 중에는 하트를 쓰지 않음 */win(){const g=window.WR_GAME,c=arcDay(g);if(c.w>=10||arcSum('w')>=20)return 0;c.w++;store('wr_'+g+'_'+today(),JSON.stringify(c));G.exp+=3;gQuiet=true;save();drawStats();gQuiet=false;return 2}};
+played(){tmEv('mc')},
+/* 마린커넥트 상점·수조 열기 (2026-12-25, docs/supabase_mcsave.sql mc_buy): 회원은 서버에 먼저 적은 뒤에 게임이 진주를 뺌. 비회원·서버 문장 실행 전이면 바로 */
+async buy(k){if(!acIn())return true;const r=await chRpc('mc_buy',{p_k:k});if(r.err==='PGRST202')return true;if(r.err||!r.d||!r.d.ok)return false;return r.d.had?'had':true},
+tut(){const c=tmCur();return !!c&&(c.id==='mc3'||c.id==='mc2')},/* 튜토리얼 임무: 한 판이 끝나면(이기든 지든) 알림, 임무 중에는 하트를 쓰지 않음 */win(){const g=window.WR_GAME,c=arcDay(g);if(c.w>=10||arcSum('w')>=20)return 0;c.w++;store('wr_'+g+'_'+today(),JSON.stringify(c));G.exp+=3;gQuiet=true;save();drawStats();gQuiet=false;return 2}};
 function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,10,`${why} (오늘 ${n+1}/4)`)}/* 2026-12-21 채팅: 훈련 진주 1→10 (XP 10, 하루 4회 그대로) */
 save();drawStats();
 /* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
@@ -1340,7 +1343,7 @@ function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카�
   const I=!ic?'':`<span class="lbi"><img src="logbook/icons/${ic.slice(4).includes('.')?ic.slice(4):ic.slice(4)+'.webp'}" alt=""></span>`;
   return `${I}<span class="lbtx"><b>${t}</b>${ex||d?`<small>${ex||d}</small>`:''}</span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
 function openRoom(k,door){roomEl.classList.remove('chat','kb');
-  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1222" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
+  stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1225" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1224" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx back" data-act="coback" hidden>← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_local'){/* 2026-12-17 V58·V59: 오늘의 바다 화면(sea.html) — 하루 화면 하나(날짜를 넘김), GPS·검색·즐겨찾기, 기본 포항(DT_0091). 실제 공공자료(data 브랜치 sea/, 매시간 자동 갱신). 옛 local.html·marine-data.json은 2026-12-18 지움(git 기록에 있음) */roomEl.innerHTML=head(k)+`<iframe class="plw" src="sea.html?v=1221b" title="로컬다이버 오늘의 바다" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;fitPlw();return}if(k==='npc_tfc'){roomEl.innerHTML=head(k)+`${ttl('TFC 성문 컨트롤','tfc')}${tfcHTML()}${histBlock(['tfc'])}<p class="warn">${WARN}</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;tfcInit();return}/* 2026-12-16 185맨도 훈련 도구 TFC와 같이 기록·보상·히스토리 */if(k==='npc_mf'){roomEl.innerHTML=head(k)+`${ttl('마우스필 계산기','mf')}${mfHTML()}<button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;mfInit();return}
   setTimeout(()=>roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>e.preventDefault())}),0);if(k==='home'){const c=r.a.find(x=>x[1]==='gbme'),n=acIn()&&AC.me?+AC.me.gb||0:0;c[0]='방명록'+(n?`<em class="gbnw" aria-label="새 글 ${n}개">${n>99?'99+':n}</em>`:'')}const NOTE=r.yoga?`<p class="warn">${WARN}</p>`:(r.note||'');if(k==='lobby')r.a=r.a.map(it=>it==='|'?it:[mt(it[1])||it[0],...it.slice(1)]);if(r.yoga)r.a=[['엠티렁 스트레칭','yel','','img:t_el.svg'],['풀렁 스트레칭','yfl','','img:t_fl.svg'],'|',['빈 매트로 가서 앉기','mat','','img:pin']];roomEl.innerHTML=head(k)+(r.d?`<p>${r.d}</p>`:'')+(r.inv?langBar()+(acIn()?'':`<button type="button" class="kkb" data-act="acct"><img src="logbook/icons/kakao.svg" alt="">${mt('acct')}</button>`)+`<button type="button" class="rinv" data-act="invite"><img src="logbook/icons/buddy.webp" alt="">${mt('invite')}</button>`:'')+(r.top?'':NOTE)+`<div class="ra${k==='home'?' lo':''}${r.top&&!r.lb?' big':''}${r.tri?' tri':''}">`+r.a.filter(it=>it[1]!=='acct'||acIn()).map(it=>{if(it==='|')return k==='lobby'?'<hr class="rhr">':'<i class="rgap"></i>';/* 2026-12-18 안내소는 가로줄로 성격 구분 */const [t,act]=it;
@@ -1466,8 +1469,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1223d" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){mcOpen('index.html?v=1223d')}
+  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1225" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1225')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -1822,7 +1825,7 @@ const JM=['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split(''),
 /* 짧은 풀장 이름 (2026-12-21 사용자): 버디 게시판에서만. 풀장가이드는 정식 이름. 정식 이름으로 찾아도 나옴. 정해 둔 이름 말고는 뒤의 '다이빙풀·잠수풀·스쿠버풀'만 뺌 */
 const BDSN={'문수실내수영장 다이빙풀':'문수다이빙풀장','사직실내수영장 다이빙풀':'사직다이빙풀장','창원실내수영장 다이빙풀':'창원다이빙풀장','송도해양레포츠센터 잠수풀':'부산송도잠수풀','여수시청소년해양교육원 잠수풀':'여수잠수풀','고성해양레포츠아카데미':'고성해양레포츠','밀양 아리랑 잠수풀':'밀양아리랑','전북잠수전문학교 익산점':'전북잠수학교','전주완산수영장 다이빙풀':'전주 완산 다이빙풀','다이브자이언트 제주교육센터':'다이브자이언트'};
 const bdPn=n=>BDSN[n]||String(n).replace(/(\S{3,}) (다이빙풀|잠수풀|스쿠버풀)$/,'$1');
-async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1222');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].filter(m=>m[2] in BDPR).map(m=>({n:bdPn(m[1]),r:m[2],k:bdKey(bdPn(m[1])+' '+m[1]+' '+m[2])}))}/* 버디 게시판은 국내 풀장만 (2026-12-21 사용자) */catch(e){}return BD.pools||[]}
+async function bdPools(){if(!BD.pools)try{const r=await fetch('pools.html?v=1225');if(r.ok)BD.pools=[...(await r.text()).matchAll(/\{"id":"wp\d+","name":"([^"]+)","region":"([^"]+)"/g)].filter(m=>m[2] in BDPR).map(m=>({n:bdPn(m[1]),r:m[2],k:bdKey(bdPn(m[1])+' '+m[1]+' '+m[2])}))}/* 버디 게시판은 국내 풀장만 (2026-12-21 사용자) */catch(e){}return BD.pools||[]}
 /* 목록 (2026-12-19 사용자): 풀장·바다 탭, 지역·날짜·장소 이름으로 걸러 보기(화면 안에서), 글 칸의 레벨·지역·장소 버튼을 누르면 그것으로 걸러 봄 */
 /* 정렬 (2026-12-21 사용자): 마감은 늘 맨 아래, 같으면 날짜가 빠른 순. 고른 순서는 기억 */
 const BDO={day:'빠른 날짜순',new:'최근 올린 순',seat:'자리 많은 순',lv:'낮은 레벨순'},bdO=()=>{const v=BD.tr&&BD.tr.o||store('wr_bdsort');return v in BDO?v:'day'};
@@ -2978,7 +2981,7 @@ function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go')
   if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
     go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}
       if(!acIn()){try{sessionStorage.setItem('wr_go','mc:'+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
-      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1223d')};go();return}/* 대전 초대 링크 (2026-12-22) */
+      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1225')};go();return}/* 대전 초대 링크 (2026-12-22) */
   if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
@@ -3444,9 +3447,9 @@ function guestNudge(){if(!guestLate()||store('wr_gnudge')===gDay())return;store(
 function pebAdmin(){const el=chSheet('<b>조약돌을 처음 배치로 되돌릴까요?</b><p>모든 회원에게 적용돼요.<br>다이버들이 옮긴 자리는 되살릴 수 없어요.</p><div class="ab"><button type="button" class="y" data-w="yes">처음 배치로</button></div>','조약돌 처음 배치로');document.body.appendChild(el);
   el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w!=='yes'){el.remove();return}b.disabled=true;const r=await chRpc('peb_reset');el.remove();if(r.err||!r.d||!r.d.ok){toast(r.err==='PGRST202'?'준비중':'바꾸지 못했어요');return}PBV.v=-1;PBV.re=true;PBV.at=PBV.tr=0;toast('조약돌을 처음 배치로 되돌렸어요')})}
 /* 운영자: 바라는 점 확인 */
-async function econAdmin(){sub('<div class="q">저장 검사 기록</div><p class="gysm" style="text-align:center">하루 최대치를 넘은 진주·XP, 산 기록 없는 물건, 지우려던 한 번 받은 표시 (90일 보관)</p><ul class="gbl" id="econA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('econ_flag_list'),A=document.getElementById('econA');if(!A)return;
+async function econAdmin(){sub('<div class="q">저장 검사 기록</div><p class="gysm" style="text-align:center">하루 최대치를 넘은 진주·XP, 산 기록 없는 물건, 지우려던 한 번 받은 표시, 마린커넥트 하트·아이템·생물 (90일 보관)</p><ul class="gbl" id="econA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('econ_flag_list'),A=document.getElementById('econA');if(!A)return;
   if(r.err||!r.d||r.d.e){A.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중':'불러오지 못했어요')}</span></li>`;return}const l=r.d.l||[],W={pearl:'진주',xp:'XP'};
-  A.innerHTML=l.length?l.map(x=>{const t=new Date(x.at);return `<li class="wishi"><b>${ESC(x.n)}</b><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</em><span>${W[x.w]?`${W[x.w]} ${x.t} → ${x.k}로 저장`:/^own:/.test(x.w)?`산 기록 없는 물건을 넣으려 함 (${ESC(String(x.w).slice(4))})`:`한 번 받은 표시를 지우려 함 (${ESC(String(x.w).slice(5))})`}</span></li>`}).join(''):'<li><span>걸린 기록이 없어요</span></li>'}
+  A.innerHTML=l.length?l.map(x=>{const t=new Date(x.at);return `<li class="wishi"><b>${ESC(x.n)}</b><em>${t.getMonth()+1}.${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</em><span>${W[x.w]?`${W[x.w]} ${x.t} → ${x.k}로 저장`:/^own:/.test(x.w)?`산 기록 없는 물건을 넣으려 함 (${ESC(String(x.w).slice(4))})`:/^mc:/.test(x.w)?`마린커넥트: ${ESC(String(x.w).slice(3).split(' ').map(w=>({stage:'깬 단계가 이어지지 않음',speed:'너무 빨리 깸',claim:'받은 기록이 안 맞음',creature:'받은 적 없는 생물',luck:'생물이 너무 많음',gone:'기록을 지우고 다시 받으려 함',item:'아이템을 줄임',heart:'하트를 줄임',tier:'안 산 아쿠아리움'}[w]||w)).join(' · '))}`:`한 번 받은 표시를 지우려 함 (${ESC(String(x.w).slice(5))})`}</span></li>`}).join(''):'<li><span>걸린 기록이 없어요</span></li>'}
 async function wishAdmin(done){const H=`<div class="q">바라는 점 확인</div><div class="chtab"><button type="button" data-act="wishadm" aria-pressed="${!done}">확인할 것</button><button type="button" data-act="wishadmok" aria-pressed="${!!done}">확인한 것</button></div>`;
   sub(H+'<ul class="gbl" id="wishA"><li><span>불러오는 중…</span></li></ul>');const r=await chRpc('wish_admin_list',{p_done:!!done}),A=document.getElementById('wishA');if(!A)return;
   if(r.err||!r.d||r.d.e){A.innerHTML=`<li><span>${KT(r.err==='PGRST202'?'준비중':'불러오지 못했어요')}</span></li>`;return}const l=r.d.l||[];
