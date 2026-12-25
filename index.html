@@ -574,6 +574,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 /* 2026-12-21: 사진 찍은 뒤 '공유하기'를 '사진 저장하기'와 같은 크기로 */
 #room #shotSave,#room #shotShare{height:50px!important;min-height:0!important;font-size:16px!important;font-weight:900!important}
+/* 닉네임 변경: 칸 아래에 버튼 (2026-12-25) */.room .nkp{text-align:center;word-break:keep-all}.room .nkr{max-width:420px;margin:0 auto}.room .nkr input{display:block;margin:0 0 10px;width:100%;box-sizing:border-box;min-height:48px;border:1px solid #B6D6D0;border-radius:11px;padding:10px;font:700 16px var(--font);color:#123F50;background:#FFFDF8;text-align:center}
 /* 바라는 점 (2026-12-21) */.room .wisht{width:100%;box-sizing:border-box;border:1px solid #B6D6D0;border-radius:11px;padding:10px;font:500 15px/1.5 var(--font);color:#123F50;background:#FFFDF8;resize:vertical}.room .wishb{width:100%;margin:8px 0 4px!important}.room .wishq{margin-top:14px!important;font-size:15px!important}.gbl li.wishi{grid-template-columns:1fr auto}.gbl li.wishi span{grid-column:1/-1;white-space:pre-wrap;word-break:break-word}.gbl li.wishi .opt{grid-column:1/-1;justify-self:end;height:34px;min-height:0;padding:0 14px;font-size:13px}
 
 
@@ -686,7 +687,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/m_train.svg" alt=""></i>훈련 도구</button>
  <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button>  <button class="di" type="button" data-dact="pwa"><i><img src="logbook/icons/m_app.png" alt=""></i>홈 화면에 추가</button>
  <button class="di" type="button" data-dact="cert"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 인증</button>
- <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 바꾸기</button>
+ <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 변경</button>
  <hr>
  <button class="di" type="button" data-dact="notice"><i><img src="logbook/icons/notice.svg" alt=""></i>공지사항</button>
  <button class="di" type="button" data-dact="wish"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점</button>
@@ -698,7 +699,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V182</div>
+ <div class="dver">V183</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -728,7 +729,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1225"></script>
-<script src="lang_en.js?v=1228"></script>
+<script src="lang_en.js?v=1229"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -738,7 +739,7 @@ const GAME_NAME='웨일스리조트';document.title=GAME_NAME;
 const WARN='<span class="wl">어지럽거나 몸이 불편하면 바로 멈추세요.</span> <span class="wl">반드시 버디와 함께 하세요.</span>';
 /* 2026-12-15 안내소·☰ 메뉴 한국어⇄English (메뉴 이름·이용안내·조작법). 게임 전체 영어는 나중에 큰 작업으로 */
 let LANG=(()=>{try{return localStorage.getItem('wr_lang')||'ko'}catch(e){return 'ko'}})()==='en'?'en':'ko';
-const MT={invite:['친구 초대하기','Invite friends'],checkin:['오늘 출석 체크','Daily check-in'],quest:['오늘의 퀘스트',"Today's quests"],guide:['이용안내','Guide'],controls:['조작법','Controls'],train:['훈련 도구','Training tools'],map:['리조트 지도','Resort map'],dm:['쪽지함','Messages'],cert:['자격 인증','Certification'],rename:['닉네임 바꾸기','Change nickname'],wish:['바라는 점','Wishes'],ad:['광고 문의','Ad inquiries'],notice:['공지사항','Notices'],bug:['버그 신고하기','Report a bug'],shot:['스크린샷','Screenshot']};
+const MT={invite:['친구 초대하기','Invite friends'],checkin:['오늘 출석 체크','Daily check-in'],quest:['오늘의 퀘스트',"Today's quests"],guide:['이용안내','Guide'],controls:['조작법','Controls'],train:['훈련 도구','Training tools'],map:['리조트 지도','Resort map'],dm:['쪽지함','Messages'],cert:['자격 인증','Certification'],rename:['닉네임 변경','Change nickname'],wish:['바라는 점','Wishes'],ad:['광고 문의','Ad inquiries'],notice:['공지사항','Notices'],bug:['버그 신고하기','Report a bug'],shot:['스크린샷','Screenshot']};
 /* ===== 게임 전체 영어 (2026-12-19 사용자 '전체 영어 진행'): 코드 속 한국어는 그대로 두고, ENG이면 영어 표(lang_en.js의 KE·KEP)에서 바꿔 보여 줌.
    KT('글') = 영어(표에 없으면 그대로 두고 K.miss에 모음). 화면(HTML) 글자·placeholder·aria-label은 kObs가 저절로 바꾸고, 맵 위 글씨(캔버스)는 toast·bubble·nameTag·emText가 K를 부름.
    새 글을 넣으면 lang_en.js에 한 줄 더할 것. 사람이 쓴 글(채팅·닉네임 등)을 담는 칸은 class "nok"를 붙이면 바꾸지 않음 */
@@ -1310,7 +1311,7 @@ const YOGI=/* 2026-12-25 간판에 얼굴이 가리던 남자를 여자 왼쪽 �
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  buddy:{en:'BUDDY MATCH',name:'버디 매칭방',bg:'#E3F3F3',d:'',a:[],lb:1},/* 2026-12-17 동호회 2채 자리. 동호회는 나중에 동호회 거리로 */
- lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['쪽지함','dm','','img:m_mail.svg'],['오늘 출석 체크','checkin','','img:calendar'],['오늘의 퀘스트','quest','','img:goal'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],['홈 화면에 추가','pwa','','img:m_app.png'],['자격 인증','cert','','img:m_cert.svg'],['닉네임 바꾸기','rename','','img:memo'],'|',['공지사항','notice','','img:notice.svg'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],['버그 신고하기','bug','','img:bug.svg'],['카카오 로그인','acct','','img:lock']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
+ lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['쪽지함','dm','','img:m_mail.svg'],['오늘 출석 체크','checkin','','img:calendar'],['오늘의 퀘스트','quest','','img:goal'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],['홈 화면에 추가','pwa','','img:m_app.png'],['자격 인증','cert','','img:m_cert.svg'],['닉네임 변경','rename','','img:memo'],'|',['공지사항','notice','','img:notice.svg'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],['버그 신고하기','bug','','img:bug.svg'],['카카오 로그인','acct','','img:lock']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>카카오 회원만 이용할 수 있어요.</li><li>욕설·비방, 광고, 같은 말 반복(도배)은 금지예요.</li><li>불편한 말은 길게 눌러 신고하거나 차단해 주세요.</li><li>규칙을 어기면 채팅이나 계정이 정지될 수 있어요.</li><li>대화는 24시간 뒤에 지워져요.</li></ul>',a:[],foot:['채팅방 입장하기','chat'],lb:1},
  shop2:{en:'PARTNER SHOP 1',name:'파트너샵 1',bg:'#EFE8FF',d:'',a:[],lb:1,pt:1},
@@ -1449,8 +1450,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='lang_ko'||a==='lang_en'){setLang(a==='lang_en'?'en':'ko');const bk=b.dataset.back;if(bk){const t=document.createElement('button');t.type='button';t.dataset.act=bk;t.hidden=true;roomEl.appendChild(t);t.click();t.remove()}else{const fm=roomFromMenu;openRoom('lobby');roomFromMenu=fm}}
   else if(a==='guide'||a==='guideKo'||a==='guideEn'){if(a!=='guide')setLang(a==='guideEn'?'en':'ko');sub(guideHTML(LANG))}
   else if(a==='rename'&&RB&&profLock('nick')){sub(profLockMsg('nick'))}
-  else if(a==='rename'&&RB&&PROF().nick){sub(`<p>머리 위에 보이는 닉네임이에요. 바꾸면 진주 ${NICK_FEE}개를 써요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt go" data-act="saveId">진주 ${NICK_FEE}개로 바꾸기</button></div>`)}
-  else if(a==='rename')sub(`<p>머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.</p><div class="row"><input id="newId" maxlength="12" value="${G.id}"><button type="button" class="opt" data-act="saveId">저장</button></div>`);
+  else if(a==='rename'&&RB&&PROF().nick){sub(`<p class="nkp">머리 위에 보이는 닉네임이에요. 바꾸면 진주 ${NICK_FEE}개를 써요. 한글 6자 · 영문 12자까지.</p><div class="nkr"><input id="newId" maxlength="12" value="${G.id}" aria-label="닉네임"><button type="button" class="opt go" data-act="saveId">변경</button></div>`)}
+  else if(a==='rename')sub(`<p class="nkp">머리 위에 보이는 닉네임이에요. 한글 6자 · 영문 12자까지.</p><div class="nkr"><input id="newId" maxlength="12" value="${G.id}" aria-label="닉네임"><button type="button" class="opt go" data-act="saveId">저장</button></div>`);
   else if(a==='saveId'){const v=(document.getElementById('newId').value||'').trim();if(!nickOK(v)){toast('닉네임은 한글 6자·영문 12자 이내로 정해 주세요');return}if(RB&&PROF().nick&&v!==G.id){if(G.gem<NICK_FEE){toast(`진주 ${NICK_FEE}개가 필요해요`);return}G.gem-=NICK_FEE;const pr=PROF();pr.nick=v;pr.nickAt=Date.now();PROFSET(pr);drawStats()}G.id=v;save();toast('닉네임을 바꿨어요');openRoom('lobby')}
   else if(a==='quiz')showQuiz();
   else if(a==='deep'){waveSet(false);sub(`${ttl('수심 이미지 트레이닝','deep')}${deepHTML()}${histBlock(['deep'])}<p class="warn">${WARN}<br>육상 이미지 트레이닝용입니다.</p>`);deepInit()}

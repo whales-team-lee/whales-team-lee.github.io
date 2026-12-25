@@ -126,6 +126,7 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
 "프리다이버 만들기": "Create your freediver",
 "닉네임": "Nickname",
 "성별": "Gender",
+"변경": "Change",
 "여자": "Female",
 "남자": "Male",
 "한글 6자 · 영문 12자까지": "Up to 12 letters (6 Korean)",
