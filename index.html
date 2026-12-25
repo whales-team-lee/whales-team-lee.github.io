@@ -698,7 +698,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V181</div>
+ <div class="dver">V182</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -2013,7 +2013,7 @@ const NICK_FEE=30,GEN_FEE=50,WEEK=7*24*3600*1000;
 // 테스트 중: 성별(남·여) 자유 변경 (1주일 잠금·진주 없음). 실서비스 전에 false로
 const TEST_FREE_GENDER=false;/* 2026-12-21 베타: 성별 1주일 잠금·진주 50 */
 const PROF=()=>jget('wr_prof',null)||{};const PROFSET=p=>store('wr_prof',JSON.stringify(p));
-function profLock(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date.now()-t<WEEK}
+function profLock(k){if(AC.me&&AC.me.adm)return false;/* 운영자는 1주일 잠금 없음, 진주는 같음 (2026-12-25) */const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return !!t&&Date.now()-t<WEEK}
 function profLeft(k){const p=PROF(),t=k==='nick'?p.nickAt:p.gAt;return Math.max(1,Math.ceil((WEEK-(Date.now()-t))/86400000))}
 function profLockMsg(k){return `<p>${k==='nick'?'닉네임':'성별'}은 정한 날부터 1주일 동안 바꿀 수 없어요. <b>${profLeft(k)}일</b> 뒤에 진주 ${k==='nick'?NICK_FEE:GEN_FEE}개로 바꿀 수 있어요.</p>`}
 /* 로그아웃 확인: 첫 화면과 같은 상자. 기록을 서버에 다 저장한 뒤에만 나감 */
