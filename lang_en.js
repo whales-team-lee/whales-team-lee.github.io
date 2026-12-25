@@ -1021,3 +1021,5 @@ Object.assign(window.KE,{"비회원 기록은 저장되지 않아요": "Guest pr
 Object.assign(window.KE,{"비회원은 연습만 할 수 있어요 (진주·XP 없음)": "Guests can only practice (no pearls or XP)", "지금은 살 수 없는 물건이에요": "This item can't be bought right now", "가진 물건이 아니에요": "You don't own this item", "오늘은 더 팔 수 없어요": "You can't sell any more today", "하루 최대치를 넘은 진주·XP, 산 기록 없는 물건, 지우려던 한 번 받은 표시 (90일 보관)": "Pearls/XP over the daily limit, items with no purchase record, and one-time flags someone tried to remove (kept 90 days)"});
 /* 2026-12-23 메쉬백팩 */
 Object.assign(window.KE,{"메쉬백팩": "Mesh backpack", "메쉬백팩 블랙": "Mesh backpack Black", "메쉬백팩 라벤더": "Mesh backpack Lavender", "메쉬백팩 스카이": "Mesh backpack Sky", "메쉬백팩 라임": "Mesh backpack Lime", "메쉬백팩 민트": "Mesh backpack Mint", "메쉬백팩 핑크": "Mesh backpack Pink"});
+/* 2026-12-25 메쉬 슬링백 */
+Object.assign(window.KE,{"메쉬 슬링백": "Mesh sling bag", "메쉬 슬링백 라임": "Mesh sling bag Lime", "메쉬 슬링백 민트": "Mesh sling bag Mint", "메쉬 슬링백 스카이": "Mesh sling bag Sky", "메쉬 슬링백 라벤더": "Mesh sling bag Lavender", "메쉬 슬링백 핑크": "Mesh sling bag Pink"});

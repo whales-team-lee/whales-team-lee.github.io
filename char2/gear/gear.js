@@ -5,7 +5,7 @@
    그리는 순서: 핀 뒤 → 헤어 뒤 → 몸 → 신발 → 웨이트벨트 → 다이브컴퓨터 → 핀 위(끈) → 두상·귀 → 헤어 앞 → 마스크
    운영전고칠것: 보유 확인(G.own) 없이 값만 맞으면 그림 — 스토어·꾸미기를 넣을 때 canWear로 거를 것 */
 const GEAR=(()=>{
-  const P='char2/gear/',V='?v=1223e';
+  const P='char2/gear/',V='?v=1225';
   const NCLIP=['black','clear','ruby','azure','orange','lime','navy','aqua'],NMODE=['worn','neck'];/* 노즈클립 V03: 코 + 목끈 worn(기본) · 목에만 neck. 코에만 clip은 2026-12-23 없앰(줄 항상) */
   const MASK2=['haenyeo_black','haenyeo_white','jjapollo_black','jjapollo_black_blue','jjapollo_black_pink','jjapollo_black_purple','jjapollo_white','jjapollo_white_gold','jjapollo_white_pink','jjapollo_white_purple','mirror_black','mirror_white'];/* 2026-12-23 해녀·트윈(파일 이름 jjapollo)·미러 마스크: mask/<이름>/{worn,raised}/방향.png, 값 mup:'up'이면 머리에 올림 (기본 쓰기). 베이직 black·white는 올린 모습 하나 */
   const MASK=['black','white',...MASK2],DC=['black','white'],FIN=['mono1','bi2','carbon','ice_white','ice_black','aurora_cool','aurora_warm','night_carbon','mermaid'];
@@ -17,7 +17,9 @@ const GEAR=(()=>{
   const HCASE=['black','silver','blue','desert_tan','yellow','orange'],ROBE=['a','rd','nv','ol','bb','tl','sk','pl','or']/* 2026-12-23 체인지로브 9색 (a = 차콜) */,RP={heart:[-2,-13],ok:[-5,-6],sitB_cross:[-5,-10],sitB_squat:[-3,-13],sitF_cross:[-2,-10],sitF_squat:[-7,-13],standB:[-6,-13],standF:[-6,-13],standS:[51,-17],vee:[-6,-6],walkB_0:[-7,-13],walkB_1:[-6,-13],walkB_2:[-1,-13],walkB_3:[0,-13],walkF_0:[-2,-13],walkF_1:[-2,-13],walkF_2:[-2,-13],walkF_3:[-2,-13],walkS_0:[-20,-14],walkS_1:[15,-14],walkS_2:[-20,-14],walkS_3:[15,-14],wave_0:[-5,-6],wave_1:[-5,-6]},
     CP={standB:[-260,-271],standF:[1,-271],standS:[12,-282],walkB_0:[-249,-125,1],walkB_1:[-265,-264],walkB_2:[-235,-244],walkB_3:[-263,-237],walkF_0:[1,-238],walkF_1:[1,-253],walkF_2:[-22,-70],walkF_3:[-19,-119],walkS_0:[63,-196],walkS_1:[-80,-283],walkS_2:[68,-195],walkS_3:[-80,-283]},nk=k=>k.replace('_suit','');
   /* 메쉬백팩 V03 (2026-12-23 사용자): 등에 메는 가방 6색 gear.bag, 로브 위에도 보임. 그림 bag/<색>/<동작>.webp(+옆모습 몸 뒤 _b), 자리 BP = 로브와 같은 512×600 판에서 잰 값 */
-  const BAG=['bk','lv','sk','lm','mt','pk'],BP={standF:[-69,-22],standS:[63,-23],standB:[-52,12],walkF_0:[-83,-25],walkF_1:[-74,-24],walkF_2:[-55,-24],walkF_3:[-57,-24],walkS_0:[-73,-24],walkS_1:[-21,-24],walkS_2:[-74,-22],walkS_3:[-21,-23],walkB_0:[-66,11],walkB_1:[-56,11],walkB_2:[-21,12],walkB_3:[-54,12],sitF_squat:[-73,-24],sitF_cross:[-80,-21],sitB_squat:[-56,12],sitB_cross:[-73,13],heart:[-43,-24],vee:[-83,-48],ok:[-82,-34],wave_0:[-121,-54],wave_1:[-80,-49]};
+  /* 메쉬 슬링백 V03 (2026-12-25 사용자): 가슴에 메는 가방 5색 gear.bag = 's_색' (백팩과 둘 중 하나). 그림 bag/s_<색>/<동작>.webp, 왼쪽 보기는 뒤집지 않고 따로 그린 _b. SP = 목 자리에서 잰 그림 왼쪽 위 */
+  const SLING=['s_lm','s_mt','s_sk','s_lv','s_pk'],SP={standF:[-81,31],standB:[-71,23],standS:[-32,28],standS_b:[-125,68],heart:[-81,31],vee:[-81,31],ok:[-81,31],wave_0:[-81,31],wave_1:[-81,31],walkF_0:[-80,32],walkF_1:[-81,31],walkF_2:[-82,30],walkF_3:[-81,31],walkB_0:[-69,23],walkB_1:[-71,23],walkB_2:[-73,24],walkB_3:[-71,23],walkS_0:[-29,28],walkS_1:[-32,28],walkS_2:[-27,28],walkS_3:[-32,28],walkS_0_b:[-127,70],walkS_1_b:[-125,68],walkS_2_b:[-131,67],walkS_3_b:[-125,68],sitF_squat:[-81,31],sitB_squat:[-71,23],sitF_cross:[-81,31],sitB_cross:[-71,23]};
+  const BAG=['bk','lv','sk','lm','mt','pk',...SLING],BP={standF:[-69,-22],standS:[63,-23],standB:[-52,12],walkF_0:[-83,-25],walkF_1:[-74,-24],walkF_2:[-55,-24],walkF_3:[-57,-24],walkS_0:[-73,-24],walkS_1:[-21,-24],walkS_2:[-74,-22],walkS_3:[-21,-23],walkB_0:[-66,11],walkB_1:[-56,11],walkB_2:[-21,12],walkB_3:[-54,12],sitF_squat:[-73,-24],sitF_cross:[-80,-21],sitB_squat:[-56,12],sitB_cross:[-73,13],heart:[-43,-24],vee:[-83,-48],ok:[-82,-34],wave_0:[-121,-54],wave_1:[-80,-49]};
   const HEX=/^#[0-9a-f]{6}$/i,FINJ={};
   const FLIPFIN=['mono1','mermaid'];/* 2026-12-21 사용자: 위아래 방향을 바꿀 수 있는 핀. 기본 = 발 넣는 곳이 위, fdir:'up' = 날이 위 (layers.json up: 그림 이름) */
   const side=k=>/^(standS|walkS)_/.test(k);
@@ -42,7 +44,7 @@ const GEAR=(()=>{
     if(g.nclip){const md=g.nmode||'worn',b=`${P}nclip/${g.nclip}/${md}/`;o.nclip={};for(const d of ['front','back','left','right']){if(md!=='clip')jobs.push(opt(hkLoad(`${b}${d}-under.png${V}`)).then(im=>o.nclip[d+'U']=im));if(md!=='neck'&&d!=='back')jobs.push(opt(hkLoad(`${b}${d}.png${V}`)).then(im=>o.nclip[d]=im))}}
     if(g.dc){o.dc={};for(const k of KEYS)for(const f of side(k)?['L','R']:['']){const n=dcName(k,f);if(n)jobs.push(opt(hkLoad(`${P}dc/${g.dc}/${n}.svg${V}`)).then(im=>o.dc[k+f]=im))}}
     if(g.robe){o.robe={};o.sk=w.sk;for(const k of KEYS)jobs.push(opt(hkLoad(`${P}robe/${g.robe}/${nk(k)}.webp${V}`)).then(im=>o.robe[k]=im))}
-    if(g.bag){o.bag={};for(const k of KEYS){const n=nk(k);if(!BP[n])continue;jobs.push(opt(hkLoad(`${P}bag/${g.bag}/${n}.webp${V}`)).then(im=>o.bag[k]=im));if(side(k))jobs.push(opt(hkLoad(`${P}bag/${g.bag}/${n}_b.webp${V}`)).then(im=>o.bag[k+'_b']=im))}}
+    if(g.bag){o.bag={sl:SLING.includes(g.bag)};for(const k of KEYS){const n=nk(k);if(!BP[n])continue;jobs.push(opt(hkLoad(`${P}bag/${g.bag}/${n}.webp${V}`)).then(im=>o.bag[k]=im));if(side(k))jobs.push(opt(hkLoad(`${P}bag/${g.bag}/${n}_b.webp${V}`)).then(im=>o.bag[k+'_b']=im))}}
     if(g.hcase){o.hcase={};for(const k of KEYS)if(CP[nk(k)])jobs.push(opt(hkLoad(`${P}hcase/${g.hcase}/${nk(k)}.webp${V}`)).then(im=>o.hcase[k]=im))}
     if(g.shoe){const [s,c]=g.shoe.split('_');o.shoe={};for(const k of KEYS)jobs.push(opt(hkLoad(`${P}shoe/${s}/${c}/${k}.png${V}`)).then(im=>o.shoe[k]=im))}
     if(g.belt){const b=g.belt;o.belt={};for(const k of KEYS)for(const f of side(k)?['L','R']:['']){const t=beltSVG(k,b.ws,{band:b.band,buckle:b.buckle},f||'R');if(t)jobs.push(opt(svgImg(t)).then(im=>o.belt[k+f]=im))}}
@@ -64,12 +66,12 @@ const GEAR=(()=>{
   const caseSit=(x,g,F,m)=>{const bk=F.view==='back',im=g.hcase[bk?'standB_suit':'standF_suit'],X=F.k.includes('cross')?218:204;if(im)x.drawImage(im,(bk?X:-X)-32,m.foot-m.neck[1]-151)};
   // stage: 'behind' = 헤어 뒤보다 먼저, 'over' = 몸 바로 위, 'top' = 헤어 앞 다음 (hd = 헤어와 같은 자리에 그리는 함수)
   function draw(x,o,F,m,stage,hd){const g=o.gear;if(!g)return;const L=F.face==='L',s=F.view==='side'?F.face||'R':'',c=!window.hkNoCase&&g.hcase,q=CP[nk(F.k)];
-    if(stage==='behind'){fin(x,o,F,'behind');if(c&&q&&q[2])put(x,c[F.k],m,q,L);if(g.bag&&g.bag[F.k+'_b'])put(x,g.bag[F.k+'_b'],m,BP[nk(F.k)],L)}
+    if(stage==='behind'){fin(x,o,F,'behind');if(c&&q&&q[2])put(x,c[F.k],m,q,L);if(g.bag&&!g.bag.sl&&g.bag[F.k+'_b'])put(x,g.bag[F.k+'_b'],m,BP[nk(F.k)],L)}
     else if(stage==='over'){if(g.shoe)asBody(x,g.shoe[F.k],m,L);if(g.nclip&&hd&&!g.robe){const im=g.nclip[(F.view==='side'?(F.face==='R'?'right':'left'):F.view)+'U'];if(im)hd(im)}/* 노즈클립 목끈: 머리와 같은 자리 (몸 위, 머리 아래) */if(g.belt&&!g.robe)asBody(x,g.belt[F.k+s],m,L);
       if(g.dc&&!g.robe){const im=g.dc[F.k+s];if(im){if(L)x.drawImage(im,-(m.w-m.neck[0]),-m.neck[1]);else x.drawImage(im,-m.neck[0],-m.neck[1])}}/* 왼쪽 보기 시계는 뒤집은 몸 좌표로 그려 둔 그림 */
       if(g.robe&&g.robe[F.k]){const r=g.rc=g.rc||{};put(x,r[F.k]=r[F.k]||window.hkSkin(g.robe[F.k],g.sk),m,RP[nk(F.k)],L)}/* 로브 그림의 손은 내 피부색으로 */
-      if(g.bag&&g.bag[F.k])put(x,g.bag[F.k],m,BP[nk(F.k)],L);/* 가방은 로브 위 */
+      const sl=()=>{const b=L&&side(F.k)?'_b':'',im=g.bag[F.k+b],p=SP[nk(F.k)+b];if(im&&p)x.drawImage(im,p[0],p[1])};if(g.bag&&g.bag.sl){if(F.view==='back')sl()}else if(g.bag&&g.bag[F.k])put(x,g.bag[F.k],m,BP[nk(F.k)],L);/* 가방은 로브 위 */
       if(c){if(q&&!q[2])put(x,c[F.k],m,q,L);else if(/^sit/.test(F.k))caseSit(x,g,F,m)}
-      if(!g.robe||F.view!=='front')fin(x,o,F,'over')}/* 2026-12-23 사용자: 핀이 케이스(가방)보다 바깥 — 케이스 다음에 핀 */
+      if(!g.robe||F.view!=='front')fin(x,o,F,'over');if(g.bag&&g.bag.sl&&F.view!=='back')sl()/* 2026-12-25 사용자: 슬링백은 핀 끈·케이스보다 맨 위 (뒷모습은 끈뿐이라 등에 멘 핀 아래) */}/* 2026-12-23 사용자: 핀이 케이스(가방)보다 바깥 — 케이스 다음에 핀 */
     else if(stage==='top'&&hd){const d=F.view==='side'?(F.face==='R'?'right':'left'):F.view;if(g.mask&&g.mask[d])hd(g.mask[d]);if(g.nclip&&g.nclip[d])hd(g.nclip[d])}}
-  return{fix,key,load,draw,BAG,NCLIP,NMODE,HCASE,MASK,MASK2,DC,FIN,SHOE,RAIL,RAILFIN,RAILDEF,railOf,V,FLIPFIN}})();
+  return{fix,key,load,draw,BAG,SLING,NCLIP,NMODE,HCASE,MASK,MASK2,DC,FIN,SHOE,RAIL,RAILFIN,RAILDEF,railOf,V,FLIPFIN}})();
