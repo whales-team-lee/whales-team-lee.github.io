@@ -133,6 +133,16 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
     'nature-006': (-7.40, 21.40),   # 219.3,164.3 → 211.9,185.7 (2026-12-16 아쿠아빌라 새 자리 앞 수조를 가리던 야자)
     'nature-018': (0.60, 3.00),   # 222.6,171.8 → 223.2,174.8 (아쿠아빌라 앞마당을 가리던 야자)
     'streetlamp-26': (-3.30, 0.00),   # 191.2,176.1 → 187.9,176.1 (2026-12-16 공동구매 샵 진입로 자리라 왼쪽으로)
+    # 2026-12-25 사용자: 윈드배너 5·파라솔 4(돗자리·그림자 포함)를 리조트 쪽 잔디 앞으로
+    'windbanner-01': (7.00, 10.50),
+    'windbanner-04': (2.00, 8.50),
+    'windbanner-02': (0.00, 6.00),
+    'windbanner-05': (0.00, 5.00),
+    'windbanner-03': (7.00, 3.50),
+    'beach-set-01-parasol': (13.00, 19.50),
+    'beach-set-03-parasol': (4.00, 4.50),
+    'beach-set-06-parasol': (0.00, 8.50),
+    'beach-set-08-parasol': (0.00, 7.00),
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 레스토랑 앞 길 끝을 가리던 나무 → 빈 잔디 (2026-12-08)
 PSHOP_BOX = [[PSHOP_O[0], PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1]], [PSHOP_O[0] + PSHOP_S, PSHOP_O[1] + PSHOP_S], [PSHOP_O[0], PSHOP_O[1] + PSHOP_S]]
@@ -379,8 +389,9 @@ def in_poly(p, x, y):
     return c
 
 
-far = trash['avoid'] + [[t[1], t[2], 5] for t in tri] + [[a['parasol']['worldCenterM'][0] * U, a['parasol']['worldCenterM'][1] * U, 6] for a in MAP['beachAmenities']] \
-    + [[w['worldCenterM'][0] * U, w['worldCenterM'][1] * U, 6] for w in MAP['windbanners']]
+_mv = lambda i, c: [(c[0] + TREE_MOVE.get(i, (0, 0))[0]) * U, (c[1] + TREE_MOVE.get(i, (0, 0))[1]) * U, 6]
+far = trash['avoid'] + [[t[1], t[2], 5] for t in tri] + [_mv(a['parasol']['id'], a['parasol']['worldCenterM']) for a in MAP['beachAmenities']] \
+    + [_mv(w['id'], w['worldCenterM']) for w in MAP['windbanners']]
 bt = [[], []]
 for yu in range(int(trash['box'][2]), int(trash['box'][3]) + 1, 2):
     for xu in range(int(trash['box'][0]), int(trash['box'][1]) + 1, 2):

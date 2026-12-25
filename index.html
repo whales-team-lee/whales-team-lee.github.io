@@ -614,11 +614,14 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 
 /* 2026-12-21 사용자: 동작 버튼은 음소거와 같은 모양 하나로 접고, 누르면 왼쪽으로 펼침 (V108의 가로 한 줄을 대체) */
 .emotes{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));transform:none!important;bottom:calc(var(--sab) + 22px);padding:0;background:none!important;box-shadow:none!important;align-items:center}
-#emoT{position:relative;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}#emoT img{width:26px;height:26px;pointer-events:none}#emoT[aria-expanded=true]{background:rgba(214,245,239,.95);border-color:#5CCFC0}
+#emoT{position:relative;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}#emoT img{width:26px;height:26px;pointer-events:none}#emoT[aria-expanded=true] img{transform:scaleX(-1)}#emoT[aria-expanded=true]{background:rgba(214,245,239,.95);border-color:#5CCFC0}
 #emoT::before{content:'';position:absolute;inset:-3px -8px -12px}
 .emx{display:flex;gap:6px}.emx[hidden]{display:none}
 .emotes .emx .emo{position:relative;width:36px;height:36px;border-radius:10px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.82)}.emotes .emx .emo img{width:28px;height:28px}.emotes .emx .emo::before{content:'';position:absolute;inset:-6px -3px}
 .emotes .emx .emo[aria-pressed=true]{background:#0E5E8C}
+/* 2026-12-25 사용자: 소리·동작 버튼도 위쪽 버튼(지도·확성기·내 캐릭터)과 같은 모양 */
+.zooms{bottom:calc(var(--sab) + 70px)}#muteBtn,#emoT{box-sizing:border-box;width:40px;height:40px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25);backdrop-filter:none}
+.emotes .emx .emo{box-sizing:border-box;border:2px solid #5CCFC0;border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25)}#emoT[aria-expanded=true]{background:#D6F5EF}#emoT img{width:28px;height:28px}
 /* 2026-12-21 버디 게시판: 버튼 높이 줄이기(글씨 그대로) · 정렬 줄 · 레벨·지역·장소는 한 줄. 누르는 범위는 보이는 것보다 위아래로 넓게 */
 .bdh button{height:34px;padding:0 14px}.bdk button{height:36px}.bdf .bds,#bdS,#bdDd{height:38px}.bdc{padding:9px 12px}.bdcs{margin:3px 0 -2px;gap:0 6px}.bdcx{display:flex;gap:5px;min-width:0;max-width:100%}.bdcx.w{flex-wrap:wrap}
 .room .bdch{flex:none;height:32px;padding:5px 0;border:0;background:none;border-radius:0;overflow:visible}.room .bdch i{display:block;box-sizing:border-box;height:22px;padding:0 8px;border:1px solid #B6D6D0;border-radius:999px;background:#E9F8F4;color:#007C7A;font:800 12.5px/20px var(--font);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room .bdcx:not(.w) .bdch.cp{flex:0 1 auto;min-width:0}.bdcs em{height:20px;line-height:20px}
@@ -692,7 +695,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V168</div>
+ <div class="dver">V169</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -712,7 +715,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <div id="fx" aria-hidden="true"></div><div id="ptr" hidden aria-hidden="true"><img src="act/hand.webp?v=1222" alt=""></div>
 <div class="tut" id="tut" hidden role="status"></div>
 <div class="btbar" id="btBar" hidden><span>줍는 동안 훈련해요</span><button type="button" id="btTrain">훈련 도구</button><button type="button" id="btX" class="btx" aria-label="닫기">✕</button></div>
-<div class="emotes" id="emotes" hidden><div class="emx" id="emx" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false" aria-label="앉기" title="앉기"><img src="act/sit.webp?v=1216" alt="" draggable="false"></button><button class="emo" type="button" data-emo="wave" aria-label="인사" title="인사"><img src="act/wave.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="ok" aria-label="OK" title="OK"><img src="act/ok.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="v" aria-label="브이" title="브이"><img src="act/v.webp?v=1209" alt="" draggable="false"></button><button class="emo" type="button" data-emo="heart" aria-label="하트" title="하트"><img src="act/heart.webp?v=1209" alt="" draggable="false"></button></div><button class="zoom" type="button" id="emoT" aria-expanded="false" aria-label="동작 고르기"><img src="act/sit.webp?v=1216" alt="" draggable="false"></button></div>
+<div class="emotes" id="emotes" hidden><div class="emx" id="emx" hidden><button class="emo" type="button" id="sitBtn" aria-pressed="false" aria-label="앉기" title="앉기"><img src="act/sit.webp?v=1225b" alt="" draggable="false"></button><button class="emo" type="button" data-emo="wave" aria-label="인사" title="인사"><img src="act/wave.webp?v=1225b" alt="" draggable="false"></button><button class="emo" type="button" data-emo="ok" aria-label="OK" title="OK"><img src="act/ok.webp?v=1225b" alt="" draggable="false"></button><button class="emo" type="button" data-emo="v" aria-label="브이" title="브이"><img src="act/v.webp?v=1225b" alt="" draggable="false"></button><button class="emo" type="button" data-emo="heart" aria-label="하트" title="하트"><img src="act/heart.webp?v=1225b" alt="" draggable="false"></button></div><button class="zoom" type="button" id="emoT" aria-expanded="false" aria-label="동작 고르기"><img src="act/more.svg?v=1225" alt="" draggable="false"></button></div>
 <div class="joy" id="joy" aria-label="이동 조이스틱"><b style="left:37px;top:3px">▲</b><b style="left:37px;bottom:3px">▼</b><b style="left:5px;top:35px">◀</b><b style="right:5px;top:35px">▶</b><i id="knob"></i></div>
 <div class="ask bobar" id="boBar" hidden role="status"><b id="boT"></b><div class="ab"><button type="button" id="boOff">내리기</button></div></div>
 <div class="ask bobar" id="flBar" hidden role="group" aria-label="부이에서"><div class="ab"><button type="button" id="flGo">훈련 시작</button><button type="button" id="flOut">해변으로</button></div></div>
@@ -779,13 +782,13 @@ const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)thr
 const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){let ov=await IMG('m13/overview.webp?v=21');
+async function G13(p){let ov=await IMG('m13/overview.webp?v=22');
   /* 전체 지도·작은 바탕 그림에도 공동구매 광고판 덮개(정사각형 판)를 얹음 (2026-12-19). 맵을 다시 만들면 지울 것 */
   try{const cov=await IMG('m13/gbuy_front.svg?v=1219'),c=document.createElement('canvas'),k=ov.width/p.W;c.width=ov.width;c.height=ov.height;const x=c.getContext('2d');x.drawImage(ov,0,0);x.drawImage(cov,2628*k,5250*k,800*k,650*k);ov=c}catch(e){}
   return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=26'}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src='m13/tiles/'+key+'.webp?v=27'}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -864,7 +867,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=46','m13/objects.json?v=19','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all(['m13/walk.json?v=47','m13/objects.json?v=20','chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
@@ -1294,7 +1297,7 @@ NPCS.push({id:'yogat',x:W.npc.yogat[0],y:W.npc.yogat[1],hx:W.npc.yogat[0],hy:W.n
 const LINES={};/* NPC 대사는 아래 Object.assign(LINES,…)에서 정함 (2026-12-15 옛 직원 대사 삭제) */
 // ---------- buildings (same menus as the current game)
 const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coach).map(m=>[m.x,m.y]);
-const YOGI=[2,9].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'long_straight',nhc:'dbrown',sk:1,ot:'basic',sc:'mint',pc:'white'},{g:'m',nh:'wave_curtain',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
+const YOGI=/* 2026-12-25 간판에 얼굴이 가리던 남자를 여자 왼쪽 매트로 (9 → 1) */[2,1].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'long_straight',nhc:'dbrown',sk:1,ot:'basic',sc:'mint',pc:'white'},{g:'m',nh:'wave_curtain',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
  buddy:{en:'BUDDY MATCH',name:'버디 매칭방',bg:'#E3F3F3',d:'',a:[],lb:1},/* 2026-12-17 동호회 2채 자리. 동호회는 나중에 동호회 거리로 */
@@ -1388,7 +1391,7 @@ function ctlHTML(){const en=LANG==='en',I=n=>/\./.test(n)?n:'logbook/icons/'+n+'
   const R=en?[['c_tap','Tap to walk there','Tap twice to walk faster'],['c_drag','Drag to move the map',''],['m_ctrl','Joystick','Drag from the bottom of the screen'],['c_pinch','Zoom in and out','Pinch with two fingers'],['m_map','Resort map','Tap a place to walk there'],['c_dress','Dress up','Clothes, hair and skin'],['c_spot','Yellow marker','Step on it or tap it to go inside'],['m13/trash/pet_bottle.webp','Tap trash to pick it up','You get pearls']]:
    [['c_tap','누르면 그곳으로 걸어가요','두 번 누르면 빠르게 걸어요'],['c_drag','끌면 지도가 움직여요',''],['m_ctrl','조이스틱','화면 아래쪽에서 끌어요'],['c_pinch','확대 · 축소','두 손가락으로 벌리고 오므려요'],['m_map','리조트 지도','장소를 누르면 그곳으로 걸어가요'],['c_dress','꾸미기','옷 · 헤어 · 피부 바꾸기'],['c_spot','노란 표식','밟거나 누르면 들어갈 수 있어요'],['m13/trash/pet_bottle.webp','쓰레기를 누르면 주워요','진주를 받아요']];
   const A=[['sit',en?'Sit':'앉기'],['wave',en?'Wave':'인사'],['ok','OK'],['v',en?'V':'브이'],['heart',en?'Heart':'하트']];
-  return `<div class="ctl">${R.map(row).join('')}${row(['act/wave.webp',en?'Action button':'동작 버튼',en?'Tap the button on the right to open it':'오른쪽 버튼을 누르면 펼쳐져요'])}<div class="ctr ca"><span class="cta">${A.map(([k,n])=>`<span><i><img src="act/${k}.webp" alt=""></i>${n}</span>`).join('')}</span></div></div>`}
+  return `<div class="ctl">${R.map(row).join('')}${row(['act/more.svg?v=1225',en?'Action button':'동작 버튼',en?'Tap the button on the right to open it':'오른쪽 버튼을 누르면 펼쳐져요'])}<div class="ctr ca"><span class="cta">${A.map(([k,n])=>`<span><i><img src="act/${k}.webp" alt=""></i>${n}</span>`).join('')}</span></div></div>`}
 function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')+'</ul>';
   return `<div class="lgt"><button type="button" class="${l==='ko'?'on':''}" data-act="guideKo">KOR</button><button type="button" class="${l==='en'?'on':''}" data-act="guideEn">ENG</button></div>`+/* 2026-12-15 언어는 안내소·☰ 메뉴와 같은 값(LANG) */
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}`}
@@ -2961,16 +2964,15 @@ const EMO={wave:{sheet:'nc_emote',row:0,fps:7,seq:[0,1,2,3,2,3,2,3,1,0],say:'안
 function startEmo(k){if(!RB)return;const e=EMO[k];if(!e)return;tmEv('emo:'+k);P.path=[];P.onArrive=null;P.sit=null;P.run=false;P.dir='down';P.emo={k,t0:performance.now()};syncSitBtn();if(e.say){P.say=e.say;P.sayT=2.2}}
 function drawEmo(sx,sy){const e=EMO[P.emo.k],i=Math.floor((performance.now()-P.emo.t0)/1000*e.fps);if(i>=e.seq.length){if(e.hold==null){P.emo=null;return null}return drawNC(e.sheet,e.row,e.hold,sx,sy,true)}
   return drawNC(e.sheet,e.row,e.seq[i],sx,sy,true)}
-function syncSitBtn(){const b=document.getElementById('sitBtn');if(b){const t=P.sit&&!riding()?'서기':'앉기';b.setAttribute('aria-pressed',!!P.sit);b.setAttribute('aria-label',t);b.title=t;b.firstChild.src='act/'+(P.sit&&!riding()?'stand':'sit')+'.webp?v=1216'}emoTSync()}/* 앉아 있으면 서기 아이콘 */
-/* 접힌 동작 버튼: 마지막에 쓴 동작 그림, 앉아 있으면 '서기' 그림이고 한 번에 일어남 */
-var emoLast='sit';
-function emoTSync(){const t=document.getElementById('emoT');if(!t)return;const k=P.sit&&!riding()?'stand':emoLast,u='act/'+k+'.webp?v='+(k==='stand'||k==='sit'?'1216':'1209');if(t.firstChild.getAttribute('src')!==u)t.firstChild.src=u;t.setAttribute('aria-label',KT(P.sit&&!riding()?'서기':'동작 고르기'))}
+function syncSitBtn(){const b=document.getElementById('sitBtn');if(b){const t=P.sit&&!riding()?'서기':'앉기';b.setAttribute('aria-pressed',!!P.sit);b.setAttribute('aria-label',t);b.title=t;b.firstChild.src='act/'+(P.sit&&!riding()?'stand':'sit')+'.webp?v=1225b'}emoTSync()}/* 앉아 있으면 서기 아이콘 */
+/* 접힌 동작 버튼: 화살표 '<'(펼치면 '>'), 앉아 있으면 '서기' 그림이고 한 번에 일어남 */
+function emoTSync(){const t=document.getElementById('emoT');if(!t)return;const u=P.sit&&!riding()?'act/stand.webp?v=1225b':'act/more.svg?v=1225';if(t.firstChild.getAttribute('src')!==u)t.firstChild.src=u;t.setAttribute('aria-label',KT(P.sit&&!riding()?'서기':'동작 고르기'))}
 function emoOpen(on){document.getElementById('emx').hidden=!on;document.getElementById('emoT').setAttribute('aria-expanded',on)}
 function toggleSit(){if(riding()){P.emo=null;return}if(P.sit){P.sit=null;syncSitBtn();return}if(poolNow){toast('물속에서는 앉을 수 없어요');return}P.path=[];P.onArrive=null;P.emo=null;P.run=false;
   const deck=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];if(P.dir!=='up')P.dir='down';
   P.sit=deck?{z:DECKZ,kind:'mat'}:{z:0,kind:'floor'};syncSitBtn()}
 if(RB){
-  document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{emoLast=b.dataset.emo;emoOpen(false);startEmo(b.dataset.emo)});document.getElementById('sitBtn').onclick=()=>{emoLast='sit';emoOpen(false);toggleSit()};document.getElementById('emoT').onclick=()=>{if(P.sit&&!riding()){emoOpen(false);toggleSit();return}emoOpen(document.getElementById('emx').hidden)};document.addEventListener('pointerdown',e=>{if(!document.getElementById('emx').hidden&&!e.target.closest('#emotes'))emoOpen(false)},true);setTimeout(goLink,900);setTimeout(guestAsk,3500)}
+  document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{emoOpen(false);startEmo(b.dataset.emo)});document.getElementById('sitBtn').onclick=()=>{emoOpen(false);toggleSit()};document.getElementById('emoT').onclick=()=>{if(P.sit&&!riding()){emoOpen(false);toggleSit();return}emoOpen(document.getElementById('emx').hidden)};document.addEventListener('pointerdown',e=>{if(!document.getElementById('emx').hidden&&!e.target.closest('#emotes'))emoOpen(false)},true);setTimeout(goLink,900);setTimeout(guestAsk,3500)}
 /* 바로 가는 주소 (2026-12-21): ?go=wish → 바라는 점 화면. 맵이 준비된 뒤 한 번, 첫 화면(가입)이 떠 있으면 닫힌 뒤 */
 function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go');try{const v=sessionStorage.getItem('wr_go');if(v==='wish'||/^mc:/.test(v)){g=v;sessionStorage.removeItem('wr_go')}}catch(e){}
   if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),

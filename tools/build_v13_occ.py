@@ -100,6 +100,16 @@ def spec(src, out):
     'nature-006': (-7.40, 21.40),   # 219.3,164.3 → 211.9,185.7 (2026-12-16 아쿠아빌라 새 자리 앞 수조를 가리던 야자)
     'nature-018': (0.60, 3.00),   # 222.6,171.8 → 223.2,174.8 (아쿠아빌라 앞마당을 가리던 야자)
     'streetlamp-26': (-3.30, 0.00),   # 191.2,176.1 → 187.9,176.1 (2026-12-16 공동구매 샵 진입로 자리라 왼쪽으로)
+    # 2026-12-25 사용자: 윈드배너 5·파라솔 4(돗자리·그림자 포함)를 리조트 쪽 잔디 앞으로
+    'windbanner-01': (7.00, 10.50),
+    'windbanner-04': (2.00, 8.50),
+    'windbanner-02': (0.00, 6.00),
+    'windbanner-05': (0.00, 5.00),
+    'windbanner-03': (7.00, 3.50),
+    'beach-set-01-parasol': (13.00, 19.50),
+    'beach-set-03-parasol': (4.00, 4.50),
+    'beach-set-06-parasol': (0.00, 8.50),
+    'beach-set-08-parasol': (0.00, 7.00),
     'burger-a-frame': (-1.00, -2.40),   # 162.0,165.7 → 161.0,163.3 (2026-12-09 탁자·의자와 겹쳐 버거 컨테이너 왼쪽 옆으로)
 }   # 옮긴 나무 (tools/build_v13_clean.py TREE_MOVE)
     for n in M['naturePlants'] + [x for x in M['landscaping'] if x['type'] != 'flowerpot'] + M['windbanners']:
@@ -115,7 +125,8 @@ def spec(src, out):
             c = (c[0] + MOVE[n['id']][0], c[1] + MOVE[n['id']][1])
         L.append({'el': n['id'], 'k': 'tree', 'box': pt_box(c)})
     for a in M['beachAmenities']:
-        L.append({'el': a['parasol']['id'], 'k': 'tree', 'box': pt_box(a['parasol']['worldCenterM'])})
+        c = a['parasol']['worldCenterM']; m_ = MOVE.get(a['parasol']['id'], (0, 0))
+        L.append({'el': a['parasol']['id'], 'k': 'tree', 'box': pt_box((c[0] + m_[0], c[1] + m_[1]))})
     for s in M['outdoorShowers']:
         L.append({'el': s['id'], 'k': 'tree', 'box': pt_box(s['worldCenterM'], 0.2)})
     for s in M['constructionEntranceSigns']:
