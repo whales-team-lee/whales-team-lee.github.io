@@ -698,7 +698,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V180</div>
+ <div class="dver">V181</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -834,7 +834,7 @@ async function pbSync(){if(PBV.busy||document.hidden)return;pbMode();const g=PBV
 function pbSend(p,fn,a,bad){p.pd=(p.pd||0)+1;PBV.q=PBV.q.then(async()=>{const r=await chRpc(fn,a);p.pd--;if(!r.err&&r.d&&r.d.ok){p.v=Math.max(p.v||0,+r.d.v||0);return}p.v=0;PBV.v=-1;PBV.re=true;bad(r.d&&r.d.e);PBV.at=PBV.tr=0}).catch(()=>{})}
 function pbGrab(p){pbSend(p,'peb_take',{p_id:p.id},e=>{if(PEBC===p)PEBC=null;toast(e==='held'?'다른 다이버가 먼저 들었어요':pebName(p)+'을 들지 못했어요\n잠시 뒤 다시 해 주세요')})}
 function pbPut(p){pbSend(p,'peb_put',{p_id:p.id,p_x:+p.x.toFixed(2),p_y:+p.y.toFixed(2)},e=>{if(!PEBC)toast(pebName(p)+'을 옮기지 못했어요\n잠시 뒤 다시 해 주세요')})}
-setInterval(()=>{if(!document.hidden&&pbDue(Date.now()-(otRide()&&!PBV.nt?4000:0)))pbSync()},2000);
+setInterval(()=>{if(PEB13&&!document.hidden&&pbDue(Date.now()-(otRide()&&!PBV.nt?4000:0)))pbSync()},2000);/* PEB13 = 맵을 처음 그린 뒤. 그 전에는 otRide를 부를 수 없음 */
 function peb13Init(){if(PEB13)return;PBV.t0=performance.now();PEB13=W.pebbles.map(([id,a,x,y,r,k])=>({id,a,x,y,r:r*Math.PI/180,k:k||1}))}
 function pebImg(a){let im=PIM13[a];if(!im){im=PIM13[a]=new Image();im.src='m13/peb/'+a+'.webp?v=3'}return im}
 function drawPebbles13(){peb13Init();if(!PBV.ok&&!PBV.fail&&performance.now()-PBV.t0<6000)return;/* 처음 받을 때까지(최대 6초) 기다림: 처음 자리가 잠깐 보였다 바뀌지 않게 */const s=cam.s,x0=cam.x-20,y0=cam.y-20,x1=cam.x+vw/s+20,y1=cam.y+vh/s+20;
