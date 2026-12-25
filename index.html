@@ -642,7 +642,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 #drawer .dkn{margin:4px 0 2px;text-align:center;font-size:11px;font-weight:500;color:#5B7480}.hsheet .gwt{text-align:center;word-break:keep-all;margin:10px 0 12px;color:#123F50;font-size:14px;line-height:1.55}.hsheet .gwb{display:flex;flex-direction:column;gap:8px}.hsheet .gwb .kkb{width:100%;margin:0}.hsheet .gwb .hno{width:100%;min-height:44px}.oscd{position:fixed;left:50%;top:64%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;font:900 84px/1 'Noto Sans KR',sans-serif;color:#fff;-webkit-text-stroke:3px #123F50;paint-order:stroke fill;text-shadow:0 4px 14px rgba(18,63,80,.45);text-align:center}
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
-<div id="load" role="status" aria-label="리조트에 입장 중"><div id="ldS"><div id="ldW"><div id="ldSea"></div><div id="ldF"></div><svg id="ldR" width="390" height="4000"></svg><img id="ldB" src="load/buoy.webp" alt=""></div><svg id="ldP" width="390" height="844" style="left:0;top:0;overflow:visible"></svg><img id="ldC" src="load/diver.webp" alt=""><div id="ldM"><span>0</span><small>m</small></div></div><div id="ldK"></div><img id="ldL" src="load/logo.webp" alt=""></div>
+<div id="load" role="status" aria-label="리조트에 입장 중"><div id="ldS"><div id="ldW"><div id="ldSea"></div><div id="ldF"></div><svg id="ldY" width="390" height="1100" style="left:0;top:0"></svg><canvas id="ldB"></canvas><svg id="ldR" width="390" height="4000"></svg></div><svg id="ldP" width="390" height="844" style="left:0;top:0;overflow:visible"></svg><canvas id="ldN" style="left:0;top:0"></canvas><img id="ldC" src="load/diver.webp" alt=""><div id="ldM"><span>0</span><small>m</small></div></div><div id="ldK"></div><img id="ldL" src="load/logo.webp" alt=""></div>
 <script>/* 첫 로딩화면 '바닷속 하강' (2026-12-23 사용자): 줄을 따라 일정한 속도로 30m까지 → 다이버가 화면 밖으로 → 웨일스 로고.
  30m가 지나도 준비가 안 되면 같은 속도로 100m까지 계속 내려가고, 준비되면 그 자리에서 로고 (2026-12-25 사용자).
  처음 접속(wr_ld 없음)은 끝까지, 두 번째부터는 게임이 준비되면 바로 로고로. 100m까지도 준비가 안 되면 로고에서 기다림. 그림 load/(생물은 마린커넥트 tiles를 줄인 것). 게임 쪽은 LD.ok()·LD.fail()만 부름 */
@@ -652,15 +652,51 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let k=1,ox=0,H=844,t=0,LT=1e9,ready=false,off=0,dead=false,last=0;
  const fit=()=>{const w=innerWidth,h=innerHeight;k=Math.min(h/844,w/372);ox=(w-390*k)/2;H=h/k;$('ldS').style.transform=`translate(${ox}px,0) scale(${k})`};fit();addEventListener('resize',fit);
+ /* 부이·로프 잠금장치·랜야드 그림(캔버스 x에 그림). 로딩과 수심 트레이닝 '그림 보기'(deepView)가 함께 씀 (2026-12-26 사용자: 로딩도 같은 모양으로) */
+ function art(x){const INK='#16324A';
+  /* 부이: 옆모습만(윗면 없음). 노란 튜브 + 검은 덮개 끝·손잡이·버클 띠·D링 (2026-12-25 사용자 사진 참고, 상표 없이 새로 그림). y = 수면 */
+  const rope=f=>{for(const [c,w] of [[INK,7],['#fff',4.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()}};/* 줄은 모두 같은 굵기, 무늬 없음 */
+  function buoyTop(y,tilt,tm){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const K='#15181C',box=(X,Y,w,h,q)=>{x.beginPath();x.roundRect(X,Y,w,h,q);x.fill();x.stroke()};
+    /* 남은 줄: 잠금장치에서 느슨하게 처졌다가 부이 옆면에 붙어 올라가 위 가장자리를 낮게 넘어 안쪽으로(덮개·몸통이 끝을 가림) */
+    const th=tilt*.006,c0=Math.cos(th),s0=Math.sin(th),v=Math.sin(tm*.9)*4;x.rotate(th);rope(()=>{x.moveTo(-11*c0+63*s0,11*s0+63*c0);x.bezierCurveTo(-34+v*.5,82,-80+v,70,-79+v*.4,28);x.bezierCurveTo(-78.5,12,-77,4,-77,-9);x.bezierCurveTo(-77,-25,-66,-38,-51,-38.5);x.bezierCurveTo(-44,-38.5,-42,-33,-41,-26)});
+    /* 양끝 손잡이 */x.strokeStyle=K;x.lineWidth=5;for(const s of [-1,1]){x.beginPath();x.moveTo(s*68,-20);x.bezierCurveTo(s*80,-20,s*80,-1,s*69,-1);x.stroke()}
+    /* 검은 덮개 끝 */x.fillStyle=K;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(-56,-26);x.quadraticCurveTo(-50,-34,-38,-34);x.lineTo(38,-34);x.quadraticCurveTo(50,-34,56,-26);x.closePath();x.fill();x.stroke();
+    /* 몸통 */const g=x.createLinearGradient(0,-30,0,10);g.addColorStop(0,'#FFE23F');g.addColorStop(.5,'#FFCD14');g.addColorStop(1,'#D99A00');x.fillStyle=g;x.lineWidth=2.5;box(-73,-29,146,38,18)/* 두께: 처음보다 30% 얇게 (2026-12-25 사용자) */;
+    x.strokeStyle='rgba(150,100,0,.4)';x.lineWidth=1;for(const Y of [-20,2]){x.beginPath();x.moveTo(-64,Y);x.lineTo(64,Y);x.stroke()}
+    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.beginPath();x.moveTo(-46,-24.5);x.lineTo(-18,-24.5);x.stroke();
+    /* 버클 띠·홈 있는 손잡이 */for(const s of [-1,1]){x.fillStyle=K;x.fillRect(s*53-4,-29,8,37);x.fillStyle='#3A424C';x.strokeStyle=INK;x.lineWidth=1;box(s*53-6,-24,12,8,2);
+      x.fillStyle=K;for(const e of [-1,1])x.fillRect(s*29+e*13-2.5,-15,5,9);box(s*29-12,-11.5,24,7.5,3.5);x.fillStyle='#5B6570';for(let n=-3;n<=3;n++)x.fillRect(s*29+n*2.8-.6,-9.7,1.2,4)}
+    x.fillStyle='#FFE45C';x.strokeStyle='#C48A00';x.lineWidth=1;box(-6,-18,12,8,2);for(const [c,w] of [[INK,3.8],['#E4ECEF',1.9]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(-6,-10.5);x.bezierCurveTo(-7,3,7,3,6,-10.5);x.closePath();x.stroke()}x.restore()}
+  /* 부이 밑: D링 → 검은 카라비너 → 빨간 로프 잠금장치(볼트 3개, 뒤에 회색 판). 남은 줄은 buoyTop이 그림 */
+  function buoyLink(y){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const st=(c,w,f)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()};
+    x.fillStyle='#15181C';x.beginPath();x.roundRect(-12,5,24,6,2.5);x.fill();for(const [c,w] of [[INK,4.4],['#DCE6EA',2.2]])st(c,w,()=>{x.moveTo(-8,10);x.bezierCurveTo(-9,24,9,24,8,10);x.closePath()});
+    /* 잠금장치 전체는 70% 크기 (2026-12-25 사용자: 30% 줄이기), 구멍 자리 기준 */x.save();x.translate(0,46.5);x.scale(.7,.7);x.translate(0,-46.5);
+    /* 회색 판 */const pl=()=>{x.moveTo(0,48);x.lineTo(9,60);x.lineTo(22,78)};st(INK,15,()=>{x.moveTo(0,48);x.lineTo(5,58)});st(INK,10,pl);st('#9AA6AE',12,()=>{x.moveTo(0,48);x.lineTo(5,58)});st('#9AA6AE',7,pl);x.fillStyle=INK;x.beginPath();x.arc(0,46.5,3.4,0,7);x.fill();
+    /* 몸통 */const b=()=>{x.moveTo(1,62);x.lineTo(-15,70);x.lineTo(1,82);x.closePath()};st(INK,20,b);st('#E3262E',16.5,b);x.fillStyle='#E3262E';x.beginPath();b();x.fill();st('rgba(255,255,255,.35)',2,()=>{x.moveTo(-17,64);x.lineTo(-3,57)});
+    for(const [X,Y] of [[1,62],[-15,70],[1,82]]){x.fillStyle='#DCE6EA';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.arc(X,Y,3.7,0,7);x.fill();x.stroke();x.fillStyle=INK;x.beginPath();x.arc(X,Y,1.5,0,7);x.fill()}x.restore();
+    /* 카라비너: 고리·판이 정면이므로 옆으로 돌아서 걸림(가는 막대로 보임) */st(INK,7,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#15181C',5,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#7B8790',1.2,()=>{x.moveTo(-1,20);x.lineTo(-1,44)});x.fillStyle='#C9D4DA';x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.roundRect(-3.6,27,7.2,9,1.5);x.fill();x.stroke();x.restore()}
+  /* 랜야드: 손목 띠(라임) – 와이어 – 라임 고무 – 줄에 걸린 검은 카라비너 (2026-12-25 사용자 사진 참고, 상표 없음). 모두에게 똑같이 나옴, 상품 아님.
+     wx,wy = 손목, cy = 줄에 걸린 높이 */
+  function lanWire(wx,wy,cy,tm){const mx=(wx+RX)/2+Math.sin(tm*1.1)*5,my=(wy+cy)/2+9+Math.sin(tm*1.4+1)*4,an=Math.atan2(my-cy,mx-RX),ex=RX+Math.cos(an)*31,ey=cy+Math.sin(an)*31;x.lineCap='round';x.lineJoin='round';
+    for(const [c,w] of [['rgba(255,255,255,.5)',3.6],['#15181C',1.8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(ex,ey);x.quadraticCurveTo(mx+Math.cos(an)*8,my+Math.sin(an)*8,wx,wy);x.stroke()}
+    x.save();x.translate(RX,cy);x.rotate(an);const cb=()=>{x.beginPath();x.moveTo(17,0);x.lineTo(11,-6);x.lineTo(0,-6.5);x.bezierCurveTo(-8,-6.5,-8,6.5,0,6.5);x.lineTo(3,6.2)};x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=5;cb();x.stroke();x.strokeStyle='#15181C';x.lineWidth=3.2;cb();x.stroke();x.strokeStyle='#DCE6EA';x.lineWidth=1.5;x.beginPath();x.moveTo(3,6);x.lineTo(15,2);x.stroke();
+    x.fillStyle='#B9EE1E';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.moveTo(17,-3.4);x.lineTo(31,-1.6);x.lineTo(31,1.6);x.lineTo(17,3.4);x.closePath();x.fill();x.stroke();x.restore()}
+  function lanBand(wx,wy,ro){x.save();x.translate(wx,wy);x.rotate(ro);x.lineJoin='round';/* 손목 굵기에 맞춰 살짝 휜 띠 */const b=(w,h)=>{x.beginPath();x.moveTo(-w,-h);x.quadraticCurveTo(0,-h+1.4,w,-h);x.lineTo(w,h);x.quadraticCurveTo(0,h+1.4,-w,h);x.closePath()};x.fillStyle='#15181C';x.strokeStyle='#0B0D10';x.lineWidth=1;b(6,2.9);x.fill();x.stroke();x.fillStyle='#B9EE1E';b(3,1.5);x.fill();x.restore()}
+  return{rope,buoyTop,buoyLink,lanWire,lanBand}}
+ const cvs=(id,w,h)=>{const c=$(id),x=c.getContext('2d');c.width=w*3;c.height=h*3;c.style.width=w+'px';c.style.height=h+'px';return x},safe=f=>{try{f()}catch(e){}}/* 오래된 휴대폰에서 못 그려도 로딩은 계속 */;
  /* 물결·햇살·줄. 5m마다 빨강, 10m마다 짧은 검정 1개, 50m는 긴 검정 1개 (60m = 짧은 1 + 긴 1, 100m = 긴 2. 짧은 것이 위) */
  let s='<defs><linearGradient id="ldr" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>',B=SURF+38*PX+OF;
  for(let q=-4;q<=4;q++)for(const [x,w,d,l] of [[40,46,-70,620],[130,30,-30,760],[215,60,20,680],[320,40,80,720]])s+=`<path fill="url(#ldr)" d="M${x+q*390} ${SURF}h${w}l${d+w*.9} ${l}h${-w*2.3}z"/>`;
- s+=`<path d="M-1560 ${SURF}q32 -9 65 0${'t65 0'.repeat(53)}" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M${RX} ${SURF}V${B}" stroke="#16324A" stroke-width="13"/><path d="M${RX} ${SURF}V${B}" stroke="#fff" stroke-width="9"/>`;
- const bars=m=>m%10?[16]:[...Array(m/10%5).fill(8),...Array(m/50|0).fill(27)],mark=(m,y)=>{const red=m%10,L=bars(m),A=L.reduce((a,h)=>a+h+7,-7);let q=y-A/2,o='';for(const h of L){o+=`<rect x="${RX-4.5}" y="${q}" width="9" height="${h}" fill="${red?'#E5262B':'#111'}"/>`;q+=h+7}return o+`<text x="${RX-20}" text-anchor="end" y="${y+6}" fill="#fff" opacity=".85" font-size="17" font-weight="700">${m}m</text>`};
+$('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
+ s+=`<path d="M-1560 ${SURF}q32 -9 65 0${'t65 0'.repeat(53)}" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M${RX} ${SURF+90}V${B}" stroke="#16324A" stroke-width="7"/><path d="M${RX} ${SURF+90}V${B}" stroke="#fff" stroke-width="4.5"/>`;
+ const bars=m=>m%10?[16]:[...Array(m/10%5).fill(8),...Array(m/50|0).fill(27)],mark=(m,y)=>{const red=m%10,L=bars(m),A=L.reduce((a,h)=>a+h+7,-7);let q=y-A/2,o='';for(const h of L){o+=`<rect x="${RX-2.25}" y="${q}" width="4.5" height="${h}" fill="${red?'#E5262B':'#111'}"/>`;q+=h+7}return o+`<text x="${RX-20}" text-anchor="end" y="${y+6}" fill="#fff" opacity=".85" font-size="17" font-weight="700">${m}m</text>`};
  for(let m=5;m<=35;m+=5)s+=mark(m,SURF+m*PX+OF);
- $('ldR').innerHTML=s;$('ldB').style.cssText=`width:96px;left:${RX-48}px;top:${SURF-40}px`;
+ $('ldR').innerHTML=s;
+ /* 부이(줄은 잠금장치 밑에서 시작)와 랜야드 */const BX=cvs('ldB',200,170);$('ldB').style.left=RX-100+'px';$('ldB').style.top=SURF-60+'px';
+ safe(()=>{BX.setTransform(3,0,0,3,3*(100-RX),180);const A=art(BX);A.buoyTop(0,0,0);BX.fillStyle='#16324A';BX.fillRect(RX-3.5,70,7,40);BX.fillStyle='#fff';BX.fillRect(RX-2.25,70,4.5,40);A.buoyLink(0)});
+ const NX=cvs('ldN',140,150),AN=art(NX);
  /* 38m부터는 10m씩 나눈 줄 조각. 보이는 것만 켬 (긴 그림 한 장이면 휴대폰 메모리를 많이 씀) */
- const RT=[];for(let m=40;m<=100;m+=10){const y=SURF+(m-2.5)*PX+OF,h=10*PX+1;$('ldW').insertAdjacentHTML('beforeend',`<svg width="390" height="${h}" style="left:0;top:${y}px;display:none"><path d="M${RX} -3V${h+3}" stroke="#16324A" stroke-width="13"/><path d="M${RX} -3V${h+3}" stroke="#fff" stroke-width="9"/>${mark(m,2.5*PX)}${m<100?mark(m+5,7.5*PX):''}</svg>`);RT.push([y,h,$('ldW').lastChild])}
+ const RT=[];for(let m=40;m<=100;m+=10){const y=SURF+(m-2.5)*PX+OF,h=10*PX+1;$('ldW').insertAdjacentHTML('beforeend',`<svg width="390" height="${h}" style="left:0;top:${y}px;display:none"><path d="M${RX} -3V${h+3}" stroke="#16324A" stroke-width="7"/><path d="M${RX} -3V${h+3}" stroke="#fff" stroke-width="4.5"/>${mark(m,2.5*PX)}${m<100?mark(m+5,7.5*PX):''}</svg>`);RT.push([y,h,$('ldW').lastChild])}
  /* [그림, 수심, 지나칠 때 x, 크기, 그림이 보는 쪽(-1 왼쪽), 가는 쪽, 속도] */
  const F=[[4,1.6,318,92,-1,-1,16],[1,3.2,46,46,-1,1,14],[2,3.8,86,48,-1,1,14],[3,4.4,40,44,-1,1,14],[10,6.2,300,116,1,1,34],[5,9,58,118,-1,-1,16],[44,11.6,318,112,-1,-1,14],[9,12.7,62,138,-1,1,30],[14,16.6,330,74,-1,-1,4],[67,18.4,306,142,-1,-1,30],[22,22.2,250,250,-1,-1,34],[61,26.8,50,112,-1,1,26],[48,28.2,262,280,1,-1,34],
   [9,32.8,60,138,-1,1,30],[22,39.5,270,250,-1,-1,34],[67,47.4,60,142,-1,1,30],[61,50.5,300,112,-1,-1,26],[48,57,250,280,1,1,34],[9,63.5,310,138,-1,-1,30],[67,69.5,300,142,-1,-1,30],[22,76,90,250,-1,1,34],[61,82.5,310,112,-1,-1,26],[48,89.5,250,280,1,-1,34],[67,97.6,60,142,-1,1,30]];
@@ -674,6 +710,8 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
   for(const [a,h,el] of RT){const d=a+Y0<H+40&&a+h+Y0>-40?'':'none';if(el.style.display!==d)el.style.display=d}
   $('ldW').style.transform=`translateY(${Y0}px)`;$('ldM').firstChild.textContent=Math.min(Math.round(TE*V),Math.round(t*V));$('ldM').style.opacity=fd;
   $('ldC').style.transform=`translate(${RX-32+Math.sin(t*1.5)*2}px,${CY-166+out}px) rotate(${180+Math.sin(t*1.8)*1.8}deg) scale(.82)`;
+  /* 랜야드: 손목(몸에 가려 띠는 안 보임)에서 줄로. 카라비너는 손목보다 위, 처음에는 잠금장치 밑에 걸려 있음 */const wx=RX+75+Math.sin(t*1.5)*2,wy=CY-30.5+out;$('ldN').style.transform=`translate(${RX-20}px,${wy-100}px)`;safe(()=>{NX.setTransform(3,0,0,3,0,0);NX.clearRect(0,0,140,150);NX.translate(20-RX,100-wy);AN.lanWire(wx,wy,Math.max(SURF+Y0+90,wy-66),t)});
+  if(Y0>-400)$('ldB').style.transform=`translateY(${Math.sin(t*1.6)*2}px)`;
   F.forEach((f,i)=>{const yy=SURF+f[1]*PX+OF-f[3]/2,on=yy+Y0<H+60&&yy+Y0>-f[3]-60,st=FI[i].style;st.visibility=on?'':'hidden';if(!on)return;const X=f[2]-f[3]/2+f[5]*f[6]*(t-f[1]/V);st.transform=`translate(${X}px,${yy+Math.sin(t*2.2+i)*4}px) scaleX(${f[4]===f[5]?1:-1}) rotate(${Math.sin(t*4+i)*2.5}deg)`});
   let q='';const HH=H+56;for(let i=0;i<26;i++){const x=(i*97)%390+Math.sin(t+i)*6,b=(((i*173)%900-y*(.55+.2*(i%3))-t*12)%HH+HH)%HH-30;if(b>Y0+SURF+14)q+=`<circle cx="${x}" cy="${b}" r="${1.4+i%3*.9}" fill="#fff" opacity="${.22+.1*(i%3)}"/>`}$('ldP').innerHTML=q;
   const e=ease((t-LT)/.7);$('ldK').style.opacity=e;$('ldL').style.opacity=e;$('ldL').style.transform=`translate(-50%,calc(-50% + ${(1-e)*18}px))`}
@@ -683,8 +721,8 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
   const gone=TE+(H-844+570)/300;/* 다이버가 화면 밖으로 나가는 때 */if(LT>1e8&&(calm||t>=gone||(ready&&(!first||dec&&TE>T0)))){LT=t;try{localStorage.setItem('wr_ld','1')}catch(e){}}
   if(ready&&t>=LT+1.5){off+=dt/.4;E.style.opacity=Math.max(0,1-off);if(off>=1){end();return}}
   draw();requestAnimationFrame(tick)}
- draw();/* 그림이 온 뒤 시작 (늦어도 1.5초) */let go=false;const run=()=>{if(!go){go=true;requestAnimationFrame(tick)}},im=$('ldC'),dc=x=>x.decode?x.decode().catch(()=>{}):0;Promise.all([dc(im),dc($('ldB'))]).then(run);setTimeout(run,1500);
- return{F,bars/* 수심 트레이닝 '그림 보기'(deepView)도 씀 */,ok(){ready=true;setTimeout(end,20000)/* 어떤 경우에도 20초 뒤에는 열림 */},fail(m){dead=true;E.className='bad';E.textContent=m}}})();</script>
+ draw();/* 그림이 온 뒤 시작 (늦어도 1.5초) */let go=false;const run=()=>{if(!go){go=true;requestAnimationFrame(tick)}},im=$('ldC'),dc=x=>x.decode?x.decode().catch(()=>{}):0;Promise.resolve(dc(im)).then(run);setTimeout(run,1500);
+ return{art,F,bars/* 수심 트레이닝 '그림 보기'(deepView)도 씀 */,ok(){ready=true;setTimeout(end,20000)/* 어떤 경우에도 20초 뒤에는 열림 */},fail(m){dead=true;E.className='bad';E.textContent=m}}})();</script>
 <div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/pin.webp" alt="" width="34" height="34" draggable="false"></button></div>
 <button class="shoutbtn" id="shoutBtn" type="button" aria-label="외치기" hidden><img src="logbook/icons/m_shout.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button><button class="facebtn" id="faceBtn" type="button" aria-label="꾸미기" hidden><canvas id="faceCv" width="96" height="96"></canvas></button>
 <div class="drawer" id="drawer" hidden role="dialog" aria-label="메뉴"><div class="dbg" data-dact="close"></div><div class="dpan">
@@ -713,7 +751,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V185</div>
+ <div class="dver">V186</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -2587,34 +2625,7 @@ function deepView(o){/* o: {P, al(이름표 [[수심, 이름]]), act(이름) 버
     {x.fillStyle='#4E6C0A';for(let n=0;n<30;n++){const [X,Y]=at(n/30*Math.PI*2,.945);x.beginPath();x.ellipse(X,Y,1.7,1,0,0,7);x.fill()}}
     /* 가운데 + 줄 */x.fillStyle=C;x.strokeStyle=INK;x.lineWidth=2;el(23,8);x.fill();x.stroke();x.fillStyle=INK;x.fillRect(RX-5.8,y-24,11.6,20);x.fillStyle='#fff';x.fillRect(RX-3.75,y-24,7.5,20);
     x.fillStyle=C;x.beginPath();x.moveTo(RX-7,y-8);x.quadraticCurveTo(RX,y-5,RX+7,y-8);x.lineTo(RX+20,y+3);x.quadraticCurveTo(RX,y+10,RX-20,y+3);x.closePath();x.fill();x.stroke();x.restore()}
-  /* 부이: 옆모습만(윗면 없음). 노란 튜브 + 검은 덮개 끝·손잡이·버클 띠·D링 (2026-12-25 사용자 사진 참고, 상표 없이 새로 그림). y = 수면 */
-  const rope=f=>{for(const [c,w] of [[INK,7],['#fff',4.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()}};/* 줄은 모두 같은 굵기, 무늬 없음 */
-  function buoyTop(y,tilt,tm){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const K='#15181C',box=(X,Y,w,h,q)=>{x.beginPath();x.roundRect(X,Y,w,h,q);x.fill();x.stroke()};
-    /* 남은 줄: 잠금장치에서 느슨하게 처졌다가 부이 옆면에 붙어 올라가 위 가장자리를 낮게 넘어 안쪽으로(덮개·몸통이 끝을 가림) */
-    const th=tilt*.006,c0=Math.cos(th),s0=Math.sin(th),v=Math.sin(tm*.9)*4;x.rotate(th);rope(()=>{x.moveTo(-11*c0+63*s0,11*s0+63*c0);x.bezierCurveTo(-34+v*.5,82,-80+v,70,-79+v*.4,28);x.bezierCurveTo(-78.5,12,-77,4,-77,-9);x.bezierCurveTo(-77,-25,-66,-38,-51,-38.5);x.bezierCurveTo(-44,-38.5,-42,-33,-41,-26)});
-    /* 양끝 손잡이 */x.strokeStyle=K;x.lineWidth=5;for(const s of [-1,1]){x.beginPath();x.moveTo(s*68,-20);x.bezierCurveTo(s*80,-20,s*80,-1,s*69,-1);x.stroke()}
-    /* 검은 덮개 끝 */x.fillStyle=K;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(-56,-26);x.quadraticCurveTo(-50,-34,-38,-34);x.lineTo(38,-34);x.quadraticCurveTo(50,-34,56,-26);x.closePath();x.fill();x.stroke();
-    /* 몸통 */const g=x.createLinearGradient(0,-30,0,10);g.addColorStop(0,'#FFE23F');g.addColorStop(.5,'#FFCD14');g.addColorStop(1,'#D99A00');x.fillStyle=g;x.lineWidth=2.5;box(-73,-29,146,38,18)/* 두께: 처음보다 30% 얇게 (2026-12-25 사용자) */;
-    x.strokeStyle='rgba(150,100,0,.4)';x.lineWidth=1;for(const Y of [-20,2]){x.beginPath();x.moveTo(-64,Y);x.lineTo(64,Y);x.stroke()}
-    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.beginPath();x.moveTo(-46,-24.5);x.lineTo(-18,-24.5);x.stroke();
-    /* 버클 띠·홈 있는 손잡이 */for(const s of [-1,1]){x.fillStyle=K;x.fillRect(s*53-4,-29,8,37);x.fillStyle='#3A424C';x.strokeStyle=INK;x.lineWidth=1;box(s*53-6,-24,12,8,2);
-      x.fillStyle=K;for(const e of [-1,1])x.fillRect(s*29+e*13-2.5,-15,5,9);box(s*29-12,-11.5,24,7.5,3.5);x.fillStyle='#5B6570';for(let n=-3;n<=3;n++)x.fillRect(s*29+n*2.8-.6,-9.7,1.2,4)}
-    x.fillStyle='#FFE45C';x.strokeStyle='#C48A00';x.lineWidth=1;box(-6,-18,12,8,2);for(const [c,w] of [[INK,3.8],['#E4ECEF',1.9]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(-6,-10.5);x.bezierCurveTo(-7,3,7,3,6,-10.5);x.closePath();x.stroke()}x.restore()}
-  /* 부이 밑: D링 → 검은 카라비너 → 빨간 로프 잠금장치(볼트 3개, 뒤에 회색 판). 남은 줄은 buoyTop이 그림 */
-  function buoyLink(y){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const st=(c,w,f)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()};
-    x.fillStyle='#15181C';x.beginPath();x.roundRect(-12,5,24,6,2.5);x.fill();for(const [c,w] of [[INK,4.4],['#DCE6EA',2.2]])st(c,w,()=>{x.moveTo(-8,10);x.bezierCurveTo(-9,24,9,24,8,10);x.closePath()});
-    /* 잠금장치 전체는 70% 크기 (2026-12-25 사용자: 30% 줄이기), 구멍 자리 기준 */x.save();x.translate(0,46.5);x.scale(.7,.7);x.translate(0,-46.5);
-    /* 회색 판 */const pl=()=>{x.moveTo(0,48);x.lineTo(9,60);x.lineTo(22,78)};st(INK,15,()=>{x.moveTo(0,48);x.lineTo(5,58)});st(INK,10,pl);st('#9AA6AE',12,()=>{x.moveTo(0,48);x.lineTo(5,58)});st('#9AA6AE',7,pl);x.fillStyle=INK;x.beginPath();x.arc(0,46.5,3.4,0,7);x.fill();
-    /* 몸통 */const b=()=>{x.moveTo(1,62);x.lineTo(-15,70);x.lineTo(1,82);x.closePath()};st(INK,20,b);st('#E3262E',16.5,b);x.fillStyle='#E3262E';x.beginPath();b();x.fill();st('rgba(255,255,255,.35)',2,()=>{x.moveTo(-17,64);x.lineTo(-3,57)});
-    for(const [X,Y] of [[1,62],[-15,70],[1,82]]){x.fillStyle='#DCE6EA';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.arc(X,Y,3.7,0,7);x.fill();x.stroke();x.fillStyle=INK;x.beginPath();x.arc(X,Y,1.5,0,7);x.fill()}x.restore();
-    /* 카라비너: 고리·판이 정면이므로 옆으로 돌아서 걸림(가는 막대로 보임) */st(INK,7,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#15181C',5,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#7B8790',1.2,()=>{x.moveTo(-1,20);x.lineTo(-1,44)});x.fillStyle='#C9D4DA';x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.roundRect(-3.6,27,7.2,9,1.5);x.fill();x.stroke();x.restore()}
-  /* 랜야드: 손목 띠(라임) – 와이어 – 라임 고무 – 줄에 걸린 검은 카라비너 (2026-12-25 사용자 사진 참고, 상표 없음). 모두에게 똑같이 나옴, 상품 아님.
-     wx,wy = 손목, cy = 줄에 걸린 높이 */
-  function lanWire(wx,wy,cy,tm){const mx=(wx+RX)/2+Math.sin(tm*1.1)*5,my=(wy+cy)/2+9+Math.sin(tm*1.4+1)*4,an=Math.atan2(my-cy,mx-RX),ex=RX+Math.cos(an)*31,ey=cy+Math.sin(an)*31;x.lineCap='round';x.lineJoin='round';
-    for(const [c,w] of [['rgba(255,255,255,.5)',3.6],['#15181C',1.8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(ex,ey);x.quadraticCurveTo(mx+Math.cos(an)*8,my+Math.sin(an)*8,wx,wy);x.stroke()}
-    x.save();x.translate(RX,cy);x.rotate(an);const cb=()=>{x.beginPath();x.moveTo(17,0);x.lineTo(11,-6);x.lineTo(0,-6.5);x.bezierCurveTo(-8,-6.5,-8,6.5,0,6.5);x.lineTo(3,6.2)};x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=5;cb();x.stroke();x.strokeStyle='#15181C';x.lineWidth=3.2;cb();x.stroke();x.strokeStyle='#DCE6EA';x.lineWidth=1.5;x.beginPath();x.moveTo(3,6);x.lineTo(15,2);x.stroke();
-    x.fillStyle='#B9EE1E';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.moveTo(17,-3.4);x.lineTo(31,-1.6);x.lineTo(31,1.6);x.lineTo(17,3.4);x.closePath();x.fill();x.stroke();x.restore()}
-  function lanBand(wx,wy,ro){x.save();x.translate(wx,wy);x.rotate(ro);x.lineJoin='round';/* 손목 굵기에 맞춰 살짝 휜 띠 */const b=(w,h)=>{x.beginPath();x.moveTo(-w,-h);x.quadraticCurveTo(0,-h+1.4,w,-h);x.lineTo(w,h);x.quadraticCurveTo(0,h+1.4,-w,h);x.closePath()};x.fillStyle='#15181C';x.strokeStyle='#0B0D10';x.lineWidth=1;b(6,2.9);x.fill();x.stroke();x.fillStyle='#B9EE1E';b(3,1.5);x.fill();x.restore()}
+  const {buoyTop,buoyLink,lanWire,lanBand}=LD.art(x);/* 부이·잠금장치·랜야드 그림은 로딩과 함께 씀 */
   /* 너울: 느린 물결 두 개를 겹침 */const sw=(X,tm)=>8*Math.sin(X/92+tm*.75)+4*Math.sin(X/51-tm*1.05);let okT=-1,enT=-1;
   function draw(t,dv,tm,end){/* t: 입수 뒤 초(입수 전 0), dv: 입수함, tm: 물결용 시계 */
     if(E.clientWidth!==W||E.clientHeight!==HH)fit();
