@@ -692,7 +692,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V166</div>
+ <div class="dver">V167</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -868,7 +868,7 @@ try{
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
-  const ims=await Promise.all(names.map(n=>IMG(PETS.sheets[n]?PETS.sheets[n].img+'?v=1219':n==='turtle'?'pets/turtle.png?v=1219':n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
+  const ims=await Promise.all(names.map(n=>IMG(PETS.sheets[n]?PETS.sheets[n].img+'?v=1225':n==='turtle'?'pets/turtle.png?v=1219':n+'.png'+(/^npc_(185|yoga|local)$/.test(n)?'?v=1217':/^npc_(coach|judge|mfg|pools)$/.test(n)?'?v=1208':/^(gull|turtle)$/.test(n)?'?v=1126x':''))));names.forEach((n,i)=>img[n]=ims[i]);
 }catch(e){LD.fail('파일을 불러오지 못했습니다. 새로고침해 주세요.');return}
 LD.ok();
 // ---------- saved progress (this device only)
@@ -2892,7 +2892,7 @@ function spawnTurtle(){if(A.filter(o=>o.kind==='turtle').length>=2)return;const 
   A.push({kind:'turtle',x,y:sh-rnd(10,16),mode:'in',ty,t:0,ph:0,a:0,fade:0});return}}
 spawnTurtle();let nextTur=rnd(20,40),nextBird=rnd(1.5,3);
 function stepPet(o,dt){o.t-=dt;if(o.roof){if(o.t<=0){o.x=o.roof[3];o.y=o.roof[4];o.roof=null;o.mode='walk';o.t=rnd(3,6);o.a=rnd(0,6.28)}return}if(o.kind==='cat'&&o.go){const dx=o.go[3]-o.x,dy=o.go[4]-o.y,d=Math.hypot(dx,dy);if(d<1.2){o.roof=o.go;o.go=null;o.t=rnd(12,30);return}o.a=Math.atan2(dy,dx)}if(o.mode!=='walk'){if(o.t<=0){o.mode='walk';o.t=rnd(2,6);o.a=rnd(0,6.28);if(o.kind==='cat'&&Math.random()<.35){let b=null,bd=40;for(const r of W.roofs){const d=Math.hypot(r[3]-o.x,r[4]-o.y);if(d<bd){bd=d;b=r}}o.go=b}}return}
-  o.ph+=dt*(o.kind==='dog'?9:7);const nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(petLand(nx,ny)){o.x=nx;o.y=ny}else{o.a=rnd(0,6.28);o.go=null}
+  o.ph+=dt*(o.kind==='dog'?6:7)/* 2026-12-25 강아지 9→6장(떨려 보임) */;const nx=o.x+Math.cos(o.a)*o.v*dt,ny=o.y+Math.sin(o.a)*o.v*dt;if(petLand(nx,ny)){o.x=nx;o.y=ny}else{o.a=rnd(0,6.28);o.go=null}
   if(o.t<=0){if(Math.random()<.4){o.mode='idle';o.t=rnd(2,5)}else{o.a+=rnd(-1.2,1.2);o.t=rnd(2,5)}}}
 function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.9;
   if(o.mode==='in'){o.y+=sp*dt;if(o.y>=o.ty){o.mode='wander';o.t=rnd(12,25);o.a=rnd(0,6.28)}}
