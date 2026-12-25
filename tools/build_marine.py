@@ -12,7 +12,7 @@
 
 하는 일
   1) zip 풀기 → 2) 아래 PATCH 적용 → 3) npm ci --ignore-scripts · npm run build · npm test(46개)
-  4) dist → marine-connect/ (안 쓰는 PNG 8장 빼기, UNUSED)
+  4) dist → marine-connect/ (안 쓰는 PNG 8장 빼기, UNUSED · 가벼운 그림으로 바꾸기, light_art)
 
 리조트 연결 (CLAUDE.md 5장·V87)
   - 진주: 리조트 parent.WR_PEARL.add 가 게임마다 하루 20·오락실 합산 40에서 자름. 깎이면 게임 화면에 '오늘 오락실 진주는 다 받았어요'
@@ -483,6 +483,24 @@ def tile_art(src, out):
 
 UNUSED = ['ui/shell-button.png','ui/popup.png','ui/mint-button.png','ui/shell-panel.png','ui/ocean.png','ui/star.png','ui/wave.png','ui/bubbles.png']
 
+def light_art(out):
+    """가벼운 그림 (2026-12-26 사용자): 큰 그림 5장과 스테이지 배경 50장을 다시 압축한 것으로 바꿈(23.1MB → 16.5MB). 원본은 zip에 그대로.
+    그림은 원본보관/사천성_새로제작/가벼운그림/ (목록.json = 원본 이름: [새 이름, 원본 sha1]). 새 zip에서 원본 그림이 바뀌었으면 멈춤 → 그 그림만 다시 압축"""
+    import hashlib, json
+    d = os.path.join(REPO, '원본보관', '사천성_새로제작', '가벼운그림')
+    for a, (b, h) in json.load(open(os.path.join(d, '목록.json'), encoding='utf-8')).items():
+        p = os.path.join(out, a)
+        assert hashlib.sha1(open(p, 'rb').read()).hexdigest() == h, ('원본 그림이 바뀜, 다시 압축할 것', a)
+        os.remove(p); shutil.copy(os.path.join(d, b), os.path.join(out, b))
+        if a == b: continue
+        n = 0  # 형식이 바뀐 그림(special.png → webp)은 부르는 주소도
+        for r, _, fs in os.walk(os.path.join(out, 'assets')):
+            for f in fs:
+                if not f.endswith(('.js', '.css')): continue
+                q = os.path.join(r, f); s = open(q, encoding='utf-8').read()
+                if a in s: open(q, 'w', encoding='utf-8').write(s.replace(a, b)); n += 1
+        assert n, ('부르는 곳이 없음', a)
+
 def main():
     assert os.path.isdir(WORK) and not os.listdir(WORK), '임시 작업 폴더는 비어 있는 새 폴더여야 함'
     with zipfile.ZipFile(ZIP) as z:
@@ -504,6 +522,7 @@ def main():
     D = os.path.join(M, 'dist')
     for u in UNUSED:
         os.remove(os.path.join(D, u))
+    light_art(D)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     shutil.copytree(D, OUT)
