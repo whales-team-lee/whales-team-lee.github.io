@@ -574,6 +574,10 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 /* 2026-12-21: 사진 찍은 뒤 '공유하기'를 '사진 저장하기'와 같은 크기로 */
 #room #shotSave,#room #shotShare{height:50px!important;min-height:0!important;font-size:16px!important;font-weight:900!important}
+/* 수심 이미지 트레이닝 '그림 보기' 전체화면 (2026-12-25) */#dvV{position:fixed;inset:0;height:var(--dvh,100dvh);z-index:39;overflow:hidden;background:#041F40;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}#dvV canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#dvV [hidden]{display:none!important}
+#dvV .vt{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 10px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#dvV .vp{padding:7px 12px;border-radius:12px;background:rgba(4,38,74,.62);display:flex;align-items:center;gap:8px;font:700 14px/1.3 var(--font)}#dvV .vp span{font:900 22px/1.1 var(--font);font-variant-numeric:tabular-nums}
+#dvV button{min-height:44px;padding:0 16px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;color:#123F50;font:800 14px var(--font);white-space:nowrap}#dvV .vb{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 12px);max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:8px}#dvV .vb p{align-self:center;margin:0;padding:6px 14px;border-radius:12px;background:rgba(4,38,74,.62);font:700 15px/1.4 var(--font);text-align:center;word-break:keep-all}#dvV .vb p:empty{display:none}#dvV .dw{display:inline-block;font:700 11px/18px var(--font);padding:0 6px;border-radius:9px;margin:0 6px 0 0;vertical-align:1px;background:#E3F7F2;color:#008183}#dvV .dw.co{background:#FFECE6;color:#D4604C}#dvV .dw.bp{background:#FFF3C9;color:#7A5A00}#dvV .vr{display:flex;gap:8px}#dvV .vr button{flex:1}#dvV .vr .go{flex:1.6;background:#FF927E;border-color:#E87867;font-weight:900;font-size:16px}#dvV .vr .dg{color:#B0503F}
+@media (max-height:500px){#dvV .vb{max-width:none;flex-direction:row;align-items:flex-end;justify-content:space-between}#dvV .vb p{align-self:flex-end}#dvV .vr{margin-left:auto}#dvV .vr button{flex:none}}
 /* 닉네임 변경: 칸 아래에 버튼 (2026-12-25) */.room .nkp{text-align:center;word-break:keep-all}.room .nkr{max-width:420px;margin:0 auto}.room .nkr input{display:block;margin:0 0 10px;width:100%;box-sizing:border-box;min-height:48px;border:1px solid #B6D6D0;border-radius:11px;padding:10px;font:700 16px var(--font);color:#123F50;background:#FFFDF8;text-align:center}
 /* 바라는 점 (2026-12-21) */.room .wisht{width:100%;box-sizing:border-box;border:1px solid #B6D6D0;border-radius:11px;padding:10px;font:500 15px/1.5 var(--font);color:#123F50;background:#FFFDF8;resize:vertical}.room .wishb{width:100%;margin:8px 0 4px!important}.room .wishq{margin-top:14px!important;font-size:15px!important}.gbl li.wishi{grid-template-columns:1fr auto}.gbl li.wishi span{grid-column:1/-1;white-space:pre-wrap;word-break:break-word}.gbl li.wishi .opt{grid-column:1/-1;justify-self:end;height:34px;min-height:0;padding:0 14px;font-size:13px}
 
@@ -652,7 +656,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  let s='<defs><linearGradient id="ldr" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>',B=SURF+38*PX+OF;
  for(let q=-4;q<=4;q++)for(const [x,w,d,l] of [[40,46,-70,620],[130,30,-30,760],[215,60,20,680],[320,40,80,720]])s+=`<path fill="url(#ldr)" d="M${x+q*390} ${SURF}h${w}l${d+w*.9} ${l}h${-w*2.3}z"/>`;
  s+=`<path d="M-1560 ${SURF}q32 -9 65 0${'t65 0'.repeat(53)}" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/><path d="M${RX} ${SURF}V${B}" stroke="#16324A" stroke-width="13"/><path d="M${RX} ${SURF}V${B}" stroke="#fff" stroke-width="9"/>`;
- const mark=(m,y)=>{const red=m%10,L=red?[16]:[...Array(m/10%5).fill(8),...Array(m/50|0).fill(27)],A=L.reduce((a,h)=>a+h+7,-7);let q=y-A/2,o='';for(const h of L){o+=`<rect x="${RX-4.5}" y="${q}" width="9" height="${h}" fill="${red?'#E5262B':'#111'}"/>`;q+=h+7}return o+`<text x="${RX-20}" text-anchor="end" y="${y+6}" fill="#fff" opacity=".85" font-size="17" font-weight="700">${m}m</text>`};
+ const bars=m=>m%10?[16]:[...Array(m/10%5).fill(8),...Array(m/50|0).fill(27)],mark=(m,y)=>{const red=m%10,L=bars(m),A=L.reduce((a,h)=>a+h+7,-7);let q=y-A/2,o='';for(const h of L){o+=`<rect x="${RX-4.5}" y="${q}" width="9" height="${h}" fill="${red?'#E5262B':'#111'}"/>`;q+=h+7}return o+`<text x="${RX-20}" text-anchor="end" y="${y+6}" fill="#fff" opacity=".85" font-size="17" font-weight="700">${m}m</text>`};
  for(let m=5;m<=35;m+=5)s+=mark(m,SURF+m*PX+OF);
  $('ldR').innerHTML=s;$('ldB').style.cssText=`width:96px;left:${RX-48}px;top:${SURF-40}px`;
  /* 38m부터는 10m씩 나눈 줄 조각. 보이는 것만 켬 (긴 그림 한 장이면 휴대폰 메모리를 많이 씀) */
@@ -680,7 +684,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
   if(ready&&t>=LT+1.5){off+=dt/.4;E.style.opacity=Math.max(0,1-off);if(off>=1){end();return}}
   draw();requestAnimationFrame(tick)}
  draw();/* 그림이 온 뒤 시작 (늦어도 1.5초) */let go=false;const run=()=>{if(!go){go=true;requestAnimationFrame(tick)}},im=$('ldC'),dc=x=>x.decode?x.decode().catch(()=>{}):0;Promise.all([dc(im),dc($('ldB'))]).then(run);setTimeout(run,1500);
- return{ok(){ready=true;setTimeout(end,20000)/* 어떤 경우에도 20초 뒤에는 열림 */},fail(m){dead=true;E.className='bad';E.textContent=m}}})();</script>
+ return{F,bars/* 수심 트레이닝 '그림 보기'(deepView)도 씀 */,ok(){ready=true;setTimeout(end,20000)/* 어떤 경우에도 20초 뒤에는 열림 */},fail(m){dead=true;E.className='bad';E.textContent=m}}})();</script>
 <div class="top"><button class="hbtn" id="menuBtn" type="button" aria-label="메뉴" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="#555" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="chip lvchip" id="stats"><span class="sx"><b>Lv 1</b><span class="xpb"><i></i></span></span><span class="sg"><span class="gm"></span><span>0</span></span></button><button class="chip mapbtn" id="mapBtn" type="button" aria-label="리조트 지도 보기"><img src="logbook/icons/pin.webp" alt="" width="34" height="34" draggable="false"></button></div>
 <button class="shoutbtn" id="shoutBtn" type="button" aria-label="외치기" hidden><img src="logbook/icons/m_shout.svg?v=1219b" alt="" width="34" height="34" draggable="false"></button><button class="facebtn" id="faceBtn" type="button" aria-label="꾸미기" hidden><canvas id="faceCv" width="96" height="96"></canvas></button>
 <div class="drawer" id="drawer" hidden role="dialog" aria-label="메뉴"><div class="dbg" data-dact="close"></div><div class="dpan">
@@ -709,7 +713,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V184</div>
+ <div class="dver">V185</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -739,7 +743,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1225"></script>
-<script src="lang_en.js?v=1230"></script>
+<script src="lang_en.js?v=1231"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -2548,6 +2552,110 @@ async function dvBuf(key,set){const id=set+'/'+key;if(DV.buf.has(id))return DV.b
   else{try{b=await DV.ctx.decodeAudioData(await (await fetch(`deepv/${set}/${key}.m4a?v=1218`)).arrayBuffer())}catch(e){b=null}}
   DV.buf.set(id,b);return b}
 function dvSay(text,female){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.1;const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang)),fv=/Samantha|Allison|Ava|Susan|Victoria|Karen|Zira|Female|Google US English/i,mv=/Alex|Fred|Tom|Daniel|David|Guy|Aaron|Male/i;const v=vs.find(x=>(female?fv:mv).test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+/* 수심 이미지 트레이닝 '그림 보기' (2026-12-25 사용자): 전체화면에서 내 캐릭터가 설정한 수심·속도대로 내려가 턴하고 반대로 올라옴.
+   그림은 시간 t(소리 시계) 하나로 정해짐 → 일시정지하면 멈추고, 중간에 열어도 그 자리부터. 줄 표시·생물은 로딩(LD)과 같음.
+   차림은 dvWear 목록에 있는 것만 나옴 — 새 장비·옷이 생기면 물속 그림에 넣을지 사용자에게 먼저 물을 것. 핀은 신은 그림이 생기면 맨발 대신 씀 */
+const DV_GEAR=['mask','dc','nclip','nmode','belt'];
+function dvWear(out){/* out = 출수한 뒤: 쓴 마스크는 머리 위로, 또는 코에 건 노즈클립을 목에 걺 — 둘 중 착용한 것 (Remove mask, 2026-12-25 사용자). 베이직 마스크는 원래 올린 그림 */const w=JSON.parse(JSON.stringify(G.wear)),g=w.gear||{};w.gear={};for(const k of DV_GEAR)if(g[k]!==undefined)w.gear[k]=g[k];/* 마스크 올림(mup)은 빼서 눈에 쓴 모습 */if(out){const g=w.gear;if(g.nclip&&g.nmode!=='neck'){g.nmode='neck';delete g.mask/* 코에 걸면 마스크는 원래 없음 */}else if(g.mask)g.mup='up'}if(w.nh==='meshhat')w.nh='';/* 부니햇 → 기본 머리 */return hkFix(w)}
+function deepView(o){/* o: {P, al(이름표 [[수심, 이름]]), act(이름) 버튼 누름, off() 시계 보기} */
+  const E=document.createElement('div');E.id='dvV';E.setAttribute('role','dialog');E.setAttribute('aria-label','그림 보기');
+  E.innerHTML='<canvas></canvas><div class="vt"><div class="vp"><b></b><span></span></div><button type="button" data-v="off">시계 보기</button></div><div class="vb"><p></p><div class="vr"><button type="button" class="go" data-v="act"></button><button type="button" data-v="pause"></button><button type="button" class="dg" data-v="stop">종료</button></div></div>';
+  document.body.appendChild(E);const q=s=>E.querySelector(s),cv=q('canvas'),x=cv.getContext('2d');
+  E.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='off')o.off();else o.act(b.dataset.v)};
+  const tx=(el,v,h)=>{if(el._v===v)return;el._v=v;if(h)el.innerHTML=v;else el.textContent=v};
+  const PX=84,RX=138,DX=216,HALF=107,SC=.82,{P}=o,T=P.depth,D=P.down,U=P.up,S=D+U,END=Math.max(T*PX,HALF*2+10);
+  let k=1,ox=0,H=844,W=0,HH=0,dpr=1;const fit=()=>{W=E.clientWidth;HH=E.clientHeight;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(HH*dpr);k=Math.min(HH/844,W/372);ox=(W-390*k)/2;H=HH/k};fit();addEventListener('resize',fit);
+  let me=null,up=null,alt=null;const im={};hkBuild(dvWear(1)).then(h=>{up=h}).catch(()=>{});hkBuild(dvWear()).then(h=>{me=h}).catch(()=>IMG('load/diver.webp').then(i=>{alt=i}).catch(()=>{}));
+  /* 생물: 로딩 것 + 100m 아래는 50~100m 것을 되풀이 */
+  const F=LD.F.slice();for(let a=50;a<=100;a+=50)for(const f of LD.F)if(f[1]>=50)F.push([f[0],f[1]+a,...f.slice(2)]);const FS=F.filter(f=>f[1]<T+8);
+  for(const n of new Set(FS.map(f=>f[0])))IMG('load/'+String(n).padStart(3,'0')+'.webp').then(i=>{im[n]=i}).catch(()=>{});
+  const e01=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+  const depth=t=>t<=0?0:t<=D?T*t/D:t<S?T*(S-t)/U:0;
+  const SEA=[[-520,'#46CCDC'],[0,'#46CCDC'],[400,'#1FA9CB'],[1030,'#0F7FB4'],[1780,'#0A4F88'],[2480,'#06305C'],[3180,'#041F40'],[4030,'#041F40'],[8400,'#010814']];
+  /* 줄 끝: 바텀 플레이트(연두 바퀴살 + 둘레에 검은 태그, 대회·트레이닝 같음) + 카라비너·검은 띠·웨이트 (2026-12-25 사용자 사진 참고, 상표 없이 새로 그림) */
+  const BRX=68,BRY=18,INK='#16324A',WT=['#1E8C8C','#C8F03C','#B7E52E','#EAF3F5','#C8F03C','#7FD0C8','#1E8C8C','#C8F03C','#EAF3F5','#B7E52E'];
+  function bottom(y,tm){const el=(rx,ry,dy)=>{x.beginPath();x.ellipse(RX,y+(dy||0),rx,ry,0,0,7)},C='#B9EE1E',CD='#7DAA10';x.lineCap='round';x.lineJoin='round';
+    /* 매단 웨이트 */x.save();x.translate(RX,y+4);x.rotate(Math.sin(tm*.8)*.014);/* 플레이트에서 1.5m 아래 */const wd=1.5*PX-62;x.fillStyle=INK;x.fillRect(-3.5,0,7,wd+12);x.fillStyle='#fff';x.fillRect(-2.25,0,4.5,wd+10);x.translate(0,wd);x.strokeStyle=INK;
+    for(const [w,c] of [[6,INK],[2.6,'#DCE6EA']]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.ellipse(0,20,5.5,10,0,0,7);x.stroke()}
+    x.fillStyle='#14181D';x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(-6,29);x.lineTo(6,29);x.lineTo(8,66);x.lineTo(-8,66);x.closePath();x.fill();x.stroke();x.fillStyle='#DCE6EA';x.beginPath();x.arc(0,34,2.4,0,7);x.fill();
+    WT.forEach((c,n)=>{const Y=62+n*7.6,X=Math.sin(n*2.1)*1.6;x.fillStyle=c;x.beginPath();x.roundRect(X-18,Y,36,9.5,4.5);x.fill();x.lineWidth=1.8;x.stroke();x.fillStyle='rgba(255,255,255,.45)';x.fillRect(X-12,Y+2.2,18,1.6)});x.restore();
+    /* 플레이트는 60% 크기 (2026-12-25 사용자: 40% 줄이기) */x.save();x.translate(RX,y);x.scale(.6,.6);x.translate(-RX,-y);
+    const at=(a,k)=>[RX+Math.cos(a)*BRX*k,y+Math.sin(a)*BRY*k];
+    /* 검은 태그: 둘레에 매달림 */for(let n=0;n<20;n++){const a=n/20*Math.PI*2+.1,[X,Y]=at(a,.99);x.save();x.translate(X,Y);x.rotate(-Math.cos(a)*.5+Math.sin(tm*1.4+n)*.06);x.fillStyle='#111';x.strokeStyle='#4A5568';x.lineWidth=1.2;x.beginPath();x.roundRect(-5,0,10,23,2);x.fill();x.stroke();x.restore()}
+    /* 바퀴: 어두운 두께 → 윗면 */for(const [dy,c,w] of [[4,CD,12.5],[0,C,9]]){const N=9;for(let n=0;n<N;n++){const a=n/N*Math.PI*2+.26,[X,Y]=at(a,.9);x.strokeStyle=dy?INK:c;x.lineWidth=.8*(dy?w-2:w-2.5);x.beginPath();x.moveTo(RX,y+dy*.6);x.lineTo(X,Y+dy*.6);x.stroke()}
+      x.strokeStyle=INK;x.lineWidth=dy?12:11;el(BRX-4,BRY-3,dy);x.stroke();x.strokeStyle=c;x.lineWidth=8;el(BRX-4,BRY-3,dy);x.stroke()}
+    {x.fillStyle='#4E6C0A';for(let n=0;n<30;n++){const [X,Y]=at(n/30*Math.PI*2,.945);x.beginPath();x.ellipse(X,Y,1.7,1,0,0,7);x.fill()}}
+    /* 가운데 + 줄 */x.fillStyle=C;x.strokeStyle=INK;x.lineWidth=2;el(23,8);x.fill();x.stroke();x.fillStyle=INK;x.fillRect(RX-5.8,y-24,11.6,20);x.fillStyle='#fff';x.fillRect(RX-3.75,y-24,7.5,20);
+    x.fillStyle=C;x.beginPath();x.moveTo(RX-7,y-8);x.quadraticCurveTo(RX,y-5,RX+7,y-8);x.lineTo(RX+20,y+3);x.quadraticCurveTo(RX,y+10,RX-20,y+3);x.closePath();x.fill();x.stroke();x.restore()}
+  /* 부이: 옆모습만(윗면 없음). 노란 튜브 + 검은 덮개 끝·손잡이·버클 띠·D링 (2026-12-25 사용자 사진 참고, 상표 없이 새로 그림). y = 수면 */
+  const rope=f=>{for(const [c,w] of [[INK,7],['#fff',4.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()}};/* 줄은 모두 같은 굵기, 무늬 없음 */
+  function buoyTop(y,tilt,tm){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const K='#15181C',box=(X,Y,w,h,q)=>{x.beginPath();x.roundRect(X,Y,w,h,q);x.fill();x.stroke()};
+    /* 남은 줄: 잠금장치에서 느슨하게 처졌다가 부이 옆면에 붙어 올라가 위 가장자리를 낮게 넘어 안쪽으로(덮개·몸통이 끝을 가림) */
+    const th=tilt*.006,c0=Math.cos(th),s0=Math.sin(th),v=Math.sin(tm*.9)*4;x.rotate(th);rope(()=>{x.moveTo(-11*c0+63*s0,11*s0+63*c0);x.bezierCurveTo(-34+v*.5,82,-80+v,70,-79+v*.4,28);x.bezierCurveTo(-78.5,12,-77,4,-77,-9);x.bezierCurveTo(-77,-25,-66,-38,-51,-38.5);x.bezierCurveTo(-44,-38.5,-42,-33,-41,-26)});
+    /* 양끝 손잡이 */x.strokeStyle=K;x.lineWidth=5;for(const s of [-1,1]){x.beginPath();x.moveTo(s*68,-20);x.bezierCurveTo(s*80,-20,s*80,-1,s*69,-1);x.stroke()}
+    /* 검은 덮개 끝 */x.fillStyle=K;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(-56,-26);x.quadraticCurveTo(-50,-34,-38,-34);x.lineTo(38,-34);x.quadraticCurveTo(50,-34,56,-26);x.closePath();x.fill();x.stroke();
+    /* 몸통 */const g=x.createLinearGradient(0,-30,0,10);g.addColorStop(0,'#FFE23F');g.addColorStop(.5,'#FFCD14');g.addColorStop(1,'#D99A00');x.fillStyle=g;x.lineWidth=2.5;box(-73,-29,146,38,18)/* 두께: 처음보다 30% 얇게 (2026-12-25 사용자) */;
+    x.strokeStyle='rgba(150,100,0,.4)';x.lineWidth=1;for(const Y of [-20,2]){x.beginPath();x.moveTo(-64,Y);x.lineTo(64,Y);x.stroke()}
+    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.beginPath();x.moveTo(-46,-24.5);x.lineTo(-18,-24.5);x.stroke();
+    /* 버클 띠·홈 있는 손잡이 */for(const s of [-1,1]){x.fillStyle=K;x.fillRect(s*53-4,-29,8,37);x.fillStyle='#3A424C';x.strokeStyle=INK;x.lineWidth=1;box(s*53-6,-24,12,8,2);
+      x.fillStyle=K;for(const e of [-1,1])x.fillRect(s*29+e*13-2.5,-15,5,9);box(s*29-12,-11.5,24,7.5,3.5);x.fillStyle='#5B6570';for(let n=-3;n<=3;n++)x.fillRect(s*29+n*2.8-.6,-9.7,1.2,4)}
+    x.fillStyle='#FFE45C';x.strokeStyle='#C48A00';x.lineWidth=1;box(-6,-18,12,8,2);for(const [c,w] of [[INK,3.8],['#E4ECEF',1.9]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(-6,-10.5);x.bezierCurveTo(-7,3,7,3,6,-10.5);x.closePath();x.stroke()}x.restore()}
+  /* 부이 밑: D링 → 검은 카라비너 → 빨간 로프 잠금장치(볼트 3개, 뒤에 회색 판). 남은 줄은 buoyTop이 그림 */
+  function buoyLink(y){x.save();x.translate(RX,y);x.lineJoin='round';x.lineCap='round';const st=(c,w,f)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()};
+    x.fillStyle='#15181C';x.beginPath();x.roundRect(-12,5,24,6,2.5);x.fill();for(const [c,w] of [[INK,4.4],['#DCE6EA',2.2]])st(c,w,()=>{x.moveTo(-8,10);x.bezierCurveTo(-9,24,9,24,8,10);x.closePath()});
+    /* 잠금장치 전체는 70% 크기 (2026-12-25 사용자: 30% 줄이기), 구멍 자리 기준 */x.save();x.translate(0,46.5);x.scale(.7,.7);x.translate(0,-46.5);
+    /* 회색 판 */const pl=()=>{x.moveTo(0,48);x.lineTo(9,60);x.lineTo(22,78)};st(INK,15,()=>{x.moveTo(0,48);x.lineTo(5,58)});st(INK,10,pl);st('#9AA6AE',12,()=>{x.moveTo(0,48);x.lineTo(5,58)});st('#9AA6AE',7,pl);x.fillStyle=INK;x.beginPath();x.arc(0,46.5,3.4,0,7);x.fill();
+    /* 몸통 */const b=()=>{x.moveTo(1,62);x.lineTo(-15,70);x.lineTo(1,82);x.closePath()};st(INK,20,b);st('#E3262E',16.5,b);x.fillStyle='#E3262E';x.beginPath();b();x.fill();st('rgba(255,255,255,.35)',2,()=>{x.moveTo(-17,64);x.lineTo(-3,57)});
+    for(const [X,Y] of [[1,62],[-15,70],[1,82]]){x.fillStyle='#DCE6EA';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.arc(X,Y,3.7,0,7);x.fill();x.stroke();x.fillStyle=INK;x.beginPath();x.arc(X,Y,1.5,0,7);x.fill()}x.restore();
+    /* 카라비너: 고리·판이 정면이므로 옆으로 돌아서 걸림(가는 막대로 보임) */st(INK,7,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#15181C',5,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#7B8790',1.2,()=>{x.moveTo(-1,20);x.lineTo(-1,44)});x.fillStyle='#C9D4DA';x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.roundRect(-3.6,27,7.2,9,1.5);x.fill();x.stroke();x.restore()}
+  /* 랜야드: 손목 띠(라임) – 와이어 – 라임 고무 – 줄에 걸린 검은 카라비너 (2026-12-25 사용자 사진 참고, 상표 없음). 모두에게 똑같이 나옴, 상품 아님.
+     wx,wy = 손목, cy = 줄에 걸린 높이 */
+  function lanWire(wx,wy,cy,tm){const mx=(wx+RX)/2+Math.sin(tm*1.1)*5,my=(wy+cy)/2+9+Math.sin(tm*1.4+1)*4,an=Math.atan2(my-cy,mx-RX),ex=RX+Math.cos(an)*31,ey=cy+Math.sin(an)*31;x.lineCap='round';x.lineJoin='round';
+    for(const [c,w] of [['rgba(255,255,255,.5)',3.6],['#15181C',1.8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(ex,ey);x.quadraticCurveTo(mx+Math.cos(an)*8,my+Math.sin(an)*8,wx,wy);x.stroke()}
+    x.save();x.translate(RX,cy);x.rotate(an);const cb=()=>{x.beginPath();x.moveTo(17,0);x.lineTo(11,-6);x.lineTo(0,-6.5);x.bezierCurveTo(-8,-6.5,-8,6.5,0,6.5);x.lineTo(3,6.2)};x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=5;cb();x.stroke();x.strokeStyle='#15181C';x.lineWidth=3.2;cb();x.stroke();x.strokeStyle='#DCE6EA';x.lineWidth=1.5;x.beginPath();x.moveTo(3,6);x.lineTo(15,2);x.stroke();
+    x.fillStyle='#B9EE1E';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.moveTo(17,-3.4);x.lineTo(31,-1.6);x.lineTo(31,1.6);x.lineTo(17,3.4);x.closePath();x.fill();x.stroke();x.restore()}
+  function lanBand(wx,wy,ro){x.save();x.translate(wx,wy);x.rotate(ro);x.lineJoin='round';/* 손목 굵기에 맞춰 살짝 휜 띠 */const b=(w,h)=>{x.beginPath();x.moveTo(-w,-h);x.quadraticCurveTo(0,-h+1.4,w,-h);x.lineTo(w,h);x.quadraticCurveTo(0,h+1.4,-w,h);x.closePath()};x.fillStyle='#15181C';x.strokeStyle='#0B0D10';x.lineWidth=1;b(6,2.9);x.fill();x.stroke();x.fillStyle='#B9EE1E';b(3,1.5);x.fill();x.restore()}
+  /* 너울: 느린 물결 두 개를 겹침 */const sw=(X,tm)=>8*Math.sin(X/92+tm*.75)+4*Math.sin(X/51-tm*1.05);let okT=-1,enT=-1;
+  function draw(t,dv,tm,end){/* t: 입수 뒤 초(입수 전 0), dv: 입수함, tm: 물결용 시계 */
+    if(E.clientWidth!==W||E.clientHeight!==HH)fit();
+    const d=dv?depth(t):0,TI=Math.min(.5,D/2),g=dv&&t>=TI?1:0/* 입수 */,u=dv&&t>=D?1:0/* 턴 */,TO=Math.max(D+U/2,S-.35),out=dv&&t>=TO?1:0/* 출수 직전 */,float=Math.max(1-g,out);
+    /* 몸 가운데 자리(수면 0, 아래 +): 0m에서는 몸 맨 위가 수면, 목표 수심에서는 맨 아래가 줄 끝 */
+    const body=Math.max(HALF,d*PX+HALF*(1-2*d/T)),cy=body*(1-float)+(HALF-66-(out?30:0)/* 출수하면 어깨까지 물 밖 */+sw(DX,tm)*.6)*float,DXF=DX+50*float/* 수면에서는 큰 부이 옆으로 비켜 있음 */;
+    const fr=.5+(dv?(.37-.5)*g+(.58-.37)*u+(.5-.58)*out:0),Y0=H*fr-cy;/* 수면의 화면 높이 */
+    x.setTransform(dpr*k,0,0,dpr*k,dpr*ox,0);const L=-ox/k,R=L+W/k;
+    const y0=Y0-520,y1=Y0+8400,gr=x.createLinearGradient(0,y0,0,y1);for(const [y,c] of SEA)gr.addColorStop((y+520)/8920,c);const sea=()=>{x.beginPath();x.moveTo(L-4,H+4);for(let X=L-4;X<=R+12;X+=8)x.lineTo(X,Y0+sw(X,tm));x.lineTo(R+12,H+4);x.closePath()};
+    if(Y0>-20){const s=x.createLinearGradient(0,Y0-520,0,Y0);s.addColorStop(0,'#DDF5F6');s.addColorStop(1,'#BDECF2');x.fillStyle=s;x.fillRect(L,0,R-L,H+1);x.fillStyle=gr;sea();x.fill()}else{x.fillStyle=gr;x.fillRect(L,0,R-L,H+1)}
+    if(Y0>-800){x.save();if(Y0>-20){sea();x.clip()}/* 햇살 */for(let n=-4;n<=4;n++)for(const [a,w,b,l] of [[40,46,-70,620],[130,30,-30,760],[215,60,20,680],[320,40,80,720]]){const X=a+n*390;if(X>R+200||X<L-300)continue;const q=x.createLinearGradient(0,Y0,0,Y0+l);q.addColorStop(0,'rgba(255,255,255,.34)');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.beginPath();x.moveTo(X,Y0);x.lineTo(X+w,Y0);x.lineTo(X+w+b+w*.9,Y0+l);x.lineTo(X+b+w*1.9-w*2.3,Y0+l);x.fill()}x.restore()}
+    /* 생물: 수심에 따라 움직여서 올라올 때는 반대로 헤엄침 */
+    const v=T/D;FS.forEach((f,i)=>{const I=im[f[0]];if(!I)return;const yy=Y0+f[1]*PX+HALF;if(yy<-f[3]||yy>H+f[3])return;const back=u>=.5,dir=back?-f[5]:f[5],X=f[2]+f[5]*f[6]*(d-f[1])/v+Math.sin(tm*.5+i)*8;
+      x.save();x.translate(X,yy+Math.sin(tm*2.2+i)*4);x.scale(f[4]===dir?1:-1,1);x.rotate(Math.sin(tm*4+i)*.044);const h=f[3]*I.height/I.width;x.drawImage(I,-f[3]/2,-h/2,f[3],h);x.restore()});
+    /* 줄·추 */const rt=Math.max(0,Y0+70)/* 잠금장치 아래부터 */,rb=Math.min(H,Y0+END);if(rb>rt){x.fillStyle='#16324A';x.fillRect(RX-3.5,rt,7,rb-rt);x.fillStyle='#fff';x.fillRect(RX-2.25,rt,4.5,rb-rt)}
+    if(Y0+END<H+40&&Y0+END>-230)bottom(Y0+END+8,tm);
+    const txt=(s,X,Y,z,a)=>{x.font=`${a||700} ${z}px "Noto Sans KR",sans-serif`;x.textAlign='right';x.lineJoin='round';x.lineWidth=3;x.strokeStyle='rgba(4,38,74,.55)';x.strokeText(s,X,Y);x.fillText(s,X,Y)};
+    const lab=m=>{const y=Y0+m*PX-(m===T?12:0)/* 플레이트 위 */;x.fillStyle='#fff';txt(m+'m',RX-20,y+6,17)};
+    for(let m=5;m<=T;m+=5){const y=Y0+m*PX;if(y<-60||y>H+60)continue;const h=LD.bars(m),A=h.reduce((a,b)=>a+b+7,-7);let z=m===T?Math.min(y-A/2,y-A):y-A/2;x.fillStyle=m%10?'#E5262B':'#111';for(const b of h){x.fillRect(RX-2.25,z,4.5,b);z+=b+7}lab(m)}
+    if(T%5&&Y0+T*PX<H+60)lab(T);
+    for(const [m,n,i] of o.al){const y=Y0+m*PX+(m===T?-34-i*24:(m%5===0?20:0)+i*24);if(y<-30||y>H+30)continue;const s=KT(n);x.font='800 13px "Noto Sans KR",sans-serif';const w=x.measureText(s).width+14;x.fillStyle='#FFD54A';x.beginPath();x.roundRect(RX-16-w,y-10,w,21,10);x.fill();x.fillStyle='#123F50';x.textAlign='right';x.fillText(s,RX-23,y+5)}
+    /* 물방울 */const HB=H+56;x.fillStyle='#fff';for(let i=0;i<26;i++){const X=(i*97)%390+Math.sin(tm+i)*6,b=(((i*173)%900-d*PX*(.55+.2*(i%3))-tm*12)%HB+HB)%HB-30;if(b>Y0+14){x.globalAlpha=.22+.1*(i%3);x.beginPath();x.arc(X,b,1.4+i%3*.9,0,7);x.fill()}}x.globalAlpha=1;
+    if(Y0>-90)buoyTop(Y0+sw(RX,tm)*.8,sw(RX+60,tm)-sw(RX-60,tm),tm);
+    /* 다이버: 줄을 보고 있음. 내려갈 때만 머리가 아래. 도는 모습은 없음 — 입수·턴·출수 순간은 아래 화면 전환이 가림 (2026-12-25 사용자) */
+    const dn=g&&!u,a=dn?Math.PI:0,sx=dn?-1:1/* 1 왼쪽 그림, -1 오른쪽 그림 */;
+    /* 마지막: 'OK sign' 음성(수면 도착 4.5초 뒤, 먼저 끝내면 그때)에 화면을 보고 "I'm OK", 그 2초 뒤 OK 사인 (2026-12-25 사용자). 먼저 끝내면 화면이 곧 닫히므로 0.8초 뒤 */
+    if(out&&(end||t>=S+4.5)){if(okT<0)okT=t;if(end&&enT<0)enT=t}else okT=enT=-1;const ok=okT<0||!me?0:e01((t-okT)/.35),sg=ok?e01((t-Math.min(okT+2,enT<0?1e9:enT+.8))/.25):0,X0=DXF+Math.sin(tm*1.5)*2;
+    const put=(C,al)=>{if(!C||al<=0)return;x.save();x.globalAlpha=al;x.translate(X0,H*fr);x.rotate(a+Math.sin(tm*1.3)*.025);x.scale((!me&&sx>0?-1:1)*SC,SC);x.imageSmoothingQuality='high';x.drawImage(C,-110,-174,220,320);x.restore()};
+    const M=out&&up||me;
+    /* 랜야드는 다이브컴퓨터 반대쪽 손목 → 옆모습에서는 띠가 몸에 가려 와이어만 몸 뒤에서 나옴, 화면을 볼 때만 띠가 보임. 내려갈 때 카라비너는 손목보다 위, 올라올 때 아래. 수면에서는 잠금장치 밑 줄에 걸려 있음 */const ro=a+Math.sin(tm*1.3)*.025,lx=(dn?3:-3)*(1-ok)+(-30.5+.6*sg)*ok,ly=13+(10.4-33.6*sg)*ok/* 정면·OK 그림의 손목 자리 */,wx=X0+Math.cos(ro)*lx-Math.sin(ro)*ly,wy=H*fr+Math.sin(ro)*lx+Math.cos(ro)*ly,ly2=float?Y0+102:Math.max(Y0+90,Math.min(Y0+END-10,wy+(dn?-66:66)));
+    lanWire(wx,wy,ly2,tm);put(M?hkCell(M,'walk',sx>0?1:2,0):alt,1-ok);if(ok){put(hkCell(M,'walk',0,0),ok*(1-sg));put(hkCell(M,'emote',1,1),sg)}if(ok>.5)lanBand(wx,wy,ro+(sg>.5?.07:.05));
+    if(Y0>-20&&Y0<H){/* 수면: 물에 잠긴 몸 위로 옅은 물 + 부드러운 너울 선 */const f=x.createLinearGradient(0,Y0-12,0,Y0+150);f.addColorStop(0,'rgba(70,204,220,.5)');f.addColorStop(1,'rgba(70,204,220,0)');x.fillStyle=f;sea();x.fill();
+      x.lineCap='round';for(const [o,w,al] of [[0,3,.85],[13,2,.28]]){x.strokeStyle=`rgba(255,255,255,${al})`;x.lineWidth=w;x.beginPath();for(let X=L-8;X<=R+12;X+=8)x.lineTo(X,Y0+o+sw(X+o*5,tm-o*.05));x.stroke()}}
+    if(Y0>-90)buoyLink(Y0+sw(RX,tm)*.8);
+    if(ok){/* 말풍선 */const y=H*fr-152,s="I'm OK";x.globalAlpha=ok;x.font='900 18px "Noto Sans KR",sans-serif';const w=x.measureText(s).width+26;x.fillStyle='#fff';x.strokeStyle='#16324A';x.lineWidth=2.5;x.beginPath();x.roundRect(X0-w/2,y-17,w,34,14);x.fill();x.stroke();x.beginPath();x.moveTo(X0-7,y+15.5);x.lineTo(X0,y+25);x.lineTo(X0+7,y+15.5);x.fill();x.stroke();x.fillRect(X0-6,y+12,12,4);x.fillStyle='#123F50';x.textAlign='center';x.fillText(s,X0,y+6.5);x.globalAlpha=1}
+    /* 화면 전환: 입수·턴·출수 직전에 어두워졌다 밝아짐, 그 사이에 자세·차림이 바뀜 (시간·수심·음성은 그대로 흐름) */
+    const veil=dv?Math.max(e01(1-Math.abs(t-TI)/.5),e01(1-Math.abs(t-D)/.7),e01(1-Math.abs(t-TO)/.6)):0;if(veil>0){x.globalAlpha=veil;x.fillStyle='#020B18';x.fillRect(L,0,R-L,H+1);x.globalAlpha=1}
+    /* 지금 수심: 갈 쪽에 */const ny=H*fr+(u?-190:g?250:190),n=String(Math.round(d));x.textAlign='right';x.textBaseline='alphabetic';x.shadowColor='rgba(4,38,74,.8)';x.shadowBlur=10;x.fillStyle='#fff';x.font='900 28px "Noto Sans KR",sans-serif';x.fillText('m',362,ny);x.font='900 64px "Noto Sans KR",sans-serif';x.fillText(n,333,ny);x.shadowBlur=0}
+  return{el:E,paint(s){tx(q('.vp b'),s.ph);tx(q('.vp span'),s.ck);tx(q('.vb p'),s.now,1);
+      const A=q('[data-v=act]');A.hidden=!s.act;if(s.act)tx(A,s.act);tx(q('[data-v=pause]'),s.pause);q('[data-v=pause]').hidden=!s.ctl;q('[data-v=stop]').hidden=!s.stop;draw(s.t,s.dv,s.tm,s.end)},
+    close(){removeEventListener('resize',fit);E.remove()}}}
 function deepHTML(){const c=jget('wr_deep',{});const sel=(on)=>on?' on':'';const mode=c.mode||'comp',vo=c.voice||'m';
   return `<div id="dpApp"><div id="dpCfg"><div class="seg" id="dpMode"><button type="button" class="opt${sel(mode==='comp')}" data-v="comp">대회<small>심판 콜 · 실격 규칙</small></button><button type="button" class="opt${sel(mode==='train')}" data-v="train">트레이닝<small>다이빙 콜만</small></button></div>
   <button type="button" class="opt dvo" id="dpVoice" aria-label="음성 바꾸기"></button>
@@ -2558,7 +2666,7 @@ function deepHTML(){const c=jget('wr_deep',{});const sel=(on)=>on?' on':'';const
    <label class="dchk"><input type="checkbox" id="dpDesc"> 하강 수심 안내 음성</label><label class="dchk"><input type="checkbox" id="dpAsc"> 상승 수심 안내 음성</label></div>
   <p class="dcap">입장 후 준비 120초</p><button type="button" class="opt go" id="dpGo">시작</button></div>
   <div id="dpRun" hidden><div class="swbox"><div class="dwrap"><div class="dial" id="dpDial"><div class="face"><span id="dpPh"></span><b id="dpClk"></b><span id="dpSub"></span></div></div></div><p class="rnx" id="dpNow"></p>
-  <button type="button" class="opt go big" id="dpAct"></button><div class="seg" id="dpCtl"><button type="button" class="opt" id="dpPause">일시정지</button><button type="button" class="opt danger" id="dpStop">종료</button></div><button type="button" class="opt" id="dpBack" hidden>설정으로 돌아가기</button>
+  <button type="button" class="opt go big" id="dpAct"></button><button type="button" class="opt" id="dpView" style="display:block;width:100%;margin:0 0 8px;text-align:center">그림 보기</button><div class="seg" id="dpCtl"><button type="button" class="opt" id="dpPause">일시정지</button><button type="button" class="opt danger" id="dpStop">종료</button></div><button type="button" class="opt" id="dpBack" hidden>설정으로 돌아가기</button>
   <details class="dtt" id="dpTT"><summary>알림 시간표</summary><ol id="dpEv"></ol></details></div></div></div>`}
 function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))return;tmEv('deep');
   const c=Object.assign({mode:'comp',voice:'m',depth:30,down:1,up:1,desc:false,asc:false,al:[{k:'free',m:'',s:'voice',on:true},{k:'fill',m:'',s:'voice',on:true},{k:'preturn',m:2,s:'beep',on:true}]},jget('wr_deep',{}));
@@ -2583,7 +2691,10 @@ function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))retur
       r.querySelector('select').onchange=e=>{a.s=e.target.value;keep()};const o=r.querySelector('.don');o.onchange=()=>{a.on=o.checked;keep()}});calc()};
   $('dpAdd').onclick=()=>{const k=$('dpKind').value,t=c.al.findIndex(a=>a.k==='preturn');c.al.splice(t<0?c.al.length:t,0,{k,m:'',s:k==='extra'?'beep':'voice',on:true});alDraw()};alDraw();
   // ---- 진행
-  let P=null,phase='idle',items=[],origin=0,nodes=[],frame=0,said=new Set(),endTimer=0,wake=null,result='';
+  let P=null,phase='idle',items=[],origin=0,nodes=[],frame=0,said=new Set(),endTimer=0,wake=null,result='',V=null;
+  document.getElementById('dvV')?.remove();const vOff=()=>{if(V){V.close();V=null}},vOn=()=>{if(V||!P||phase==='done'||phase==='idle')return;const n={},al=P.al.map(a=>[a.k==='preturn'?Math.max(0,P.depth-a.m):a.m,DV_NAME[a.k]]).sort((a,b)=>a[0]-b[0]).map(([m,s])=>[m,s,(n[m]=(n[m]??-1)+1)]);
+    V=deepView({P,al,act:k=>$({act:'dpAct',pause:'dpPause',stop:'dpStop'}[k]).click(),off:()=>{c.view=false;keep();vOff()}})};
+  $('dpView').onclick=()=>{c.view=true;keep();vOn();paint()};
   const ctx=()=>DV.ctx,el=()=>Math.max(0,ctx().currentTime-origin);
   const cue=(at,key,label,ch='voice')=>({at,key,label,ch});
   const setOf=key=>(DV_COACH.has(key)?(P.voice==='f'?'coach_m':'coach_f'):(P.voice==='f'?'judge_f':'judge_m'));
@@ -2614,7 +2725,7 @@ function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))retur
   const save=()=>{if(!P)return;const st='완료';if(result!=='ok')return;/* 2026-12-19 사용자: 끝까지 한 기록만 */
     const L=jget('wr_tlog',[]);L.unshift({k:'deep',t:'수심 이미지 트레이닝',at:Date.now(),el:Math.round(P.dt||0),rounds:0,hold:0,urges:0,done:result==='ok',s:`${P.comp?'대회':'트레이닝'} · ${fm(P.depth)} m · ${st}${P.dt?' · 다이브 타임 '+mss(Math.round(P.dt)):''}`,dp:{c:P.comp?1:0,m:P.depth,dn:c.down,up:c.up,al:P.al.map(a=>[a.k,+a.m,a.s==='beep'||a.k==='extra'?1:0])}});store('wr_tlog',JSON.stringify(L.slice(0,100)));
     if(result==='ok')trainReward('수심 이미지 트레이닝 완료');if(window.wrTlogRefresh)wrTlogRefresh()};
-  function done(){silence();cancelAnimationFrame(frame);phase='done';RUN=null;try{if(wake)wake.release()}catch(e){}wake=null;save();paint()}
+  function done(){silence();cancelAnimationFrame(frame);phase='done';vOff();RUN=null;try{if(wake)wake.release()}catch(e){}wake=null;save();paint()}
   const S=()=>P.down+P.up;
   function paint(){if(!P)return;const t=phase==='done'?0:el(),dv=phase==='dive'||(phase==='ending'&&P.dived),sp=dv&&t>=S();
     for(const e of items)if(e.say&&!said.has(e)&&e.at<=t&&e.at>t-1.5){said.add(e);dvSay(dvText(e.key),!DV_COACH.has(e.key)===(P.voice==='f'))}
@@ -2628,7 +2739,8 @@ function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))retur
     const cur=items.filter(e=>e.at<=t&&e.ch!=='tick').at(-1);let now=cur?cur.label:'',tag=cur?wTag(cur):'';if(sp&&phase==='dive')tag='',now='수면 프로토콜 · 남은 시간 '+Math.ceil(S()+15-t)+'초';
     if(phase==='done')tag='',now=result==='ok'?'완료했어요. 천천히 호흡을 고르세요.':result==='dq'?'입수 제한 시간 초과 · 미입수':'중단했어요.';$('dpNow').innerHTML=tag+ESC(now);
     act.hidden=!(phase==='prep'&&!P.dq||phase==='dive'&&sp);act.textContent=phase==='prep'?'입수':'SP 완료';act.classList.toggle('blink',phase==='prep');
-    $('dpCtl').hidden=phase==='done'||phase==='ending';$('dpStop').hidden=phase==='dive'&&sp;$('dpPause').textContent=ctx()&&ctx().state==='suspended'?'계속하기':'일시정지';$('dpBack').hidden=phase!=='done';
+    $('dpCtl').hidden=phase==='done'||phase==='ending';$('dpStop').hidden=phase==='dive'&&sp;$('dpPause').textContent=ctx()&&ctx().state==='suspended'?'계속하기':'일시정지';$('dpBack').hidden=phase!=='done';$('dpView').style.display=phase==='done'||phase==='ending'?'none':'block';
+    if(V)V.paint({t:dv?t:0,dv,end:phase==='ending'&&result==='ok',tm:t+(dv?P.off||0:0),ph:ph.textContent,ck:ck.textContent,now:tag+ESC(now),act:act.hidden?'':act.textContent,pause:$('dpPause').textContent,ctl:!$('dpCtl').hidden,stop:!$('dpCtl').hidden&&!$('dpStop').hidden});
     $('dpEv').querySelectorAll('li').forEach(li=>li.classList.toggle('past',phase!=='done'&&+li.dataset.at<=t));
     cancelAnimationFrame(frame);if(phase!=='done')frame=requestAnimationFrame(paint)}
   $('dpGo').onclick=async()=>{const b=$('dpGo');if(b.disabled)return;b.disabled=true;b.textContent='음성 불러오는 중…';
@@ -2636,9 +2748,9 @@ function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))retur
       P={comp:c.mode==='comp',voice:c.mode==='comp'?c.voice:'m',wait:120,depth:c.depth,down:Math.round(c.depth/c.down),up:Math.round(c.depth/c.up),desc:c.desc,asc:c.asc,al:c.al.filter(a=>a.on!==false&&(a.k==='preturn'||a.m>0)).map(a=>({...a,m:a.k==='preturn'?(+a.m||2):+a.m}))};
       await load([...prepList(),...diveList(),cue(0,'finish',''),cue(0,'white',''),cue(0,'cancel','')]);
       $('dpCfg').hidden=true;$('dpRun').hidden=false;result='';try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wake=w}).catch(()=>{})}catch(e){}
-      RUN={iv:null,x:()=>{silence();cancelAnimationFrame(frame);try{if(wake)wake.release()}catch(e){}}};scene('prep',prepList());roomEl.scrollTop=0}
+      RUN={iv:null,x:()=>{silence();vOff();cancelAnimationFrame(frame);try{if(wake)wake.release()}catch(e){}}};scene('prep',prepList());roomEl.scrollTop=0;if(c.view)vOn()}
     catch(e){toast('소리를 시작하지 못했어요. 다시 눌러 주세요.')}finally{b.disabled=false;b.textContent='시작'}};
-  $('dpAct').onclick=()=>{if(phase==='prep'&&!P.dq){P.dived=1;scene('dive',diveList());$('dpTT').open=true}else if(phase==='dive'&&el()>=S()&&!P.end){P.end=1;P.dt=S();finishWith(P.comp?['white','finish']:['finish'],'ok')}};
+  $('dpAct').onclick=()=>{if(phase==='prep'&&!P.dq){P.dived=1;P.off=el();scene('dive',diveList());$('dpTT').open=true}else if(phase==='dive'&&el()>=S()&&!P.end){P.end=1;P.dt=S();finishWith(P.comp?['white','finish']:['finish'],'ok')}};
   $('dpStop').onclick=()=>{if(phase==='prep'){finishWith(['finish'],'quit')}else if(phase==='dive'){P.end=1;P.dt=Math.min(el(),S());finishWith(['finish'],el()>=S()?'ok':'stop')}};
   $('dpPause').onclick=async()=>{if(ctx().state==='running'){await ctx().suspend();try{speechSynthesis.pause()}catch(e){}}else{await ctx().resume();try{speechSynthesis.resume()}catch(e){}}paint()};
   $('dpBack').onclick=()=>{phase='idle';P=null;$('dpRun').hidden=true;$('dpCfg').hidden=false;$('dpTT').open=false;roomEl.scrollTop=0}}
