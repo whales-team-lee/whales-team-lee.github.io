@@ -4,7 +4,9 @@
 -- 규칙 (CLAUDE.md 5장·진주경제 문서, 2026-12-21 채팅): 혼자 1배 · 2명 2배 · 3명 4배, 최대 3명, 진행률 50% 전까지만 새로 참여,
 --   끝나는 순간 옆에서 치우고 있던 사람만 보상(각자 전부, 혼자/함께에 따라 다름), 치우면 30분 뒤 새 쓰레기.
 --   2026-12-23: 보상(진주·XP)과 하루 2회(한국 날짜, 계정마다)는 서버가 정함 — bt_sync가 돌려주는 w의 p·x·n, 3번째부터 full
---   걸리는 시간: 플라스틱 더미 30분, 나머지 1시간 (혼자 기준). 게임은 4초마다 bt_sync를 부르고, 10초 넘게 소식이 없으면 빠진 것으로 본다.
+--   걸리는 시간: 플라스틱 더미 30분, 나머지 1시간 (혼자 기준). 게임은 4초마다 bt_sync를 부른다.
+--   2026-12-25: 치우던 중 소식이 끊기면(다른 앱·화면 꺼짐·게임 닫음) 마지막 소식부터 10분(bt_hold)까지 자리를 지키고 시간도 흐른다.
+--     게임 안에서 걸어서 떠나면 게임이 -1을 보내고, 마지막 소식부터 10초 뒤 빠진다.
 -- 자리 번호는 m13/walk.json 의 bigTrash[쪽] 목록 번호(왼쪽 751곳·오른쪽 803곳). 목록을 다시 만들면 아래 bt_spots 숫자도 고칠 것.
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다.
 create extension if not exists pg_cron;
@@ -29,6 +31,10 @@ create table if not exists public.bt_people (
 );
 -- 2026-12-21: 치우는 자리 0 가운데 · 1 왼쪽 · 2 오른쪽 (캐릭터가 겹치지 않게). 떠나도 남은 사람 자리는 그대로, 새로 온 사람이 빈자리에
 alter table public.bt_people add column if not exists seat smallint not null default 0;
+-- 2026-12-25: 자리가 끝나는 시각. 지금 치우는 사람은 예전 기준(10초)으로 넣어 두고, 다음 소식 때 10분으로 늘어남
+alter table public.bt_people add column if not exists until timestamptz;
+update public.bt_people set until = seen + interval '10 seconds' where until is null;
+alter table public.bt_people alter column until set default now(), alter column until set not null;
 create table if not exists public.bt_wins (               -- 끝나는 순간 치우고 있던 사람 (게임이 받아 가면 지움)
   slot    smallint not null,
   round   integer not null,
@@ -68,49 +74,67 @@ insert into public.bt_slots(slot, kind, spot)
   select s, (array['foam','plastic','net','drum'])[1 + floor(random() * 4)::int], floor(random() * public.bt_spots(s::smallint))::int from (values (0), (1)) v(s)
   on conflict (slot) do nothing;
 
+-- 다른 앱으로 나가도 자리를 지키는 시간 (2026-12-25 사용자)
+create or replace function public.bt_hold() returns interval language sql immutable set search_path = '' as $$ select interval '10 minutes' $$;
+
 -- 시간을 흘려 진행·끝내기·새 쓰레기 (부르는 함수 안에서만)
+-- 2026-12-25: 아무도 부르지 않은 동안도 맞게, 사람마다 자리가 끝나는 시각(until)에서 구간을 끊어 그때그때 인원의 속도로 계산
 create or replace function public.bt_adv() returns void language plpgsql security definer set search_path = '' as $$
-declare r record; n integer; dt double precision; begin
+declare r record; n integer; t timestamptz; e timestamptz; pp double precision; need double precision; rt double precision; fin timestamptz; begin
   for r in select * from public.bt_slots order by slot for update loop
-    if r.done then
-      if r.next is not null and r.next <= now() then
-        update public.bt_slots set round = r.round + 1, done = false, next = null, p = 0, upd = now(),
-          kind = (array['foam','plastic','net','drum'])[1 + floor(random() * 4)::int], spot = floor(random() * public.bt_spots(r.slot))::int where slot = r.slot;
-      end if;
-      continue;
+    fin := r.next;
+    if not r.done then
+      t := r.upd; pp := r.p; need := public.bt_need(r.kind);
+      while t < now() loop
+        select count(*), min(until) into n, e from public.bt_people where slot = r.slot and round = r.round and until > t;
+        exit when n = 0;
+        e := least(e, now()); rt := public.bt_rate(n);
+        if pp + extract(epoch from e - t) * rt >= need then          -- 이 구간 안에서 끝남: 그때 자리에 있던 사람이 보상
+          fin := t + make_interval(secs => greatest(0, need - pp) / rt) + interval '30 minutes';
+          insert into public.bt_wins(slot, round, user_id, kind, team)
+            select r.slot, r.round, user_id, r.kind, n > 1 from public.bt_people where slot = r.slot and round = r.round and until > t
+            on conflict do nothing;
+          update public.bt_slots set p = need, upd = greatest(r.upd, now()), done = true, next = fin where slot = r.slot;
+          r.done := true;
+          exit;
+        end if;
+        pp := pp + extract(epoch from e - t) * rt; t := e;
+      end loop;
+      if not r.done then update public.bt_slots set p = pp, upd = greatest(r.upd, now()) where slot = r.slot; end if;
     end if;
-    select count(*) into n from public.bt_people where slot = r.slot and round = r.round and seen > now() - interval '10 seconds';
-    dt := greatest(0, extract(epoch from now() - r.upd));
-    if r.p + dt * public.bt_rate(n) >= public.bt_need(r.kind) then
-      update public.bt_slots set p = public.bt_need(r.kind), upd = now(), done = true, next = now() + interval '30 minutes' where slot = r.slot;
-      insert into public.bt_wins(slot, round, user_id, kind, team)
-        select r.slot, r.round, user_id, r.kind, n > 1 from public.bt_people where slot = r.slot and round = r.round and seen > now() - interval '10 seconds'
-        on conflict do nothing;
-    else
-      update public.bt_slots set p = r.p + dt * public.bt_rate(n), upd = now() where slot = r.slot;
+    if r.done and fin is not null and fin <= now() then
+      update public.bt_slots set round = r.round + 1, done = false, next = null, p = 0, upd = greatest(r.upd, now()),
+        kind = (array['foam','plastic','net','drum'])[1 + floor(random() * 4)::int], spot = floor(random() * public.bt_spots(r.slot))::int where slot = r.slot;
     end if;
   end loop;
 end $$;
 
--- 게임이 4초마다: 지금 치우는 쓰레기(p_slot, 없으면 -1)를 알리고 두 쓰레기 상태를 받음. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
+-- 게임이 4초마다: p_slot = 지금 치우는 쓰레기(0·1) · -1 걸어서 떠남 · -2 보기만(자리는 그대로). 예전 게임은 안 치울 때 늘 -1
+-- 두 쓰레기 상태를 돌려줌. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
 create or replace function public.bt_sync(p_slot integer default -1) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; w jsonb := '[]'; r2 record; c smallint; pay integer[];
+declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; q integer := coalesce(p_slot, -2); w jsonb := '[]'; r2 record; c smallint; pay integer[];
   d date := (now() at time zone 'Asia/Seoul')::date; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
+  perform 1 from public.bt_slots order by slot for update;   -- 늘 쓰레기를 먼저 잠금 (같은 사람이 두 기기로 불러도 서로 기다리지 않게)
+  -- 걸어서 떠난 자리는 마지막 소식 + 10초까지만. 시간을 계산하기 전에 줄여야 떠난 뒤 시간이 더해지지 않음
+  if q >= -1 then update public.bt_people set until = seen + interval '10 seconds' where user_id = me and slot <> q and until > seen + interval '10 seconds'; end if;
   perform public.bt_adv();
-  if p_slot in (0, 1) then
-    select * into s from public.bt_slots where slot = p_slot;
+  if q in (0, 1) then
+    select * into s from public.bt_slots where slot = q;
+    -- 나가 있는 동안 끝나고 새 쓰레기로 바뀜: 새 자리는 멀리 있으므로 이번에는 참여시키지 않음
+    update public.bt_people set until = seen + interval '10 seconds' where user_id = me and slot = q and round < s.round and until > seen + interval '10 seconds';
+    if found then s.done := true; end if;
     if not s.done then
-      select count(*), array_agg(seat) into n, used from public.bt_people where slot = s.slot and round = s.round and user_id <> me and seen > now() - interval '10 seconds';
+      select count(*), array_agg(seat) into n, used from public.bt_people where slot = s.slot and round = s.round and user_id <> me and until > now();
       select min(x) into free from generate_series(0, 2) x where not (x = any(coalesce(used, '{}')));
       if exists (select 1 from public.bt_people where slot = s.slot and round = s.round and user_id = me) then   -- 하던 사람: 자리가 그대로면 그대로, 그사이 찼으면 빈자리로
         if n >= 3 then deny := 'full';
-        else update public.bt_people set seen = now(), seat = case when seat = any(coalesce(used, '{}')) then free else seat end where slot = s.slot and round = s.round and user_id = me; end if;
+        else update public.bt_people set seen = now(), until = now() + public.bt_hold(), seat = case when seat = any(coalesce(used, '{}')) then free else seat end where slot = s.slot and round = s.round and user_id = me; end if;
       else
         if s.p >= public.bt_need(s.kind) / 2 then deny := 'half';
         elsif n >= 3 then deny := 'full';
-        else insert into public.bt_people(slot, round, user_id, seat) values (s.slot, s.round, me, free); end if;
+        else insert into public.bt_people(slot, round, user_id, seat, until) values (s.slot, s.round, me, free, now() + public.bt_hold()); end if;
       end if;
     end if;
   end if;
@@ -130,9 +154,9 @@ declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smalli
   return jsonb_build_object('deny', deny, 'w', w, 's', (select jsonb_agg(jsonb_build_object(
       'slot', b.slot, 'round', b.round, 'k', b.kind, 'spot', b.spot, 'p', b.p, 'done', b.done,
       'next', case when b.next is null then null else greatest(0, extract(epoch from b.next - now()) * 1000)::bigint end,
-      'n', (select count(*) from public.bt_people x where x.slot = b.slot and x.round = b.round and x.seen > now() - interval '10 seconds'),
+      'n', (select count(*) from public.bt_people x where x.slot = b.slot and x.round = b.round and x.until > now()),
       'seat', (select x.seat from public.bt_people x where x.slot = b.slot and x.round = b.round and x.user_id = me),
-      'me', exists (select 1 from public.bt_people x where x.slot = b.slot and x.round = b.round and x.user_id = me and x.seen > now() - interval '10 seconds')
+      'me', exists (select 1 from public.bt_people x where x.slot = b.slot and x.round = b.round and x.user_id = me and x.until > now())
     ) order by b.slot) from public.bt_slots b));
 end $$;
 
