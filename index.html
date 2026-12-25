@@ -643,6 +643,10 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 </style>
 <canvas id="cv" tabindex="0" aria-label="리조트 맵. 화면을 누르면 걸어가고, 끌면 지도가 움직여요. 아래쪽에서 끌면 조이스틱이에요"></canvas>
 <div id="load" role="status" aria-label="리조트에 입장 중"><div id="ldS"><div id="ldW"><div id="ldSea"></div><div id="ldF"></div><svg id="ldY" width="390" height="1100" style="left:0;top:0"></svg><canvas id="ldB"></canvas><svg id="ldR" width="390" height="4000"></svg></div><svg id="ldP" width="390" height="844" style="left:0;top:0;overflow:visible"></svg><canvas id="ldN" style="left:0;top:0"></canvas><img id="ldC" src="load/diver.webp" alt=""><div id="ldM"><span>0</span><small>m</small></div></div><div id="ldK"></div><img id="ldL" src="load/logo.webp" alt=""></div>
+<script>/* 오래된 휴대폰(iOS 15 이하 등)에 없는 기능 채우기 (2026-12-26). 원래 있으면 그대로 둠. 모든 코드보다 먼저 있어야 함 */
+(()=>{const C=CanvasRenderingContext2D.prototype;if(!C.roundRect)C.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(+(Array.isArray(r)?r[0]:r)||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{configurable:true,writable:true,value(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}});
+if(window.AbortSignal&&!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}})();</script>
 <script>/* 첫 로딩화면 '바닷속 하강' (2026-12-23 사용자): 줄을 따라 일정한 속도로 30m까지 → 다이버가 화면 밖으로 → 웨일스 로고.
  30m가 지나도 준비가 안 되면 같은 속도로 100m까지 계속 내려가고, 준비되면 그 자리에서 로고 (2026-12-25 사용자).
  처음 접속(wr_ld 없음)은 끝까지, 두 번째부터는 게임이 준비되면 바로 로고로. 100m까지도 준비가 안 되면 로고에서 기다림. 그림 load/(생물은 마린커넥트 tiles를 줄인 것). 게임 쪽은 LD.ok()·LD.fail()만 부름 */
@@ -751,7 +755,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V186</div>
+ <div class="dver">V187</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
