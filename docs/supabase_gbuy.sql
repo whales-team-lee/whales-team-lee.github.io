@@ -14,7 +14,7 @@ create table if not exists public.gbuy_items (
   archived    boolean not null default false,
   title       text not null check (char_length(title) between 1 and 60),
   store_url   text not null default '' check (store_url = '' or store_url ~ '^https://[^\s]+$'),
-  options     text[] not null default '{}',
+  options     text[] not null default '{}',   -- 한 칸 = 선택지 하나, 또는 분류 하나('색상<탭>블랙<탭>블루', 2026-12-25)
   story       text not null default '' check (char_length(story) <= 2000),
   list_price  integer not null check (list_price between 0 and 100000000),
   price       integer not null check (price between 0 and 100000000),
@@ -30,6 +30,12 @@ create table if not exists public.gbuy_items (
   check (order_end > order_start),
   check (max_qty is null or max_qty >= target_qty)
 );
+-- 게임 사은품 있음(체크박스, 2026-12-25). 꺼져 있으면 손님 화면에 사은품이 전혀 안 보이고 지급·신청도 안 됨. 처음 더할 때만 사은품이 이미 있는 것을 켬
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'gbuy_items' and column_name = 'gift_on') then
+    alter table public.gbuy_items add column gift_on boolean not null default false;
+    if to_regclass('public.gbuy_gifts') is not null then update public.gbuy_items g set gift_on = true where exists (select 1 from public.gbuy_gifts x where x.gbuy_id = g.id); end if;
+  end if; end $$;
 create unique index if not exists gbuy_items_slot on public.gbuy_items(slot) where not archived;
 
 create table if not exists public.gbuy_images (
@@ -141,16 +147,16 @@ create or replace function public.gbuy_hid(p_st text, p_title text) returns bool
 create or replace function public.gbuy_json(p bigint, p_all boolean default false) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', g.id, 'slot', g.slot, 'title', g.title, 'url', g.store_url, 'opt', to_jsonb(g.options), 'story', g.story,
     'lp', g.list_price, 'p', g.price, 'tq', g.target_qty, 'mq', g.max_qty, 'os', g.order_start, 'oe', g.order_end, 'sd', g.ship_date,
-    'lead', g.lead_text, 'st', g.status, 'q', g.current_qty, 'arch', g.archived, 'hid', public.gbuy_hid(g.status, g.title), 'started', g.order_start <= now(),
+    'lead', g.lead_text, 'st', g.status, 'q', g.current_qty, 'arch', g.archived, 'hid', public.gbuy_hid(g.status, g.title), 'started', g.order_start <= now(), 'gon', g.gift_on,
     'img', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'k', i.kind, 'p', i.path, 'w', i.width, 'h', i.height) order by i.kind, i.ord, i.id) from public.gbuy_images i where i.gbuy_id = g.id), '[]'),
-    'gift', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 't', x.tier_qty, 'it', x.item_id, 'on', x.enabled) order by x.tier_qty nulls first, x.id) from public.gbuy_gifts x where x.gbuy_id = g.id and (p_all or x.enabled)), '[]'),
-    'news', coalesce((select jsonb_agg(jsonb_build_object('b', n.body, 'at', n.created_at) order by n.created_at desc) from (select * from public.gbuy_news where gbuy_id = g.id order by created_at desc limit 20) n), '[]'),
+    'gift', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 't', x.tier_qty, 'it', x.item_id, 'on', x.enabled) order by x.tier_qty nulls first, x.id) from public.gbuy_gifts x where x.gbuy_id = g.id and (p_all or (g.gift_on and x.enabled))), '[]'),
+    'news', coalesce((select jsonb_agg(jsonb_build_object('id', n.id, 'b', n.body, 'at', n.created_at) order by n.created_at desc) from (select * from public.gbuy_news where gbuy_id = g.id order by created_at desc limit 20) n), '[]'),
     'feed', coalesce((select jsonb_agg(jsonb_build_object('n', f.n, 'at', f.created_at) order by f.created_at desc) from (select * from public.gbuy_feed where gbuy_id = g.id order by created_at desc limit 30) f), '[]'))
   from public.gbuy_items g where g.id = p $$;
 -- 지금 받을 수 있는 사은품(기본 + 달성한 단계)
 create or replace function public.gbuy_due_gifts(p bigint) returns setof bigint language sql stable security definer set search_path = '' as $$
   select x.id from public.gbuy_gifts x join public.gbuy_items g on g.id = x.gbuy_id
-  where x.gbuy_id = p and x.enabled and (x.tier_qty is null or g.current_qty >= x.tier_qty) $$;
+  where x.gbuy_id = p and g.gift_on and x.enabled and (x.tier_qty is null or g.current_qty >= x.tier_qty) $$;
 -- 한 사람에게 그 공동구매 사은품을 지급(이미 받은 것은 건너뜀, 회수했던 것은 다시 살림)
 create or replace function public.gbuy_give(p_gb bigint, p_user uuid, p_src text, p_ref text) returns integer language plpgsql security definer set search_path = '' as $$
 declare n integer; begin
@@ -192,7 +198,7 @@ create or replace function public.gbuy_claim(p_gb bigint, p_order text) returns 
 declare me uuid := auth.uid(); o text := regexp_replace(coalesce(p_order, ''), '[^0-9]', '', 'g'); begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
-  if not exists(select 1 from public.gbuy_items where id = p_gb and not archived
+  if not exists(select 1 from public.gbuy_items where id = p_gb and not archived and gift_on
       and (not public.gbuy_hid(status, title) or exists(select 1 from public.chat_admins where user_id = me))) then return '{"e":"gone"}'; end if;
   if o !~ '^[0-9]{8,20}$' then return '{"e":"order"}'; end if;
   if exists(select 1 from public.gbuy_grants where gbuy_id = p_gb and user_id = me and revoked_at is null) then return '{"e":"have"}'; end if;
@@ -277,6 +283,14 @@ begin perform public.gbuy_need_admin();
 exception when check_violation or foreign_key_violation then return '{"e":"value"}';
 end $$;
 -- 사진: 올린 뒤 경로 적기 / 지우기 / 순서 (p_ids 순서대로 0,1,2…)
+-- 공지(새소식) 고치기, 글이 비면 지우기 (2026-12-25). 올린 시각은 그대로
+create or replace function public.gbuy_admin_news_set(p_news bigint, p_body text) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin perform public.gbuy_need_admin();
+  if coalesce(btrim(p_body), '') = '' then delete from public.gbuy_news where id = p_news; else update public.gbuy_news set body = p_body where id = p_news; end if;
+  if not found then return '{"e":"nonews"}'; end if;
+  return '{"ok":true}';
+exception when check_violation then return '{"e":"value"}';
+end $$;
 create or replace function public.gbuy_admin_img_add(p_id bigint, p_kind text, p_path text, p_w integer, p_h integer) returns jsonb language plpgsql security definer set search_path = '' as $$
 begin perform public.gbuy_need_admin();
   if p_kind = 'photo' and (select count(*) from public.gbuy_images where gbuy_id = p_id and kind = 'photo') >= 5 then return '{"e":"five"}'; end if;
@@ -304,6 +318,15 @@ begin perform public.gbuy_need_admin();
   insert into public.gbuy_gifts(gbuy_id, tier_qty, item_id) values (p_id, p_tier, p_item);
   return '{"ok":true}';
 exception when check_violation or foreign_key_violation then return '{"e":"value"}';
+end $$;
+-- '게임 사은품 있음' 체크박스. 사은품을 켜 둔 채 주문이 시작됐거나 이미 지급했으면 끌 수 없음
+create or replace function public.gbuy_admin_gift_on(p_id bigint, p_on boolean) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin perform public.gbuy_need_admin();
+  if not p_on and exists(select 1 from public.gbuy_grants where gbuy_id = p_id and revoked_at is null) then return '{"e":"given"}'; end if;
+  if not p_on and public.gbuy_started(p_id) and exists(select 1 from public.gbuy_gifts where gbuy_id = p_id and enabled) then return '{"e":"gifted"}'; end if;
+  update public.gbuy_items set gift_on = coalesce(p_on, false) where id = p_id;
+  if not found then return '{"e":"gone"}'; end if;
+  return '{"ok":true}';
 end $$;
 create or replace function public.gbuy_admin_gift_set(p_gift bigint, p_on boolean, p_del boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $$
 begin perform public.gbuy_need_admin();
@@ -390,8 +413,8 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'gbuy\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n = 'gbuy_list' then execute format('grant execute on function %s to anon, authenticated', f.s);
-    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_del','gbuy_admin_qty','gbuy_admin_news',
-      'gbuy_admin_img_add','gbuy_admin_img_del','gbuy_admin_img_ord','gbuy_admin_gift_add','gbuy_admin_gift_set','gbuy_admin_find','gbuy_admin_give','gbuy_admin_take',
+    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_del','gbuy_admin_qty','gbuy_admin_news','gbuy_admin_news_set',
+      'gbuy_admin_img_add','gbuy_admin_img_del','gbuy_admin_img_ord','gbuy_admin_gift_add','gbuy_admin_gift_on','gbuy_admin_gift_set','gbuy_admin_find','gbuy_admin_give','gbuy_admin_take',
       'gbuy_admin_claims','gbuy_admin_claim_act','gbuy_admin_grants','gbuy_admin_give_all') then
       execute format('grant execute on function %s to authenticated', f.s); end if;
   end loop; end $$;
