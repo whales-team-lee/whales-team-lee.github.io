@@ -22,8 +22,6 @@ button{font-family:inherit;color:inherit}button:focus-visible,a:focus-visible{ou
 .pend{background:#fff3e0;color:#a35200;font-size:13px;padding:10px 12px;border-radius:10px;border:2px dashed #ff9d4d;line-height:1.5}
 .meta{font-size:11px;color:#888;padding:8px 12px;background:#f6f6f6;border-top:2px solid #1b1b1b}
 .nm{font-size:15px;font-weight:800;display:block}.lvsub{font-size:10px;opacity:.75}
-.report{margin-top:28px;padding:4px 8px;font-size:10.5px;line-height:1.6;color:#9a9a9a;text-align:center}
-.report b{color:#8a8a8a;font-weight:600}.report a,.report .mail{color:#9a9a9a}
 .who{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px}.who b{font:900 16px/1.2 'Noto Sans KR',sans-serif}.who small{display:block;font-size:11px;color:#6A7B86;font-weight:700}
 .pf{width:88px;height:88px;border-radius:50%;border:3px solid #fff;background:#18B6C8 url(npc_coach.png?v=1208) no-repeat;background-size:208px auto;background-position:5px 6px;box-shadow:0 2px 8px rgba(10,30,40,.25);flex:none}
 
@@ -48,7 +46,7 @@ html{color:#123F50}
 .txt{color:#526F78}
 .pend{background:#FFF1EC;color:#A64B3B;border:1px solid #F3C7BB}
 .meta{background:#F3FAF6;border-top:1px solid #B6D6D0;color:#526F78}
-.report,.report b,.report a,.report .mail{color:#7E9399}
+.report{margin-top:28px;padding:4px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;color:#526F78;font-size:13px;font-weight:600;line-height:1.5;text-align:center}.report a{display:inline-flex;align-items:center;justify-content:center;position:relative;height:24px;box-sizing:border-box;line-height:1;padding:0 12px;border-radius:8px;border:1px solid #008183;background:#FFFDF8;color:#008183!important;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.report a::after{content:"";position:absolute;inset:-10px -6px}
 </style></head><body><main id="view"></main>
 <script>
 /* 단체별 이수과정 데이터 — 자료가 바뀌면 이 객체만 고치면 된다.
@@ -119,7 +117,7 @@ const lv=st=>`${st.name} <span class="lvsub">(${st.sub})</span>`;
 const rows=arr=>(arr||[]).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
 function report(subject){
  /* 2026-12-21 사용자: 제보는 게임의 바라는 점으로 (게임 안이면 바로 그 화면, 따로 열었으면 게임 주소) */
- return `<div class="report"><img src="logbook/icons/star_on.webp" alt="" style="width:1.3em;height:1.3em;vertical-align:-.3em"> <b>안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?</b><br><a class="mail" href="index.html?go=wish" onclick="try{if(parent!==window&&parent.wishFrom){event.preventDefault();parent.wishFrom('최우수쌤')}}catch(x){}" style="color:#008183;font-weight:800">바라는 점으로 알려 주기</a></div>`}
+ return `<div class="report"><span>잘못된 정보가 있어?</span><a href="index.html?go=wish" onclick="try{if(parent!==window&&parent.wishFrom){event.preventDefault();parent.wishFrom('최우수쌤')}}catch(x){}">제보하기</a></div>`}
 /* 게임 안 iframe 높이를 내용에 맞추고, 화면 전환 때 맨 위로 */
 /* 2026-12-21 사용자: 게임 안에서는 뒤로가 위쪽 나가기 옆(#room .rx.back), 따로 열었을 때만 본문 버튼 */
 let bk=null;const inGame=()=>{try{return parent!==window&&!!parent.document.getElementById("coFrame")}catch(e){return false}};window.goBack=()=>{if(bk)bk()};
