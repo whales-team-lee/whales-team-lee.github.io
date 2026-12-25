@@ -956,7 +956,7 @@ Object.assign(window.KE,{"그대로 시작":"Start anyway","자유":"Free","머�
 /* 2026-12-22 영어 5단계: 최우수쌤·로컬다이버·풀장가이드·로그북 (게임 안 창, index.html kFrame). 장소 이름·주소·요금·운영 시간 같은 자료는 한국어 그대로 */
 Object.assign(window.KE,{
 "어서 와! 어느 단체 과정이 궁금해?":"Welcome! Which agency's courses do you want to know about?","단계별로 배우는 것과 통과 기준을 알려줄게.":"I'll tell you what you learn at each level and what you need to pass.",
-"베이직 ~ 퍼포먼스":"Basic ~ Performance","베이직 ~ 마스터":"Basic ~ Master","디스커버 ~ 마스터":"Discover ~ Master","Discovery ~ 3스타":"Discovery ~ 3 Star",
+"베이직 ~ 퍼포먼스":"Basic ~ Performance","베이직 ~ 마스터":"Basic ~ Master","디스커버 ~ 마스터":"Discover ~ Master","프리다이버 ~ 마스터":"Freediver ~ Master","오픈워터 프리다이버":"Open Water Freediver","오픈워터":"Open Water","Discovery ~ 3스타":"Discovery ~ 3 Star",
 "안내 추가를 원하는 단체가 있거나 잘못된 내용을 발견했어?":"Want another agency added, or found a mistake?","바라는 점으로 알려 주기":"Tell us in Wishes","단체 추가 요청":"Request an agency","← 단체 목록":"← Agencies",
 "베이직 프리다이버":"Basic Freediver","어드밴스드 프리다이버":"Advanced Freediver","퍼포먼스 프리다이버":"Performance Freediver","마스터 프리다이버":"Master Freediver","디스커버 프리다이버":"Discover Freediver","프리다이버 / 오픈워터 프리다이버":"Freediver / Open Water Freediver","Discovery 압네아 다이버":"Discovery Apnea Diver","1스타 압네아 다이버":"1 Star Apnea Diver","2스타 압네아 다이버":"2 Star Apnea Diver","3스타 압네아 다이버":"3 Star Apnea Diver",
 "레벨1":"Level 1","레벨2":"Level 2","레벨3":"Level 3","레벨4":"Level 4","(입문)":"(Intro)","(초급)":"(Beginner)","(중급)":"(Intermediate)","(고급)":"(Advanced)","입문":"Intro","초급":"Beginner","중급":"Intermediate","고급":"Advanced",

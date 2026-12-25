@@ -78,11 +78,11 @@ const AGENCIES=[
   4:{name:"AIDA4",status:"확인",exam:1,age:"18세 이상",prereq:"2년 이내 응급처치·CPR",
    cw:[["STA","3:30"],["DYNB","70m"]],
    ow:[["CWTB","최소 32m"],["블랙아웃 레스큐","20m"],["원핀 레스큐","15m"],["원핀 상승","20m"],["마스크 오프","20m"],["토잉","50m"]]}}},
- {id:"padi",name:"PADI",desc:"베이직 ~ 마스터",status:"확인",checked:"2026-11-27",levels:{
-  1:{name:"베이직 프리다이버",status:"확인",age:"12세 이상",cw:[["STA","1:30"],["DYN","25m"]],ow:[]},
-  2:{name:"프리다이버",status:"확인",age:"12세 이상",cw:[["STA","1:30"],["DYN","25m"]],ow:[["CWT","최소 10m"]]},
-  3:{name:"어드밴스드 프리다이버",status:"확인",age:"15세 이상",cw:[["STA","2:30"],["DYN","50m"]],ow:[["CWT","최소 20m"]]},
-  4:{name:"마스터 프리다이버",status:"확인",age:"18세 이상",cw:[["STA","3:30"],["DYN","70m"]],ow:[["CWT","최소 32m"]]}}},
+ {id:"padi",name:"PADI",desc:"베이직 ~ 마스터",status:"확인",checked:"2026-12-25",levels:{
+  1:{name:"베이직 프리다이버",status:"확인",theory:1,age:"12세 이상",cw:[["STA","1:30"],["DYN","25m"]],ow:[]},
+  2:{name:"프리다이버",status:"확인",theory:1,exam:1,age:"12세 이상",cw:[["STA","1:30"],["DYN","25m"]],ow:[["CWT","최소 10m"]]},
+  3:{name:"어드밴스드 프리다이버",status:"확인",theory:1,exam:1,age:"15세 이상",cw:[["STA","2:30"],["DYN","50m"]],ow:[["CWT","최소 20m"]]},
+  4:{name:"마스터 프리다이버",status:"확인",theory:1,exam:1,age:"18세 이상",prereq:"2년 이내 응급처치·CPR",cw:[["STA","3:30"],["DYN","70m"]],ow:[["CWT","최소 32m"]]}}},
  {id:"molchanovs",name:"Molchanovs",desc:"Wave 1~3",status:"확인",checked:"2026-11-27",levels:{
   1:null,
   2:{name:"Wave 1",status:"확인",age:"16세 이상",
@@ -94,11 +94,18 @@ const AGENCIES=[
   4:{name:"Wave 3",status:"확인",age:"16세 이상",prereq:"2년 이내 응급처치",
    cw:[["STA","3:30"],["DYNB","75m"],["DNF","50m"]],
    ow:[["CWTB","34~40m"],["FIM","34~40m"],["CNF","25~30m"],["레스큐","20m"],["토잉","20m"]]}}},
- {id:"psa",name:"PSA",desc:"디스커버 ~ 마스터",status:"준비중",checked:"2026-11-27",levels:{
-  1:{name:"디스커버 프리다이버",status:"준비중",age:"확인중"},
-  2:{name:"프리다이버 / 오픈워터 프리다이버",status:"준비중",age:"확인중"},
-  3:{name:"어드밴스드 프리다이버",status:"준비중",age:"확인중"},
-  4:{name:"마스터 프리다이버",status:"준비중",age:"확인중"}}},
+ {id:"psa",name:"PSA",desc:"프리다이버 ~ 마스터",status:"확인",checked:"2026-12-25",levels:{
+  1:{name:"프리다이버",status:"확인",theory:1,age:"10세 이상",
+   cw:[["STA","시도"],["DYN","시도"]],ow:[]},
+  2:{name:"오픈워터 프리다이버",status:"확인",theory:1,exam:1,age:"12세 이상",
+   cw:[["STA","1:30"],["DYNB","25m"]],
+   ow:[["CWTB","최소 10m"],["블랙아웃 레스큐","5~10m"],["노 마스크 상승","5~10m"],["암스온리 상승","5~10m"]]},
+  3:{name:"어드밴스드 프리다이버",status:"확인",theory:1,exam:1,age:"15세 이상",
+   cw:[["STA","2:30"],["DYN","50m"],["토잉","30m"]],
+   ow:[["CWT","최소 20m"],["블랙아웃 레스큐","15m"],["노 마스크 상승","15m"],["암스온리 상승","15m"],["토잉","25m"]]},
+  4:{name:"마스터 프리다이버",status:"확인",theory:1,exam:1,age:"18세 이상",prereq:"2년 이내 응급처치",
+   cw:[["STA","3:30"],["DYN","75m"],["DNF","30m"],["토잉","50m"]],
+   ow:[["CWT","최소 34m"],["CNF","최소 15m"],["블랙아웃 레스큐","20m"],["노 마스크 상승","20m"],["암스온리 상승","20m"],["토잉","50m"]]}}},
  {id:"cmas",name:"CMAS",desc:"Discovery ~ 3스타",status:"준비중",checked:"2026-11-27",levels:{
   1:{name:"Discovery 압네아 다이버",status:"준비중",age:"확인중"},
   2:{name:"1스타 압네아 다이버",status:"준비중",age:"확인중"},
