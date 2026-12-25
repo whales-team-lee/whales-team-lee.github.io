@@ -755,7 +755,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V187</div>
+ <div class="dver">V188</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -784,8 +784,8 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
-<script src="account.js?v=1225"></script>
-<script src="lang_en.js?v=1231"></script>
+<script src="account.js?v=1226"></script>
+<script src="lang_en.js?v=1232"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1405,7 +1405,7 @@ function head(k){const r=ROOMS[k];return NFACE[k]?`<div class="rsub nh">${nface(
 function lbCard([t,,d,ic],st,ex){/* 로그북 테마 방 첫 화면 세로 카드: 아이콘 · 제목 · 한 줄 설명 · › */
   const I=!ic?'':`<span class="lbi"><img src="logbook/icons/${ic.slice(4).includes('.')?ic.slice(4):ic.slice(4)+'.webp'}" alt=""></span>`;
   return `${I}<span class="lbtx"><b>${t}</b>${ex||d?`<small>${ex||d}</small>`:''}</span>${st?`<span class="lbst">${st}</span>`:'<i class="lbar" aria-hidden="true">›</i>'}`}
-function openRoom(k,door){roomEl.classList.remove('chat','kb');
+function openRoom(k,door){if(/^npc_(pools|coach|sea|local)$/.test(k)&&noNet())return;roomEl.classList.remove('chat','kb');
   stopRun();hideAsk();roomOpen=k;roomDoor=door||roomDoor;const r=ROOMS[k];roomEl.classList.remove('tt','lbt');/* 앞 방의 테마가 남지 않게 */if(NFACE[k])roomEl.classList.add('tt','lbt');/* NPC 안내 화면도 로그북 테마 */roomEl.style.setProperty('--rbg',r.bg||'#DFF4FF');if(k==='npc_judge'){/* 2026-12-16 사용자: 대회규정 PDF 배포 삭제 (필요하면 AIDA KOREA 허락을 받거나 링크로). 일정 링크가 없으면 '준비중' */setTimeout(()=>{roomEl.querySelectorAll('a.cmp').forEach(el=>{const u=el.dataset.url;if(u)el.href=u;else el.addEventListener('click',e=>{e.preventDefault();toast('준비중')})})},0);roomEl.innerHTML=head(k)+`<div class="lc"><h4>대회 일정 <small style="display:inline;color:#999">(예시)</small></h4><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.01.11 ~ 01.15</b> · 필리핀 세부 <span class="tg">수심</span><i>›</i></a><a class="cmp" href="#" data-url="" target="_blank" rel="noopener"><b>27.02.27 ~ 02.28</b> · 성남 <span class="tg">풀</span><i>›</i></a></div><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}if(k==='npc_pools'){roomEl.innerHTML=head(k)+`<iframe class="plw" src="pools.html?v=1225b" title="전국 다이빙풀 안내" allow="geolocation"></iframe><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(k==='npc_coach'){roomEl.innerHTML=head(k)+`<iframe class="ldw" id="coFrame" src="coach.html?v=1226" title="최우수쌤 단체별 이수과정 안내" scrolling="no" style="height:600px"></iframe><button type="button" class="rx back" data-act="coback" hidden>← 뒤로</button><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.classList.add('tt','lbt');/* 최우수강사 안쪽도 로그북 테마 */roomEl.hidden=false;roomEl.scrollTop=0;return}
   if(r.pt){/* 파트너샵 (2026-12-25 사용자): '입점 문의' 목록 없이 바로 안내, 버튼은 바라는 점으로 */sub('<div class="q">함께할 파트너를 구합니다</div><p>다이빙 숍, 장비 브랜드, 여행사 등 리조트에 입점할 파트너를 찾고 있어요.</p><button type="button" class="opt go wishb" data-act="wishgo" data-t="파트너 문의">입점 문의하기</button>');roomEl.querySelector(':scope>.rx.back')?.remove();roomEl.hidden=false;roomEl.scrollTop=0;return}
@@ -1523,7 +1523,7 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='o2'){showTable('o2');safeOnce('pool')}
   else if(a==='capture')groupShot();
   else if(a==='tlog'){sub(tlogView())}
-  else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1223" title="로그북" allow="geolocation"></iframe>`);requestAnimationFrame(fitMcw)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
+  else if((a==='logbook'||a==='myaqua')&&noNet()){}else if(a==='logbook'){sub(`<iframe class="lbw" src="logbook/index.html?v=1223" title="로그북" allow="geolocation"></iframe>`);requestAnimationFrame(fitMcw)}/* 2026-12-09 로그북 (tools/build_logbook.py, 기기 안 저장 wr_logbook) */
   else if(a==='bugsend'){sendBug()}
   else if(a==='wish'){sub(wishView())}
   else if(a==='wishgo'){const p=b.dataset.t?'['+b.dataset.t+'] ':'';if(ROOMS[roomOpen]&&ROOMS[roomOpen].pt)sub(wishView(p));/* 파트너샵: 뒤로 = 파트너샵 */else wishOpen(p)}
@@ -2084,7 +2084,7 @@ function askLeave(){const el=document.getElementById('join'),c=el.querySelector(
   const ck=document.getElementById('lvCk'),go=document.getElementById('lvGo'),no=document.getElementById('lvNo'),t=document.getElementById('lvT');ck.onchange=()=>{go.disabled=!ck.checked};no.onclick=()=>{el.hidden=true};
   go.onclick=async()=>{if(!ck.checked)return;go.disabled=no.disabled=ck.disabled=true;t.textContent='탈퇴하는 중…';if(await AC.leave())return;go.disabled=no.disabled=ck.disabled=false;t.textContent='탈퇴하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'}}
 /* 카카오로 넘어가기 전 만 19세 이상 확인 (2026-12-17 사용자 결정). 개인정보를 받기 전에 멈추게 카카오 화면보다 먼저 묻는다. 로그인만 풀린 회원은 묻지 않음 */
-function askKakao(){if(!AC.ok||AC.out){AC.login();return}const el=document.getElementById('join'),c=el.querySelector('.jc'),was=el.hidden;el.hidden=false;
+function askKakao(){if(noNet())return;if(!AC.ok||AC.out){AC.login();return}const el=document.getElementById('join'),c=el.querySelector('.jc'),was=el.hidden;el.hidden=false;
   c.innerHTML=`<b class="jt">카카오로 시작하기</b><label class="jage"><input type="checkbox" id="jAge"><span>만 19세 이상입니다</span></label><p class="jn">만 19세 미만은 비회원으로 둘러볼 수 있어요.</p><button type="button" class="jk jkk" id="jNext" disabled><img src="logbook/icons/kakao.svg" alt="">카카오로 계속하기</button><button type="button" class="jg" id="jBack">뒤로</button><a class="jp" href="privacy.html">개인정보 처리방침</a>`;
   const ck=document.getElementById('jAge'),go=document.getElementById('jNext');ck.onchange=()=>{go.disabled=!ck.checked};
   go.onclick=()=>{if(!ck.checked)return;go.disabled=true;store('ac_adult',new Date().toISOString());AC.login()};
@@ -2093,6 +2093,11 @@ function askKakao(){if(!AC.ok||AC.out){AC.login();return}const el=document.getEl
 if(AC.bye){const el=document.getElementById('join');el.hidden=false;el.querySelector('.jc').innerHTML=`<b class="jt">${AC.bye}</b><p class="jd">계정과 게임 기록을 모두 지웠어요.<br>카카오 연결은 카카오톡 설정에서 끊을 수 있어요.</p><button type="button" class="jg" id="byeOk">확인</button>`;document.getElementById('byeOk').onclick=()=>{AC.bye='';el.hidden=true;showJoin()}}
 /* 계정이 정지된 사람: 로그인 대신 기간과 이유를 보여 줌 (2026-12-17) */
 if(AC.banned){const el=document.getElementById('join'),b=AC.banned;el.hidden=false;el.querySelector('.jc').innerHTML=`<b class="jt">계정이 정지되었어요</b><p class="jd">${banWhen(b)}<br>이유: ${CHR[b.reason]||CHR.etc}<br>문의: attack6035@naver.com</p><p class="jn">기록은 그대로 남아 있어요.</p><button type="button" class="jg" id="bnOk">확인</button>`;document.getElementById('bnOk').onclick=()=>{AC.banned=null;el.hidden=true;showJoin()}}
+/* 인터넷 없을 때 (2026-12-26 사용자): 훈련 도구는 그대로 쓰고, 인터넷이 있어야 열리는 화면은 안내만. 기록은 이 기기에 남고 돌아오면 저장(account.js) */
+function noNet(){if(navigator.onLine!==false)return false;toast('인터넷에 연결되면 열 수 있어요');return true}
+AC.wait=()=>!!RUN||!roomEl.hidden&&!!roomEl.querySelector('iframe.mcw,iframe.lbw');/* 훈련·오락실·로그북 중에는 다른 기기 기록 합치기(새로 고침)를 미룸 */
+{let tm=0,said=false;addEventListener('offline',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(navigator.onLine||RUN)return;said=true;toast(acIn()?'인터넷이 끊겼어요\n기록은 연결되면 저장할게요':'인터넷이 끊겼어요')},3000)});/* 잠깐 끊긴 것은 알리지 않음 */
+addEventListener('online',async()=>{clearTimeout(tm);if(!said)return;said=false;if(acIn()&&await AC.sync()&&!RUN)toast('인터넷이 연결되어 기록을 저장했어요')})}
 AC.say=toast;if(AC.msg)setTimeout(()=>toast(AC.msg),400);AC.redraw=()=>{drawMenuLang();drawRep();const el=document.getElementById('join');if(!el.hidden)showJoin()};
 // ---- 첫 화면: 카카오 가입 / 비회원 둘러보기 → 닉네임·성별 만들기
 function showJoin(){if(!RB||AC.bye||AC.banned)return;const p=PROF();if(p.nick&&store('wr_join'))return;const el=document.getElementById('join');el.hidden=false;if(AC.busy){el.querySelector('.jc').innerHTML=`<b class="jt">${GAME_NAME}</b><p class="jd">로그인하는 중…</p>`;return}
@@ -3695,7 +3700,7 @@ async function wishMine(){const L=document.getElementById('wishL');if(!L)return;
 async function wishSend(){const I=document.getElementById('wishT'),t=(I&&I.value||'').trim();if(t.length<2){toast('두 글자 이상 적어 주세요');return}const b=document.querySelector('[data-act=wishadd]');if(b)b.disabled=true;
   const r=await chRpc('wish_send',{p_body:t});if(b)b.disabled=false;if(r.err){toast(r.err==='PGRST202'?'준비중':'보내지 못했어요. 인터넷 연결을 확인해 주세요');return}
   if(r.d&&r.d.e){toast(WISHE[r.d.e]||'보내지 못했어요');return}I.value='';toast('바라는 점을 보냈어요. 고마워요!');wishMine()}
-function mcOpen(path){waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/${path}" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);gFull()}
+function mcOpen(path){if(noNet())return;waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/${path}" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);gFull()}
 function wishOpen(pre){roomDoor=null;openRoom('lobby');sub(wishView(pre))}window.wishFromPool=()=>wishOpen('[풀장가이드] ');window.wishFrom=t=>wishOpen(t?'['+t+'] ':'');/* 최우수쌤(coach.html) 등 안쪽 화면에서 부름 *//* 풀장가이드(pools.html) 제보 안내에서 부름 */
 /* 비회원 로그인 권하기 (2026-12-21 사용자): 첫날(이 기기에서 처음 켠 날)은 그대로, 둘째 날부터 켤 때 하루 한 번 창 + 진주·XP를 처음 얻을 때 하루 한 번 말풍선. 로그인하면 안 나옴 */
 function gDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
