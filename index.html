@@ -695,7 +695,7 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V170</div>
+ <div class="dver">V171</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -1688,7 +1688,7 @@ function gbAct(a,b){if(a==='gbme'){AC.sync();gbOpen(null,'home')}else if(a==='fs
 const GY={l:[],code:'',my:null,tok:0,tab:'story'};
 const GY_PUB='https://wbspqgciwsnqiiblmvzi.supabase.co/storage/v1/object/public/gbuy/';
 /* 게임 사은품 이름 (아이템 이름 → 화면 이름). 2026-12-19: 아직 없음 — 공동구매가 들어오면 gbadmin.html의 GIFT_ITEMS와 같이 한 줄씩 더함 */
-const GY_GIFT={};
+const GY_GIFT={test_gift:'시험용 사은품'};/* test_gift는 2026-12-25 시험 공동구매용 */
 const gyKst=t=>new Date(new Date(t).getTime()+9*3600e3),gyWk='일월화수목금토';
 const gyDay=t=>{const d=gyKst(t);return`${d.getUTCMonth()+1}.${d.getUTCDate()}(${gyWk[d.getUTCDay()]})`},gyTm=t=>{const d=gyKst(t);return gyDay(t)+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 const gyWon=n=>(+n||0).toLocaleString('ko-KR')+'원',gyPct=g=>Math.round(g.q/g.tq*100);
@@ -1704,7 +1704,8 @@ const gyBar=g=>`<div class="gybar"><i style="width:${Math.min(100,gyPct(g))}%"><
    지금은 사은품 아이템이 없어 입는 칸이 정해지지 않음 → 첫 아이템을 넣을 때 gyUnwear에 그 칸을 기본값으로 돌리는 줄을 더할 것 */
 function gyUnwear(it){for(const k in G.wear)if(G.wear[k]==='gift_'+it||G.wear[k]===it)G.wear[k]=null}
 function gyOwn(m){if(!m)return;let ch=0;(m.have||[]).forEach(it=>{const k='gift_'+it;if(!G.own.includes(k)){G.own.push(k);ch=1}});
-  (m.gone||[]).forEach(it=>{const i=G.own.indexOf('gift_'+it);if(i>=0){G.own.splice(i,1);gyUnwear(it);ch=1}});if(ch)save()}
+  (m.gone||[]).forEach(it=>{const i=G.own.indexOf('gift_'+it);if(i>=0){G.own.splice(i,1);gyUnwear(it);ch=1}});
+  const tg=G.own.indexOf('gift_test_gift');if(tg>=0&&!(m.have||[]).includes('test_gift')){G.own.splice(tg,1);ch=1}/* 시험 공동구매를 지우면 회수 기록도 없어지므로 */if(ch)save()}
 setTimeout(async()=>{try{if(acIn())gyOwn(await gyRpc('gbuy_my'))}catch(e){}},9000);
 async function gyRpc(n,a){if(!window.AC||!AC.ok)throw new Error('off');const{data,error}=await AC.rpc(n,a||{});if(error)throw error;return data}
 async function gyOpen(){const t=++GY.tok;roomEl.innerHTML=head('gbuy')+ttl('공동구매','gbuy')+'<p class="gyload">불러오는 중…</p><button type="button" class="rx" data-act="exit">나가기</button>';
@@ -1713,7 +1714,7 @@ async function gyOpen(){const t=++GY.tok;roomEl.innerHTML=head('gbuy')+ttl('공�
 function gyList(){let h='';for(let s=1;s<=3;s++){const g=GY.l.find(x=>x.slot===s);
     if(!g){h+='<div class="gyc gyempty">다음 공동구매 준비중</div>';continue}
     const im=(g.img||[]).find(i=>i.k==='photo'),gf=gyGifts(g).length;
-    h+=`<button type="button" class="gyc" data-act="gyd" data-id="${g.id}"><span class="gyth">${im?`<img src="${GY_PUB+ESC(im.p)}" alt="" loading="lazy">`:''}</span><span class="gyci"><span class="gytg"><i>${ESC(gyDday(g))}</i>${g.st==='reached'&&gyState(g)[0]==='ok'?'<i class="gf">목표 달성</i>':''}${gf?'<i class="gf">게임 사은품</i>':''}</span><b class="gyt">${ESC(g.title)}</b><span class="gyp">${gyPrice(g)}</span>
+    h+=`<button type="button" class="gyc" data-act="gyd" data-id="${g.id}"><span class="gyth">${im?`<img src="${GY_PUB+ESC(im.p)}" alt="" loading="lazy">`:''}</span><span class="gyci"><span class="gytg"><i>${ESC(gyDday(g))}</i>${g.st==='reached'&&gyState(g)[0]==='ok'?'<i class="gf">목표 달성</i>':''}${gf?'<i class="gf">게임 사은품</i>':''}${g.hid?'<i class="gf">운영자만 보임</i>':''}</span><b class="gyt">${ESC(g.title)}</b><span class="gyp">${gyPrice(g)}</span>
       <span class="gypc"><b>${gyPct(g)}%</b>${g.q}개 구매 · 목표 ${g.tq}개</span>${gyBar(g)}<span class="gymore">자세히 보기 ›</span></span></button>`}
   roomEl.innerHTML=head('gbuy')+ttl('공동구매','gbuy')+`<div class="gyl">${h}</div><p class="gynote">결제·배송·환불은 웨일스 스마트스토어에서 해요 · 진주는 쓰지 않아요</p><button type="button" class="rx" data-act="exit">나가기</button>`;roomEl.scrollTop=0}
 function gyDetail(id){const g=GY.l.find(x=>x.id===id);if(!g){gyList();return}GY.cur=id;GY.tab='story';const ph=(g.img||[]).filter(i=>i.k==='photo'),st=gyState(g),gf=gyGifts(g),base=gf.find(x=>x.t==null),tiers=gf.filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);

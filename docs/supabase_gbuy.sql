@@ -134,11 +134,14 @@ create trigger gbuy_lock_gift before update or delete on public.gbuy_gifts for e
 -- ── 안에서만 쓰는 함수 ──
 create or replace function public.gbuy_need_admin() returns void language plpgsql stable security definer set search_path = '' as $$
 begin if not exists(select 1 from public.chat_admins where user_id = auth.uid()) then raise exception 'admin only' using errcode = '42501'; end if; end $$;
+-- 손님에게 숨길 공동구매: 상태가 '준비중'이거나 상품명이 '[시험]'으로 시작하면 운영자에게만 보임 (2026-12-25 시험 공동구매)
+create or replace function public.gbuy_hid(p_st text, p_title text) returns boolean language sql immutable set search_path = '' as $$
+  select p_st = 'ready' or left(btrim(p_title), 4) = '[시험]' $$;
 -- 한 공동구매를 화면에 보낼 모양으로 (p_all이면 운영자용: 끈 사은품·사진 id까지)
 create or replace function public.gbuy_json(p bigint, p_all boolean default false) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', g.id, 'slot', g.slot, 'title', g.title, 'url', g.store_url, 'opt', to_jsonb(g.options), 'story', g.story,
     'lp', g.list_price, 'p', g.price, 'tq', g.target_qty, 'mq', g.max_qty, 'os', g.order_start, 'oe', g.order_end, 'sd', g.ship_date,
-    'lead', g.lead_text, 'st', g.status, 'q', g.current_qty, 'arch', g.archived, 'started', g.order_start <= now(),
+    'lead', g.lead_text, 'st', g.status, 'q', g.current_qty, 'arch', g.archived, 'hid', public.gbuy_hid(g.status, g.title), 'started', g.order_start <= now(),
     'img', coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'k', i.kind, 'p', i.path, 'w', i.width, 'h', i.height) order by i.kind, i.ord, i.id) from public.gbuy_images i where i.gbuy_id = g.id), '[]'),
     'gift', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 't', x.tier_qty, 'it', x.item_id, 'on', x.enabled) order by x.tier_qty nulls first, x.id) from public.gbuy_gifts x where x.gbuy_id = g.id and (p_all or x.enabled)), '[]'),
     'news', coalesce((select jsonb_agg(jsonb_build_object('b', n.body, 'at', n.created_at) order by n.created_at desc) from (select * from public.gbuy_news where gbuy_id = g.id order by created_at desc limit 20) n), '[]'),
@@ -159,9 +162,10 @@ declare n integer; begin
 end $$;
 
 -- ── 누구나 (비회원 포함) ──
--- 진행 중인 공동구매(준비중·보관 제외) 최대 3개
+-- 진행 중인 공동구매(준비중·시험·보관 제외) 최대 3개. 운영자는 준비중·시험도 봄
 create or replace function public.gbuy_list() returns jsonb language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(public.gbuy_json(g.id) order by g.slot), '[]') from public.gbuy_items g where not g.archived and g.status <> 'ready' $$;
+  select coalesce(jsonb_agg(public.gbuy_json(g.id) order by g.slot), '[]') from public.gbuy_items g where not g.archived
+    and (not public.gbuy_hid(g.status, g.title) or exists(select 1 from public.chat_admins where user_id = auth.uid())) $$;
 
 -- ── 회원 ──
 -- 내 구매코드 (처음 부르면 만듦)
@@ -188,7 +192,8 @@ create or replace function public.gbuy_claim(p_gb bigint, p_order text) returns 
 declare me uuid := auth.uid(); o text := regexp_replace(coalesce(p_order, ''), '[^0-9]', '', 'g'); begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
-  if not exists(select 1 from public.gbuy_items where id = p_gb and not archived and status <> 'ready') then return '{"e":"gone"}'; end if;
+  if not exists(select 1 from public.gbuy_items where id = p_gb and not archived
+      and (not public.gbuy_hid(status, title) or exists(select 1 from public.chat_admins where user_id = me))) then return '{"e":"gone"}'; end if;
   if o !~ '^[0-9]{8,20}$' then return '{"e":"order"}'; end if;
   if exists(select 1 from public.gbuy_grants where gbuy_id = p_gb and user_id = me and revoked_at is null) then return '{"e":"have"}'; end if;
   if (select count(*) from public.gbuy_claims where user_id = me and created_at > now() - interval '1 day') >= 5 then return '{"e":"many"}'; end if;
@@ -243,6 +248,17 @@ begin perform public.gbuy_need_admin();
   if not found then return '{"e":"gone"}'; end if;
   return '{"ok":true}';
 exception when check_violation then return '{"e":"value"}';
+end $$;
+-- 시험 공동구매([시험]) 지우기: 진짜 공동구매는 지울 수 없음. 지급한 사은품은 먼저 회수. 사진 경로를 돌려주면 화면이 Storage에서도 지움
+create or replace function public.gbuy_admin_del(p_id bigint) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare t text; ph jsonb; begin perform public.gbuy_need_admin();
+  select title into t from public.gbuy_items where id = p_id for update;
+  if t is null then return '{"e":"gone"}'; end if;
+  if left(btrim(t), 4) <> '[시험]' then return '{"e":"real"}'; end if;
+  if exists(select 1 from public.gbuy_grants where gbuy_id = p_id and revoked_at is null) then return '{"e":"given"}'; end if;
+  select coalesce(jsonb_agg(path), '[]') into ph from public.gbuy_images where gbuy_id = p_id;
+  delete from public.gbuy_items where id = p_id;
+  return jsonb_build_object('ok', true, 'paths', ph);
 end $$;
 -- 지금 구매 수(취소 제외). 늘어난 만큼 익명 구매 소식이 생김
 create or replace function public.gbuy_admin_qty(p_id bigint, p_q integer) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -374,7 +390,7 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'gbuy\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
     if f.n = 'gbuy_list' then execute format('grant execute on function %s to anon, authenticated', f.s);
-    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_qty','gbuy_admin_news',
+    elsif f.n in ('gbuy_code','gbuy_claim','gbuy_my','gbuy_is_admin','gbuy_admin_all','gbuy_admin_save','gbuy_admin_status','gbuy_admin_del','gbuy_admin_qty','gbuy_admin_news',
       'gbuy_admin_img_add','gbuy_admin_img_del','gbuy_admin_img_ord','gbuy_admin_gift_add','gbuy_admin_gift_set','gbuy_admin_find','gbuy_admin_give','gbuy_admin_take',
       'gbuy_admin_claims','gbuy_admin_claim_act','gbuy_admin_grants','gbuy_admin_give_all') then
       execute format('grant execute on function %s to authenticated', f.s); end if;
