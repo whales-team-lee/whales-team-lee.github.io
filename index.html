@@ -755,7 +755,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V189</div>
+ <div class="dver">V190</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -785,7 +785,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1226"></script>
-<script src="lang_en.js?v=1232"></script>
+<script src="lang_en.js?v=1233"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -2297,8 +2297,14 @@ function seatPos(t,s,f,l){const q=s===1?-l:s===2?l:0;for(const k of [1,.75,.5])f
 /* 시간 쓰레기: 다른 다이버가 치우는 자리를 피해 빈자리에. 동시에 와서 같은 자리면 번호가 뒤인 사람이 옮김 */
 function trSeat(t){const by=s=>{const p=seatPos(t,s,.9,1.5);if(!p)return 'x';for(const o of OT.m.values()){const d=o.r;if(!o.gone&&!o.wd&&d&&d.a==='clean'&&Math.hypot(d.x-p[0],d.y-p[1])<.8)return o.u}return ''};
   if(t.seat==null){t.seat=[0,1,2].find(s=>!by(s))??0}else{const u=by(t.seat);if(u&&u!=='x'&&acIn()&&String(u)<String(AC.uid)){const s=[0,1,2].find(s=>!by(s));if(s!=null)t.seat=s}}return seatPos(t,t.seat,.9,1.5)}
-function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;if(acIn()&&!STV.ok&&!STV.fail)return;/* 회원: 서버 쓰레기를 받기 전에는 줍지 않음 */for(const t of TRASH){if(t.got)continue;const TT=TT13[t.k.slice(4)],near=Math.hypot(t.x-P.x,t.y-P.y)<(TT&&t.ct&&now-t.ct<.6?3.6:1.6);if(near&&!t.p&&trFull(t,TT)){if(TT&&!P.path.length&&!P.sit&&!P.emo&&!poolNow&&!checkTrash.mv){fullSay('t','오늘 시간 쓰레기 보상은 모두 받았어요')}continue}if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv){if(P.path.length||checkTrash.mv)t.seat=null;continue}/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';t.ct=now;const q=trSeat(t);if(q){P.x=q[0];P.y=q[1]}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});if(t.sv){stPick(t,TT);continue}/* 회원: 서버에 먼저 줍기 */const got=TRASH.filter(q=>q.got).map(q=>q.i);store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':t.res?'r':'n',cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;/* 리조트 안 쓰레기는 진주 하루 10개 따로 */store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
-    G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;if(!TT)tmEv(t.res?'res':'sand');const gt=tp[ck]>=cap?trLast(ck):'',gn=TRASH.filter(q=>q.got&&!!q.res===!!t.res).length;toast((TT?`${TT[2]}를 치웠어요 (오늘 ${gn}/10)`:`${t.res?'리조트':'해변'} 쓰레기 ${gn}/10`)+(gt?'\n'+gt:''))}}
+/* 2026-12-26 사용자: Lv1 '해변 쓰레기 줍기' 임무 중에는 나에게만 보이는 페트병(tt)을 남은 개수만큼 가까운 모래에 놓음.
+   모두가 나눠 쓰는 쓰레기에는 바로 줍는 것이 2개쯤뿐이라 여러 명이 오면 임무가 막힘. 서버·하루 기록(wr_trash13)에는 넣지 않고, 임무가 끝나면 사라짐 */
+function tutBottles(){const c=tmCur(),on=!!c&&c.id==='sand';let n=0;for(let i=TRASH.length-1;i>=0;i--){const t=TRASH[i];if(!t.tt)continue;if(!on||t.got)TRASH.splice(i,1);else n++}if(!on)return;
+  let need=c.n-(TM.c.sand||0)-n;if(need<=0||performance.now()<(tutBottles.w||0))return;tutBottles.w=performance.now()+1000;/* 자리를 못 찾으면 1초 뒤 다시 */const T=W.trash,D=(a,x,y)=>Math.hypot(a.x-x,a.y-y);
+  for(const [x,y] of T.sand.map(p=>[p,D(P,p[0],p[1])]).filter(a=>a[1]>5).sort((a,b)=>a[1]-b[1]).map(a=>a[0])){if(!canWalk(x,y)||T.avoid.some(a=>Math.hypot(x-a[0],y-a[1])<a[2])||T.avoidRect.some(a=>x>a[0]&&x<a[1]&&y>a[2]&&y<a[3])||TRASH.some(o=>!o.got&&D(o,x,y)<6)||NPCS.some(o=>D(o,x,y)<8)||TRI.some(o=>D(o,x,y)<8)||BT.some(o=>D(o,x,y)<10)||D(PHOTO,x,y)<PHOTO.r+3)continue;/* 안내 창·입장 창이 끼어들지 않게 */
+    const w=astar(P.x,P.y,x,y);if(!w||!w.length)continue;TRASH.push({i:-1,tt:1,res:false,k:'v13_pet_bottle',x,y,got:false});if(!--need)return}}
+function checkTrash(){const now=performance.now()/1000,dt=Math.min(.1,now-(checkTrash.t||now));checkTrash.t=now;P.tclean=null;if(acIn()&&!STV.ok&&!STV.fail)return;/* 회원: 서버 쓰레기를 받기 전에는 줍지 않음 */tutBottles();for(const t of TRASH){if(t.got)continue;const TT=TT13[t.k.slice(4)],near=Math.hypot(t.x-P.x,t.y-P.y)<(TT&&t.ct&&now-t.ct<.6?3.6:1.6);if(near&&!t.p&&trFull(t,TT)){if(TT&&!P.path.length&&!P.sit&&!P.emo&&!poolNow&&!checkTrash.mv){fullSay('t','오늘 시간 쓰레기 보상은 모두 받았어요')}continue}if(TT){if(!near||P.path.length||P.sit||P.emo||poolNow||checkTrash.mv){if(P.path.length||checkTrash.mv)t.seat=null;continue}/* 큰 쓰레기처럼: 멈춰 서면 쓰레기 앞에서 등을 돌리고 쪼그려 치움 */P.tclean=t;P.dir='up';t.ct=now;const q=trSeat(t);if(q){P.x=q[0];P.y=q[1]}t.p=(t.p||0)+dt;if(t.p<TT[0])continue;P.tclean=null}else if(!near)continue;t.got=true;FX13.push({k:t.k.slice(4),x:t.x,y:t.y,t0:performance.now()});if(t.sv){stPick(t,TT);continue}/* 회원: 서버에 먼저 줍기 */const got=TRASH.filter(q=>q.got&&!q.tt).map(q=>q.i);if(!t.tt)store('wr_trash13_'+today(),JSON.stringify(got));const tk='wr_tp13_'+today(),tp=jget(tk,{n:0,t:0,r:0}),ck=TT?'t':t.res?'r':'n',cap=TT?15:10,gem=Math.max(0,Math.min(TT?TT[1]:1,cap-(tp[ck]||0)));tp[ck]=(tp[ck]||0)+gem;/* 리조트 안 쓰레기는 진주 하루 10개 따로 */store(tk,JSON.stringify(tp));/* 진주 하루 상한: 해변 쓰레기 10 · 시간 쓰레기 15, XP는 진주 1개당 2 */
+    G.gem+=gem;G.exp+=gem*2;save();drawStats();P.pickT=.9;if(!TT)tmEv(t.res?'res':'sand');const gt=tp[ck]>=cap?trLast(ck):'',gn=TRASH.filter(q=>q.got&&!q.tt&&!!q.res===!!t.res).length;toast((t.tt?'해변 쓰레기를 주웠어요':TT?`${TT[2]}를 치웠어요 (오늘 ${gn}/10)`:`${t.res?'리조트':'해변'} 쓰레기 ${gn}/10`)+(gt?'\n'+gt:''))}}
 /* 2026-12-21 베타: 카카오 회원은 모두 같은 작은 쓰레기(해변 10 · 리조트 10)를 봄 — 서버 docs/supabase_trash.sql (st_sync·st_pick).
    누가 주우면 모두에게서 사라지고 3~8분 뒤 같은 구역 랜덤 자리·종류로 하나가 새로 나옴. 시간 걸리는 쓰레기는 먼저 다 치운 사람이 가짐. 비회원은 위 코드(기기에서 날마다 20개) */
 var STV={ok:false,fail:false,busy:false,at:0};
@@ -2309,7 +2315,7 @@ let trHid=null;document.addEventListener('visibilitychange',()=>{if(document.hid
 async function stSync(){if(STV.busy||!acIn()||document.hidden)return;STV.busy=true;STV.tr=Date.now();const r=await chRpc('st_sync');STV.busy=false;stTake(r)}
 function stTake(r){
   if(r.err||!r.d||r.d.e||!r.d.s){if(!STV.ok)STV.fail=true;return}STV.ok=true;STV.fail=false;STV.at=Date.now();
-  const keep=new Map(TRASH.filter(t=>t.sv).map(t=>[t.sz+'.'+t.sn+'.'+t.sg,t])),out=[];
+  const keep=new Map(TRASH.filter(t=>t.sv).map(t=>[t.sz+'.'+t.sn+'.'+t.sg,t])),out=TRASH.filter(t=>t.tt&&!t.got);/* 임무용 페트병은 그대로 */
   for(const q of r.d.s){let t=keep.get(q.z+'.'+q.n+'.'+q.g);if(!t){const pos=stSpot(q.z?W.trash.resort:W.trash.sand,q.s,!!q.z,out);if(!pos)continue;const K=q.z?TRASH_RES:TRASH_KINDS;t={i:1000+q.z*10+q.n,res:!!q.z,k:K[q.k%K.length],x:pos[0],y:pos[1],got:false,sv:1,sz:q.z,sn:q.n,sg:q.g}}out.push(t)}
   for(const t of TRASH)if(t.sv&&t.got&&t.busy&&!out.includes(t))out.push(t);/* 줍는 중인 것은 서버 답이 올 때까지 둠 */
   TRASH.length=0;TRASH.push(...out);const b=STV.back;if(b&&STV.tr>=b.at){STV.back=null;if(!b.o.got&&out.includes(b.o))b.o.p=(b.o.p||0)+b.el}}
@@ -3312,7 +3318,7 @@ const TMS={
  1:[{id:'walk',t:'바닥을 눌러 걸어 보세요',ok:()=>tutMv>5},
     {id:'emo',t:'오른쪽 동작 버튼을 눌러 동작을 해 보세요',btn:'emoT',ev:'emo'},
     {id:'checkin',t:'안내소에서 오늘 출석 체크를 해요',at:tutTri('lobby'),ok:()=>store('wr_checkin')===today()},
-    {id:'sand',t:'해변 쓰레기를 주워요',n:3,ev:'sand',at:tmTrash(false)}],
+    {id:'sand',t:'해변 쓰레기를 주워요',n:3,ev:'sand',at:()=>tutNear(TRASH.filter(t=>t.tt&&!t.got))}],
  2:[{id:'flip',t:'스토어에서 조리를 사 보세요 (진주 20)',at:tutTri('rental'),ok:()=>G.own.some(o=>/^g_shoe_flipflop_/.test(o))},
     {id:'flipw',get t(){return tmFlipOn()?'조리를 신고 동작 버튼으로 인사해요':'꾸미기 › 장비 › 신발에서 조리를 신어요'},get btn(){return tmFlipOn()?'emoT':'faceBtn'},ev:'emo:wave',cond:tmFlipOn}],
  3:[{id:'coach',t:'최우수쌤에게 말을 걸어요',at:()=>tutNpc('classroom'),ev:'npc:classroom'},

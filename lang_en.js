@@ -775,6 +775,7 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
  '자리 많은 순':"Most spots left",
  '낮은 레벨순':"Lowest level",
  '정렬':"Sort",
+ '해변 쓰레기를 주웠어요':'Picked up beach trash',
  '오늘 해변 쓰레기 보상을 모두 받았어요':"You got all of today's beach trash rewards",
  '오늘 리조트 쓰레기 보상을 모두 받았어요':"You got all of today's resort trash rewards",
  '오늘 시간 쓰레기 보상을 모두 받았어요':"You got all of today's timed trash rewards",
