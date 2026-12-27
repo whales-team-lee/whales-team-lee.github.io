@@ -67,6 +67,10 @@ export const CD = 5000
 /** 2026-12-26 사용자(2:2 렉): 상태만 묻는 요청은 바뀐 것이 없으면 저장하지 않음(저장이 겹치면 처음부터 다시 해서 늦어짐). '아직 있음' 표시만 이 간격으로 저장 */
 export const SEEN = 2000
 const same = (r: Room) => JSON.stringify({ ...r, players: r.players.map((p: Room) => ({ ...p, seen: 0 })) })
+/** 2026-12-27 사용자: 방 만들기·코드로 들어가기, 2:2는 방장이 팀을 바꾸고 시작. 시작 전에는 카톡으로 초대하러 다녀와도 자리가 남게 오래 기다림(방장 3분, 다른 사람 1분) */
+export const WAIT_HOST = 180000, WAIT = 60000
+/** 이 시간 안에 소식이 있어야 '자리에 있음' (시작하려면 모두 있어야 함) */
+const HERE = 6000
 const NEVER = -1e15 // 원본의 -Infinity (표에 저장하려고 숫자로)
 
 /* ---------- 대전 규칙 (match.mjs 의 2·4명 부분을 그대로, 방 하나씩 다룸) ---------- */
@@ -83,14 +87,35 @@ function resolveDepartures(r: Room) {
   const red = r.players.some((p: any) => p.team === 0 && !p.departed), blue = r.players.some((p: any) => p.team === 1 && !p.departed)
   if (!red || !blue) { r.done = true; r.out = red ? 0 : blue ? 1 : 'expired' }
 }
+const hostOf = (r: Room) => r.players.find((p: Room) => p.tok === r.host) || r.players[0]
+const isHost = (r: Room, p: Room) => hostOf(r) === p
+/** 시작 전 자리: slot 0·2 빨강, 1·3 파랑. 누가 나가도 다른 사람의 자리는 그대로 */
+function drop(r: Room, out: Room[]) { r.players = r.players.filter((p: Room) => !out.includes(p)); r.host = hostOf(r)?.tok }
+function begin(r: Room, now: number) {
+  if (r.begin || r.players.length !== r.mode || r.players.some((p: Room) => now - p.seen > HERE)) return
+  r.players.sort((a: Room, b: Room) => a.slot - b.slot); r.begin = now + CD; r.end = r.begin + 120000
+}
+/** 1:1은 두 명이 오면 저절로. 2:2는 방장이 '시작'을 누름 (방장이 옛 화면이면 시작 버튼이 없으므로 전처럼 저절로) */
+const auto = (r: Room, now: number) => { if (r.mode === 2 || hostOf(r)?.v !== 2) begin(r, now) }
+/** 옛 서버(V192)가 만들었거나 고친 방: 자리 번호·방장이 없거나 팀과 어긋남 → 채움. 경기 중·끝난 방은 팀을 그대로 두고 번호만 순서대로 */
+function fill(r: Room) {
+  if (r.players.some((p: Room) => !Number.isInteger(p.slot) || p.slot % 2 !== p.team)) {
+    if (r.begin || r.done) r.players.forEach((p: Room, i: number) => p.slot = i)
+    else for (const p of r.players) {
+      if (!Number.isInteger(p.slot)) p.slot = [0, 1, 2, 3].find(s => !r.players.some((x: Room) => x.slot === s))
+      p.team = p.slot % 2
+    }
+  }
+  if (!r.host) r.host = r.players[0]?.tok
+}
 export function expire(r: Room, now: number) {
+  fill(r); if (r.prev) fill(r.prev)
   if (r.done) return
   // deno-lint-ignore no-explicit-any
-  const absent = r.players.filter((p: any) => !p.departed && now - p.seen > 10000 + SEEN)
+  const absent = r.players.filter((p: any) => !p.departed && now - p.seen > (r.begin ? 10000 + SEEN : isHost(r, p) ? WAIT_HOST : WAIT))
   if (absent.length) {
     if (r.begin) { for (const p of absent) { p.departed = true; p.lock = -1 } resolveDepartures(r); if (r.done) return }
-    // deno-lint-ignore no-explicit-any
-    else { r.players = r.players.filter((p: any) => !absent.includes(p)); r.players.forEach((p: any, i: number) => p.team = i % 2) }
+    else drop(r, absent)
   }
   if (r.begin && now >= r.end) {
     if (!r.score[0] && !r.score[1] && !r.extra) { r.extra = true; r.end = now + 15000 }
@@ -98,20 +123,34 @@ export function expire(r: Room, now: number) {
   }
 }
 // 방에 들어가기 (r: 지금 방 또는 null). 새 방이 필요하면 만들어 돌려줌
-export function join(r: Room | null, q: Room, now: number, uid: string, tok: string): Room {
-  const mode = q.mode
-  if (![2, 4].includes(mode) || !/^\w{6}$/.test(q.id)) throw Error('join')
+// make = 방 만들기(남이 쓰는 코드면 'taken'), enter = 코드로 들어가기(방이 없으면 'none', 1:1·2:2는 방을 따름), 둘 다 없으면 다시 대전·옛 화면(있으면 들어가고 없으면 만듦)
+export function join(r: Room | null, q: Room, now: number, uid: string, tok: string, name = ''): Room {
+  if ((q.enter !== 1 && ![2, 4].includes(q.mode)) || !/^\w{6}$/.test(q.id)) throw Error('join')
   const code = String(q.code).toUpperCase()
   if (!/^[A-Z0-9]{4,8}$/.test(code)) throw Error('code')
   if (r) expire(r, now)
-  // 2026-12-27: 끝난 방을 새 방으로 바꿀 때 직전 경기를 prev에 남김 → 결과를 아직 못 받은 사람이 옛 번호표로 물어도 그 결과를 받음 (한 경기만, 판은 뺌)
-  const prev = r ? (r.done ? { ...r, tiles: [], prev: undefined } : r.prev) : undefined
-  if (!r || r.done || r.players.every((p: Room) => now - p.seen > 600000)) r = { ...newRoom(code, mode, now), prev }
-  if (r.mode !== mode || r.begin || r.players.length >= mode) throw Error('full')
-  r.players = r.players.filter((p: Room) => p.uid !== uid) // 같은 사람이 다시 들어오면 옛 자리 지움
-  r.players.forEach((p: Room, i: number) => p.team = i % 2)
-  r.players.push({ id: q.id, uid, tok, team: r.players.length % 2, seen: now, lock: -1, until: 0 })
-  if (r.players.length === mode) { r.begin = now + CD; r.end = r.begin + 120000 }
+  const mine = (p: Room) => p.uid === uid
+  const live = r && !r.done && !r.players.every((p: Room) => now - p.seen > 600000)
+  if (q.enter === 1 && !live) throw Error('none')
+  if (q.make === 1 && live && !r.players.every(mine)) throw Error('taken')
+  const mode = q.enter === 1 ? r.mode : q.mode
+  // 2026-12-27: 끝난 방을 새 방으로 바꿀 때 직전 경기를 prev에 남김 → 결과를 아직 못 받은 사람이 옛 번호표로 물어도 그 결과를 받음 (한 경기만, 판과 닉네임은 뺌)
+  const prev = r ? (r.done ? { ...r, tiles: [], prev: undefined, players: r.players.map((p: Room) => ({ ...p, n: '' })) } : r.prev) : undefined
+  if (!live || q.make === 1) r = { ...newRoom(code, mode, now), prev }
+  if (r.mode !== mode || r.begin) throw Error('full')
+  const before = r.players.find(mine), wasHost = before && isHost(r, before)
+  if (before) r.players = r.players.filter((p: Room) => p !== before) // 같은 사람이 다시 들어오면 옛 자리 지움
+  if (r.players.length >= mode) { // 자리가 없으면 자리를 비운 사람(방장 말고) 대신 들어감
+    const gone = r.players.filter((p: Room) => !isHost(r, p) && now - p.seen > 10000 + SEEN).sort((a: Room, b: Room) => a.seen - b.seen)[0]
+    if (!gone) throw Error('full')
+    r.players = r.players.filter((p: Room) => p !== gone)
+  }
+  // 자리: 있던 자리 → 직전 경기의 자리(다시 대전해도 팀 그대로) → 빈자리
+  const last = r.prev && r.prev.mode === mode ? r.prev.players.find(mine) : null, free = (s: unknown) => Number.isInteger(s) && !r.players.some((p: Room) => p.slot === s)
+  const slot = [before?.slot, last?.slot, 0, 1, 2, 3].find(free)
+  r.players.push({ id: q.id, uid, tok, v: q.v === 2 ? 2 : 1, n: name, slot, team: slot % 2, seen: now, lock: -1, until: 0 })
+  if (wasHost || r.players.length === 1 || (last && last.tok === r.prev.host)) r.host = tok // 다시 대전이면 방장도 그대로
+  auto(r, now)
   return r
 }
 // 방 안에서 한 번 (poll · tap · leave). 응답은 원본과 같은 모양
@@ -124,10 +163,16 @@ export function act(r: Room, tok: string, q: Room, now: number) {
   if (p.departed && !r.done) throw Error('expired')
   p.seen = now
   if (q.op === 'leave' && !r.done) {
-    if (!r.begin) { r.players.splice(r.players.indexOf(p), 1); r.players.forEach((a: Room, i: number) => a.team = i % 2) }
+    if (!r.begin) drop(r, [p])
     else { p.departed = true; p.lock = -1; resolveDepartures(r) }
     return {}
   }
+  if (!r.begin && isHost(r, p) && r.mode === 4) {
+    if (q.op === 'start') begin(r, now)
+    if (q.op === 'swap' && [q.a, q.b].every(s => Number.isInteger(s) && s >= 0 && s < 4) && q.a !== q.b)
+      for (const x of r.players) { if (x.slot === q.a) x.slot = q.b; else if (x.slot === q.b) x.slot = q.a; x.team = x.slot % 2 }
+  }
+  auto(r, now)
   const b: Tile[] = r.tiles
   const last = b.length === 2
   const locked = (i: number) => r.players.some((a: Room) => a !== p && !a.departed && a.until > now && a.lock >= 0 && (a.lock === i || last))
@@ -173,7 +218,10 @@ export function act(r: Room, tok: string, q: Room, now: number) {
     seat: r.players.indexOf(p), team: p.team, count: r.players.length, departed: r.players.map((a: Room) => !!a.departed), forfeited: !!p.departed,
     tiles: r.begin && now >= r.begin ? Array.from({ length: 42 }, (_, i) => r.tiles.find((t: Tile) => t.y * 6 + t.x === i)?.id || '') : [], rev: r.rev,
     locks: r.players.map((a: Room) => [a.until > now && b[a.lock] ? b[a.lock].y * 6 + b[a.lock].x : -1, a.team]), score: r.score, started: !!r.begin,
-    elapsed: r.begin ? now - r.begin : 0, miss, left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
+    elapsed: r.begin ? now - r.begin : 0, miss,
+    // 경기 전(카운트다운까지)만: 자리마다 닉네임·자리 비움, 방장 자리, 내 자리
+    room: r.done || (r.begin && now >= r.begin) ? undefined : { mode: r.mode, host: hostOf(r).slot, me: p.slot, s: Array.from({ length: r.mode }, (_, s) => { const x = r.players.find((a: Room) => a.slot === s); return x ? { n: x.n || '', away: now - x.seen > HERE } : null }) },
+    left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
 }
 
 /* ---------- 주간 타임어택 확인 (2026-12-23 V157) ----------
@@ -233,12 +281,13 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
     if (!uid) throw Error('login')
     const code = String(q.code || '').toUpperCase()
     const tok = code + '.' + crypto.randomUUID()
+    const name = String(store.nick ? await store.nick(uid).catch(() => '') || '' : '').slice(0, 12)
     for (let n = 0; n < 8; n++) {
       const row = await store.get(code)
       // 들어오는 순간 시간이 끝난 것으로 정해진 경기는 결과부터 저장하고 다시 (바로 새 방으로 바꾸면 결과 기록 mc_results가 안 남아 진주를 못 받음)
       if (row && !row.state.done) { const old = structuredClone(row.state); expire(old, now); if (old.done) { await store.put(code, row.ver, old); continue } }
-      const r = join(row ? row.state : null, q, now, uid, tok)
-      if (await store.put(code, row ? row.ver : null, r)) return { token: tok }
+      const r = join(row ? row.state : null, q, now, uid, tok, name)
+      if (await store.put(code, row ? row.ver : null, r)) return { token: tok, mode: r.mode }
     }
     throw Error('busy')
   }
@@ -280,6 +329,10 @@ if (D && D.serve) {
       }
       const r = await fetch(`${URL0}/rest/v1/mc_rooms?code=eq.${code}&ver=eq.${ver}`, { method: 'PATCH', headers: { ...H0, Prefer: 'return=representation' }, body: JSON.stringify({ ver: ver + 1, state, upd: new Date().toISOString() }) })
       if (!r.ok) throw Error('db'); const a = await r.json(); return a.length === 1
+    },
+    async nick(uid: string) { // 욕설을 걸러 둔 닉네임 (docs/supabase_chat.sql gb_who). 읽을 권한은 docs/supabase_mc.sql 끝의 grant
+      const r = await fetch(`${URL0}/rest/v1/gb_who?user_id=eq.${uid}&select=nick`, { headers: H0 })
+      if (!r.ok) return ''; const a = await r.json(); return a[0]?.nick || ''
     },
     async taPut(uid: string, ms: number) { // 주간 기록 (docs/supabase_ta.sql ta_put, 서버 키로만 부를 수 있음)
       const r = await fetch(`${URL0}/rest/v1/rpc/ta_put`, { method: 'POST', headers: H0, body: JSON.stringify({ p_uid: uid, p_ms: ms }) })

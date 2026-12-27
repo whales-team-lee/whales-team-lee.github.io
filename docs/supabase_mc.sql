@@ -1,7 +1,7 @@
 -- 마린커넥트 실시간 대전 방 (2026-12-21 베타 4단계). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 괜찮다.
 -- 대전 서버는 Edge Function 'mc-match' (코드 tools/mc-match/index.ts). 방 상태를 이 표에 저장하고, 함수만 읽고 쓴다(service_role).
 -- 이용자는 이 표를 직접 읽거나 쓸 수 없다(권한 없음 + RLS). 방은 마지막으로 바뀐 뒤 1시간이 지나면 지운다.
--- 방 안에는 방 코드·게임 안 임시 번호(6자)·로그인 번호·판 상태만 있다. 닉네임·대화는 없다.
+-- 방 안에는 방 코드·게임 안 임시 번호(6자)·로그인 번호·판 상태만 있다. 2026-12-27부터 같은 방 사람에게 보여 줄 닉네임도 있다(경기가 끝난 방에서는 새 방으로 바뀔 때 지움). 대화는 없다.
 create extension if not exists pg_cron;
 create table if not exists public.mc_rooms (
   code  text primary key check (code ~ '^[A-Z0-9]{4,8}$'),
@@ -107,3 +107,7 @@ revoke all on function public.mc_clean() from public, anon, authenticated;
 revoke all on function public.mc_room_done() from public, anon, authenticated;
 revoke all on function public.mc_battle_pay(text) from public, anon, authenticated;
 grant execute on function public.mc_battle_pay(text) to authenticated;
+
+-- ===== 2026-12-27 대기 화면 닉네임 =====
+-- 대전 서버가 욕설을 걸러 둔 닉네임을 읽음 (docs/supabase_chat.sql gb_who). 회원 번호와 닉네임 두 칸만.
+grant select (user_id, nick) on public.gb_who to service_role;

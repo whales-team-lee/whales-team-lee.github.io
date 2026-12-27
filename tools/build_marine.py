@@ -513,6 +513,152 @@ PATCH += [
 ]
 
 PATCH += [
+  # 43. (2026-12-27 사용자: 코드로 들어가는 법을 모르겠다, 2:2는 내 팀을 모르겠고 팀을 못 바꾼다) 첫 화면을 '방 만들기'·'코드로 들어가기' 둘로,
+  #     초대 링크로 오면 '들어가기' 하나. 대기 화면은 빨강·파랑 팀 칸에 닉네임, '나는 ○○ 팀', 2:2는 방장이 두 자리를 눌러 바꾸고 '시작'. 카운트다운과 점수판에도 내 팀.
+  #     시작 전에는 인터넷이 끊기거나 카톡에 다녀와도 방으로 돌아옴. 새 대전 서버(make·enter·swap·start, 답의 room)가 먼저 있어야 함
+  ('src/arena2.css', r'''uced-motion:reduce){#lobby>.hero,.ar .hero{animation:none}}
+''',
+   r'''uced-motion:reduce){#lobby>.hero,.ar .hero{animation:none}}
+/* 대전 방 (2026-12-27): 첫 화면 큰 버튼, 대기 화면 팀 칸 */
+.ar .door{display:flex;flex-direction:column;gap:16px}
+.ar .door h3{margin:4px 0 0}
+.ar .door .backBtn{align-self:center;width:auto;min-width:112px}
+.ar input.code::placeholder{color:#b9cbd6;opacity:1}
+.ar .wait{padding:12px 12px 16px;display:flex;flex-direction:column;gap:9px}
+.ar .codeLine{display:flex;align-items:center;justify-content:center;gap:10px;font-family:ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif}
+.ar .codeLine small{font-weight:900;font-size:14px;color:#2b6a96}
+.ar .codeLine b{font-weight:900;font-size:28px;line-height:1;letter-spacing:5px}
+.ar .mine{align-self:center;margin:0;padding:7px 18px;border-radius:18px;border:2.2px solid var(--ol);color:#fff;background:#e8434f;font:900 17px/1.2 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif}
+.ar .mine.t1{background:#2a86d6}
+.ar .wait .sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ar .wait .side{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:18px;border:2.2px solid #e8434f;background:#ffeceb;min-width:0}
+.ar .wait .side.t1{border-color:#2a86d6;background:#e6f2fd}
+.ar .wait h4{margin:0;text-align:center;font:900 15px/1.2 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;color:#d9343f}
+.ar .wait .t1 h4{color:#1f6fb8}
+.ar .seat{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;box-sizing:border-box;min-height:98px;margin:0;padding:8px 4px;border:2px solid transparent;border-radius:14px;background:#fff;color:var(--ink);font-family:ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;text-align:center;box-shadow:none}
+.ar button.seat{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ar button.seat:not(.none){border-color:#d8cfae}
+.ar .seat.me{background:#fff6cf}
+.ar .seat.pick{border-color:#f59a12;box-shadow:0 0 0 3px #ffd12e}
+.ar .seat .who{display:block;width:100%;min-width:0}
+.ar .seat .who b{display:block;font-weight:900;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar .seat.none .who b{color:#6f8699}
+.ar .seat .who small{display:block;margin-top:2px;font-weight:900;font-size:12px;line-height:1.2;color:#8a5a00}
+.ar .seat .who small.away{color:#c9343a}
+.ar .wait .tip{margin:0;font:800 13px/1.4 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;color:#2b6a96}
+.cdTeam{position:fixed;left:50%;top:64%;transform:translateX(-50%);z-index:81;padding:9px 22px;border-radius:22px;border:2.4px solid var(--ol,#14324d);background:#e8434f;color:#fff;font:900 20px/1.2 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;white-space:nowrap}
+.cdTeam.t1{background:#2a86d6}
+.battleHud .mySide .who b{display:inline-block;padding:2px 8px;border-radius:9px;color:#fff!important;background:#e8434f}
+.battleHud .side1.mySide .who b{background:#2a86d6}
+.ar .wait .row{margin:0;gap:10px}
+.ar .wait .row .mcb{padding-left:8px;padding-right:8px;white-space:nowrap;min-width:0}
+'''),
+  ('src/arena.ts', r'''\n\n친구와 대전하는 법\n1. 한 사람이 초대하기로 방 코드를 보내요.\n2. 친구는 방 코드 칸을 눌러 같은 코드를 넣어요.\n3. 두 사람 모두 1 : 1 대전을 누르면 시작해요.','\n\nPlay with a friend\n1. One player sends the room code with Invite.\n2. The friend taps the room code box and enters the same code.\n3. Both tap 1 vs 1 to start.'))
+const code=document.createElement('input')
+code.className='code';code.maxLength=5;code.autocapitalize='characters';code.spellcheck=false
+code.value=(params.get('code')||newCode()).toUpperCase().slice(0,8)
+''',
+   r'''\n\n친구와 대전하는 법\n1. 한 사람이 방 만들기를 누르고 친구를 초대해요.\n2. 친구는 초대 링크를 열거나 코드로 들어가요.\n3. 1 : 1은 둘이 모이면 바로 시작해요.\n4. 2 : 2는 방장이 팀을 정하고 시작해요.','\n\nPlay with friends\n1. One player creates a room and invites the others.\n2. They open the invite link or enter the code.\n3. 1 vs 1 starts as soon as both are in.\n4. In 2 vs 2 the host picks the teams and starts.'))
+const code=document.createElement('input')
+code.className='code';code.maxLength=5;code.autocapitalize='characters';code.spellcheck=false
+code.value=(params.get('code')||'').toUpperCase().slice(0,8);code.placeholder='1234A'
+'''),
+  ('src/arena.ts', "'Connection failed'),tr('방 코드나 서버를 확인해 주세요.','Check the room code and server.'))\n pop.onclose=()=>location.reload()\n}\n/* ---------- 로비 ---------- */\nfunction battleLobby(){\n lobby.replaceChildren()\n const art=new Image();art.className='hero';art.alt='';art.src=ui('battle')\n const c=card()\n const row=el('div','row')\n row.append(mcb(tr('바꾸기','New'),'w sm','retry',()=>{code.value=newCode()}),mcb(tr('초대하기','Invite'),'b sm','share',()=>invite(code.value,note)))\n c.append(el('p','label',tr('방 코드 · 눌러서 친구 코드 입력','Room code · tap to enter a friend\\'s code')),code,row);code.onfocus=code.onclick=()=>setTimeout(()=>code.select(),0)\n lobby.append(art,c,\n  mcb(tr('1 : 1 대전','1 vs 1'),'y big','battle',()=>go(2)),\n  mcb(tr('2 : 2 팀 대전','2 vs 2'),'b',null,()=>go(4)),\n  mcb(tr('컴퓨터와 연습','Practice vs CPU'),'g','play',()=>location.href='./arena.html?mode=demo'))\n note.textContent=tr('같은 방 코드로 들어온 친구와 대결해요','Battle friends who enter the same room code')\n}\nfunction waiting(r:any){\n title.textContent=tr('대전 준비','Get ready')\n note.textContent=tr('TIP · 콤보를 이으면 점수가 더 빨리 올라가요','TIP · Keep combos going to pull ahead')\n lobby.replaceChildren()\n const c=card()\n const slots=el('div','slots')\n const side=(team:number)=>{\n  const box=el('div','team')\n  for(let i=team;i<mode;i+=2){\n   const s=el('div','slot t'+team)\n   const filled=i<r.count\n   s.innerHTML=avatar(team,mode===2?84:58,!filled)\n   s.append(el('small','',i===r.seat?tr('나','Me'):filled?(team===r.team?tr('우리 팀','Ally'):tr('상대','Rival')):tr('기다리는 중','Waiting')))\n   box.append(s)\n  }\n  return box\n }\n slots.append(side(0),el('b','vsTxt','VS'),side(1))\n const dots=el('div','dots');dots.innerHTML='<i></i><i></i><i></i>'\n c.append(el('h3','',tr('상대를 기다리는 중…','Waiting for players…')),slots,dots,el('p','label',tr('방 코드 ','Room ')+code.value.toUpperCase()+' · '+r.count+' / '+mode),\n  mcb(tr('친구 초대하기','Invite a friend'),'b','share',()=>invite(code.value.toUpperCase(),note)))\n lobby.append(c)\n}\n",
+   "'Connection failed'),tr('인터넷 연결을 확인하고 다시 해 주세요.','Check your internet connection and try again.'))\n pop.onclose=()=>trial?location.reload():location.replace('./arena.html?mode=2')\n}\n/* ---------- 로비 ---------- */\nconst CODE_OK=/^[0-9A-Z]{4,8}$/\n/** 첫 화면: 방 만들기 · 코드로 들어가기 (초대 링크로 왔으면 들어가기 하나) */\nfunction battleLobby(view:'home'|'make'|'enter'=CODE_OK.test((params.get('code')||'').toUpperCase())?'enter':'home',msg=''){\n title.textContent=tr('실시간 대전','Live battle');lobby.replaceChildren()\n const art=new Image();art.className='hero';art.alt='';art.src=ui('battle')\n const c=card(),back=()=>mcb(tr('뒤로','Back'),'w sm backBtn',null,()=>battleLobby('home'));c.classList.add('door')\n if(view==='home')c.append(el('h3','',tr('친구와 대전','Play with friends')),\n  mcb(tr('방 만들기','Create a room'),'y big','battle',()=>battleLobby('make')),\n  mcb(tr('코드로 들어가기','Enter a code'),'b big','next',()=>{code.value='';battleLobby('enter')}))\n else if(view==='make')c.append(el('h3','',tr('몇 명이 할까요?','How many players?')),\n  mcb(tr('1 : 1 대전','1 vs 1'),'y big','battle',()=>go(2,'make')),\n  mcb(tr('2 : 2 팀 대전','2 vs 2'),'b big','battle',()=>go(4,'make')),back())\n else{\n  c.append(el('h3','',code.value?tr('이 방으로 들어갈까요?','Join this room?'):tr('친구에게 받은 방 코드','Room code from your friend')),code,\n   mcb(tr('들어가기','Join'),'y big','next',()=>go(0,'enter')),back())\n  code.onkeydown=e=>{if(e.key==='Enter'){code.blur();void go(0,'enter')}}\n  if(!code.value)setTimeout(()=>code.focus(),0)\n }\n lobby.append(art,c);if(view==='home')lobby.append(mcb(tr('컴퓨터와 연습','Practice vs CPU'),'g','play',()=>location.href='./arena.html?mode=demo'))\n note.textContent=msg\n}\nconst teamName=(n:number)=>n?tr('파랑 팀','Blue team'):tr('빨강 팀','Red team')\nlet SIG='',PICK=-1,begun=false\nconst RECON=tr('재접속 중…','Reconnecting…')\n/** 대기 화면: 바뀐 것이 있을 때만 다시 그림(누르던 버튼이 사라지지 않게) */\nfunction waiting(r:any){\n const R=r.room;if(!R){if(!SIG)note.textContent=tr('곧 시작해요','Starting soon');return}\n const go=!!r.started,sig=JSON.stringify(R)+PICK+go;if(sig===SIG)return\n if(!SIG)note.textContent='';SIG=sig\n title.textContent=tr('대전 준비','Get ready');lobby.replaceChildren()\n const four=R.mode===4,host=!go&&R.host===R.me,full=R.s.every((x:any)=>x),here=R.s.every((x:any)=>x&&!x.away),c=card();c.classList.add('wait')\n const top=el('div','codeLine');top.append(el('small','',tr('방 코드','Room code')),el('b','',code.value.toUpperCase()))\n const mine=el('p','mine t'+R.me%2);mine.append(tr('나는 ','You are on the '),el('b','',teamName(R.me%2)))\n const sides=el('div','sides')\n for(const side of [0,1]){\n  const box=el('div','side t'+side);box.append(el('h4','',teamName(side)))\n  for(let s=side;s<R.mode;s+=2){\n   const x=R.s[s],b=document.createElement(four&&host?'button':'div');b.className='seat'+(s===R.me?' me':'')+(x?'':' none')+(PICK===s?' pick':'')\n   b.innerHTML=avatar(side,36,!x)\n   const w=el('span','who');w.append(el('b','',x?x.n||tr('다이버','Diver'):tr('빈자리','Empty')))\n   const tag=x?[s===R.me?tr('나','Me'):'',four&&s===R.host?tr('방장','Host'):'',x.away?tr('자리 비움','Away'):''].filter(Boolean).join(' · '):''\n   if(tag)w.append(el('small',x.away?'away':'',tag));b.append(w)\n   if(four&&host)b.onclick=()=>seat(s,!!x)\n   box.append(b)\n  }\n  sides.append(box)\n }\n c.append(top,mine,sides)\n const share=()=>mcb(four&&host?tr('초대하기','Invite'):tr('친구 초대하기','Invite friends'),'y','share',()=>invite(code.value.toUpperCase(),note))\n if(go)c.append(el('p','tip',tr('곧 시작해요','Starting soon')))\n else if(four){\n  c.append(el('p','tip',host?PICK>=0?tr('바꿀 자리를 누르세요','Now tap the seat to swap with'):tr('두 자리를 차례로 누르면 서로 바뀌어요','Tap two seats to swap them'):tr('방장이 시작하면 경기가 시작돼요','The host will start the match')))\n  const row=el('div','row');c.append(row);if(!full)row.append(share())\n  if(host){const n=R.s.filter((x:any)=>x).length,b=mcb(!full?tr('시작 ','Start ')+n+' / 4':here?tr('시작','Start'):tr('자리 비운 사람을 기다려요','Waiting for away player'),here?'y big':'off',here?'play':null,()=>{b.disabled=true;void send({op:'start'}).then(()=>{b.disabled=false})});b.disabled=!here;row.append(b)}\n  if(!row.childElementCount)row.remove()\n }else{c.append(el('p','tip',full?tr('상대가 돌아오면 시작해요','Starts when your rival is back'):tr('친구가 들어오면 바로 시작해요','Starts as soon as your friend joins')));if(!full)c.append(share())}\n lobby.append(c)\n}\n/** 방장: 두 자리를 차례로 누르면 서로 바뀜 (빈자리면 옮김) */\nfunction seat(s:number,taken:boolean){\n if(PICK<0){if(!taken)return;PICK=s}\n else if(PICK===s)PICK=-1\n else{const a=PICK;PICK=-1;void send({op:'swap',a,b:s});return}\n if(lastWait)waiting(lastWait)\n}\nlet lastWait:any=null\n/** 기다리던 방이 없어짐 (오래 비웠거나 서버에서 지워짐) */\nfunction closed(){playing=false;token='';SIG='';sessionStorage.removeItem(sessionKey);code.value='';battleLobby('home',tr('방이 닫혔어요. 다시 만들어 주세요','The room was closed. Please create a new one'))}\n"),
+  ('src/arena.ts', r'''function cdRun(at:number){
+ if(cdEl)return
+ const box=el('div','cdown');cdEl=box;document.body.append(box);let last=''
+''',
+   r'''function cdRun(at:number,team=-1){
+ if(cdEl)return
+ const box=el('div','cdown');cdEl=box;document.body.append(box);let last=''
+ const badge=team<0?null:el('div','cdTeam t'+team,tr('나는 ','You: ')+teamName(team));if(badge)document.body.append(badge)
+'''),
+  ('src/arena.ts', r'''imeout(()=>{box.remove();cdEl=null},800)}
+''',
+   r'''imeout(()=>{box.remove();badge?.remove();cdEl=null},800)}
+'''),
+  ('src/arena.ts', r''' if(!r.started){waiting(r);return}
+ if(!trial&&r.elapsed<0){waiting(r);cdRun(performance.now()-r.elapsed);return}
+''',
+   r''' if(!r.started){lastWait=r;waiting(r);return}
+ begun=true
+ if(!trial&&r.elapsed<0){waiting(r);cdRun(performance.now()-r.elapsed,r.team);return}
+'''),
+  ('src/arena.ts', r'''hud??=battleHud(timer,rem)
+''',
+   r'''hud??=battleHud(timer,rem,r.team)
+'''),
+  ('src/arena.ts', r'''leRewardLost(key);if(!d){error();return}
+''',
+   r'''leRewardLost(key);if(!d){if(begun)error();else closed();return}
+'''),
+  ('src/arena.ts', r'''tact=Date.now();out=r;if(!playing)return out/* 다른 답으로 이미 끝난 판 */
+  if(!trial&&(r.v===undefined?!tap&&TAPN!==n0:r.v<VER))return out/* 늦게 온 옛 답 */
+  VER=r.v??-1;render(r)}catch(e:any){if(!playing)return out;if(!trial&&e?.message==='session'){void lost();return out}if(!trial&&Date.now()-lastContact<10000){note.textContent=tr('재접속 중…','Reconnecting…')}else error()}finally{busy--}
+ return out
+}
+setInterval(()=>{if(playing&&!busy){if(trial)queue=queue.then(()=>send({op:'poll'}));else void send({op:'poll'})}},trial?180:500)
+async function go(n:number){
+ if(!trial&&!/^[0-9A-Z]{4,8}$/.test(code.value.toUpperCase())){note.textContent=tr('방 코드는 숫자 4자리와 영어 1자리예요','Room code: 4 digits + 1 letter');return}
+ mode=n;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')
+ if(trial){note.textContent='';taNew();cdRun(performance.now()+5000);await new Promise(res=>setTimeout(res,5000))}
+ try{
+  token=(await api({op:'join',mode,id,code:code.value.toUpperCase()})).token
+  lastContact=Date.now();playing=true;if(!trial)sessionStorage.setItem(sessionKey,JSON.stringify({token,mode,code:code.value.toUpperCase()}));if(!trial)history.replaceState(null,'','?mode=2&code='+code.value.toUpperCase());await send({op:'poll'})
+ }catch(e:any){if(e?.message==='login'){playing=false;main.classList.remove('playing');info(pop,tr('카카오 회원만','Members only'),tr('실시간 대전은 카카오 로그인 뒤에 할 수 있어요.','Log in with Kakao to play live battles.'));pop.onclose=()=>location.reload()}else if(e?.message==='full'){playing=false;main.classList.remove('playing');info(pop,tr('들어갈 수 없어요','Room full'),tr('이 방은 이미 가득 찼거나 경기가 시작됐어요.','This room is full or already playing.'));pop.onclose=()=>location.reload()}else error()}
+''',
+   r'''tact=Date.now();out=r;if(note.textContent===RECON)note.textContent='';if(!playing)return out/* 다른 답으로 이미 끝난 판 */
+  if(!trial&&(r.v===undefined?!tap&&TAPN!==n0:r.v<VER))return out/* 늦게 온 옛 답 */
+  VER=r.v??-1;render(r)}catch(e:any){if(!playing)return out;if(!trial&&!begun&&(SIG||e?.message==='expired')){if(e?.message==='session'||e?.message==='expired')closed();else note.textContent=RECON;return out}/* 기다리는 동안은 인터넷이 끊겨도 방으로 돌아옴. 새로 고친 뒤 끝난 경기(SIG 없음)는 아래에서 진주를 확인 */if(!trial&&e?.message==='session'){void lost();return out}if(!trial&&Date.now()-lastContact<10000){note.textContent=RECON}else error()}finally{busy--}
+ return out
+}
+let beat=0
+setInterval(()=>{if(!trial&&!begun&&++beat%2)return/* 기다리는 동안은 1초마다 */;if(playing&&!busy){if(trial)queue=queue.then(()=>send({op:'poll'}));else void send({op:'poll'})}},trial?180:500)
+async function go(n:number,kind:'make'|'enter'|'again'='again'){
+ if(!trial&&kind!=='make'&&!CODE_OK.test(code.value.toUpperCase())){note.textContent=tr('방 코드는 숫자 4자리와 영어 1자리예요','Room code: 4 digits + 1 letter');return}
+ mode=n;SIG='';PICK=-1;begun=false;lobby.replaceChildren();note.textContent=tr('연결 중…','Connecting…')
+ if(trial){note.textContent='';taNew();cdRun(performance.now()+5000);await new Promise(res=>setTimeout(res,5000))}
+ try{
+  let j:any
+  if(trial)j=await api({op:'join',mode,id,code:code.value.toUpperCase()})
+  else for(let k=0;;k++){
+   if(kind==='make')code.value=newCode()
+   try{j=await api({op:'join',v:2,id,code:code.value.toUpperCase(),...(kind==='enter'?{enter:1}:{mode}),...(kind==='make'?{make:1}:{})});break}catch(e:any){if(e?.message!=='taken'||k>=5)throw e}
+  }
+  token=j.token;if(!trial)mode=j.mode||mode||2
+  lastContact=Date.now();playing=true;if(!trial)sessionStorage.setItem(sessionKey,JSON.stringify({token,mode,code:code.value.toUpperCase()}));if(!trial)history.replaceState(null,'','?mode=2&code='+code.value.toUpperCase());await send({op:'poll'})
+ }catch(e:any){
+  if(e?.message==='login'){playing=false;main.classList.remove('playing');info(pop,tr('카카오 회원만','Members only'),tr('실시간 대전은 카카오 로그인 뒤에 할 수 있어요.','Log in with Kakao to play live battles.'));pop.onclose=()=>location.reload()}
+  else if(!trial&&(e?.message==='full'||e?.message==='none')){playing=false;battleLobby('enter',e.message==='full'?tr('자리가 없거나 이미 시작한 방이에요','This room is full or already playing'):tr('그 코드의 방이 없어요.\n친구가 방을 만들었는지, 코드가 맞는지 확인해 주세요','No room with that code.\nCheck the code and that your friend created the room'))}
+  else error()}
+'''),
+  ('src/arena.ts', r'''em(sessionKey))void go(ag)}
+''',
+   r'''em(sessionKey))void go(ag,'again')}
+'''),
+  ('src/arena.ts', r'''emoveItem(sessionKey)}
+}
+''',
+   r'''emoveItem(sessionKey)}
+}
+if(!trial)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&!busy)void send({op:'poll'})})/* 카톡으로 초대하고 돌아오면 바로 확인 */
+'''),
+  ('src/battleUi.ts', r'''n120초 동안 점수가 높은 팀이 이겨요.\n빨강은 나(우리 팀), 파랑은 상대예요.','Link two matching creatures with up to two turns for 2 points.\nKeep scoring within 3 seconds for combos.\nHighest score after 120 seconds wins.\nRed is you (your team), blue is the rival.')
+''',
+   r'''n120초 동안 점수가 높은 팀이 이겨요.\n고른 칸은 고른 팀의 색으로 보여요.','Link two matching creatures with up to two turns for 2 points.\nKeep scoring within 3 seconds for combos.\nHighest score after 120 seconds wins.\nPicked tiles glow in the color of the team that picked them.')
+'''),
+  ('src/battleHud.ts', r'''LElement,rem?:HTMLElement){
+''',
+   r'''LElement,rem?:HTMLElement,mine=-1){
+'''),
+  ('src/battleHud.ts', r'''ll<HTMLElement>('.side'))
+''',
+   r'''ll<HTMLElement>('.side'));teams[mine]?.classList.add('mySide')
+'''),
+]
+
+PATCH += [
   # 38. (2026-12-25 사용자 '지금 검사') 상점·아쿠아리움 열기는 먼저 서버(mc_buy, docs/supabase_mcsave.sql)에 적은 뒤에 진주를 뺌.
   #     리조트 WR_PEARL.buy(이름) → true 사도 됨 · 'had' 이미 산 수조(진주 안 뺌) · false 안 됨. 비회원·서버 문장 실행 전이면 true
   ('src/wallet.ts', "tut?():boolean}", "tut?():boolean,buy?(k:string):Promise<true|'had'|false>}"),

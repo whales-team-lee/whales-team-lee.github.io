@@ -127,8 +127,73 @@ r=await H({op:'leave',token:b}).catch(e=>({e:e.message}));ok(true,'나가기 '+J
  {const C='7500W',k=await play(C,2);await P({op:'leave',token:k[1]});const a2=await J(C,2,0),b2=await J(C,2,1);T+=CD+10;await P({op:'leave',token:b2});await J(C,2,0);r=await P({op:'poll',token:k[0]}).catch(e=>({e:e.message}));ok(r.e==='session'&&pay(k[0],UU(0))===3,'두 경기 전 번호표 → session, 진주 기록은 그대로 남아 있음');ok(!st(C).prev.prev,'직전 경기 하나만 남김');ok(JSON.stringify(st(C).prev).length<2000,'남기는 크기 '+JSON.stringify(st(C).prev).length+'자')}
  // 다시 들어온 사람이 나가거나 끊기거나 10분 넘게 비운 뒤 누가 또 들어와도 직전 경기 결과가 남음 (2026-12-27 감사)
  for(const [C,how] of [['7600A','나감'],['7600B','끊김'],['7600C','10분 비움']]){const k=await play(C,2);await run(k,114000);while(!st(C).done){T+=500;await P({op:'poll',token:k[0]})}
-  const again=await J(C,2,0);if(how==='나감')await P({op:'leave',token:again});else T+=how==='끊김'?13000:601000
+  const again=await J(C,2,0);if(how==='나감')await P({op:'leave',token:again});else T+=how==='끊김'?181000:601000
   await J(C,2,2);r=await P({op:'poll',token:k[1]}).catch(e=>({e:e.message}));ok(r.out===0&&r.score.join()==='2,0'&&pay(k[1],UU(1))===1&&pay(k[1],UU(1))==='seen','다시 들어온 사람이 '+how+' → 다른 사람이 들어와도 직전 결과와 진주 한 번')
   ok(st(C).players.length===1&&st(C).players[0].uid===UU(2)&&!st(C).prev.prev,how+': 새 방에는 새로 온 사람만, 직전 경기는 하나만')}
  try{await P({op:'poll',token:'7500W.nope'});ok(0,'x')}catch(e){ok(e.message==='session','모르는 번호표는 session')}
  store.put=put0}
+
+// 10. 방 만들기·코드로 들어가기, 2:2 방장이 팀 바꾸고 시작 (2026-12-27 사용자)
+{const u=async a=>a,N={w0:'고래',w1:'돌핀',w2:'만타',w3:'바다',w4:'거북'},s10={...store,nick:async id=>N[id]??''},P=(q,a='')=>handle(q,s10,u,a,T)
+ const mk=(C,m,i,x={})=>P({op:'join',mode:m,make:1,v:2,id:'wwww0'+i,code:C,...x},'w'+i),en=(C,i)=>P({op:'join',enter:1,v:2,id:'wwww0'+i,code:C},'w'+i),er=p=>p.then(()=>'됨',e=>e.message),po=(k,x={})=>P({op:'poll',token:k,...x})
+ ok(await er(en('8000A',1))==='none','없는 코드로 들어가기 → none')
+ let k0=await mk('8000A',4,0);ok(k0.mode===4&&await er(mk('8000A',2,1))==='taken','방 만들기, 남이 쓰는 코드는 taken')
+ let k1=await en('8000A',1);ok(k1.mode===4,'코드만 넣어도 2:2 방인 것을 앎')
+ let k2=await en('8000A',2);r=await po(k1.token)
+ ok(r.room.host===0&&r.room.me===1&&r.room.s.map(x=>x&&x.n).join()==='고래,돌핀,만타,'&&r.team===1,'자리마다 닉네임, 방장, 내 자리')
+ r=await po(k1.token,{op:'swap',a:0,b:1});ok(r.room.s[0].n==='고래','방장이 아니면 못 바꿈')
+ r=await po(k0.token,{op:'start'});ok(!r.started,'세 명이면 시작 안 됨')
+ let k3=await en('8000A',3);r=await po(k0.token);ok(!r.started&&r.count===4,'네 명이 차도 저절로 시작하지 않음')
+ ok(await er(en('8000A',4))==='full','다섯 번째는 full')
+ r=await po(k1.token,{op:'start'});ok(!r.started,'방장이 아니면 시작 못 함')
+ r=await po(k0.token,{op:'swap',a:0,b:1});ok(r.room.s.map(x=>x.n).join()==='돌핀,고래,만타,바다'&&r.room.host===1&&r.room.me===1&&r.team===1,'두 사람 자리 바꾸기, 방장 표시도 따라감')
+ for(const x of [{a:0,b:0},{a:-1,b:1},{a:0,b:4},{a:'0',b:1},{}])await po(k0.token,{op:'swap',...x});ok(st('8000A').players.map(p=>p.slot).sort().join()==='0,1,2,3','잘못된 자리 번호는 무시')
+ r=await po(k0.token,{op:'start'});ok(r.started&&r.elapsed===-CD&&r.room.me===1&&r.room.host===1&&r.room.s.map(x=>x.n).join()==='돌핀,고래,만타,바다'&&r.team===1&&r.seat===1,'방장이 시작 → 카운트다운에도 닉네임이 보이고, 바꾼 팀 그대로')
+ for(const [k,tm] of [[k1,0],[k2,0],[k3,1]]){r=await po(k.token);ok(r.team===tm&&r.seat%2===tm,'팀 '+tm)}
+ r=await po(k0.token,{op:'swap',a:0,b:1});ok(r.team===1&&st('8000A').players[1].uid==='w0','시작한 뒤에는 못 바꿈');ok(await er(en('8000A',4))==='full','시작한 방에는 못 들어감')
+ // 다시 대전: 팀과 방장 그대로, 들어온 순서와 상관없음
+ T+=CD+10;r=await po(k0.token);ok(r.room===undefined,'경기 중에는 닉네임을 보내지 않음');{const p=pairs(st('8000A').tiles)[0];for(const x of p)await P({op:'tap',token:k0.token,i:at(x),rev:0,id:x.id})}
+ while(!st('8000A').done){T+=1000;for(const k of [k0,k1,k2,k3])r=await po(k.token)}
+ ok(r.out===1,'파랑이 이김');ok(await er(en('8000A',4))==='none','끝난 방에는 코드로 못 들어감')
+ const ag=i=>P({op:'join',mode:4,v:2,id:'wwww0'+i,code:'8000A'},'w'+i)
+ k3=await ag(3);r=await po(k3.token);ok(r.room.host===3&&r.room.me===3,'먼저 온 사람이 잠깐 방장');k1=await ag(1);k2=await ag(2);k0=await ag(0);r=await po(k0.token)
+ ok(r.room.s.map(x=>x.n).join()==='돌핀,고래,만타,바다'&&r.room.host===1&&!r.started,'다시 대전 → 팀 그대로, 원래 방장이 오면 방장도 그대로')
+ ok(st('8000A').prev.players.every(p=>p.n===''),'끝난 경기에는 닉네임을 남기지 않음')
+ // 방장이 나감 → 먼저 들어온 사람이 방장, 자리는 그대로
+ await po(k0.token,{op:'leave'});r=await po(k3.token);ok(r.room.host===3&&r.room.s[1]===null&&r.room.s[0].n==='돌핀','방장이 나가면 먼저 온 사람이 방장, 자리는 그대로')
+ let k4=await en('8000A',4);r=await po(k4.token);ok(r.room.me===1&&r.room.host===3,'새로 온 사람은 빈자리로')
+ // 자리 비움: 시작 못 함, 돌아오면 됨. 초대하러 다녀와도 자리 남음
+ T+=20000;for(const k of [k1,k2,k3])await po(k.token);r=await po(k3.token);ok(r.room.s[1].away&&!r.room.s[0].away,'20초 소식 없음 → 자리 비움 표시')
+ r=await po(k3.token,{op:'start'});ok(!r.started,'자리를 비운 사람이 있으면 시작 안 됨')
+ k0=await en('8000A',0);ok(st('8000A').players.length===4&&!st('8000A').players.some(p=>p.uid==='w4'),'자리를 비운 사람 대신 새로 들어올 수 있음')
+ r=await po(k0.token);ok(r.room.host===1,'원래 방장이 돌아오면 다시 방장');r=await po(k0.token,{op:'start'});ok(r.started,'모두 있으면 시작')
+ // 1:1: 방장이 카톡에 40초 다녀옴 → 자리 남음, 돌아오면 시작
+ {const a=await mk('8100B',2,0);T+=40000;const b=await en('8100B',1);r=await po(b.token);ok(!r.started&&r.room.s[0].away,'1:1 방장이 자리 비움 → 아직 시작 안 함');r=await po(a.token);ok(r.started&&r.elapsed===-CD,'방장이 돌아오면 바로 시작')
+  const c=await mk('8101B',2,0);T+=181000;ok(await er(en('8101B',1))==='none','3분 넘게 비우면 방이 닫힘');ok(await er(po(c.token))==='expired','돌아온 방장에게는 expired')}
+ // 같은 사람이 다시 들어옴: 자리와 방장 그대로
+ {const a=await mk('8200C',4,0);await en('8200C',1);await po(a.token,{op:'swap',a:0,b:3});const a2=await en('8200C',0);r=await po(a2.token);ok(r.room.me===3&&r.room.host===3&&r.count===2,'새로 고쳐 다시 들어와도 자리와 방장 그대로');ok(await er(po(a.token))==='session','옛 번호표는 못 씀')}
+ // 옛 화면(V192): 방장이 옛 화면이면 네 명이 차면 저절로 시작, 섞여도 됨
+ {const old=(C,i)=>P({op:'join',mode:4,id:'wwww0'+i,code:C},'w'+i);for(let i=0;i<4;i++)k0=await old('8300D',i);r=await po(k0.token);ok(r.started&&r.seat===3&&r.team===1,'옛 화면 네 명 → 전처럼 저절로 시작')
+  await mk('8301D',4,0);for(let i=1;i<4;i++)k0=await old('8301D',i);r=await po(k0.token);ok(!r.started&&r.count===4,'새 화면 방장 + 옛 화면 → 방장이 시작할 때까지 기다림')
+  await old('8302D',0);for(let i=1;i<4;i++)k0=await en('8302D',i);r=await po(k0.token);ok(r.started,'옛 화면 방장 + 새 화면 → 저절로 시작')
+  const x=await old('8303D',0);ok(await er(P({op:'join',mode:2,id:'wwww01',code:'8303D'},'w1'))==='full','옛 화면이 1:1·2:2를 다르게 고르면 전처럼 full')}
+ // 네 명 동시 들어오기, 시작 두 번, 닉네임을 못 읽을 때
+ {const g=store.get,slow=async c=>{const x=await g(c);await new Promise(z=>setTimeout(z,Math.random()*4));return x};const a=await mk('8400E',4,0);s10.get=slow;await Promise.all([1,2,3].map(i=>en('8400E',i)));ok(st('8400E').players.length===4&&new Set(st('8400E').players.map(p=>p.slot)).size===4,'세 명이 동시에 들어와도 자리가 겹치지 않음')
+  await Promise.all([po(a.token,{op:'start'}),po(a.token,{op:'swap',a:0,b:1}),po(a.token,{op:'start'})]);s10.get=g;const q=st('8400E');ok(q.begin===T+CD&&q.players.every((p,i)=>p.slot===i&&p.team===i%2),'시작과 바꾸기가 겹쳐도 자리와 팀이 맞음')
+  s10.nick=async()=>{throw Error('db')};const b=await mk('8401E',2,0);r=await po(b.token);ok(r.room.s[0].n==='','닉네임을 못 읽어도 들어감')}}
+
+// 11. 서버를 V192에서 바꾸는 순간 남아 있던 방 (2026-12-27 비서): 자리·방장이 없는 옛 방도 팀이 맞음
+{const u=async a=>a,P=(q,a='')=>handle(q,store,u,a,T),J=(C,m,i,x={})=>P({op:'join',mode:m,id:'oooo0'+i,code:C,...x},'o'+i),po=(k,x={})=>P({op:'poll',token:k,...x})
+ const teams=C=>st(C).players.map(p=>p.team).join(''),slots=C=>st(C).players.map(p=>p.slot).join('')
+ const old=C=>{const s=st(C);delete s.host;for(const p of s.players){delete p.slot;delete p.v;delete p.n}s.players.forEach((p,i)=>p.team=i%2);if(s.prev){delete s.prev.host;for(const p of s.prev.players){delete p.slot;delete p.v}}} // V192가 저장한 모양
+ for(const via of ['join','poll'])for(const x of [{},{enter:1,v:2}]){const C='9'+(via==='join'?'0':'1')+(x.v?'01':'00')+'A',a=await J(C,2,0);old(C);if(via==='poll'){r=await po(a.token);ok(r.room.host===0&&r.room.me===0,'옛 1:1 방: 먼저 말을 걸어도 자리와 방장이 채워짐')}
+  const b=await J(C,2,1,x);r=await po(b.token);ok(teams(C)==='01'&&slots(C)==='01'&&r.started&&r.team===1&&st(C).host===a.token,'옛 1:1 방 '+via+(x.v?' 새 화면':'')+' → 팀 0·1, 방장 있음')}
+ for(let n=1;n<4;n++){const C='920'+n+'A',k=[];for(let i=0;i<n;i++)k.push(await J(C,4,i));old(C);for(let i=n;i<4;i++)k.push(await J(C,4,i,{enter:1,v:2}));r=await po(k[0].token);ok(teams(C)==='0101'&&r.started&&st(C).host===k[0].token,'옛 2:2 방에 '+n+'명 있을 때 바뀜 → 두 명씩, 전처럼 저절로 시작')}
+ {const C='9300A',k=[];for(let i=0;i<3;i++)k.push(await J(C,4,i));old(C);await po(k[0].token,{op:'leave'});ok(teams(C)==='10'&&slots(C)==='12'&&st(C).host===k[1].token,'옛 2:2 방에서 먼저 나가기 → 남은 사람 자리 그대로, 다음 사람이 방장');await J(C,4,3);await J(C,4,0);ok(teams(C)==='0101'&&!!st(C).begin,'빈자리가 채워지면 두 명씩 시작')}
+ // 경기 중(카운트다운·시작 뒤)인 옛 방: 팀·점수·고른 칸 그대로 이어서
+ for(const m of [2,4])for(const w of [0,CD+500]){const C='94'+m+(w?1:0)+'A',k=[];for(let i=0;i<m;i++)k.push(await J(C,m,i));old(C);T+=w;if(w){const [x,y]=pairs(st(C).tiles)[0];await po(k[1].token,{op:'tap',i:at(x),rev:0,id:x.id});old(C);await po(k[1].token,{op:'tap',i:at(y),rev:0,id:y.id})}
+  const res=[];for(const x of k)res.push(await po(x.token));ok(res.every((x,i)=>x.seat===i&&x.team===i%2&&x.started)&&(!w||res[0].score.join()==='0,2'),'경기 중인 옛 '+(m/2)+':'+(m/2)+' 방'+(w?'':' (카운트다운)')+' → 팀·점수 그대로')}
+ // 끝난 옛 방: 다시 대전해도 팀 그대로
+ {const C='9500A',k=[];for(let i=0;i<2;i++)k.push(await J(C,2,i));T+=CD;await po(k[0].token,{op:'leave'});old(C);const b=await J(C,2,1,{v:2});r=await po(b.token);ok(r.team===1&&r.room.me===1,'끝난 옛 방에서 다시 대전 → 팀 그대로');await J(C,2,0,{v:2});ok(teams(C)==='01','둘 다 오면 팀 0·1')}
+ // 옛 서버로 되돌렸다가 다시 새 서버: 번호가 섞여 있어도 맞음
+ {const C='9600A',k=[];for(let i=0;i<3;i++)k.push(await J(C,4,i,{v:2}));const s=st(C);delete s.players[1].slot;s.players[0].slot=3;s.players.forEach((p,i)=>p.team=i%2);await po(k[0].token);ok(new Set(st(C).players.map(p=>p.slot)).size===3&&st(C).players.every(p=>p.team===p.slot%2),'자리 번호가 섞인 방 → 겹치지 않고 팀과 맞음')}}
