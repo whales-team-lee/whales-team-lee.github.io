@@ -23,7 +23,7 @@ const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,m
   wait:()=>false,/* 훈련·오락실·로그북 중이면 true: 다른 기기 기록을 합치며 새로 고치는 것을 끝날 때까지 미룸 (게임이 넣음) */tok:async()=>{try{return (await sb.auth.getSession()).data.session?.access_token||''}catch(e){return ''}}/* 마린커넥트 실시간 대전 입장 확인용 (tools/mc-match) */};
 let sb=null,live=false,warned=false,off=false,refix=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
-const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=(mc|tm)(&|$)/.test(location.search)?location.search:''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
+const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=(mc|tm)(&|$)/.test(location.search)?location.search:/[?&]map=club(&|$)/.test(location.search)?'?map=club':''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
 const js=o=>JSON.stringify(o),jp=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch(e){return null}};
 const keep=(k,v)=>{try{s(k,v)}catch(e){L.removeItem(k)}};/* 자리가 모자라면 없이 감(합칠 때 지운 것만 구별 못 함) */

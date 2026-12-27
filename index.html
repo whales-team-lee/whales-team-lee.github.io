@@ -760,7 +760,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V196</div>
+ <div class="dver">V197</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -789,7 +789,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
-<script src="account.js?v=1237"></script>
+<script src="account.js?v=1238"></script>
 <script src="lang_en.js?v=1238"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
@@ -846,6 +846,10 @@ const J=u=>AGAIN(()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}));
 /* 서버가 잠깐 거절(503)하거나 신호가 끊기면 다시 받음: 0.6초·1.8초·5초 뒤 (2026-12-17, 한 장만 실패해도 캐릭터·헤어가 모두 비던 것) */
 const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)throw e;await new Promise(r=>setTimeout(r,[600,1800,5000][n]+Math.random()*400))}};
 const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
+/* 게임 중에 그때그때 받는 맵 조각·건물 그림: 실패하면 0.6·1.8·5초, 그 뒤 15초마다 다시 받음. 못 받은 그림을 그리면 오류가 나므로 그릴 때 naturalWidth를 확인할 것 */
+const imgTry=(m,u)=>{let n=0;const go=()=>{m.src=u+(n?'&r='+n:'')};m.onerror=()=>setTimeout(go,[600,1800,5000][n++]||15000);go()};
+/* 그리다가 난 오류: 화면은 계속 그리고, 같은 오류는 한 번만 콘솔과 window 'error'로 알림(시험 때 보임) */
+const drawErr=e=>{const k=String(e&&e.message||e);if((drawErr.m||(drawErr.m=new Set())).has(k))return;drawErr.m.add(k);window.reportError?reportError(e):console.error(e)};
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 클럽스트리트 (1단계: 구경만, 주소 ?map=club). 맵 자료는 club/ (tools/club/build_club.py). 메인 맵에만 있는 것(바다·배·쓰레기·조약돌·동물·NPC·광장 장식·튜토리얼)은 끄고, 맵 서버(자리·쓰레기·배)와도 주고받지 않음.
    드나드는 자리: 메인 맵 남서쪽 길 끝(walk.json의 club) ↔ 클럽스트리트 명예의 전당 오른쪽(club/walk.json의 resort), mapGo.
@@ -860,7 +864,7 @@ async function G13(p){let ov=await IMG(MD+'overview.webp?v='+(CLUB?3:24));
   return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src=MD+'tiles/'+key+'.webp?v='+(CLUB?3:29)}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();imgTry(im,MD+'tiles/'+key+'.webp?v='+(CLUB?3:29))}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -2990,7 +2994,7 @@ function gsCam(P0){const[mx,my]=W2S((P0.u+P0.v)/2,(P0.v-P0.u)/2),s=P0.s;return{x
 function gsTiles(P0){const c=gsCam(P0),T=ground.T;for(let r=Math.floor(c.y/T);r<=Math.min(ground.tr-1,Math.floor((c.y+GSH.H/c.s)/T));r++)for(let k=Math.floor(c.x/T);k<=Math.min(ground.tc-1,Math.floor((c.x+GSH.W/c.s)/T));k++){const im=ground.t[r+'_'+k];if(im&&!im.complete)return false}return true}
 /* 맵 캔버스를 잠깐 사진 크기로 바꿔 그리고 되돌림 (다음 화면이 그려지기 전에 끝나 깜빡이지 않음) */
 function gsDraw(P0,L,S){const K0=[vw,vh,dpr,cam,cv.width,cv.height],o=document.createElement('canvas');try{vw=GSH.W;vh=GSH.H;dpr=2;cam=gsCam(P0);cv.width=o.width=vw*2;cv.height=o.height=vh*2;cx.setTransform(2,0,0,2,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);drawGround13();drawBuoys();drawPebbles13();
-  const TS=(x,y)=>[(x-cam.x)*cam.s,(y-cam.y)*cam.s],x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40,vis=objs.filter(q=>q.x<x1&&q.x+q.w>cam.x-40&&q.y<y1&&q.y+q.h>cam.y-40);for(const q of vis){const m=img[q.src];if(!m.src&&!/^boat-/.test(q.el))m.src=q.src+'?v='+(q.src[0]==='c'?18:17)}
+  const TS=(x,y)=>[(x-cam.x)*cam.s,(y-cam.y)*cam.s],x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40,vis=objs.filter(q=>q.x<x1&&q.x+q.w>cam.x-40&&q.y<y1&&q.y+q.h>cam.y-40);vis.forEach(objLoad);
   const ps=S.map((p,i)=>{let k=-1;for(const q of vis)if(q.idx>k&&objBehind(q,p.x,p.y))k=q.idx;return{k:k+.5,p,i}}),it=[...vis.map(q=>({k:q.idx,o:q})),...ps].sort((a,b)=>a.k-b.k||(a.p?a.p.x+a.p.y:0)-(b.p?b.p.x+b.p.y:0)),[cw,ch]=NC.cell,z=NCS(),tag=[];
   for(const t of it){if(t.o){const q=t.o;if(q.el==='boat-blue'||q.el==='boat-orange'){boDraw(BO.s[q.el==='boat-blue'?0:1],TS,[]);continue}const m=img[q.src];if(m.complete&&m.naturalWidth)cx.drawImage(m,...TS(q.x,q.y),q.w*cam.s,q.h*cam.s);continue}
     const p=t.p,[a,b]=TS(...W2S(p.x,p.y));cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(a,b,(p.sit?11:9)*cam.s,3.2*cam.s,0,0,6.28);cx.fill();if(p.c)cx.drawImage(p.c,0,0,cw,ch,a-cw*z/2,b-NC.feet*z,cw*z,ch*z);tag.push([L[t.i].n,a,p.sit?b+14:b-250*z])}
@@ -3093,7 +3097,8 @@ function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.9
   else{o.y-=sp*dt;const sh=shoreY(o.x);if(sh===null||o.y<sh-14){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
-for(const o of O.objects)img[o.src]=new Image();/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
+for(const o of O.objects)img[o.src]=new Image();function objLoad(o){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))imgTry(m,o.src+'?v='+(o.src[0]==='c'?18:17))}
+/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
 const objs=O.objects.map((o,i)=>({...o,idx:i}));
 /* 클럽스트리트: 사람을 그릴 순서. 몸과 겹칠 수 있는 물건만 보고, 벽·담 발자국의 앞쪽(동·남)이면 물건이 뒤(비스듬한 자리는 가까운 모서리와 견줌). 확실히 앞에 있는 물건(hi)보다는 늘 먼저 그림 */
 function clubBehind(o,x,y){const [x0,x1,y0,y1]=o.box;return x<=x0&&y>=y1?x+y>=x0+y1:x>=x1&&y<=y0?x+y>=x1+y0:x>=x1||y>=y1}
@@ -3180,7 +3185,7 @@ const MAP_LABELS=CLUB?[{t:'동호회 명예의 전당',x:W.fame[0]+3,y:W.fame[1]
   return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(matchMedia('(orientation:landscape) and (max-height:500px)').matches){const c=getComputedStyle(MAPV.el);k=(MAPV.el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/ground.width}/* 가로 휴대폰: 폭에 맞춤 */MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
 function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);PLAZA.mapFloor(g,k);buoyMap(g,k);boatMap(g,k);
-  for(const o of objs){if(/^boat-/.test(o.el))continue;/* 전체 지도 그림에 이미 있음 */g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k)}
+  for(const o of objs){if(/^boat-/.test(o.el))continue;/* 전체 지도 그림에 이미 있음 */if(img[o.src].naturalWidth)g.drawImage(img[o.src],o.x*k,o.y*k,o.w*k,o.h*k)}
   g.font="800 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';
   for(const L0 of MAP_LABELS){const lk=lvLock(L0.p.id),L={...L0,t:lk?`🔒 ${L0.t}`:L0.t};const [mx,my]=W2S(L.x,L.y);const y=my*k-10,w=g.measureText(L.t).width+12,x=Math.max(w/2+3,Math.min(ground.width*k-w/2-3,mx*k));/* 지도 끝에서 잘리지 않게 */g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(x-w/2,y-9,w,18,9);g.fill();g.fillStyle=lk?'#7A868E':'#1B2A33';emText(g,L.t,x,y+.5)}
   const [px,py]=W2S(P.x,P.y),r=5+Math.sin(now/220)*1.5;g.fillStyle='rgba(229,72,77,.3)';g.beginPath();g.arc(px*k,py*k,r+5,0,6.28);g.fill();g.fillStyle='#E5484D';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(px*k,py*k,r,0,6.28);g.fill();g.stroke();g.textAlign='start'}
@@ -3902,7 +3907,10 @@ function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.
   else if(t.tip>0&&hintSay('big'))over.push(['say','함께 치우면 시간이 줄고, 경험치도 모두 함께 받아요!',sx,sy-h*.9-6*s,undefined,'obj'])}
 function drawCleaner(o,sx,sy){const f=[0,1][Math.floor(o.ph)%2];/* 쓰레기 줍기: 서기↔쪼그려 앉기만 (양반다리 프레임 제외) */cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(sx,sy,10*cam.s,3*cam.s,0,0,6.28);cx.fill();return drawHKN(o,'sit',3,f,sx,sy)}
 let lastSit=false;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!WALK.has(cell(W.grid,P.x,P.y)))unstick();if(RB&&!!P.sit!==lastSit){lastSit=!!P.sit;syncSitBtn()}posT+=dt;if(posT>1){posT=0;savePos()}if(MAPV.open)drawMap(now);
+/* 어디서 오류가 나도 다음 화면은 계속 부름 */
+const cxBack=()=>{for(let i=0;i<12;i++)cx.restore();cx.setTransform(dpr,0,0,dpr,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'};
+function frame(now){try{frame1(now)}catch(e){drawErr(e);cxBack()}requestAnimationFrame(frame)}
+function frame1(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!WALK.has(cell(W.grid,P.x,P.y)))unstick();if(RB&&!!P.sit!==lastSit){lastSit=!!P.sit;syncSitBtn()}posT+=dt;if(posT>1){posT=0;savePos()}if(MAPV.open)drawMap(now);
   let mvx=0,mvy=0;if(keys.has('right'))mvx++;if(keys.has('left'))mvx--;if(keys.has('down'))mvy++;if(keys.has('up'))mvy--;
   if(joy&&(joy.x||joy.y)){mvx=joy.x;mvy=joy.y}
   let moving=false;const mag=Math.min(1,Math.hypot(mvx,mvy));
@@ -3935,13 +3943,13 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
-  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))m.src=o.src+'?v='+(o.src[0]==='c'?18:17)}
+  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);vis.forEach(objLoad);
   const dyn=[...(riding()?[]:[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)}]),...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...otItems(),...[...OT.m.values()].filter(o=>o.dw).map(o=>({t:'od',o:o.dw.o,w:o,x:o.dw.o.x,y:o.dw.o.y})),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
   for(const d of dyn){if(CLUB){d.k=clubK(vis,d.x,d.y);continue}let k=-1;for(const o of vis)if(o.idx>k&&objBehind(o,d.x,d.y))k=o.idx;d.k=k+.5}
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
-  for(const it of items){
-    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;const pz=o.el==='plaza-tree';if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000,true);cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);cx.globalAlpha=1;continue}
+  const hk0=HK.cur,pool0=poolNow;/* 하나가 잘못돼도 나머지는 그림 */for(const it of items)try{
+    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;const pz=o.el==='plaza-tree';if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000,true);if(img[o.src].naturalWidth)cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);cx.globalAlpha=1;continue}
     const onDeck=[W.yoga,W.buddy].some(d=>it.x>d[0]&&it.x<d[1]&&it.y>d[2]&&it.y<d[3])&&!(it.o&&it.o.sit);/* 요가 데크·버디 매칭방 바닥판 (높이 같음) */const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
     if(it.t==='p'){DW.me=1;if(LU)luBack(sx,sy);if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,f,sx,sy,false)}else{/* 치우기: 뒤 서기↔뒤 쪼그려 */if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null&&LU&&!moving&&!poolNow)top=luPose(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}DW.me=0;
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}
@@ -3956,7 +3964,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
     else if(it.t==='od'){if(it.w.dw){cx.save();cx.globalAlpha=Math.max(0,it.w.al);dwAs(it.w.dw,()=>drawPet(it.o,sx,sy));cx.restore()}}
     else if(it.t==='d')drawTrash13(it.o.k.slice(4),sx,sy,it.o,over);
     else if(it.t==='tri')drawTri(it.o,sx,sy,now);
-    else if(it.o.kind==='turtle')drawTurtle(it.o,sx,sy);else drawPet(it.o,sx,sy)}
+    else if(it.o.kind==='turtle')drawTurtle(it.o,sx,sy);else drawPet(it.o,sx,sy)}catch(e){drawErr(e);cxBack();HK.cur=hk0;poolNow=pool0}
   for(const o of A){if(o.kind!=='gull')continue;const m=AM.gull,s=.34*cam.s,yy=o.sy+Math.sin(o.bob)*6,[sx,sy]=TS(o.sx,yy),[hx,hy]=TS(o.sx,yy+o.alt);
     cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(hx,hy,9*cam.s,2.8*cam.s,0,0,6.28);cx.fill();
     cx.save();cx.translate(sx,sy);if(o.vx<0)cx.scale(-1,1);cx.drawImage(img.gull,(Math.floor(o.ph)%4)*m.fw,0,m.fw,m.fh,-m.fw*s/2,-m.ground_y*s,m.fw*s,m.fh*s);cx.restore()}
@@ -3964,8 +3972,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   drawCarry13();drawTire13();if(BO.fl)flDrawMe(TS,over);for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}drawOver(over);luFront();tutArrow(now);
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
-  if(RB){yogaTick();photoTick()}if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));if(WPL!==sitWave){WPL=sitWave;BGM.k=null;mbIcon()}waveSet(sitWave)}bgmSync();
-  requestAnimationFrame(frame)}
+  if(RB){yogaTick();photoTick()}if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));if(WPL!==sitWave){WPL=sitWave;BGM.k=null;mbIcon()}waveSet(sitWave)}bgmSync()}
 requestAnimationFrame(frame);
 })();
 </script>
