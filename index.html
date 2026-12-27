@@ -574,6 +574,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 #stats.two .xpb{width:26px}/* 작은 폰(360): 두 줄일 때 게이지를 줄여 배경음악 버튼과 안 겹치게 */
 /* 2026-12-21: 사진 찍은 뒤 '공유하기'를 '사진 저장하기'와 같은 크기로 */
 #room #shotSave,#room #shotShare{height:50px!important;min-height:0!important;font-size:16px!important;font-weight:900!important}
+/* 화면 전환 버튼: 일시정지(민트)·입수(산호)·종료(빨강)와 구별되는 색 (2026-12-26 사용자) */.room #dpApp #dpView{background:#17639A!important;border-color:#0F4C78!important;color:#fff!important}
 /* 수심 이미지 트레이닝 '그림 보기' 전체화면 (2026-12-25) */#dvV{position:fixed;inset:0;height:var(--dvh,100dvh);z-index:39;overflow:hidden;background:#041F40;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}#dvV canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#dvV [hidden]{display:none!important}
 #dvV .vt{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 10px);display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#dvV .vp{padding:7px 12px;border-radius:12px;background:rgba(4,38,74,.62);display:flex;align-items:center;gap:8px;font:700 14px/1.3 var(--font)}#dvV .vp span{font:900 22px/1.1 var(--font);font-variant-numeric:tabular-nums}
 #dvV button{min-height:44px;padding:0 16px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;color:#123F50;font:800 14px var(--font);white-space:nowrap}#dvV .vb{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 12px);max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:8px}#dvV .vb p{align-self:center;margin:0;padding:6px 14px;border-radius:12px;background:rgba(4,38,74,.62);font:700 15px/1.4 var(--font);text-align:center;word-break:keep-all}#dvV .vb p:empty{display:none}#dvV .dw{display:inline-block;font:700 11px/18px var(--font);padding:0 6px;border-radius:9px;margin:0 6px 0 0;vertical-align:1px;background:#E3F7F2;color:#008183}#dvV .dw.co{background:#FFECE6;color:#D4604C}#dvV .dw.bp{background:#FFF3C9;color:#7A5A00}#dvV .vr{display:flex;gap:8px}#dvV .vr button{flex:1}#dvV .vr .go{flex:1.6;background:#FF927E;border-color:#E87867;font-weight:900;font-size:16px}#dvV .vr .dg{color:#B0503F}
@@ -681,9 +682,13 @@ window.LD=(()=>{const $=i=>document.getElementById(i),E=$('load'),SURF=220,PX=84
     /* 카라비너: 고리·판이 정면이므로 옆으로 돌아서 걸림(가는 막대로 보임) */st(INK,7,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#15181C',5,()=>{x.moveTo(0,17);x.lineTo(0,47)});st('#7B8790',1.2,()=>{x.moveTo(-1,20);x.lineTo(-1,44)});x.fillStyle='#C9D4DA';x.strokeStyle=INK;x.lineWidth=1;x.beginPath();x.roundRect(-3.6,27,7.2,9,1.5);x.fill();x.stroke();x.restore()}
   /* 랜야드: 손목 띠(라임) – 와이어 – 라임 고무 – 줄에 걸린 검은 카라비너 (2026-12-25 사용자 사진 참고, 상표 없음). 모두에게 똑같이 나옴, 상품 아님.
      wx,wy = 손목, cy = 줄에 걸린 높이 */
-  function lanWire(wx,wy,cy,tm){const mx=(wx+RX)/2+Math.sin(tm*1.1)*5,my=(wy+cy)/2+9+Math.sin(tm*1.4+1)*4,an=Math.atan2(my-cy,mx-RX),ex=RX+Math.cos(an)*31,ey=cy+Math.sin(an)*31;x.lineCap='round';x.lineJoin='round';
+  function lanWire(wx,wy,cy,tm){const mx=(wx+RX)/2+Math.sin(tm*1.1)*5,my=(wy+cy)/2+9+Math.sin(tm*1.4+1)*4,an=Math.atan2(my-cy,mx-RX),ca=an*.6/* 고리는 와이어보다 덜 기울어짐 */,ex=RX+Math.cos(ca)*31,ey=cy+Math.sin(ca)*31;x.lineCap='round';x.lineJoin='round';
     for(const [c,w] of [['rgba(255,255,255,.5)',3.6],['#15181C',1.8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(ex,ey);x.quadraticCurveTo(mx+Math.cos(an)*8,my+Math.sin(an)*8,wx,wy);x.stroke()}
-    x.save();x.translate(RX,cy);x.rotate(an);const cb=()=>{x.beginPath();x.moveTo(17,0);x.lineTo(11,-6);x.lineTo(0,-6.5);x.bezierCurveTo(-8,-6.5,-8,6.5,0,6.5);x.lineTo(3,6.2)};x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=5;cb();x.stroke();x.strokeStyle='#15181C';x.lineWidth=3.2;cb();x.stroke();x.strokeStyle='#DCE6EA';x.lineWidth=1.5;x.beginPath();x.moveTo(3,6);x.lineTo(15,2);x.stroke();
+    /* 카라비너가 줄에 걸린 모습 (2026-12-26 사용자): 줄이 고리 안을 지남. 위쪽 팔(은색 여닫이)은 줄 뒤 → 줄 폭만큼 비우고 그림, 아래쪽 팔은 줄 앞. 줄을 다시 그리지 않으므로 로딩(줄이 다른 층)도 같음 */
+    const cl=(c,w,f)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();f();x.stroke()},bk=()=>{x.moveTo(-10,0);x.bezierCurveTo(-10,-6,-6,-8,-1,-8);x.lineTo(10,-7);x.lineTo(18,0)},fr=()=>{x.moveTo(-10,0);x.bezierCurveTo(-10,6,-6,8,-1,8);x.lineTo(10,7);x.lineTo(18,0)};
+    const H='rgba(255,255,255,.5)',back=f=>{x.save();x.beginPath();x.rect(-60,-60,56.5,120);x.rect(3.5,-60,60,120);x.clip();x.rotate(ca);f();x.restore()};
+    x.save();x.translate(RX,cy);back(()=>cl(H,5.2,bk));x.save();x.rotate(ca);cl(H,5.6,fr);x.restore();back(()=>{cl('#15181C',3.2,bk);cl('#DCE6EA',1.5,()=>{x.moveTo(-1,-8);x.lineTo(11,-6.2)})});
+    x.rotate(ca);cl('#15181C',3.8,fr);cl('#7B8790',1,()=>{x.moveTo(-1,7.4);x.lineTo(9,6.4)});
     x.fillStyle='#B9EE1E';x.strokeStyle=INK;x.lineWidth=1.2;x.beginPath();x.moveTo(17,-3.4);x.lineTo(31,-1.6);x.lineTo(31,1.6);x.lineTo(17,3.4);x.closePath();x.fill();x.stroke();x.restore()}
   function lanBand(wx,wy,ro){x.save();x.translate(wx,wy);x.rotate(ro);x.lineJoin='round';/* 손목 굵기에 맞춰 살짝 휜 띠 */const b=(w,h)=>{x.beginPath();x.moveTo(-w,-h);x.quadraticCurveTo(0,-h+1.4,w,-h);x.lineTo(w,h);x.quadraticCurveTo(0,h+1.4,-w,h);x.closePath()};x.fillStyle='#15181C';x.strokeStyle='#0B0D10';x.lineWidth=1;b(6,2.9);x.fill();x.stroke();x.fillStyle='#B9EE1E';b(3,1.5);x.fill();x.restore()}
   return{rope,buoyTop,buoyLink,lanWire,lanBand}}
@@ -755,7 +760,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V190</div>
+ <div class="dver">V191</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -785,7 +790,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1226"></script>
-<script src="lang_en.js?v=1233"></script>
+<script src="lang_en.js?v=1234"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -2609,10 +2614,10 @@ function dvSay(text,female){try{if(!window.speechSynthesis)return;const u=new Sp
    그림은 시간 t(소리 시계) 하나로 정해짐 → 일시정지하면 멈추고, 중간에 열어도 그 자리부터. 줄 표시·생물은 로딩(LD)과 같음.
    차림은 dvWear 목록에 있는 것만 나옴 — 새 장비·옷이 생기면 물속 그림에 넣을지 사용자에게 먼저 물을 것. 핀은 신은 그림이 생기면 맨발 대신 씀 */
 const DV_GEAR=['mask','dc','nclip','nmode','belt'];
-function dvWear(out){/* out = 출수한 뒤: 쓴 마스크는 머리 위로, 또는 코에 건 노즈클립을 목에 걺 — 둘 중 착용한 것 (Remove mask, 2026-12-25 사용자). 베이직 마스크는 원래 올린 그림 */const w=JSON.parse(JSON.stringify(G.wear)),g=w.gear||{};w.gear={};for(const k of DV_GEAR)if(g[k]!==undefined)w.gear[k]=g[k];/* 마스크 올림(mup)은 빼서 눈에 쓴 모습 */if(out){const g=w.gear;if(g.nclip&&g.nmode!=='neck'){g.nmode='neck';delete g.mask/* 코에 걸면 마스크는 원래 없음 */}else if(g.mask)g.mup='up'}if(w.nh==='meshhat')w.nh='';/* 부니햇 → 기본 머리 */return hkFix(w)}
+function dvWear(out){/* out = 출수한 뒤: 쓴 마스크는 머리 위로, 또는 코에 건 노즈클립을 목에 걺 — 둘 중 착용한 것 (Remove mask, 2026-12-25 사용자). 눈에 쓰는 그림이 없는 마스크(베이직)는 물속에서 빼고 노즈클립을 코에 걺 — 착용한 노즈클립 색, 없으면 블랙. 여기서만 바뀌고 저장된 옷은 그대로 (2026-12-26 사용자) */const w=JSON.parse(JSON.stringify(G.wear)),g=w.gear||{};w.gear={};for(const k of DV_GEAR)if(g[k]!==undefined)w.gear[k]=g[k];/* 마스크 올림(mup)은 빼서 눈에 쓴 모습 */{const g=w.gear;if(g.mask&&!GEAR.MASK2.includes(g.mask)){delete g.mask;delete g.nmode;g.nclip=g.nclip||'black'}}if(out){const g=w.gear;if(g.nclip&&g.nmode!=='neck'){g.nmode='neck';delete g.mask/* 코에 걸면 마스크는 원래 없음 */}else if(g.mask)g.mup='up'}if(w.nh==='meshhat')w.nh='';/* 부니햇 → 기본 머리 */return hkFix(w)}
 function deepView(o){/* o: {P, al(이름표 [[수심, 이름]]), act(이름) 버튼 누름, off() 시계 보기} */
   const E=document.createElement('div');E.id='dvV';E.setAttribute('role','dialog');E.setAttribute('aria-label','그림 보기');
-  E.innerHTML='<canvas></canvas><div class="vt"><div class="vp"><b></b><span></span></div><button type="button" data-v="off">시계 보기</button></div><div class="vb"><p></p><div class="vr"><button type="button" class="go" data-v="act"></button><button type="button" data-v="pause"></button><button type="button" class="dg" data-v="stop">종료</button></div></div>';
+  E.innerHTML='<canvas></canvas><div class="vt"><div class="vp"><b></b><span></span></div><button type="button" data-v="off">시계로 전환</button></div><div class="vb"><p></p><div class="vr"><button type="button" class="go" data-v="act"></button><button type="button" data-v="pause"></button><button type="button" class="dg" data-v="stop">종료</button></div></div>';
   document.body.appendChild(E);const q=s=>E.querySelector(s),cv=q('canvas'),x=cv.getContext('2d');
   E.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='off')o.off();else o.act(b.dataset.v)};
   const tx=(el,v,h)=>{if(el._v===v)return;el._v=v;if(h)el.innerHTML=v;else el.textContent=v};
@@ -2692,7 +2697,7 @@ function deepHTML(){const c=jget('wr_deep',{});const sel=(on)=>on?' on':'';const
    <label class="dchk"><input type="checkbox" id="dpDesc"> 하강 수심 안내 음성</label><label class="dchk"><input type="checkbox" id="dpAsc"> 상승 수심 안내 음성</label></div>
   <p class="dcap">입장 후 준비 120초</p><button type="button" class="opt go" id="dpGo">시작</button></div>
   <div id="dpRun" hidden><div class="swbox"><div class="dwrap"><div class="dial" id="dpDial"><div class="face"><span id="dpPh"></span><b id="dpClk"></b><span id="dpSub"></span></div></div></div><p class="rnx" id="dpNow"></p>
-  <button type="button" class="opt go big" id="dpAct"></button><button type="button" class="opt" id="dpView" style="display:block;width:100%;margin:0 0 8px;text-align:center">그림 보기</button><div class="seg" id="dpCtl"><button type="button" class="opt" id="dpPause">일시정지</button><button type="button" class="opt danger" id="dpStop">종료</button></div><button type="button" class="opt" id="dpBack" hidden>설정으로 돌아가기</button>
+  <button type="button" class="opt go big" id="dpAct"></button><button type="button" class="opt" id="dpView" style="display:block;width:100%;margin:0 0 8px;text-align:center">그림으로 전환</button><div class="seg" id="dpCtl"><button type="button" class="opt" id="dpPause">일시정지</button><button type="button" class="opt danger" id="dpStop">종료</button></div><button type="button" class="opt" id="dpBack" hidden>설정으로 돌아가기</button>
   <details class="dtt" id="dpTT"><summary>알림 시간표</summary><ol id="dpEv"></ol></details></div></div></div>`}
 function deepInit(){const $=id=>document.getElementById(id);if(!$('dpApp'))return;tmEv('deep');
   const c=Object.assign({mode:'comp',voice:'m',depth:30,down:1,up:1,desc:false,asc:false,al:[{k:'free',m:'',s:'voice',on:true},{k:'fill',m:'',s:'voice',on:true},{k:'preturn',m:2,s:'beep',on:true}]},jget('wr_deep',{}));
@@ -3020,26 +3025,28 @@ const ptrs=new Map();let drag=null,pinch=null,camFree=false;
 /* 화면 아래쪽(조이스틱 높이)에서 끌면 조이스틱, 그 위에서 끌면 지도 이동 (2026-11-28) */
 const joyZone=y=>y>=innerHeight-190;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:zoomK};drag=null;joy=null;joyHome();OT.dn='';return}
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:zoomK};drag=null;lastTap=null;joy=null;joyHome();OT.dn='';return}
   if(ptrs.size===1){const o=riding()||npcAt(e.clientX,e.clientY)?null:otAt(e.clientX,e.clientY);OT.dn=o?o.u:''}
-  if(ptrs.size===1&&!riding())drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),on:false,pan:!joyZone(e.clientY),cx:cam.x,cy:cam.y}});
+  if(ptrs.size===1&&!riding())drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dbl:isDbl(e),on:false,pan:!joyZone(e.clientY),cx:cam.x,cy:cam.y}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];setZoom(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(10,pinch.d));return}
   if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.on&&Math.hypot(dx,dy)>(e.pointerType==='touch'?16:10)){/* 손가락 탭은 조금 흔들려도 탭으로 인정 */drag.on=true;OT.dn='';if(drag.pan){camFree=true}else{P.path=[];joyAt(drag.x,drag.y)}}
+  if(!drag.on&&Math.hypot(dx,dy)>(e.pointerType==='touch'?drag.dbl?30:16:10)){/* 손가락 탭은 조금 흔들려도 탭으로 인정. 두 번째 누르기는 더 넉넉히 */drag.on=true;lastTap=null;OT.dn='';if(drag.pan){camFree=true}else{P.path=[];joyAt(drag.x,drag.y)}}
   if(drag.on&&drag.pan){cam.x=drag.cx-dx/cam.s;cam.y=drag.cy-dy/cam.s;return}
   if(drag.on){const Rj=joyEl.offsetWidth/2-10,d=Math.hypot(dx,dy),k=d>Rj?Rj/d:1;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;joy=d<12?{x:0,y:0}:{x:dx*k/Rj,y:dy*k/Rj}}});
-/* 두 번 누르기(0.38초 안, 48px 안): 빠르게 걷기. 앉는 곳·입장 스팟에도 같이 씀 */
-function dblTap(e){const n=performance.now(),d=lastTap&&n-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<48;lastTap={t:n,x:e.clientX,y:e.clientY};return !!d}
-function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);const dn=OT.dn;OT.dn='';
+/* 두 번 눌러 빨리 가기 (2026-12-26 사용자 '휴대폰에서 세 번 눌러야 함'): 걷기 시작한 누르기(lastTap)에서 0.55초·70px 안에 다시 누르면 가던 길 그대로 빨라짐(P.run).
+   길을 다시 찾지 않으므로 멈칫하지 않고, 두 번째가 NPC·다른 다이버·강아지 위에 떨어져도 됨. 시각은 누른 순간(e.timeStamp): 휴대폰이 느려 처리가 밀려도 맞음 */
+const isDbl=e=>!!lastTap&&P.path.length>0&&e.timeStamp-lastTap.t<550&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<70;
+function ptrEnd(e){const p0=P.path,g=drag;ptrEnd1(e);if(e.type==='pointerup'&&g&&g.id===e.pointerId&&!drag&&!g.on&&!g.ran)lastTap=P.path!==p0&&P.path.length?{t:g.t,x:g.x,y:g.y}:null}/* 이 누르기로 걷기 시작했을 때만 첫 번째로 셈 */
+function ptrEnd1(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);const dn=OT.dn;OT.dn='';
   if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
-  if(drag&&drag.id===e.pointerId){if(!drag.on&&e.type==='pointerup'&&performance.now()-drag.t<450){
-      const hitN=npcAt(e.clientX,e.clientY);if(hitN){if(Math.hypot(hitN.x-P.x,hitN.y-P.y)<1.9){onNpc=hitN;askNpc(hitN)}else{const p=astar(P.x,P.y,hitN.x,hitN.y+1.1);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;onNpc=null}}drag=null;return}
+  if(drag&&drag.id===e.pointerId){if(!drag.on&&e.type==='pointerup'&&e.timeStamp-drag.t<450){
+      if(drag.dbl&&P.path.length){P.run=true;drag.ran=true;lastTap.t=drag.t;if(tapMark)tapMark.t=.8;drag=null;return}/* 세 번 눌러도 계속 빠르게 */
+      const hitN=npcAt(e.clientX,e.clientY);if(hitN){if(Math.hypot(hitN.x-P.x,hitN.y-P.y)<1.9){onNpc=hitN;askNpc(hitN)}else{const p=astar(P.x,P.y,hitN.x,hitN.y+1.1);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=false;onNpc=null}}drag=null;return}
       if(dn&&OT.m.has(dn)){drag=null;otWho(OT.m.get(dn));return}{const dg=dwAt(e.clientX,e.clientY);if(dg){drag=null;dwTap(dg);return}}/* 누를 때 빨갛게 표시된 그 사람 (걷고 있어도) */
-      let [wx,wy]=S2W(cam.x+e.clientX/cam.s,cam.y+e.clientY/cam.s);if(!PEBC&&btTap(e)){drag=null;return}if(peb13Tap(e.clientX,e.clientY,wx,wy)){drag=null;return}{/* 빈백: 화면에 그려진 빈백 위치 기준으로 판정 (손가락 탭은 마우스보다 덜 정확해서 넉넉히) */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,hitR=Math.max(26,22*cam.s)/cam.s;let bn=null;{let bd0=hitR;for(const q of W.beanbags){if(q.stool)continue;const [qx,qy]=W2S(q.x,q.y,.25),d=Math.hypot(qx-tx,qy-ty);if(d<bd0){bd0=d;bn=q}}}if(!bn){/* 의자·원형 테이블: 의자 그림 중심(살짝 아래) 기준으로 넉넉히, 테이블을 눌러도 가까운 의자에 앉기 */let bd=1.8;for(const q of W.beanbags)if(q.stool){let d=Math.hypot(q.x-wx,q.y-wy);if(q.hz){const [qx,qy]=W2S(q.x,q.y,q.hz);d=Math.hypot(qx-tx,qy-ty)/18}/* 벤치는 바닥판 위라 그려진 높이에서 잼 */if(d<bd){bd=d;bn=q}}if(!bn){const tb=RTABLES.find(t=>Math.hypot(t[0]-wx,t[1]-wy)<1.3);if(tb){let bd2=99;for(const q of W.beanbags)if(q.stool&&Math.hypot(q.x-tb[0],q.y-tb[1])<1.5){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd2){bd2=d;bn=q}}}}}if(bn&&seatTaken(bn)){toast('다른 다이버가 앉아 있어요');drag=null;return}if(bn){const dbl2=dblTap(e);const p=astar(P.x,P.y,bn.x,bn.y+(bn.stool?0:.9));if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=dbl2;P.onArrive=()=>sitBean(bn);tapMark={x:bn.x,y:bn.y,t:.8}}else sitBean(bn);drag=null;return}}{const t=triAt(wx,wy);if(t){const dbl2=dblTap(e);const p=astar(P.x,P.y,t.x,t.y);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=dbl2;P.onArrive=()=>showAsk(t);tapMark={x:t.x,y:t.y,t:.8}}else showAsk(t);drag=null;return}}if(cell(W.grid,wx,wy)===1){const d=nearestPortal(wx,wy,q=>q.type==='scene'&&ROOMS[q.id]);if(d&&Math.hypot(d.x-wx,d.y-wy)<13){wx=d.x;wy=d.y}}let mat=null;if(wx>W.yoga[0]-1&&wx<W.yoga[1]&&wy>W.yoga[2]-1&&wy<W.yoga[3]){/* 요가 매트: 데크 높이만큼 올라가 그려진 매트 위치 기준으로 판정 */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s;let bd=Math.max(30,26*cam.s)/cam.s;freeMats().forEach(m=>{const [mx,my]=W2S(m[0],m[1],DECKZ),d=Math.hypot(mx-tx,my-ty);if(d<bd){bd=d;mat=m}})}
+      let [wx,wy]=S2W(cam.x+e.clientX/cam.s,cam.y+e.clientY/cam.s);if(!PEBC&&btTap(e)){drag=null;return}if(peb13Tap(e.clientX,e.clientY,wx,wy)){drag=null;return}{/* 빈백: 화면에 그려진 빈백 위치 기준으로 판정 (손가락 탭은 마우스보다 덜 정확해서 넉넉히) */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,hitR=Math.max(26,22*cam.s)/cam.s;let bn=null;{let bd0=hitR;for(const q of W.beanbags){if(q.stool)continue;const [qx,qy]=W2S(q.x,q.y,.25),d=Math.hypot(qx-tx,qy-ty);if(d<bd0){bd0=d;bn=q}}}if(!bn){/* 의자·원형 테이블: 의자 그림 중심(살짝 아래) 기준으로 넉넉히, 테이블을 눌러도 가까운 의자에 앉기 */let bd=1.8;for(const q of W.beanbags)if(q.stool){let d=Math.hypot(q.x-wx,q.y-wy);if(q.hz){const [qx,qy]=W2S(q.x,q.y,q.hz);d=Math.hypot(qx-tx,qy-ty)/18}/* 벤치는 바닥판 위라 그려진 높이에서 잼 */if(d<bd){bd=d;bn=q}}if(!bn){const tb=RTABLES.find(t=>Math.hypot(t[0]-wx,t[1]-wy)<1.3);if(tb){let bd2=99;for(const q of W.beanbags)if(q.stool&&Math.hypot(q.x-tb[0],q.y-tb[1])<1.5){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd2){bd2=d;bn=q}}}}}if(bn&&seatTaken(bn)){toast('다른 다이버가 앉아 있어요');drag=null;return}if(bn){const p=astar(P.x,P.y,bn.x,bn.y+(bn.stool?0:.9));if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=false;P.onArrive=()=>sitBean(bn);tapMark={x:bn.x,y:bn.y,t:.8}}else sitBean(bn);drag=null;return}}{const t=triAt(wx,wy);if(t){const p=astar(P.x,P.y,t.x,t.y);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=false;P.onArrive=()=>showAsk(t);tapMark={x:t.x,y:t.y,t:.8}}else showAsk(t);drag=null;return}}if(cell(W.grid,wx,wy)===1){const d=nearestPortal(wx,wy,q=>q.type==='scene'&&ROOMS[q.id]);if(d&&Math.hypot(d.x-wx,d.y-wy)<13){wx=d.x;wy=d.y}}let mat=null;if(wx>W.yoga[0]-1&&wx<W.yoga[1]&&wy>W.yoga[2]-1&&wy<W.yoga[3]){/* 요가 매트: 데크 높이만큼 올라가 그려진 매트 위치 기준으로 판정 */const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s;let bd=Math.max(30,26*cam.s)/cam.s;freeMats().forEach(m=>{const [mx,my]=W2S(m[0],m[1],DECKZ),d=Math.hypot(mx-tx,my-ty);if(d<bd){bd=d;mat=m}})}
       if(mat){wx=mat[0];wy=mat[1]}
-      const nowT=performance.now(),dbl=lastTap&&nowT-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<48;lastTap={t:nowT,x:e.clientX,y:e.clientY};
-      const p=astar(P.x,P.y,wx,wy);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=dbl||(P.run&&P.path.length>0&&dbl);P.onArrive=mat?()=>{P.x=mat[0];P.y=mat[1];P.dir='down';P.sit={z:DECKZ,kind:'mat'}}:null;tapMark={x:wx,y:wy,t:.8}}}
+      const p=astar(P.x,P.y,wx,wy);if(p&&p.length){P.path=p;P.sit=null;P.emo=null;P.run=false;P.onArrive=mat?()=>{P.x=mat[0];P.y=mat[1];P.dir='down';P.sit={z:DECKZ,kind:'mat'}}:null;tapMark={x:wx,y:wy,t:.8}}}
     if(drag.on){joy=null;joyHome()}drag=null}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 function joyMove(e){const r=joyEl.getBoundingClientRect(),c0=r.left+r.width/2,c1=r.top+r.height/2,Rj=r.width/2-10;let dx=e.clientX-c0,dy=e.clientY-c1;const d=Math.hypot(dx,dy);if(d>Rj){dx=dx/d*Rj;dy=dy/d*Rj}
@@ -3867,9 +3874,9 @@ function btLeft(t){const n=(P.clean===t?1:0)+t.oth,sec=Math.ceil((btTime(t)-t.p)
 function btTap(e){const tx=cam.x+e.clientX/cam.s,ty=cam.y+e.clientY/cam.s,pad=8/cam.s;let hit=null,hd=1e9;
   for(const t of BT){if(t.done)continue;const im=BTI[t.k];if(!im)continue;const w=259*btSc(t),h=w*im.height/im.width,[mx,my]=W2S(t.x,t.y);
     if(tx>mx-w*.5-pad&&tx<mx+w*.5+pad&&ty>my-h*.9-pad&&ty<my+h*.1+pad){const d=Math.hypot(mx-tx,my-h*.4-ty);if(d<hd){hd=d;hit=t}}}
-  if(!hit)return false;const dbl=dblTap(e);let fx=hit.x+btOff(hit),fy=hit.y+btOff(hit);if(!canWalk(fx,fy)){fx=hit.x;fy=hit.y+btOff(hit)}
+  if(!hit)return false;let fx=hit.x+btOff(hit),fy=hit.y+btOff(hit);if(!canWalk(fx,fy)){fx=hit.x;fy=hit.y+btOff(hit)}
   if(Math.hypot(fx-P.x,fy-P.y)<.5&&!P.path.length)return true;const p=astar(P.x,P.y,fx,fy);if(!p||!p.length)return false;
-  P.path=p;P.sit=null;P.emo=null;P.run=dbl;P.onArrive=null;tapMark={x:hit.x,y:hit.y,t:.8};return true}
+  P.path=p;P.sit=null;P.emo=null;P.run=false;P.onArrive=null;tapMark={x:hit.x,y:hit.y,t:.8};return true}
 function drawBigTrash(t,sx,sy,over){const im=BTI[t.k];if(!im)return;const s=cam.s,w=259*s*btSc(t),h=w*im.height/im.width;/* 그림 비율 그대로, 폭은 예전과 같게 */glow13(()=>cx.drawImage(im,sx-w*.5,sy-h*.9,w,h),(P.clean===t||t.oth>0)&&blink13(),s);
   if(t.p>0||P.clean===t){const bw=70*s,bx=sx-bw/2,by=sy-h*.9-12*s,r=t.p/btTime(t);cx.fillStyle='rgba(20,30,40,.75)';cx.beginPath();cx.roundRect(bx-2*s,by-2*s,bw+4*s,10*s,5*s);cx.fill();cx.fillStyle='#5FD38D';cx.beginPath();cx.roundRect(bx,by,Math.max(2*s,bw*r),6*s,3*s);cx.fill();
     /* 남은 시간·사람 수는 막대 바로 아래 작게 (2026-12-02: '큰 쓰레기 줍는 중' 글씨 뺌) */const tx=`${btLeft(t)}${t.oth?` · ${t.oth+(P.clean===t?1:0)}명`:''}`;cx.font=`800 ${Math.round(11*Math.max(.9,s))}px sans-serif`;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,30,40,.75)';cx.fillStyle='#fff';cx.strokeText(tx,sx,by+18*s);cx.fillText(tx,sx,by+18*s)}
