@@ -39,21 +39,10 @@ create or replace function public.wish_mine() returns jsonb language sql stable 
   from (select body, created_at, done_at from public.wish_messages where user_id = auth.uid() order by created_at desc limit 20) q $$;
 
 -- 운영자: 목록 (확인 안 한 것 / 확인한 것, 최근 200개)
-create or replace function public.wish_admin_list(p_done boolean default false) returns jsonb language plpgsql stable security definer set search_path = '' as $$
-begin
-  if not public.chat_is_admin(auth.uid()) then return '{"e":"admin"}'; end if;
-  return jsonb_build_object('l', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'n', nick, 't', body, 'at', created_at, 'ok', done_at) order by created_at desc), '[]')
-    from (select * from public.wish_messages where (done_at is not null) = coalesce(p_done, false) order by created_at desc limit 200) q),
-    'wait', (select count(*) from public.wish_messages where done_at is null));
-end $$;
+-- wish_admin_list: docs/supabase_admin.sql에 있음 (2026-12-27)
 
 -- 운영자: 확인함 / 다시 확인 안 함으로
-create or replace function public.wish_admin_done(p_id bigint, p_ok boolean default true) returns jsonb language plpgsql security definer set search_path = '' as $$
-begin
-  if not public.chat_is_admin(auth.uid()) then return '{"e":"admin"}'; end if;
-  update public.wish_messages set done_at = case when p_ok then now() end where id = p_id;
-  return '{"ok":true}';
-end $$;
+-- wish_admin_done: docs/supabase_admin.sql에 있음 (2026-12-27)
 
 -- 1년 지난 것 지우기 (하루 한 번)
 create or replace function public.wish_clean() returns void language sql security definer set search_path = '' as $$

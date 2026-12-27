@@ -1,4 +1,5 @@
 -- 레스토랑 채팅방 · 쪽지 · 방명록 · 외치기 · 자격 인증 · 버디 게시판 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
+-- 이 파일을 실행한 뒤에는 supabase_wish.sql → supabase_admin.sql도 차례로 실행한다 (운영자 함수와 chat_me가 supabase_admin.sql에 있음, 2026-12-27).
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다. 함수는 로그인한 회원만 부를 수 있다(비회원 불가).
 -- 보관: 채팅방 대화·외치기 24시간 / 쪽지 30일 / 방명록 글은 지울 때까지 / 처리한 신고 30일 / 정지 기록은 정지가 끝날 때까지. 10분마다 자동으로 지운다.
 create extension if not exists pg_cron;
@@ -582,17 +583,11 @@ declare me uuid := auth.uid(); c public.certs; begin
   return '{"ok":true}';
 end $$;
 -- 신청만 취소(사진 지움) / p_all이면 인증까지 모두 지움
-create or replace function public.cert_del(p_all boolean) returns void language plpgsql security definer set search_path = '' as $$
-begin
-  if p_all then delete from public.certs where user_id = auth.uid(); return; end if;
-  delete from public.certs where user_id = auth.uid() and st = 'wait' and ok_org is null;
-  update public.certs set st = 'ok', org = ok_org, lvl = ok_lvl, img = null, done_at = ok_at where user_id = auth.uid() and st = 'wait';
-end $$;
+-- cert_del: docs/supabase_admin.sql에 있음 (2026-12-27)
 -- 얼굴 팝업에서: 그 사람의 승인된 자격만
 create or replace function public.cert_of(p_u text) returns jsonb language sql stable security definer set search_path = '' as $$
   select case when auth.uid() is null or public.cert_closed(auth.uid()) then null else (select jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl) from public.gb_who g join public.certs c on c.user_id = g.user_id where g.tag = p_u and c.ok_org is not null) end $$;
-create or replace function public.cert_clean() returns void language sql security definer set search_path = '' as $$
-  update public.certs set st = 'no', why = 'late', img = null, done_at = now() where st = 'wait' and at < now() - interval '30 days' $$;
+-- cert_clean: docs/supabase_admin.sql에 있음 (2026-12-27)
 
 -- ── 버디 게시판 ── 글 60자, Lv10부터, 한 사람이 모집 중인 글 2개·하루 5개, 오늘부터 90일 안. 자격 인증을 한 레벨 2 이상만 올림. 글마다 레벨 제한(min_lv). 연락은 쪽지(dm_*).
 -- 인원은 올린 사람이 고침. 다 차거나 마감하면 '마감'
@@ -765,13 +760,7 @@ create or replace function public.bd_wait(p uuid) returns bigint language sql st
   where b.user_id = p and j.st = 'wait' and b.done_at is null and not b.hidden and b.day + b.tm > public.bd_now() $$;
 
 -- 내 상태: 정지, 운영자인지, 처리 안 한 신고 수, 안 읽은 쪽지 수
-create or replace function public.chat_me() returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('ban', public.chat_ban(auth.uid()), 'adm', public.chat_is_admin(auth.uid()),
-    'rep', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.chat_cases where done_at is null) else 0 end,
-    'ct', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.certs where st = 'wait') else 0 end, 'cs', public.cert_me(),
-    'dm', case when public.chat_closed(auth.uid()) then 0 else public.dm_unread(auth.uid()) end,
-    'gb', case when public.chat_closed(auth.uid()) then 0 else public.gb_new(auth.uid()) end,
-    'bdw', case when public.cert_closed(auth.uid()) then 0 else public.bd_wait(auth.uid()) end) $$;
+-- chat_me: docs/supabase_admin.sql에 있음 (2026-12-27)
 
 create or replace function public.chat_list(p_me uuid, p_after bigint, p_before bigint, p_n integer) returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'u', public.chat_tag(user_id), 'me', user_id = p_me, 'n', nick, 'lv', lv, 'k', look, 't', body, 'at', created_at, 'adm', public.chat_is_admin(user_id)) order by id), '[]')
@@ -855,66 +844,19 @@ create or replace function public.chat_unblock(p_u text) returns void language s
 -- ── 운영자만 ── (아닌 사람이 부르면 오류)
 create or replace function public.chat_need_admin() returns void language plpgsql stable security definer set search_path = '' as $$
 begin if not coalesce(public.chat_is_admin(auth.uid()), false) then raise exception 'admin only' using errcode = '42501'; end if; end $$;
-create or replace function public.chat_admin_list() returns jsonb language plpgsql stable security definer set search_path = '' as $$
-begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by q.n desc, q.msg_id), '[]') from (
-  select c.msg_id, (select count(*) from public.chat_reports r where r.msg_id = c.msg_id) n, jsonb_build_object('id', c.msg_id, 'n', c.nick, 't', c.body, 'at', c.said_at,
-    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 3000000000000000, 'bd', c.msg_id >= 3000000000000000 and c.msg_id < 4000000000000000,
-    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.bd_posts p where p.id = c.msg_id - 3000000000000000), false) or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
-    'ctx', case when exists(select 1 from public.chat_messages m where m.id = c.msg_id) then public.chat_ctx(c.msg_id) else c.ctx end,
-    'past', (select count(*) from public.chat_cases o where o.hash = c.hash and o.msg_id <> c.msg_id and o.act is distinct from 'clear'),
-    'ban', (select jsonb_build_object('kind', b.kind, 'auto', b.auto, 'until', case when b.until = 'infinity' then null else b.until end) from public.chat_bans b where b.hash = c.hash and b.until > now() order by (b.kind = 'account') desc limit 1),
-    'rep', (select jsonb_agg(jsonb_build_object('r', r.reason, 'n', coalesce((select w.nick from public.chat_who(r.reporter) w), '탈퇴한 회원'), 'at', r.at) order by r.id) from public.chat_reports r where r.msg_id = c.msg_id)) j
-  from public.chat_cases c where c.done_at is null) q); end $$;
+-- chat_admin_list: docs/supabase_admin.sql에 있음 (2026-12-27)
 -- p_act: clear 문제없음 / hide 말만 가리기 / chat 채팅 정지 / account 계정 정지. p_days 0 = 영구
-create or replace function public.chat_admin_act(p_msg bigint, p_act text, p_days integer default null) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare c public.chat_cases; rs text; u timestamptz; begin
-  perform public.chat_need_admin();
-  if p_act is null or p_act not in ('clear','hide','chat','account') or (p_act in ('chat','account') and (p_days is null or p_days not in (0,1,7,30))) then return '{"e":"act"}'; end if;
-  select * into c from public.chat_cases where msg_id = p_msg and done_at is null for update;
-  if not found then return '{"e":"none"}'; end if;
-  if p_act in ('chat','account') then
-    if exists(select 1 from public.chat_admins a where public.chat_hash(a.user_id) = c.hash) then return '{"e":"admin"}'; end if;
-    select reason into rs from public.chat_reports where msg_id = p_msg group by reason order by count(*) desc, min(id) limit 1;
-    u := case when p_days = 0 then 'infinity'::timestamptz else now() + make_interval(days => p_days) end;
-    insert into public.chat_bans(hash, nick, kind, until, reason) values (c.hash, c.nick, p_act, u, coalesce(rs, 'etc'))
-      on conflict (hash, kind) do update set until = excluded.until, reason = excluded.reason, auto = false, at = now();
-  end if;
-  update public.chat_messages set hidden = (p_act <> 'clear') where id = p_msg;
-  update public.gb_messages set hidden = (p_act <> 'clear') where id = p_msg - 2000000000000000;
-  update public.sh_messages set hidden = (p_act <> 'clear') where id = p_msg - 1000000000000000;
-  update public.bd_posts set hidden = (p_act <> 'clear') where id = p_msg - 3000000000000000;
-  update public.chat_cases set done_at = now(), act = p_act where msg_id = p_msg;
-  -- 문제없음으로 바뀌어 자동 정지 기준에 안 맞으면 자동 정지도 풀림
-  if p_act = 'clear' and not public.chat_due(c.hash) then
-    delete from public.chat_bans where hash = c.hash and auto; end if;
-  return '{"ok":true}';
-end $$;
+-- chat_admin_act: docs/supabase_admin.sql에 있음 (2026-12-27)
 create or replace function public.chat_admin_bans() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'n', nick, 'kind', kind, 'until', case when until = 'infinity' then null else until end, 'reason', reason, 'auto', auto, 'at', at) order by at desc), '[]') from public.chat_bans where until > now()); end $$;
 create or replace function public.chat_admin_unban(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); delete from public.chat_bans where id = p_id; end $$;
 
-create or replace function public.cert_admin_list(p_ok boolean default false) returns jsonb language plpgsql stable security definer set search_path = '' as $$
-begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by q.o), '[]') from (
-  select case when p_ok then -extract(epoch from c.ok_at) else extract(epoch from c.at) end o, jsonb_build_object('u', public.chat_tag(c.user_id), 'n', coalesce(w.nick, '다이버'), 'lv', w.lv, 'k', w.look, 'o', c.org, 'l', c.lvl, 'at', c.at,
-    'ok', case when c.ok_org is not null then jsonb_build_object('o', c.ok_org, 'l', c.ok_lvl, 'at', c.ok_at) end) j
-  from public.certs c, lateral public.chat_who(c.user_id) w where case when p_ok then c.ok_org is not null else c.st = 'wait' end order by 1 limit 100) q); end $$;
+-- cert_admin_list: docs/supabase_admin.sql에 있음 (2026-12-27)
 create or replace function public.cert_admin_img(p_u text) returns text language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select img from public.certs where st = 'wait' and public.chat_tag(user_id) = p_u); end $$;
 -- p_act: ok 승인 / no 돌려보내기 / cancel 승인 취소. p_at = 화면에서 본 신청 시각(그사이 사진을 바꿨으면 처리하지 않음). 처리하면 사진을 바로 지움
-create or replace function public.cert_admin_act(p_u text, p_act text, p_at timestamptz default null, p_why text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
-begin
-  perform public.chat_need_admin();
-  if p_act = 'ok' then
-    update public.certs set st = 'ok', ok_org = org, ok_lvl = lvl, ok_at = now(), done_at = now(), img = null, why = null where st = 'wait' and at = p_at and public.chat_tag(user_id) = p_u;
-  elsif p_act = 'no' and p_why in ('blur','name','level','card','etc') then
-    update public.certs set st = 'no', why = p_why, done_at = now(), img = null where st = 'wait' and at = p_at and public.chat_tag(user_id) = p_u;
-  elsif p_act = 'cancel' then
-    update public.certs set st = case when st = 'wait' then 'wait' else 'no' end, why = case when st = 'wait' then null else 'cancel' end, done_at = case when st = 'wait' then null else now() end, ok_org = null, ok_lvl = null, ok_at = null where ok_org is not null and public.chat_tag(user_id) = p_u;
-  else return '{"e":"act"}'; end if;
-  if not found then return '{"e":"cold"}'; end if;
-  return '{"ok":true}';
-end $$;
+-- cert_admin_act: docs/supabase_admin.sql에 있음 (2026-12-27)
 
 -- 계정이 정지된 동안에는 게임 기록도 저장할 수 없게 (본인 것만 묻는 함수)
 create or replace function public.account_ok() returns boolean language sql stable security definer set search_path = '' as $$

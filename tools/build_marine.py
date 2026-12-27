@@ -681,6 +681,39 @@ PATCH += [
    "     dialog(tr('광고 예시','Sample ad'),'')\n     sheet.append(adCard())\n"),
 ]
 
+PATCH += [
+  # 48. (2026-12-27 튜토리얼 Lv5) 첫 생물: 리조트 WR_PEARL.first()가 참이면(임무 중 세 번째로 이긴 판이고 생물이 없음) 이번 판에서 꼭 한 마리.
+  #     깬 단계에 '생물을 받은 기록'이 없을 때만 그 단계 기록(clear:v2:단계:생물:0)으로 줌 → 서버 저장 검사(supabase_mcsave.sql)를 그대로 통과하고, 같은 기록으로 두 번 못 받음
+  ('src/wallet.ts', "tut?():boolean,buy?", "tut?():boolean,first?():boolean,buy?"),
+  ('src/rewards.ts', "function rewardOnce(w:Wallet,key:string)",
+   "/** 튜토리얼 첫 생물: 가진 생물이 없을 때만. 이번 단계에서 이미 받은 적이 있으면 생물을 안 준 깬 단계의 기록을 씀 */\n"
+   "export function firstCreature(w:Wallet,level:number,ids:string[],roll=Math.random,unmet:string[]=[]):Loot[]{\n"
+   " if(!ids.length||Object.values(w.owned||{}).some(n=>n>0))return []\n"
+   " const used=new Set<number>();for(const k of Object.keys(w.claimed)){const m=/^clear:v2:(\\d+):([^:]+):\\d+$/.exec(k);if(m&&m[2]!=='pearl'&&!tools.includes(m[2]))used.add(+m[1])}\n"
+   " let at=0;for(const n of [level,...Array.from({length:998},(_,i)=>i+1)])if(!used.has(n)&&w.claimed['clear:v2:'+n]){at=n;break}\n"
+   " if(!at)return []\n"
+   " const fresh=unmet.filter(id=>ids.includes(id)),from=fresh.length?fresh:ids,id=from[Math.floor(roll()*from.length)]\n"
+   " return reward(w,`clear:v2:${at}:${id}:0`,id)?[{id,count:1}]:[]\n"
+   "}\n"
+   "function rewardOnce(w:Wallet,key:string)"),
+  ('src/play.ts', "import {clearLoot,", "import {clearLoot,firstCreature,"),
+  ('src/play.ts', "   lootEarned=change(w=>clearLoot(w,level,current.stars,poolFor(level),Math.random,ALL_IDS.filter(id=>!(had[id]>0)&&!met.includes(id))))\n",
+   "   const unmet=ALL_IDS.filter(id=>!(had[id]>0)&&!met.includes(id));let first=false;try{first=!!resort()?.first?.()}catch{}\n"
+   "   lootEarned=change(w=>{const l=clearLoot(w,level,current.stars,poolFor(level),Math.random,unmet);return first?[...l,...firstCreature(w,level,poolFor(level),Math.random,unmet)]:l})\n"),
+  ('tests/followup.test.js', "import {placeRewards,clearLoot,", "import {firstCreature,placeRewards,clearLoot,"),
+  ('tests/followup.test.js', "test('clear rewards by stars, milestones,",
+   "test('WHALES tutorial first creature: once, valid record, never doubled',()=>{\n"
+   " const cr=w=>Object.keys(w.claimed).filter(k=>/^clear:v2:\\d+:\\d{3}:0$/.test(k)),sum=w=>Object.values(w.owned||{}).reduce((a,b)=>a+b,0)\n"
+   " const w=inventory(0);for(const n of [1,2,3])clearLoot(w,n,3,ids,()=>.9);assert.equal(sum(w),0)\n"
+   " assert.equal(firstCreature(w,3,ids).length,1);assert.equal(sum(w),1);assert.match(cr(w)[0],/^clear:v2:3:/)\n"
+   " assert.deepEqual(firstCreature(w,3,ids),[]);assert.equal(sum(w),1)\n"
+   " w.owned={};assert.equal(firstCreature(w,3,ids).length,1);assert.match(cr(w).join(' '),/clear:v2:1:/)/* 3단계 기록은 이미 씀 → 1단계 */\n"
+   " w.owned={};firstCreature(w,3,ids);w.owned={};assert.deepEqual(firstCreature(w,3,ids),[]);assert.equal(cr(w).length,3)\n"
+   " const n=inventory(0);clearLoot(n,1,3,ids,()=>0);assert.equal(sum(n),1);assert.deepEqual(firstCreature(n,1,ids),[])/* 저절로 나왔으면 더 안 줌 */\n"
+   " assert.deepEqual(firstCreature(inventory(0),1,ids),[])/* 깬 단계가 없으면 안 줌 */\n"
+   "})\ntest('clear rewards by stars, milestones,"),
+]
+
 def tile_art(src, out):
     """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
     납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""
