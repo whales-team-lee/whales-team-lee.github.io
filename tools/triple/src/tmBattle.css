@@ -1,0 +1,21 @@
+/* 트리플매치 대전 (2026-12-26): 아이템 자리에 나·상대 점수 */
+html,html body.ocean.mcp.duelpage{overflow:hidden!important}
+html body.ocean.mcp.tm.duelpage main #items{display:block!important;margin:0 8px 6px!important}
+html body.ocean.mcp.duelpage main #items .tduel{display:grid;grid-template-columns:100%;gap:5px;padding:7px 12px!important;box-sizing:border-box;text-align:left;background:#f8f4ff!important;border:2.4px solid #050302!important;border-radius:18px!important;box-shadow:0 5px 0 #a285ec,0 5px 0 2.2px #050302!important}
+.ds{display:grid;width:100%;justify-content:stretch;justify-items:stretch;grid-template-columns:40px 1fr 40px;gap:9px;align-items:center;color:#35225f;font:900 13px/1.1 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif}
+.ds .av{width:34px!important;height:34px!important}
+.ds div b{display:block;margin-bottom:4px}
+.ds div>span{display:block;height:10px;border:2px solid #050302;border-radius:8px;background:#ddd3f5;overflow:hidden}
+.ds div>span i{display:block;height:100%;width:0;background:#e8434f;transition:width .3s}
+.ds.t1 div>span i{background:#2a86d6}
+.ds strong{font-size:24px;text-align:center}
+.ds.lead strong{color:#d8323f}.ds.t1.lead strong{color:#1a6fbd}
+#fly.locked .tl:not(.held){filter:grayscale(.8) brightness(.75)}
+.duelpage.counting #fly{visibility:hidden}
+.tmcount{position:absolute;inset:0;z-index:5000;display:grid;place-items:center;pointer-events:none;font:900 120px/1 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;color:#fff;-webkit-text-stroke:10px #35225f;paint-order:stroke fill}
+.tmcount.w{font-size:62px}
+
+/* 위쪽 하트·진주 숫자를 그림과 같은 높이에 (공용 규칙 body.ocean:has(#items) header span{display:inline}가 이겨서 !important) */
+html body.ocean.mcp.tm.duelpage main header>div.wallet .wp :is(.wg,.hv){display:inline-flex!important;align-items:center!important}
+/* 쟁반 가득 안내가 아래 '잠깐 쉬어요' 글과 겹치지 않게 */
+html body.ocean.mcp.tm.duelpage .tmtoast{margin-bottom:44px!important}

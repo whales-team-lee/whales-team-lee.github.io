@@ -700,6 +700,40 @@ def tile_art(src, out):
         c = Image.new('RGBA', (CAN, CAN)); c.alpha_composite(im, ((CAN-im.size[0])//2, (CAN-im.size[1])//2))
         c.save(os.path.join(out, f), quality=90, method=6)
 
+# ── 트리플매치 (오락실 두 번째 게임, 2026-12-26): 새 파일은 tools/triple/ 에 있고 빌드 때 더해 넣음. 생물 그림·배경·소리·아쿠아리움·도감을 마린커넥트와 함께 씀
+TRIPLE = os.path.join(REPO, 'tools', 'triple')
+TRIPLE_PATCH = [
+  # 트리플매치 화면 5개도 함께 빌드
+  ('vite.config.ts', "'stages.html'", "'stages.html','triple.html','triple_play.html','triple_stages.html','triple_arena.html','triple_battle.html'"),
+  # 우리바다 생물: 두 게임 중 어느 쪽이든 STAGE 151에 닿으면 열림
+  ('src/species.ts', "export const uriOpen=(reached:number)=>reached>=KOREA_FROM",
+   "const tmReached=()=>{try{const b=JSON.parse(localStorage.getItem('whales:triple:solo:v1')||'{}');let n=1;while(b[n]?.stars)n++;return n}catch{return 1}}\nexport const uriOpen=(reached:number)=>Math.max(reached,tmReached())>=KOREA_FROM"),
+  # 도감: 트리플매치에서 열면 보라색 + 뒤로가기가 트리플매치 홈으로
+  ('src/dexPage.ts', "{const a=document.querySelector('a.mc-round') as", "{const tmHome=sessionStorage.getItem('whales:home');if(tmHome)document.body.classList.add('tm');const a=document.querySelector('a.mc-round') as"),
+  ('src/dexPage.ts', "'./index.html?aqua=1':'./index.html'", "(tmHome||'./index.html')+'?aqua=1':(tmHome||'./index.html')"),
+  ('src/dexPage.ts', "import './dex.css'", "import './dex.css'\nimport './tmTheme.css'"),
+  # 마린커넥트 홈에 들어오면 위 표시를 지움
+  ('src/home.ts', "document.documentElement.lang=en?'en':'ko'", "document.documentElement.lang=en?'en':'ko'\nif(!document.body.classList.contains('tm'))sessionStorage.removeItem('whales:home')"),
+  # 배경음악 (2026-12-26 대표님이 고름: 배경 5·대전 5): 트리플매치 화면만 자기 곡. 마린커넥트는 그대로. 원본 원본보관/소리/트리플매치_*음악_2026-12-26.wav, 만드는 법 tools/triple/scripts/music_loop.py
+  ('src/music.ts', "const FILES=['home','game','battle','battle'] as const", "const FILES=['home','game','battle','battle'] as const\n// 트리플매치 화면(body.tm)은 자기 곡: 홈·단계·타임어택 / 대전. 파일 앞뒤에 곡의 끝·처음을 .25초씩 더 붙여 두고(HEAD) 가운데 한 바퀴만 돌려 어느 휴대폰에서도 이음새가 없음\nconst HEAD=.125,TM_LEN=3024000/44100"),
+  ('src/music.ts', 'const name=FILES[mode];track=name', "const tm=document.body.classList.contains('tm'),name=tm?(mode>1?'tm_battle':'tm_game'):FILES[mode];track=name"),
+  ('src/music.ts', "'./audio/'+name+'.mp3'", "'./audio/'+name+(tm?'.m4a':'.mp3')"),
+  ('src/music.ts', '  dur=buf.duration\n', '  const head=tm?HEAD:0;dur=tm?TM_LEN:buf.duration\n'),
+  ('src/music.ts', 'src.loopStart=0;src.loopEnd=buf.duration', 'src.loopStart=head;src.loopEnd=head+dur'),
+  ('src/music.ts', 'src.start(0,offset)', 'src.start(0,head+offset)'),
+]
+
+def add_triple(M):
+    for f, a, b in TRIPLE_PATCH:
+        p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
+        assert s.count(a) == 1, (f, a[:60], s.count(a))
+        open(p, 'w', encoding='utf-8').write(s.replace(a, b))
+    for f in ('triple.html', 'triple_play.html', 'triple_stages.html', 'triple_arena.html', 'triple_battle.html'):
+        shutil.copy(os.path.join(TRIPLE, f), M)
+    for d, to in (('src', 'src'), ('ui', 'public/ui'), ('audio', 'public/audio'), ('tests', 'tests')):
+        for f in os.listdir(os.path.join(TRIPLE, d)):
+            if not f.startswith('.'): shutil.copy(os.path.join(TRIPLE, d, f), os.path.join(M, to))
+
 UNUSED = ['ui/shell-button.png','ui/popup.png','ui/mint-button.png','ui/shell-panel.png','ui/ocean.png','ui/star.png','ui/wave.png','ui/bubbles.png']
 
 def light_art(out):
@@ -732,6 +766,7 @@ def main():
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
+    add_triple(M)
     T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
     env = dict(os.environ, PATH=NODEBIN + os.pathsep + os.environ.get('PATH', ''))
     run = lambda *c: subprocess.run(c, cwd=M, env=env, check=True)

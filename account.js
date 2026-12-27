@@ -7,7 +7,7 @@
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
-  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
+  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|tmart:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
 /* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
   MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-|whales:)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
@@ -23,7 +23,7 @@ const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,m
   wait:()=>false,/* 훈련·오락실·로그북 중이면 true: 다른 기기 기록을 합치며 새로 고치는 것을 끝날 때까지 미룸 (게임이 넣음) */tok:async()=>{try{return (await sb.auth.getSession()).data.session?.access_token||''}catch(e){return ''}}/* 마린커넥트 실시간 대전 입장 확인용 (tools/mc-match) */};
 let sb=null,live=false,warned=false,off=false,refix=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
-const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=mc(&|$)/.test(location.search)?location.search:''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
+const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=(mc|tm)(&|$)/.test(location.search)?location.search:''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
 const js=o=>JSON.stringify(o),jp=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch(e){return null}};
 const keep=(k,v)=>{try{s(k,v)}catch(e){L.removeItem(k)}};/* 자리가 모자라면 없이 감(합칠 때 지운 것만 구별 못 함) */
@@ -42,7 +42,8 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
   const tmOf=x=>{const v=obj(x);return v.done?1e6:num(v.L)*100+num(v.k)};
   const wallet=(b,m,t)=>{/* 마린커넥트 지갑: 받은 기록(claimed)을 모으고, 다른 기기에서 이미 깬 단계의 보상은 한 번만 */
     const TL=['hint','shuffle','bomb','time_plus','hammer'],bc=obj(b.claimed),mc=obj(m.claimed),tc=obj(t.claimed),cl={...tc},dO={},dI=[0,0,0,0,0];
-    for(const k in mc){if(bc[k])continue;const c=/^clear:v2:(\d+)(?::([^:]+):\d+)?$/.exec(k),had=c?tc['clear:v2:'+c[1]]||tc['clear'+c[1]]:tc[k];if(!had){cl[k]=mc[k];continue}
+    for(const k in mc){if(bc[k])continue;const u=/^tm:v1:(\d+):(.+)$/.exec(k);if(u){/* 트리플매치: 한 단계에 생물 1·아이템 1. 다른 기기에서 이미 받은 단계면 생물은 한 번만 */const cr=/^\d{3}$/.test(u[2]),same=x=>cr?/^\d{3}$/.test(x):/^(tm_|shuffle|bomb)/.test(u[2])?/^(tm_|shuffle|bomb)/.test(x):x===u[2];if(!Object.keys(tc).some(q=>{const w=/^tm:v1:(\d+):(.+)$/.exec(q);return w&&w[1]===u[1]&&same(w[2])}))cl[k]=mc[k];else if(cr)dO[u[2]]=(dO[u[2]]||0)+1;continue}
+      const c=/^clear:v2:(\d+)(?::([^:]+):\d+)?$/.exec(k),had=c?tc['clear:v2:'+c[1]]||tc['clear'+c[1]]:tc[k];if(!had){cl[k]=mc[k];continue}
       if(c&&c[2]&&c[2]!=='pearl'){const i=TL.indexOf(c[2]);if(i>=0)dI[i]++;else dO[c[2]]=(dO[c[2]]||0)+1}}
     const bo=obj(b.owned),mo=obj(m.owned),to=obj(t.owned),ow={};for(const k of new Set([...Object.keys(mo),...Object.keys(to)])){const n=add(num(bo[k])+(dO[k]||0),mo[k],to[k]);if(n)ow[k]=n}
     const it=(t.items||[]).map((x,i)=>add(num((b.items||[])[i])+(dI[i]||0),(m.items||[])[i],x)),h=add(b.hearts,m.hearts,t.hearts);
@@ -62,8 +63,11 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
     else if(/^wr_btday_/.test(k))r=String(Math.max(num(m),num(t)));
     else if(MGN.test(k)){const y=obj(m),z=obj(t);r={};for(const q of new Set([...Object.keys(y),...Object.keys(z)]))r[q]=Math.max(num(y[q]),num(z[q]));r=js(r)}
     else if(k==='wr_qd'){const y=obj(b),z=obj(m),w=obj(t);r=z.d===w.d?js({...w,n:Math.min(4,add(y.d===w.d?y.n:0,z.n,w.n)),seen:[...new Set([...(w.seen||[]),...(z.seen||[])])],fail:Math.max(num(z.fail),num(w.fail))}):t}
-    else if(k==='whales:marine:guest:solo:v1'){const y=obj(m),z=obj(t);r={...z};for(const q in y)r[q]=z[q]?{...z[q],stars:Math.max(num(z[q].stars),num(y[q].stars)),score:Math.max(num(z[q].score),num(y[q].score))}:y[q];r=js(r)}
+    else if(k==='whales:marine:guest:solo:v1'||k==='whales:triple:solo:v1'){const y=obj(m),z=obj(t);r={...z};for(const q in y)r[q]=z[q]?{...z[q],stars:Math.max(num(z[q].stars),num(y[q].stars)),score:Math.max(num(z[q].score),num(y[q].score))}:y[q];r=js(r)}
     else if(k==='whales:local:wallet:v1')r=js(wallet(obj(b),obj(m),obj(t)));
+    else if(k==='whales:triple:items:v1'){const f=x=>x?arr(x):[3,3,3,3],y=f(b),z=f(m);r=js(f(t).map((n,i)=>add(y[i],z[i],n)))}
+    else if(k==='whales:triple:ta:v1'){const y=obj(m);r={...obj(t)};for(const q in y)r[q]=r[q]?Math.min(r[q],y[q]):y[q];r=js(r)}
+    else if(k==='whales:triple:daily:v1'){const y=obj(b),z=obj(m),w=obj(t),f=q=>add(y.day===w.day?y[q]:0,z[q],w[q]);r=z.day===w.day?js({...w,wins:f('wins'),discoveries:f('discoveries'),claimed:{...obj(z.claimed),...obj(w.claimed)}}):String(z.day)>String(w.day)?m:t}
     else if(k==='whales:aquarium:v1'){const y=obj(m),z=obj(t);r=js({...z,tier:Math.max(1,num(y.tier),num(z.tier)),seen:[...new Set([...(z.seen||[]),...(y.seen||[])])]})}
     else if(k==='whales:marine:release:v1'){const y=obj(b),z=obj(m),w=obj(t);r=js({...w,day:Math.max(num(z.day),num(w.day)),today:z.day===w.day?add(y.day===w.day?y.today:0,z.today,w.today):num(z.day)>num(w.day)?z.today:w.today,total:add(y.total,z.total,w.total),bonuses:add(y.bonuses,z.bonuses,w.bonuses)})}
     else r=t;

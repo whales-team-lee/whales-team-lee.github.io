@@ -1,0 +1,65 @@
+@import './tmTheme.css';
+/* 트리플매치 (2026-12-26) — 마린커넥트 화면 틀 위에 다른 점만 */
+html body.ocean.mcp.tm main{position:relative;gap:7px}
+html body.ocean.mcp.tm main section{justify-content:center;min-height:30px}
+html body.ocean.mcp.tm main section #status{display:block!important;margin:0!important;padding:4px 14px!important;background:#fff!important;border:2px solid #050302!important;border-radius:16px!important;color:#14324d!important;font:900 13px/1.3 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif!important;text-shadow:none!important;letter-spacing:0;white-space:nowrap}
+html body.ocean.mcp.tm main section #status::before{content:attr(data-stage) ' · '}
+html body.ocean.mcp.tm:not(.timed) main section :is(.sw,.track,#clock){display:none!important}
+html body.ocean.mcp.tm.timed main section #status{font-size:12px!important;padding:4px 9px!important}
+#tray{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:6px;background:#8562e6;border:2.4px solid #050302;border-radius:18px;box-shadow:inset 0 3px 0 #bda8ff,0 4px 0 #42268f,0 4px 0 2.2px #050302;margin-bottom:6px}
+#tray i{aspect-ratio:272/278;border-radius:11px;background:#5e3cbd;box-shadow:inset 0 3px 0 #42268f}
+#tray.warn{animation:tmwarn .7s ease-in-out infinite alternate}
+@keyframes tmwarn{to{background:#ff6b5e;box-shadow:inset 0 3px 0 #ffb3aa,0 4px 0 #a92c20,0 4px 0 2.2px #050302}}
+html body.ocean.mcp.tm main #board,html body.ocean.mcp.tm:has(#items) main #board{flex:1 1 0!important;width:100%!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;visibility:visible!important}
+#fly{position:absolute;inset:0;pointer-events:none;z-index:2}
+#fly .tl{position:absolute;left:0;top:0;transform-origin:0 0;width:var(--s);height:calc(var(--s)*1.022);transition:transform .2s cubic-bezier(.3,.75,.35,1);pointer-events:auto;touch-action:manipulation}
+#fly.still .tl{transition:none}
+#fly .tl,.tmfig .tl{display:block;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-width:0!important;min-height:0!important;background:url(/ui/tm_tile.png) center/100% 100% no-repeat!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tl img{position:absolute;left:8%;top:5%;width:84%;height:auto;pointer-events:none}
+.tl img.ice{left:0;top:0;width:100%;height:100%}
+.tl .q{position:absolute;inset:0 0 8%;display:grid;place-items:center;font:900 calc(var(--s,64px)*.62)/1 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;color:#7748d8}
+#fly .tl.item{background-image:url(/ui/tile_item.png)!important}
+.tl.item img{left:17%;top:13%;width:66%}
+#fly .tl.cov{filter:brightness(.5) saturate(.75)}
+#fly .tl.held{cursor:default;pointer-events:none}
+#fly .tl.can{filter:drop-shadow(0 0 5px #ffe14d)}
+#fly .tl:focus-visible{outline:3px solid #ffd12e;outline-offset:-3px;border-radius:12px}
+#fly .ghost{z-index:4000!important;pointer-events:none;transition:none}
+#fly .drop{position:absolute;width:9px;height:9px;border-radius:50%;background:#7fe3ff;border:1.5px solid #050302;z-index:4001}
+#fly .drop.w{background:#fff}
+html body.ocean.mcp.tm main #items{grid-template-columns:repeat(4,1fr);margin:0 12px 6px!important;position:relative;z-index:3}
+html body.ocean.mcp.tm main #name{position:relative;z-index:3}
+html body.ocean.mcp.tm main #items button.armed{background:var(--t-main)!important;color:#fff!important;box-shadow:0 5px 0 var(--t-main2),0 5px 0 2.2px #050302!important}
+.tmtoast{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:4;padding:8px 16px;background:#fff;border:2.2px solid #050302;border-radius:20px;color:#14324d;font:900 14px/1.3 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.tmfig{display:flex!important;justify-content:center;gap:8px;align-items:center;--s:64px}
+.tmfig .tl{position:relative;width:64px;height:66px;cursor:default}
+.tmfig .tl img:not(.ice){position:absolute!important;left:8%!important;top:5%!important;width:84%!important;height:auto!important;margin:0!important}
+.tmfig .tl img.ice{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.tmfig .big{width:92px!important;height:auto!important}
+dialog#sheet .buyimg{width:78px;height:auto;margin:4px auto 10px;display:block}
+/* 홈: 미션 · 타임어택 목록 */
+.tmlist{display:grid;gap:8px;width:100%;max-height:52vh;overflow:auto;padding:2px 2px 6px;box-sizing:border-box}
+.tmrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 12px;background:#fff;border:2.2px solid #050302;border-radius:16px;text-align:left;color:#14324d;font:900 15px/1.3 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif}
+.tmrow small{font-size:12px;color:#466277;font-weight:800}
+.tmrow .mcb{grid-column:2;grid-row:1/3;width:auto!important;min-width:84px;margin:0!important}
+.stages.tm .cell.ta::after{content:'';position:absolute;right:3px;top:3px;width:17px;height:17px;background:url(/ui/stopwatch.webp) center/contain no-repeat}
+.stages.tm .cell{position:relative}
+.tm .ld-logo{left:0;right:0;margin:0 auto;width:min(82%,330px,44vh)!important;height:auto;aspect-ratio:1200/605}
+html body.ocean.mcp.tm main header>div .wp{margin:0!important;width:100%;display:flex;align-items:center;justify-content:space-around;color:#14324d!important}
+html body.ocean.mcp.tm main header .wp :is(.wg,.hv,.hv b,.wg>b:not(.lv)){color:#14324d!important;margin:0!important;display:inline-flex;align-items:center}
+html body.ocean.mcp.tm main header>div.wallet{padding:0 10px 0 6px;justify-content:center}
+html body.ocean.mcp.tm main header>div .wp{flex:1;justify-content:space-evenly;gap:4px}
+html body.ocean.mcp.tm main header .wp>*{margin:0!important}
+/* 가로로 든 휴대폰 (2026-12-26): 쟁반은 왼쪽 세로 한 줄, 아이템(대전은 점수)은 오른쪽 — 타일이 누를 수 있는 크기로 남게 */
+@media (orientation:landscape) and (max-height:520px){
+html body.ocean.mcp.tm:has(#items) main:not(#_){display:grid!important;width:100%!important;max-width:860px!important;grid-template:'h h h' auto 's s s' auto 't b i' minmax(0,1fr)/auto minmax(0,1fr) auto;gap:4px 10px!important;padding-top:4px!important;padding-bottom:6px!important}
+html body.ocean.mcp.tm main header{grid-area:h;width:min(100%,480px);justify-self:center}
+html body.ocean.mcp.tm main section{grid-area:s;width:min(100%,480px);justify-self:center;min-height:0!important}
+html body.tm #tray{grid-area:t;grid-template:repeat(7,minmax(0,1fr))/auto;margin:0;height:100%;box-sizing:border-box;gap:3px;padding:5px}
+#tray i{height:100%;aspect-ratio:272/278}
+html body.ocean.mcp.tm:has(#items) main #board:not(#_){grid-area:b;height:100%!important;width:100%!important}
+html body.ocean.mcp.tm main #items:not(#_){grid-area:i;grid-template-columns:repeat(2,58px)!important;align-content:center;margin:0 4px!important}
+html body.ocean.mcp.tm.duelpage main #items:not(#_){width:180px;align-self:center;margin:0 4px 6px!important}
+html body.ocean.mcp.tm main #name{grid-area:b;align-self:end;justify-self:center}
+.tmtoast{bottom:16px}
+}

@@ -1,0 +1,1 @@
+import{D as e,i as a,S as c,R as m,P as E,c as S}from"./scenes-CAt93Yma.js";const g=[15,16,17,18,19,20,12,11,14,13,10,9,8,7,21,22,23,2,3,4,5,6,1,24,25],o=s=>s>=1?c[g[Math.floor((s-1)%m/E)]-1]:void 0,n=s=>S(o(s),a(s)),r=s=>{const t=o(s);return t?a(s)?t.night:t.bg:e};export{o as a,n as b,r as t};

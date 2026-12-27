@@ -760,7 +760,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V193</div>
+ <div class="dver">V194</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -789,8 +789,8 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
-<script src="account.js?v=1226"></script>
-<script src="lang_en.js?v=1234"></script>
+<script src="account.js?v=1227"></script>
+<script src="lang_en.js?v=1236"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1053,7 +1053,7 @@ function reward(e,g,why){G.exp+=e;G.gem+=g;save();drawStats();toast(why)}
 /* 오락실 게임(marine-connect/) 진주·XP 연결: 게임이 iframe 안에서 parent.WR_PEARL 을 씀 (웨일스 퍼즐은 2026-12-20 뺌) */
 /* 2026-12-19 오락실 상한 (CLAUDE.md 5장): 게임마다 하루 진주 20·판 성공 10판(XP 3씩 = 30), 오락실 전체 합산 진주 40·XP 60.
    어느 게임인지는 그 게임 화면을 열 때 WR_GAME에 넣음(마린커넥트 'mc'). 새 게임을 넣으면 ARC_GAMES에 이름을 더함. 기록은 게임마다 wr_<게임>_날짜 {w 판 성공, g 받은 진주} */
-const ARC_GAMES=['mc'];window.WR_GAME='mc';
+const ARC_GAMES=['mc','tm'];/* tm = 트리플매치 (2026-12-26) */window.WR_GAME='mc';
 const arcDay=g=>JSON.parse(store('wr_'+g+'_'+today())||'{"w":0,"g":0}'),arcSum=f=>ARC_GAMES.reduce((a,g)=>a+(arcDay(g)[f]||0),0);
 /* 마린커넥트 주간 타임어택 (2026-12-21 베타): 기록은 카카오 회원만 서버에(docs/supabase_ta.sql), 순위는 누구나. 게임이 iframe 안에서 parent.WR_TA를 부름 */
 /* 2026-12-23 V157: 타임어택 기록은 대전 서버(mc-match)가 확인 — start = 시작 시각을 서버에 적고 시작 번호를 받음, end = 누른 순서를 보내면 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 순위(ta_put)에 올림. 비회원은 기록 없음 */
@@ -1065,13 +1065,17 @@ window.WR_MC={async api(d){const h={'Content-Type':'application/json'};if(d.op==
  const r=await fetch('https://wbspqgciwsnqiiblmvzi.supabase.co/functions/v1/mc-match',{method:'POST',headers:h,body:JSON.stringify(d),signal:AbortSignal.timeout(6000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.e||'net');return j},
  /* 2026-12-23 V156: 실시간 대전이 끝나면 서버(mc_battle_pay, docs/supabase_mc.sql)가 판 진주·목표 보상을 정함. 목표 보상은 서버가 기록한 뒤 여기서 더함. null = 비회원·옛 서버(게임이 예전처럼 계산) */
  async pay(t){if(!acIn())return null;const r=await chRpc('mc_battle_pay',{p_token:String(t||'')});if(r.err==='PGRST202')return null;if(r.err||!r.d)return {e:'net'};if(+r.d.goal>0){G.gem+=Math.round(+r.d.goal);gQuiet=true;save();drawStats();gQuiet=false}return r.d}};
+/* 트리플매치 1:1 대전 (2026-12-26): Edge Function tm-match (tools/tm-match/index.ts), 표·보상 docs/supabase_tm.sql */
+window.WR_TM={async api(d){const h={'Content-Type':'application/json'};if(d.op==='join'){const t=acIn()&&await AC.tok();if(!t)throw Error('login');h.Authorization='Bearer '+t}
+ const r=await fetch('https://wbspqgciwsnqiiblmvzi.supabase.co/functions/v1/tm-match',{method:'POST',headers:h,body:JSON.stringify(d),signal:AbortSignal.timeout(6000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.e||'net');return j},
+ async pay(t){if(!acIn())return null;const r=await chRpc('tm_battle_pay',{p_token:String(t||'')});return r.err||!r.d?{e:'net'}:r.d}};
 window.WR_PEARL={get:()=>G.gem,lv:()=>lv(),face:()=>{try{return document.getElementById('faceCv').toDataURL()}catch(e){return ''}},
 /* free = 하루 상한 밖 보상(마린커넥트 대전 목표 보상, 한 번씩) */
 add(n,free){n=Math.round(+n||0);if(!n)return 0;if(n>0&&free&&acIn()){payQ('mc',n,'');return n}/* 상한 밖(대전 목표·방생): 회원은 서버 기록 뒤 */if(n>0&&!free){const g=window.WR_GAME,c=arcDay(g);n=Math.min(n,Math.max(0,20-c.g),Math.max(0,40-arcSum('g')));c.g+=n;store('wr_'+g+'_'+today(),JSON.stringify(c))}else n=-Math.min(-n,G.gem);G.gem+=n;gQuiet=true;save();drawStats();gQuiet=false;return n},
-played(){tmEv('mc')},
+played(){if(window.WR_GAME==='mc')tmEv('mc')}/* 튜토리얼 임무는 마린커넥트만 */,
 /* 마린커넥트 상점·수조 열기 (2026-12-25, docs/supabase_mcsave.sql mc_buy): 회원은 서버에 먼저 적은 뒤에 게임이 진주를 뺌. 비회원·서버 문장 실행 전이면 바로 */
 async buy(k){if(!acIn())return true;const r=await chRpc('mc_buy',{p_k:k});if(r.err==='PGRST202')return true;if(r.err||!r.d||!r.d.ok)return false;return r.d.had?'had':true},
-tut(){const c=tmCur();return !!c&&(c.id==='mc3'||c.id==='mc2')},/* 튜토리얼 임무: 한 판이 끝나면(이기든 지든) 알림, 임무 중에는 하트를 쓰지 않음 */win(){const g=window.WR_GAME,c=arcDay(g);if(c.w>=10||arcSum('w')>=20)return 0;c.w++;store('wr_'+g+'_'+today(),JSON.stringify(c));G.exp+=3;gQuiet=true;save();drawStats();gQuiet=false;return 2}};
+tut(){const c=tmCur();return window.WR_GAME==='mc'&&!!c&&(c.id==='mc3'||c.id==='mc2')},/* 튜토리얼 임무: 한 판이 끝나면(이기든 지든) 알림, 임무 중에는 하트를 쓰지 않음 */win(){const g=window.WR_GAME,c=arcDay(g);if(c.w>=10||arcSum('w')>=20)return 0;c.w++;store('wr_'+g+'_'+today(),JSON.stringify(c));G.exp+=3;gQuiet=true;save();drawStats();gQuiet=false;return 2}};
 function trainReward(why){const k='wr_train_'+today(),n=+(store(k)||0);if(n>=4){toast(why+'\n오늘 훈련 보상(4회)은 모두 받았어요');return}store(k,n+1);reward(10,10,`${why} (오늘 ${n+1}/4)`)}/* 2026-12-21 채팅: 훈련 진주 1→10 (XP 10, 하루 4회 그대로) */
 save();drawStats();
 /* 가입 축하 진주 100: 서버 전까지는 이 기기에서 처음 한 번 (첫 화면에서 카카오·비회원을 고를 때, 이미 고른 기기는 다음 접속 때) */
@@ -1382,7 +1386,7 @@ const ROOMS={
  pool50:{en:'LANE POOL',name:'레인풀장',bg:'#DDF4FB',d:'',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="스태틱 세미나" aria-label="스태틱 세미나 포스터"><img src="sem3.webp?v=1126" alt="스태틱 세미나 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="프렌젤 세미나" aria-label="프렌젤 세미나 포스터"><img src="sem4.webp?v=1126" alt="프렌젤 세미나 포스터" loading="lazy"></button></div></div>',a:[['스태틱 스톱워치','sw','','img:computer'],['CO2 테이블','co2','이산화탄소 내성훈련','img:t_co2.svg'],['O2 테이블','o2','저산소 훈련','img:t_o2.svg']],top:1,lb:1}/* 로그북 세로 카드 (2026-12-09): [제목,동작,설명,아이콘(img:로그북 아이콘 이름 | b:글자 배지)] */,/* STA 풀 기능을 옮겨 옴 (2026-11-28) */
  sea:{en:'OCEAN · BOAT',name:'바다 · 보트',bg:'#D6EEFA',d:'',a:[['수심 이미지 트레이닝','deep','대회 · 트레이닝 콜 연습','img:t_depth.svg']],lb:1},
  train:{en:'TRAINING TOOLS',name:'훈련 도구',bg:'#E6F6F2',d:'훈련 도구를 한곳에서 열어요. 기록은 아쿠아빌라 › 훈련기록에 모두 모여요.',a:[['스태틱 스톱워치','sw','','img:computer'],['CO2 테이블','co2','이산화탄소 내성훈련','img:t_co2.svg'],['O2 테이블','o2','저산소 훈련','img:t_o2.svg'],['엠티렁 스트레칭','yel','숨을 내쉰 상태로 흉곽 늘이기','img:t_el.svg'],['풀렁 스트레칭','yfl','숨을 채운 상태로 흉곽 늘이기','img:t_fl.svg'],['수심 이미지 트레이닝','deep','대회 · 트레이닝 콜 연습','img:t_depth.svg'],['마우스필 계산기','mfcalc','충전 수심으로 도달 수심 계산','img:t_mf.svg'],['TFC 성문 컨트롤','tfc','성문을 닫고 버티는 숨 참기 테이블','img:t_tfc.svg'],'|',['훈련기록','tlog','모든 훈련 도구 기록 보기','img:chart']],lb:1},/* 2026-12-15 훈련 도구 모아보기 (☰ 메뉴) */
- arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 게임을 할 수 있어요.',a:[['마린커넥트','mconnect','','img:whale']],lb:1},/* 2026-12-19 마린커넥트(새 사천성, tools/build_marine.py → marine-connect/) */
+ arcade:{en:'ARCADE',name:'오락실',bg:'#ECE8FF',d:'해양생물 게임을 할 수 있어요.',a:[['마린커넥트','mconnect','','img:whale'],['트리플매치','tmatch','','img:triple']],lb:1},/* 2026-12-19 마린커넥트(새 사천성, tools/build_marine.py → marine-connect/) */
  npc_pools:{en:'DIVE POOL GUIDE',name:'풀장가이드',bg:'#E6F4FB',d:'',a:[]},
  cert:{en:'CERTIFICATION',name:'자격 인증',bg:'#E8F7F1',d:'',a:[],lb:1},
  gb:{en:'GUESTBOOK',name:'방명록',bg:'#E8F7F1',d:'',a:[],lb:1},/* 맵에서 캐릭터를 눌러 연 방명록 */
@@ -1537,8 +1541,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1235" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
-  else if(a==='mconnect'){mcOpen('index.html?v=1235')}
+  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1236" title="MY 아쿠아리움 · 마린커넥트에서 모은 해양생물" allow="autoplay"></iframe>`);gFull()}/* 2026-12-19 아쿠아빌라 = 마린커넥트 아쿠아리움(같은 수집 기록·진주) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1236')}else if(a==='tmatch'){mcOpen('triple.html?v=1236','tm')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -3148,11 +3152,11 @@ function toggleSit(){if(riding()){P.emo=null;return}if(P.sit){P.sit=null;syncSit
 if(RB){
   document.getElementById('emotes').hidden=false;initHud();document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{emoOpen(false);startEmo(b.dataset.emo)});document.getElementById('sitBtn').onclick=()=>{emoOpen(false);toggleSit()};document.getElementById('emoT').onclick=()=>{if(P.sit&&!riding()){emoOpen(false);toggleSit();return}emoOpen(document.getElementById('emx').hidden)};document.addEventListener('pointerdown',e=>{if(!document.getElementById('emx').hidden&&!e.target.closest('#emotes'))emoOpen(false)},true);setTimeout(goLink,900);setTimeout(guestAsk,3500)}
 /* 바로 가는 주소 (2026-12-21): ?go=wish → 바라는 점 화면. 맵이 준비된 뒤 한 번, 첫 화면(가입)이 떠 있으면 닫힌 뒤 */
-function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go');try{const v=sessionStorage.getItem('wr_go');if(v==='wish'||/^mc:/.test(v)){g=v;sessionStorage.removeItem('wr_go')}}catch(e){}
-  if(g==='mc'||/^mc:/.test(g||'')){const c=(g==='mc'?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
+function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go');try{const v=sessionStorage.getItem('wr_go');if(v==='wish'||/^(mc|tm):/.test(v)){g=v;sessionStorage.removeItem('wr_go')}}catch(e){}
+  if(/^(mc|tm)(:|$)/.test(g||'')){const tm=g.startsWith('tm'),c=(g.length===2?Q.get('code')||'':g.slice(3)).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,8),J=document.getElementById('join'),
     go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}
-      if(!acIn()){try{sessionStorage.setItem('wr_go','mc:'+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
-      roomDoor=null;openRoom('arcade');mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1235')};go();return}/* 대전 초대 링크 (2026-12-22) */
+      if(!acIn()){try{sessionStorage.setItem('wr_go',(tm?'tm:':'mc:')+c)}catch(e){}toast('대전은 카카오 회원만 할 수 있어요');askKakao();return}/* 로그인하고 돌아오면 대전 화면으로 */
+      roomDoor=null;openRoom('arcade');tm?mcOpen('triple_arena.html?v=1236'+(c?'&code='+c:''),'tm'):mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1236')};go();return}/* 대전 초대 링크 (2026-12-22) */
   if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
@@ -3713,7 +3717,7 @@ async function wishMine(){const L=document.getElementById('wishL');if(!L)return;
 async function wishSend(){const I=document.getElementById('wishT'),t=(I&&I.value||'').trim();if(t.length<2){toast('두 글자 이상 적어 주세요');return}const b=document.querySelector('[data-act=wishadd]');if(b)b.disabled=true;
   const r=await chRpc('wish_send',{p_body:t});if(b)b.disabled=false;if(r.err){toast(r.err==='PGRST202'?'준비중':'보내지 못했어요. 인터넷 연결을 확인해 주세요');return}
   if(r.d&&r.d.e){toast(WISHE[r.d.e]||'보내지 못했어요');return}I.value='';toast('바라는 점을 보냈어요. 고마워요!');wishMine()}
-function mcOpen(path){if(noNet())return;waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/${path}" title="오락실 · 마린커넥트" allow="autoplay"></iframe>`);gFull()}
+function mcOpen(path,g='mc'){if(noNet())return;waveSet(false);window.WR_GAME=g;store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" src="marine-connect/${path}" title="오락실 · ${g==='tm'?'트리플매치':'마린커넥트'}" allow="autoplay"></iframe>`);gFull()}
 function wishOpen(pre){roomDoor=null;openRoom('lobby');sub(wishView(pre))}window.wishFromPool=()=>wishOpen('[풀장가이드] ');window.wishFrom=t=>wishOpen(t?'['+t+'] ':'');/* 최우수쌤(coach.html) 등 안쪽 화면에서 부름 *//* 풀장가이드(pools.html) 제보 안내에서 부름 */
 /* 비회원 로그인 권하기 (2026-12-21 사용자): 첫날(이 기기에서 처음 켠 날)은 그대로, 둘째 날부터 켤 때 하루 한 번 창 + 진주·XP를 처음 얻을 때 하루 한 번 말풍선. 로그인하면 안 나옴 */
 function gDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}

@@ -7,6 +7,10 @@
 --  · 아이템: 판에서 얻은 것 + 산 것(mc_buy)만큼만 / 하트: 10분에 1개 + 판·광고·산 것만큼만 / 아쿠아리움 단계: 산 만큼만
 -- 단계·생물이 틀리면 마린커넥트 기록만 저장 전으로 되돌리고, 하트·아이템·단계(수조)는 넘친 만큼만 줄인다. 진주·옷·훈련기록은 건드리지 않는다.
 -- 고치면 wr_mcfix 숫자가 올라가고, 게임(account.js FIX)이 서버 기록을 다시 받는다. 걸린 것은 econ_flags → 운영자 ☰ '저장 검사 기록'(이름 'mc:…').
+-- 트리플매치(오락실 두 번째 게임, 2026-12-26): 하트·생물을 함께 쓰므로 여기서 같이 본다. 받은 기록은 지갑 claimed의 'tm:v1:단계:이름'
+--  · 깬 단계(whales:triple:solo:v1): 마린커넥트와 같은 방식(차례로, 두 게임 합쳐 12초에 1판꼴)
+--  · 생물: 5의 배수 단계에서 한 마리 / 아이템: 끝자리 3·8 단계에서 한 개 / 하트 타일: 17의 배수 단계에서 한 번(깨기 전에도 받으므로 다음 단계까지). 이 모양이 아닌 'tm:' 키는 받지 않음
+--  · 아이템 개수(whales:triple:items:v1)와 미션(whales:triple:daily:v1)은 아직 보지 않는다
 -- 가격은 게임 store()·scenes.ts PRICE와 같게 (바꾸면 mc_price도).
 -- 예전 화면이 열려 있는 사람을 위해 2026-12-26 0시(한국)부터 검사한다 (mc_check_from).
 
@@ -32,7 +36,13 @@ create or replace function public.mc_price(k text) returns integer[] language sq
     when 'bomb:1' then '{6,0,0,0,1,0,0}' when 'bomb:5' then '{27,0,0,0,5,0,0}'
     when 'time_plus:1' then '{4,0,0,0,0,1,0}' when 'time_plus:5' then '{18,0,0,0,0,5,0}'
     when 'hammer:1' then '{5,0,0,0,0,0,1}' when 'hammer:5' then '{22,0,0,0,0,0,5}'
-    when 'gift:1' then '{18,0,1,1,1,1,1}' end::integer[] $$;
+    when 'gift:1' then '{18,0,1,1,1,1,1}'
+    -- 트리플매치: 아이템 칸이 달라 진주만 적음 (tmSave.ts ITEM_PRICE, 5개 = 4.5개 값)
+    when 'tm0:1' then '{2,0,0,0,0,0,0}' when 'tm0:5' then '{9,0,0,0,0,0,0}'
+    when 'tm1:1' then '{3,0,0,0,0,0,0}' when 'tm1:5' then '{13,0,0,0,0,0,0}'
+    when 'tm2:1' then '{5,0,0,0,0,0,0}' when 'tm2:5' then '{22,0,0,0,0,0,0}'
+    when 'tm3:1' then '{8,0,0,0,0,0,0}' when 'tm3:5' then '{36,0,0,0,0,0,0}'
+    when 'tm:continue' then '{10,0,0,0,0,0,0}' end::integer[] $$;
 
 create or replace function public.mc_json(t text) returns jsonb language plpgsql immutable set search_path = '' as $$
 declare j jsonb; begin j := t::jsonb; return case when jsonb_typeof(j) = 'object' then j else '{}' end; exception when others then return '{}'; end $$;
@@ -64,27 +74,31 @@ declare me uuid := auth.uid(); a integer[]; n integer; t integer; pr integer; be
 end $$;
 
 create or replace function public.mc_check() returns trigger language plpgsql security definer set search_path = '' as $$
-declare me uuid := new.user_id; od jsonb := '{}'; W constant text := 'whales:local:wallet:v1'; B constant text := 'whales:marine:guest:solo:v1'; A constant text := 'whales:aquarium:v1';
+declare me uuid := new.user_id; od jsonb := '{}'; W constant text := 'whales:local:wallet:v1'; B constant text := 'whales:marine:guest:solo:v1'; A constant text := 'whales:aquarium:v1'; TB constant text := 'whales:triple:solo:v1';
   ow jsonb; nw jsonb; ob jsonb; nb jsonb; oc jsonb; nc jsonb; g public.mc_guard; vc real; vh real; bad text; k text; note text := '';
   n0 integer; n1 integer; mx integer; slots integer; ads integer; d integer; u integer; i integer; have integer; want integer; r record; t0 integer; t1 integer; c1 integer; m1 integer; it jsonb; vp integer[];
+  p0 integer; p1 integer; pm0 integer; pm1 integer; ot jsonb; nt jsonb; tz jsonb := '[]';
   nz jsonb := '[]'; m0 integer; T constant text[] := '{hint,shuffle,bomb,time_plus,hammer}'; base constant integer[] := '{3,2,1,2,1}'; begin
   if now() < public.mc_check_from() then return new; end if;
   if tg_op = 'UPDATE' then od := old.data; end if;
   -- 고친 횟수 표시는 서버 것
   if od ? 'wr_mcfix' then new.data := jsonb_set(new.data, '{wr_mcfix}', od->'wr_mcfix'); else new.data := new.data - 'wr_mcfix'; end if;
-  if new.data->>W is not distinct from od->>W and new.data->>B is not distinct from od->>B and new.data->>A is not distinct from od->>A then return new; end if;
+  if new.data->>W is not distinct from od->>W and new.data->>B is not distinct from od->>B and new.data->>A is not distinct from od->>A and new.data->>TB is not distinct from od->>TB then return new; end if;
   insert into public.mc_guard(user_id) values (me) on conflict do nothing;
   select * into g from public.mc_guard where user_id = me for update;
   vc := least(300, g.cc + greatest(0, extract(epoch from now() - g.at)) / 12); vh := least(5, g.hc + greatest(0, extract(epoch from now() - g.at)) / 600); vp := g.pend;
   begin
-    ow := public.mc_json(od->>W); nw := public.mc_json(new.data->>W); ob := public.mc_json(od->>B); nb := public.mc_json(new.data->>B);
+    ow := public.mc_json(od->>W); nw := public.mc_json(new.data->>W); ob := public.mc_json(od->>B); nb := public.mc_json(new.data->>B); ot := public.mc_json(od->>TB); nt := public.mc_json(new.data->>TB);
     oc := case when jsonb_typeof(ow->'claimed') = 'object' then ow->'claimed' else '{}' end; nc := case when jsonb_typeof(nw->'claimed') = 'object' then nw->'claimed' else '{}' end;
     if od ? W and not (new.data ? W) then bad := 'gone'; end if;   -- 지갑을 통째로 지우고 다시 받기
     -- ① 깬 단계
     select count(*), coalesce(max(case when e ~ '^[0-9]{1,3}$' then e::integer else 9999 end), 0) into n0, m0 from jsonb_object_keys(ob) e;
     select count(*), coalesce(max(case when e ~ '^[0-9]{1,3}$' then e::integer else 9999 end), 0) into n1, mx from jsonb_object_keys(nb) e;
     if bad is null and (mx <> n1 and m0 = n0 or n1 < n0) then bad := 'stage'; end if;
-    if bad is null and n1 - n0 > vc then bad := 'speed'; end if;
+    select count(*), coalesce(max(case when e ~ '^[0-9]{1,3}$' then e::integer else 9999 end), 0) into p0, pm0 from jsonb_object_keys(ot) e;
+    select count(*), coalesce(max(case when e ~ '^[0-9]{1,3}$' then e::integer else 9999 end), 0) into p1, pm1 from jsonb_object_keys(nt) e;
+    if bad is null and (pm1 <> p1 and pm0 = p0 or p1 < p0) then bad := 'tmstage'; end if;
+    if bad is null and (n1 - n0) + (p1 - p0) > vc then bad := 'speed'; end if;
     -- ② 받은 기록: 지울 수 없음, 새 기록은 깬 단계 것만
     if bad is null and exists (select 1 from jsonb_object_keys(oc) e where not nc ? e) then bad := 'claim'; end if;
     if bad is null then
@@ -97,16 +111,29 @@ declare me uuid := new.user_id; od jsonb := '{}'; W constant text := 'whales:loc
            count(*) filter (where id <> 'pearl' and not id = any(T)) > (case when st = 999 then 100 else 1 end)
         or count(*) filter (where id = any(T)) > (case when st % 50 = 0 then 3 when st % 5 = 0 then 1 else 0 end) or count(*) filter (where id = 'pearl') > 3) then bad := 'claim'; end if;
     end if;
+    -- ②-2 트리플매치 받은 기록: 단계마다 정해진 것만 (한 단계에 생물·아이템은 한 번 — 전에 받은 것까지 함께 셈)
+    if bad is null then
+      select coalesce(jsonb_agg(to_jsonb(q)), '[]') into tz from (select split_part(e, ':', 3) st, split_part(e, ':', 4) id, not oc ? e fresh
+        from jsonb_object_keys(nc) e where e ~ '^tm:v1:[1-9][0-9]{0,2}:[a-z0-9_]+$' and nc->e = 'true') q;   -- 키 모양이 하나뿐이라 한 단계의 하트·진주 키도 하나뿐
+      if exists (select 1 from jsonb_object_keys(nc) e where e like 'tm:%' and not oc ? e and e !~ '^tm:v1:[1-9][0-9]{0,2}:[a-z0-9_]+$')
+      or exists (select 1 from jsonb_to_recordset(tz) z(st text, id text, fresh boolean) where fresh and not (case when st ~ '^[1-9][0-9]{0,2}$' then
+           case when id = 'pearl' then st::integer <= p1
+                when id = 'heart' then st::integer % 17 = 0 and st::integer <= p1 + 1
+                when id in ('tm_undo','shuffle','tm_eraser','bomb') then st::integer % 5 = 3 and st::integer <= p1
+                when id ~ '^(0[0-9][1-9]|0[1-9]0|100)$' then st::integer % 5 = 0 and st::integer <= p1 else false end else false end))
+      or exists (select 1 from jsonb_to_recordset(tz) z(st text, id text, fresh boolean) where id not in ('pearl','heart') group by st having count(*) > 1 and bool_or(fresh)) then bad := 'tmclaim'; end if;
+    end if;
     -- ③ 생물: 받은 기록만큼만, 나올 확률을 크게 넘지 않게
     if bad is null and exists (select 1 from jsonb_each(case when jsonb_typeof(nw->'owned') = 'object' then nw->'owned' else '{}' end) e
-        where public.mc_num(e.value) > public.mc_num(ow->'owned'->e.key) + (select count(*) from jsonb_to_recordset(nz) z(st integer, id text, slot boolean, ad boolean) where z.id = e.key)) then bad := 'creature'; end if;
+        where public.mc_num(e.value) > public.mc_num(ow->'owned'->e.key) + (select count(*) from jsonb_to_recordset(nz) z(st integer, id text, slot boolean, ad boolean) where z.id = e.key)
+          + (select count(*) from jsonb_to_recordset(tz) y(st text, id text, fresh boolean) where y.fresh and y.id = e.key)) then bad := 'creature'; end if;
     if bad is null and exists (select 1 from jsonb_to_recordset(nz) z(st integer, id text, slot boolean, ad boolean) where id is not null and id <> 'pearl' and not id = any(T) and st % 10 <> 0 and st <> 999) then
       select count(*) into c1 from jsonb_object_keys(nc) e where e ~ '^clear:v2:[0-9]{1,3}:[a-z0-9]+:0$' and split_part(e, ':', 3)::integer % 10 <> 0 and split_part(e, ':', 3) <> '999' and split_part(e, ':', 4) <> 'pearl' and not split_part(e, ':', 4) = any(T);
       m1 := n1 - n1 / 10;
       if c1 > 3 + .27 * m1 + 4.5 * sqrt(.2 * m1) then bad := 'luck'; end if;
     end if;
     if bad is null then
-      vc := vc - greatest(0, n1 - n0);
+      vc := vc - greatest(0, n1 - n0) - greatest(0, p1 - p0);
       select count(*) filter (where slot), count(*) filter (where ad) into slots, ads from jsonb_to_recordset(nz) z(st integer, id text, slot boolean, ad boolean);
       if new.data ? W then
         -- ④ 아이템
@@ -119,7 +146,7 @@ declare me uuid := new.user_id; od jsonb := '{}'; W constant text := 'whales:loc
           if d > 0 then note := note || 'item '; nw := jsonb_set(nw, array['items', (i-1)::text], to_jsonb(want - d)); end if;
         end loop;
         -- ⑤ 하트
-        have := case when od ? W then public.mc_num(ow->'hearts') else 5 end; want := public.mc_num(nw->'hearts'); d := want - have - ads;
+        have := case when od ? W then public.mc_num(ow->'hearts') else 5 end; want := public.mc_num(nw->'hearts'); d := want - have - ads - (select count(*) from jsonb_to_recordset(tz) y(st text, id text, fresh boolean) where y.fresh and y.id = 'heart');
         if d > 0 then u := least(d, vp[1]); vp[1] := vp[1] - u; d := d - u; end if;
         if d > 0 then u := least(d, slots); slots := slots - u; d := d - u; end if;
         if d > 0 then u := least(d, floor(vh)::integer, greatest(0, 5 - have)); vh := vh - u; d := d - u; end if;
@@ -130,7 +157,7 @@ declare me uuid := new.user_id; od jsonb := '{}'; W constant text := 'whales:loc
       t1 := public.mc_num(public.mc_json(new.data->>A)->'tier'); t0 := greatest(1, g.tier, public.mc_num(public.mc_json(od->>A)->'tier'));
       if t1 > t0 then note := note || 'tier '; new.data := jsonb_set(new.data, array[A], to_jsonb(jsonb_set(public.mc_json(new.data->>A), '{tier}', to_jsonb(t0))::text)); end if;
     else
-      foreach k in array array[W, B, A, 'whales:marine:release:v1', 'whales:dex:met'] loop
+      foreach k in array array[W, B, A, 'whales:marine:release:v1', 'whales:dex:met', TB, 'whales:triple:items:v1', 'whales:triple:daily:v1'] loop
         if od ? k then new.data := jsonb_set(new.data, array[k], od->k); else new.data := new.data - k; end if;
       end loop;
       note := bad;

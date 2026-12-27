@@ -368,6 +368,7 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
 "모든 훈련 도구 기록": "All training records",
 "해양생물 게임을 할 수 있어요.": "Play marine life games.",
 "마린커넥트": "Marine Connect",
+"트리플매치": "Triple Match",
 "프리다이버 찾기": "Find a freediver",
 "닉네임으로 찾아 방명록 남기기": "Search by nickname and leave a note",
 "내 방명록": "My guestbook",
