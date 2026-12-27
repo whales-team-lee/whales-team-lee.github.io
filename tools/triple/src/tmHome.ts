@@ -21,8 +21,8 @@ function row(l:HTMLElement,a:string,b:string,label:string,cls:string,fn:()=>void
 // 타임어택: 깬 10·20·30… 단계 기록 다시 도전
 {const a=id('tt') as HTMLAnchorElement;a.removeAttribute('href');a.setAttribute('role','button');a.tabIndex=0
  a.onclick=e=>{e.preventDefault();show(tr('타임어택','Time attack'));const now=reached(),b=book(),t=times(),l=list();let n=0
-  for(let s=990;s>=10;s-=10){if(s>now)continue;n++;row(l,'STAGE '+s,t[s]?tr('최고 ','Best ')+clockText(t[s]):tr('기록 없음','No record'),b[s]?.stars?tr('다시 도전','Retry'):tr('도전','Play'),'y',()=>location.href='./triple_play.html?stage='+s)}
-  if(!n){const p=document.createElement('p');p.textContent=tr('STAGE 10부터 열려요','Opens at STAGE 10');l.append(p)}}}
+  for(let s=990;s>=10;s-=10){if(s>now||!b[s]?.stars)continue;n++;row(l,'STAGE '+s,t[s]?tr('최고 ','Best ')+clockText(t[s]):tr('기록 없음','No record'),tr('다시 도전','Retry'),'y',()=>location.href='./triple_play.html?stage='+s+'&ta=1')}
+  if(!n){const p=document.createElement('p');p.textContent=tr('STAGE 10을 깨면 열려요','Clear STAGE 10 to open');l.append(p)}}}
 // 1:1 대전 (2026-12-26)
 {const a=id('bt') as HTMLAnchorElement;a.href='./triple_arena.html';a.querySelector('span')!.textContent=tr('1:1 대전','Battle')}
 // 미션: 순위는 서버 연결 전이라 그 자리에 둠

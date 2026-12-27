@@ -21,7 +21,7 @@
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
   - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중'
 운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 V157부터 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 올림(36). 주간 순위 보상(특별 생물)은 아직 없음
-운영전고칠것: 광고 하트(하루 3번, rewards.ts adHeart)·광고 +30초는 '광고 예시' 화면(39, 2026-12-25 사용자 '지금은 예시로') — 실제 광고로
+운영전고칠것: 짧은 광고(tools/triple/src/tmAd.ts, 2026-12-27 대표)의 그림·글·주소는 예시 — 실제 광고로. 광고 하트는 하루 3번(rewards.ts adHeart, 서버 mc_check도 3번)
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
 하트·아이템·생물·깬 단계·아쿠아리움 단계는 저장할 때 서버가 검사(docs/supabase_mcsave.sql, 38). 상점 가격·수조 가격·판 보상 규칙을 바꾸면 그 SQL도 같이 (실시간 대전 진주·목표 보상은 V156부터 서버 mc_battle_pay)
 """
@@ -187,6 +187,66 @@ PATCH = [
   ('src/aquarium.ts',
    "  const dir:1|-1=nx>f.x?1:-1,turn=(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir",
    "  const dir:1|-1=one?f.dir! as 1|-1:(nx>f.x?1:-1),turn=!one&&(mode==='s'||mode==='c')&&f.dir!==undefined&&f.dir!==dir"),
+  # 난이도 (2026-12-27): 11단계부터 대표 속도(55단계 28초)로 잰 '보통 걸리는 시간'에 여유를 곱해 제한 시간을 정함. 숫자는 TEMPO 한 곳. 1~10단계는 그대로
+  ('src/stages.ts', "export function stage(n:number,roll:number,ids:string[]){", """// ===== 난이도 숫자: 여기만 고치면 됨 =====
+export const ITEM_MAX=2 // 한 판에 쓰는 아이템 (다섯 가지 합쳐서)
+export const TEMPO={
+ me:1,    // 기준 속도: 대표가 더 빠르면 줄이고 느리면 늘림 (모든 단계에 곱함)
+ // [단계, 보통 걸리는 시간의 몇 배를 줄지] 사이는 고르게. 1.3배 = 10판에 1번, 1.15배 = 4판에 1번, 1.08배 = 3판에 1번쯤 짐
+ room:[[10,3.4],[20,1.3],[50,1.3],[60,1.15],[150,1.15],[165,1.08],[999,1.08]] as [number,number][],
+ hardEvery:10,hardFrom:20,hard:1, // 어려운 판: 20단계부터 10단계마다 (1배 = 2판에 1번)
+ least:20, // 가장 짧은 시간(초)
+ add:[[51,1],[76,2],[111,3],[151,4],[201,5]] as [number,number][],  // [이 단계부터, 가장자리에 더 얹는 쌍 수]
+ cover:[[81,1],[151,2],[251,3]] as [number,number][]                // [이 단계부터, 장애물이 있는 판에 더 놓는 수]
+}
+export const isHard=(n:number)=>n>=TEMPO.hardFrom&&n%TEMPO.hardEvery===0
+const from=(a:[number,number][],n:number)=>a.reduce((v,[k,x])=>n>=k?x:v,0)
+/** 51단계부터 두 종류를 반씩 섞음 (2026-12-27 대표 결정): 거짓 = 적은 타일·빠른 시간, 참 = 많은 타일과 장애물·긴 시간. 두 단계씩 짝지어 하나씩이라 같은 종류는 두 판까지만 이어지고, 단계만으로 정해져 모든 기기에서 같음. 어려운 판은 번갈아 */
+export function thick(n:number):boolean{
+ if(n<51)return false
+ if(isHard(n))return n/TEMPO.hardEvery%2===1
+ if(isHard(n+1))return !thick(n+1)
+ const a=n%2?n:n-1,first=((Math.imul(a,2654435761)>>>0)>>>15)%2===1   // 짝의 앞쪽
+ return n%2?first:!first
+}
+export function room(n:number){
+ if(isHard(n))return TEMPO.hard
+ const k=TEMPO.room;let v=k[k.length-1][1]
+ for(let i=1;i<k.length;i++)if(n<=k[i][0]){const [a,u]=k[i-1],[b,w]=k[i];v=u+(w-u)*Math.max(0,n-a)/(b-a);break}
+ return v
+}
+/** 단계마다 더하고 빼는 초: 판 모양 때문에 이길 비율이 튀는 것을 고름. tools/marine_tune.mjs 가 만듦 (11단계부터 한 글자씩, M=0) */
+const TUNE='MMMMMMMMMMNMONKMNNKNKMOKNKLKNMRLMKLNMKNOKIIJKLKKKMMNNKLMNLMMMNKONOMOKMOMNLNNNOPGNNOPMROSPNOMKONQLQOILKLNLOMPKNMPNMONKMNLMMMMLMNOJNNMLQOMJNNPGLJNHMJNKOIOLLPPMKNLKMNLMNODKONOLOKSIPNKIOLSIOKRKMMRNOMNKNNNOMNMLNNRJMMEKNMQKPNCKNMUKQOOJPLRHMOOJMPLLNMQNONNHOMQNLLKGOMKJQNJIONSKMIQHNORKOMQJMNRJMNPINLPJQJSKPODIOISKOJIHNQSLMMDLNNOKNPRLNNNGOMQKMPIGNMQHNIJJNNPJMJHIOKPOLPEMLNRKKNDHLMOLMNQIOOQJPQRINOJHOKOJONIKMNQMNMDKNMOHOLCMOQTJLOCHONSHOLRGLPUHKKPLMNDJMQOLMMDHPROLNPEKLNPIOJIJPGNJLMQIMKPILNOJMLRLNNQINQDLNNQLOMEIPHQIMKHKLPPIMOSGONMKLNMJLORKMNSLNNPLNNQHPLJIMOQGOKIHNKPKNNNJMLRKMMQJOQPMMOKJOMLHPIOINQRKMKPHOJQJPMPJNMSKJRRGLNQKKOVKLMPGNNQIOOUIMKSHONRKPMJKMQOMMMRIPNRKMOPKMMOJNJTHPKSINNPJOLOHONOJMOSKLNQJLNTLONOJKLMFLOQIMMVLNKPKNLRHONLMMMPKOMKJOMQLLMULMSPGNOQIPKRHNITLOMQIOMNJQMTLLNRILNLLMNOLMNPKNMRHOKQGNOQGMNRJQMOHMNMOOLWJLMSNLOTJMKNNMJSIMPSKQKPKOJPIOPOJOKPKLORKPNULNKQOMMDLMNPNNLOHLKQHOOOGOLOHRMSOLNQHLLNNLNRKPNMMNMCIPKSKKPQHMMQHNMOIMQVKOMPKONQMQOJOKOMLNNUKMMJHOMPKOIJHOOLKQJQKMNQIOPPLMNRKMMNKPNSHQMPK'
+export const tune=(n:number)=>n>10&&TUNE[n-11]?TUNE.charCodeAt(n-11)-77:0
+/** 기준 속도로 보통 걸리는 시간(초): 판이 크고 장애물이 많을수록 짝을 찾기 어려워 쌍마다 시간이 늘어남 (tools/marine_level.mjs로 잼) */
+export const usual=(pairs:number,covers:number)=>TEMPO.me*(.878*pairs+.043*pairs*pairs+1.111*covers)
+/** 가장자리 타일 위에 한 장씩 더 얹음 (두 장까지, 왼쪽·오른쪽 같은 자리에). 세 장 더미 옆에는 얹지 않음: 비켜 그린 타일이 옆 타일을 다 가려 누를 수 없게 됨 */
+export function pile(rows:string[],pairs:number,n:number){
+ const g=rows.map(r=>[...r]),at=(x:number,y:number)=>g[y]?.[x]??'.',spot:[number,number][]=[]
+ g.forEach((_,y)=>{for(let x=0;x<3;x++){const ok=(c:number)=>at(c,y)==='1'&&![-1,0,1].some(a=>[-1,0,1].some(b=>at(c+a,y+b)==='3'))&&[[c-1,y],[c+1,y],[c,y-1],[c,y+1]].some(([a,b])=>at(a,b)==='.')
+  if(ok(x)&&ok(5-x))spot.push([x,y])}})
+ const free=spot.map((p,i)=>({p,r:Math.imul(n*31+i,2654435761)>>>0})).sort((a,b)=>a.r-b.r)
+ for(let k=0;k<pairs&&k<free.length;k++){const [x,y]=free[k].p;for(const c of [x,5-x])g[y][c]=String(+g[y][c]+1)}
+ return g.map(r=>r.join(''))
+}
+export function stage(n:number,roll:number,ids:string[]){"""),
+  ('src/stages.ts', "const L=layout(SHAPES[name].rows)", "const L=layout(pile(SHAPES[name].rows,thick(n)?from(TEMPO.add,n):0,n))"),
+  ('src/stages.ts', "return Math.min(8,1+Math.floor((n-OBSTACLE_FROM)/18))", "return (thick(n)?from(TEMPO.cover,n):0)+Math.min(8,1+Math.floor((n-OBSTACLE_FROM)/18))"),
+  ('src/stages.ts', "const seconds=Math.max(40,Math.round(cells.length/2*per+(fixed?0:cells.filter(c=>c.z).length*2+obstacleCount(n)*3)))",
+   "const seconds=n>10?Math.max(TEMPO.least,Math.round(usual(kinds,obstacleCount(n))*room(n))+tune(n)):Math.max(40,Math.round(cells.length/2*per+(fixed?0:cells.filter(c=>c.z).length*2+obstacleCount(n)*3)))"),
+  ('tests/obstacles.test.js', "assert.ok(c.size<=8)", "assert.ok(c.size<=11)"),   # TEMPO.cover로 최대 11개
+  # 한 판에 아이템 ITEM_MAX개까지 (쓰였을 때만 셈, 튜토리얼 임무 판은 그대로)
+  ('src/play.ts', "import {rotateArt,stage,award,", "import {ITEM_MAX,rotateArt,stage,award,"),
+  ('src/play.ts', "rocks:Tile[]=[],extra=0,timeUses=0,", "rocks:Tile[]=[],extra=0,timeUses=0,used=0,"),
+  ('src/play.ts', "finalItem='';extra=continues=timeUses=0;", "finalItem='';extra=continues=timeUses=used=0;"),
+  ('src/play.ts', "  function spend(i:number){\n   return change(w=>{if(!w.items[i])return false;w.items[i]--;return true})",
+   "  const usedUp=()=>used>=ITEM_MAX&&!resort()?.tut?.()\n  function spend(i:number){\n   if(usedUp()||!change(w=>{if(!w.items[i])return false;w.items[i]--;return true}))return false\n   used++;return true"),
+  ('src/play.ts', "teaching||!tiles.length||!read().items[i])return", "teaching||!tiles.length||!read().items[i]||usedUp())return"),
+  ('src/play.ts', "b.disabled=!w.items[i]||(i===3&&timeUses>=TIME_MAX)", "b.disabled=!w.items[i]||(i===3&&timeUses>=TIME_MAX)||usedUp()"),
+  # 아이템 줄 위 알약: 남은 횟수 (자리를 차지하지 않게 떠 있음, 튜토리얼 안내가 나올 때는 숨김)
+  ('src/play.ts', "   el('name').classList.toggle('quiet',!teaching?.length)",
+   "   el('name').classList.toggle('quiet',!teaching?.length)\n   el('items').dataset.left=teaching?.length||resort()?.tut?.()?'':usedUp()?tr('아이템을 다 썼어요 (한 판에 ','No items left (')+ITEM_MAX+tr('개까지)',' per stage)'):tr('아이템 남은 횟수 ','Item uses left ')+(ITEM_MAX-used)"),
+  ('src/play2.css', "html body #name.quiet{visibility:hidden}", "html body #name.quiet{visibility:hidden}\nhtml body.ocean.mcp:not(.tm) main #items{position:relative}\n#items[data-left]:not([data-left=''])::before{content:attr(data-left);position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);padding:2px 12px;background:#fff;border:2px solid #050302;border-radius:14px;color:#14324d;font:900 13px/1.4 ui-rounded,'Apple SD Gothic Neo',system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:4}"),
 ]
 PATCH += [
   # ── 2026-12-21 사용자 휴대폰 점검 2차 ──
@@ -665,20 +725,12 @@ PATCH += [
   ('src/wallet.ts', "/** 리조트 레벨 (단독 실행이면 저장값, 없으면 1) */",
    "/** 살 때 서버에 먼저 적기 */\nexport async function serverBuy(k:string){const R=resort();if(!R?.buy)return true;try{return await R.buy(k)}catch{return false}}\n"
    "/** 리조트 레벨 (단독 실행이면 저장값, 없으면 1) */"),
-  ('src/home.ts', "import {tr,en,read,change,level,face} from './wallet'", "import {tr,en,read,change,level,face,serverBuy,adCard} from './wallet'\nlet buying=false\nasync function buyOk(k:string){if(buying)return false;buying=true;const r=await serverBuy(k);buying=false;if(!r)await ask(tr('지금은 살 수 없어요. 잠시 뒤 다시 해 주세요','Cannot buy right now. Please try again soon'),tr('확인','OK'),'');return r}"),
+  ('src/home.ts', "import {tr,en,read,change,level,face} from './wallet'", "import {tr,en,read,change,level,face,serverBuy} from './wallet'\nimport {fullAd,preAd} from './tmAd'\nlet buying=false\nasync function buyOk(k:string){if(buying)return false;buying=true;const r=await serverBuy(k);buying=false;if(!r)await ask(tr('지금은 살 수 없어요. 잠시 뒤 다시 해 주세요','Cannot buy right now. Please try again soon'),tr('확인','OK'),'');return r}"),
   ('src/home.ts', "tr('구매','Buy'),tr('취소','Cancel')))return;if(change(", "tr('구매','Buy'),tr('취소','Cancel')))return;if(!await buyOk(img+':'+(hearts||Math.max(...items))))return;if(change("),
   ('src/home.ts', "   const ok=change(w=>{if(w.pearls<next.price)return false;w.pearls-=next.price;return true})\n",
    "   const paid=await buyOk('tier:'+(tier+1));if(!paid)return\n   const ok=change(w=>{if(paid==='had')return true;if(w.pearls<next.price)return false;w.pearls-=next.price;return true})\n"),
-  # 39. (2026-12-25 사용자 '지금은 예시로 만들기') 광고 자리 예시 화면: 하트 +1(상점)·+30초(실패 창) 공통
-  ('src/wallet.ts', "/** 살 때 서버에 먼저 적기 */",
-   "/** 광고 예시 그림 (실제 광고가 들어올 자리) */\nexport function adCard(){const d=document.createElement('div');d.style.cssText='position:relative;width:100%;aspect-ratio:16/10;margin:10px 0;border-radius:14px;overflow:hidden;background:linear-gradient(#04294a99,#04294a99),url(./ui/ocean_runtime.webp) center/cover;display:grid;place-content:center;gap:6px;text-align:center;color:#fff;text-shadow:0 2px 4px #04294acc';"
-   "d.innerHTML='<b style=\"font-size:20px\"></b><span style=\"font-size:14px\"></span>';"
-   "d.querySelector('b')!.textContent=tr('이 자리에 광고가 나와요','Your ad goes here');d.querySelector('span')!.textContent=tr('광고 문의 · 리조트 안내소','Ads · Resort INFORMATION');return d}\n"
-   "/** 살 때 서버에 먼저 적기 */"),
-  ('src/home.ts', "show(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT','green');let elapsed=0", "show(tr('광고 예시','Sample ad'),'','green');d.append(adCard());let elapsed=0"),
-  ('src/play.ts', "import {change,read,resort,en as english} from './wallet'", "import {change,read,resort,adCard,en as english} from './wallet'"),
-  ('src/play.ts', "     dialog(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT')\n     const pic=document.createElement('img');pic.src='./ui/ocean_runtime.webp';pic.style.cssText='width:100%;height:auto';sheet.append(pic)\n",
-   "     dialog(tr('광고 예시','Sample ad'),'')\n     sheet.append(adCard())\n"),
+  ('src/play.ts', "    button(tr('홈','Home'),()=>location.href='./index.html',true);return\n   }\n   sheet.close()", "    heartWait(sheet,()=>{sheet.querySelector('h2')!.textContent=tr('하트가 찼어요','Heart ready');sheet.querySelector('.primary')?.before(button(tr('시작하기','Play'),begin))})\n    button(tr('홈','Home'),()=>location.href='./index.html',true);return\n   }\n   sheet.close()"),  # 하트가 떨어진 창: 다음 하트까지 남은 시간
+  ('src/play.ts', "import {change,read,resort,en as english} from './wallet'", "import {change,read,resort,en as english} from './wallet'\nimport {heartWait} from './tmHeart'"),
 ]
 
 PATCH += [
@@ -732,6 +784,19 @@ def tile_art(src, out):
         k = min(BW/im.size[0], BH/im.size[1]); im = im.resize((round(im.size[0]*k), round(im.size[1]*k)), Image.LANCZOS)
         c = Image.new('RGBA', (CAN, CAN)); c.alpha_composite(im, ((CAN-im.size[0])//2, (CAN-im.size[1])//2))
         c.save(os.path.join(out, f), quality=90, method=6)
+
+PATCH += [
+  # 49. (2026-12-27 대표) 짧은 광고: 화면은 두 게임이 함께 쓰는 tools/triple/src/tmAd.ts (그림 tools/triple/ui/ad_*.webp). 하트 +1(상점)·+30초(실패 창)는 화면 전체, 판이 끝나고 넘어갈 때 3판마다 가운데 카드. 39(광고 예시 그림)를 대신함
+  ('src/wallet.ts', "first?():boolean,buy?", "first?():boolean,ad?():boolean,buy?"),
+  ('src/home.ts', "  show(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT','green');let elapsed=0\n  const progress=button(d,tr('취소','Cancel')+' · 5',()=>{clearInterval(timer);store()});progress.className='mcb b'\n  const timer=setInterval(()=>{if(!d.open||!progress.isConnected){clearInterval(timer);return}if(document.hidden)return;elapsed++;if(elapsed>=5){clearInterval(timer);if(change(v=>adHeart(v,Date.now())))wallet();store()}else progress.textContent=tr('취소','Cancel')+' · '+(5-elapsed)},1000)",
+   "  fullAd(()=>{const got=change(v=>adHeart(v,Date.now()));wallet();store();if(got)collect('heart',en,d.querySelector('.shopgrid'))})"),
+  ('src/home.ts', "ad.disabled=remaining===0;close()", "ad.disabled=remaining===0;if(remaining)preAd();close()"),
+  ('src/play.ts', "import {change,read,resort,en as english} from './wallet'", "import {change,read,resort,en as english} from './wallet'\nimport {between,fullAd,preAd} from './tmAd'"),
+  ('src/play.ts', "    if(!ad)button(tr('광고 보고 +30초','Watch ad +30s'),()=>{\n     dialog(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT')\n     const pic=document.createElement('img');pic.src='./ui/ocean_runtime.webp';pic.style.cssText='width:100%;height:auto';sheet.append(pic)\n     const cancel=button(tr('취소','Cancel'),()=>{clearInterval(timer);result()})\n     let seconds=5\n     const timer=setInterval(()=>{\n      if(!cancel.isConnected){clearInterval(timer);return}\n      if(document.hidden)return\n      if(!--seconds){clearInterval(timer);ad=true;resumeGame()}\n      else cancel.querySelector('span')!.textContent=tr('취소 ','Cancel ')+seconds\n     },1000)\n    },false,{c:'g',icon:'ad_video'})",
+   "    if(!ad){preAd();button(tr('광고 보고 +30초','Watch ad +30s'),()=>fullAd(()=>{ad=true;resumeGame()}),false,{c:'g',icon:'ad_video'})}"),
+  ('src/play.ts', "()=>{level++;begin()},true,{icon:'next'})", "()=>between(()=>{level++;begin()}),true,{icon:'next'})"),
+  ('src/play.ts', "()=>abandon(()=>{location.href='./index.html'},'home'),won?'':'♥1'],['retry',tr('다시 도전','Try again'),()=>abandon(begin),won?", "()=>between(()=>abandon(()=>{location.href='./index.html'},'home'),true),won?'':'♥1'],['retry',tr('다시 도전','Try again'),()=>between(()=>abandon(begin)),won?"),
+]
 
 # ── 트리플매치 (오락실 두 번째 게임, 2026-12-26): 새 파일은 tools/triple/ 에 있고 빌드 때 더해 넣음. 생물 그림·배경·소리·아쿠아리움·도감을 마린커넥트와 함께 씀
 TRIPLE = os.path.join(REPO, 'tools', 'triple')

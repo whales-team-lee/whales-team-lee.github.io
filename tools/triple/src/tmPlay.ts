@@ -10,14 +10,16 @@ import {gloom} from './failFx'
 import {newCreatures} from './newFx'
 import {comboPop,milestone,comboTimer,comboEnd,isMilestone} from './comboFx'
 import {music,musicRate,musicDuck} from './music'
-import {change,read,resort,adCard,serverBuy,tr,en} from './wallet'
+import {change,read,resort,serverBuy,tr,en} from './wallet'
+import {between,fullAd,preAd} from './tmAd'
 import {limit} from './stages'
 import {KOREA_FROM} from './scenes'
 import {tmStageBg} from './tmScenes'
 import {BASE,ALL_IDS} from './species'
 import {sfx,preload} from './tmSound'
 import {assign} from './tmSpecies'
-import {newGame,pick,legal,undo,safeShuffle,removal,bomb,erasable,continued,stuck,isTimed,timeLimit,TRAY,type Game} from './tmRules'
+import {isNew,FREE_MIX,CONTINUE_MS,CONTINUE_LOW,newGame,pick,legal,undo,safeShuffle,removal,bomb,erasable,continued,stuck,isTimed,timeLimit,ITEM_MAX,TRAY,type Game} from './tmRules'
+import {heartWait} from './tmHeart'
 import type {T} from './tmEngine.mjs'
 import {book,saveBook,reached,items,addItem,ITEMS,ITEM_NAMES,ITEM_PRICE,firstClear,metIds,dailyEvent,saveTime,clockText,heartTaken,takeHeart,type Loot} from './tmSave'
 import './style.css'
@@ -37,11 +39,11 @@ for(const n of ['char_success','char_fail','word_success','word_fail','word_read
 applyQuality()
 
 const CONTINUE_PRICE=10,COMBO_MS=5000
-let level=reached()
+let level=reached(),ta=new URLSearchParams(location.search).get('ta')==='1'   // ta: 홈의 타임어택으로 들어온 판(옛 배치)
 {const q=Number(new URLSearchParams(location.search).get('stage'));if(Number.isInteger(q)&&q>0&&q<=level)level=q}
 let G:Game=newGame(1),face:Record<string,string>={}
 let state:'ready'|'playing'|'paused'|'won'|'lost'='ready'
-let active=false,eraser=false,busy=false,usedItem=false,ad=false,combo=0,best=0,last=-Infinity,total=0,serial=0
+let active=false,eraser=false,busy=false,used=0,ad=false,combo=0,best=0,last=-Infinity,total=0,serial=0
 let timed=false,limitMs=0,startAt=0,spent=0,lastTick=-1,reason:'full'|'time'|'locked'='full'
 
 // 위쪽 바: 일시정지 · 지갑 · 콤보
@@ -94,8 +96,8 @@ function draw(){
  for(const [id,v] of views)if(!live.has(id)){v.n.remove();views.delete(id)}
  trayBox.classList.toggle('warn',G.tray.length>=TRAY-2&&state==='playing')
  el('status').textContent=tr('남은 타일 ','Tiles left ')+(G.board.length+G.tray.length)
- const have=items();buttons.forEach((b,i)=>{b.querySelector('i')!.textContent=have[i]?String(have[i]):'+';b.disabled=timed;b.classList.toggle('armed',i===2&&eraser)})
- const nm=el('name');nm.textContent=eraser?tr('지울 타일을 고르세요','Pick a tile to erase'):timed&&!startAt&&state==='playing'?tr('첫 타일을 누르면 시간이 시작돼요','Time starts on your first tap'):level===1?tr('같은 생물 3개를 쟁반에 모으세요','Collect 3 matching creatures'):''
+ const have=items();buttons.forEach((b,i)=>{b.querySelector('i')!.textContent=have[i]?String(have[i]):'+';b.disabled=timed||usedUp();b.classList.toggle('armed',i===2&&eraser)})
+ const nm=el('name');nm.textContent=eraser?tr('지울 타일을 고르세요','Pick a tile to erase'):timed&&!startAt&&state==='playing'?tr('첫 타일을 누르면 시간이 시작돼요','Time starts on your first tap'):level===1?tr('같은 생물 3개를 쟁반에 모으세요','Collect 3 matching creatures'):timed||resort()?.tut?.()?'':usedUp()?tr('아이템을 다 썼어요 (한 판에 ','No items left (')+ITEM_MAX+tr('개까지)',' per stage)'):tr('아이템 남은 횟수 ','Item uses left ')+(ITEM_MAX-used)
  document.body.classList.toggle('lesson',!!nm.textContent);document.body.classList.toggle('timed',timed)
 }
 function comboShow(){el('combo').innerHTML='<small>COMBO</small>×'+combo;comboTimer(el('combo'),combo,COMBO_MS)}
@@ -150,6 +152,7 @@ function after(){
  if(state!=='playing'||landing.length)return
  if(!G.board.length&&!G.tray.length){win();return}
  if(G.tray.length>=TRAY){reason='full';lose();return}
+ if(level>FREE_MIX){if(!ta&&G.board.length&&!G.board.some(t=>legal(G,t))){reason='locked';lose()}return}   // 21단계부터는 공짜로 섞어 주지 않음(섞기 아이템·이어하기로만). 고를 타일이 하나도 없으면 멈춘 것처럼 보이지 않게 바로 알림
  if(timed||!stuck(G))return
  if(G.board.some(t=>t.special)){reason='locked';lose();return}
  if(TRAY-G.tray.length>=2&&safeShuffle(G)){sfx('shuffle');spin();toast(tr('자동으로 섞었어요','Auto-shuffled'))}
@@ -158,9 +161,10 @@ function spin(){for(const t of G.board){const n=views.get(t.id)?.n.querySelector
 function toast(s:string){const b=document.createElement('b');b.className='tmtoast';b.textContent=s;document.querySelector('main')!.append(b);b.animate([{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translate(-50%,0)',offset:.12},{opacity:1,transform:'translate(-50%,0)',offset:.85},{opacity:0,transform:'translate(-50%,-6px)'}],{duration:1700}).onfinish=()=>b.remove()}
 
 // ---- 아이템
-function spend(i:number){if(!addItem(i,-1))return false;usedItem=true;return true}
+const usedUp=()=>used>=ITEM_MAX&&!resort()?.tut?.()
+function spend(i:number){if(!addItem(i,-1))return false;used++;return true}
 function use(i:number){
- if(state!=='playing'||busy||landing.length||sheet.open||timed)return
+ if(state!=='playing'||busy||landing.length||sheet.open||timed||usedUp())return
  if(!items()[i]){buy(i);return}
  if(i===2){eraser=!eraser;sfx('click');draw();return}
  eraser=false
@@ -234,13 +238,13 @@ function count3(){const run=++serial;state='ready';fly.style.visibility='';cue('
 
 function begin(){
  endAttempt();serial++
- if(!read().hearts&&!resort()?.tut?.()){state='paused';active=false;dialog(tr('하트 충전 중','Recharging'),tr('10분마다 하트 한 개가 충전됩니다.','One heart recharges every ten minutes.'));sheet.className='ribbon';button(tr('홈','Home'),home,true,{icon:'home'});return}
+ if(!read().hearts&&!resort()?.tut?.()){state='paused';active=false;dialog(tr('하트 충전 중','Recharging'),tr('10분마다 하트 한 개가 충전됩니다.','One heart recharges every ten minutes.'));sheet.className='ribbon';heartWait(sheet,()=>{sheet.querySelector('h2')!.textContent=tr('하트가 찼어요','Heart ready');sheet.querySelector('.primary')?.before(button(tr('시작하기','Play'),begin,false,{icon:'heart'}))});button(tr('홈','Home'),home,true,{icon:'home'});return}
  if(sheet.open)sheet.close()
- active=true;eraser=busy=usedItem=ad=false;combo=best=0;last=-Infinity;landing=[];startAt=spent=0;lastTick=-1;resumeClock=false
- history.replaceState(null,'','?stage='+level)
+ active=true;eraser=busy=ad=false;used=combo=best=0;ta&&=isTimed(level)&&!!book()[level]?.stars;last=-Infinity;landing=[];startAt=spent=0;lastTick=-1;resumeClock=false
+ history.replaceState(null,'','?stage='+level+(ta?'&ta=1':''))
  document.documentElement.style.setProperty('--stage-bg','url('+new URL(tmStageBg(level),location.href).href+')')
  const k='whales:tmart:v1:'+level;let turn=0;try{turn=Number(localStorage.getItem(k))||0;localStorage.setItem(k,String((turn+1)%997))}catch{}
- G=newGame(level);if(heartTaken(level))for(const t of G.board)if(t.k==='heart_bonus')t.k='hb'   // 이미 받은 하트 타일은 생물로
+ G=newGame(level,ta);if(heartTaken(level))for(const t of G.board)if(t.k==='heart_bonus')t.k='hb'   // 이미 받은 하트 타일은 생물로
  total=G.board.length;timed=isTimed(level);limitMs=timed?timeLimit(total)*1000:0
  face=assign([...new Set(G.board.map(t=>t.k))].filter(x=>x!=='heart_bonus'),level,turn)
  const xs=G.board.map(t=>t.x),ys=G.board.map(t=>t.y);bounds={x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}
@@ -255,13 +259,13 @@ function begin(){
 let loot:Loot[]=[],fresh:string[]=[],stars=0,newBest=false,took=0
 function win(){
  took=elapsed();state='won';active=false;startAt=0;serial++;musicRate(1)
- stars=G.continued||ad?1:usedItem?2:3
+ stars=G.continued||ad?1:used?2:3
  const b=book(),first=!b[level]?.stars
  const seen=metIds(),onBoard=[...new Set(Object.values(face))],pool=level>=KOREA_FROM?ALL_IDS:BASE.map(t=>t.id)
  loot=first?firstClear(level,onBoard,pool,seen):[]
  fresh=loot.map(x=>x.id).filter(id=>ALL_IDS.includes(id)&&!seen.has(id))
  b[level]={stars:Math.max(stars,b[level]?.stars||0),score:0};saveBook(b);dailyEvent('wins')
- newBest=timed&&saveTime(level,took)
+ newBest=timed&&!G.continued&&!ad&&(ta||!isNew(level))&&saveTime(level,took)   // 최고 기록은 옛 배치에서, 이어하지 않고 깬 것끼리만
  try{resort()?.win?.()}catch{}
  sfx('win');musicDuck(3000);setTimeout(result,reduced?0:350)
 }
@@ -271,24 +275,24 @@ function result(){
  if(won&&fresh.length){const ids=fresh;fresh=[];void newCreatures(ids,en,(n,d)=>sfx(n,d)).then(result);return}
  try{resort()?.played?.()}catch{}
  const why={full:tr('쟁반이 가득 찼어요','The tray is full'),time:tr('시간이 다 됐어요','Time is up'),locked:tr('고를 수 있는 타일이 없어요','No tiles left to pick')}[reason]
- dialog(won?'SUCCESS!':'FAIL',won?'STAGE '+level+(timed?' · '+clockText(took)+(newBest?tr(' · 최고 기록',' · Best time'):''):' · '+tr('최고 콤보 ','Best combo ')+best):why+' · STAGE '+level)
+ dialog(won?'SUCCESS!':'FAIL',won?'STAGE '+level+(timed?' · '+clockText(took)+(newBest?tr(' · 최고 기록',' · Best time'):''):' · '+tr('최고 콤보 ','Best combo ')+best):why+' · STAGE '+level+' · '+tr('최고 콤보 ','Best combo ')+best)
  const h=sheet.querySelector('h2')!;h.className='resultWord';h.innerHTML='<img alt="'+(won?'SUCCESS!':'FAIL')+'" src="./ui/word_'+(won?'success':'fail')+'.webp">'
  const hero=new Image();hero.src='./ui/char_'+(won?'success':'fail')+'.webp';hero.alt='';hero.className='resultChar '+(won?'success':'fail');h.after(hero)
  if(won){
   const st=document.createElement('div');st.className='stars';st.setAttribute('aria-label',stars+' / 3');for(let i=0;i<3;i++){const s=new Image();s.src='./ui/star.webp';s.alt='';if(i>=stars)s.className='empty';st.append(s)}
   sheet.className='victory';partyBurst(sheet,hero);vibrate(60);hero.after(st);playStars(st,stars,i=>sfx('star'+(i+1)))
   if(loot.length){const box=document.createElement('div');box.className='loot';for(const it of loot){const i=ITEMS.indexOf(it.id),n=prize(it.id,en),s=n.querySelector('strong')!;if(i>=0)s.textContent=ITEM_NAMES[i][+en]+' +'+it.count;else if(it.count>1)s.textContent=s.textContent!.replace(/\+1$/,'+'+it.count);box.append(n)}sheet.append(box);setTimeout(()=>sfx('pearl'),480)}
-  if(level<limit)button(tr('다음 단계','Next stage'),()=>{level++;begin()},true,{icon:'next'})
+  if(level<limit)button(tr('다음 단계','Next stage'),()=>between(()=>{level++;ta=false;begin()}),true,{icon:'next'})
  }else{
   sheet.className='timeout';gloom(sheet,hero);vibrate(40);sfx('fail');musicDuck(2200)
-  const next=timed?null:continued(G)
-  const go=()=>{G=next!;sheet.close();combo=0;last=-Infinity;comboShow();draw();state='ready';count3()}
+  const next=ta?null:continued(G,timed,reason==='time')   // 홈의 타임어택은 이어하기 없음
+  const go=()=>{G=next!;if(timed){if(reason==='time'){spent=limitMs;limitMs+=CONTINUE_MS}else limitMs=Math.max(limitMs,spent+CONTINUE_LOW);lastTick=-1;tick()}sheet.close();combo=0;last=-Infinity;comboShow();draw();state='ready';count3()}
   if(next){
    const b=button(tr('이어하기 ','Continue ')+CONTINUE_PRICE,async()=>{if(!await serverBuy('tm:continue'))return;if(change(w=>{if(w.pearls<CONTINUE_PRICE)return false;w.pearls-=CONTINUE_PRICE;return true}))go()},false,{c:'r',icon:'pearl'});b.disabled=read().pearls<CONTINUE_PRICE;if(!b.disabled)b.classList.add('breathe')
-   if(!ad)button(tr('광고 보고 이어하기','Watch ad to continue'),()=>{dialog(tr('광고 예시','Sample ad'));sheet.append(adCard());let s=5;const c=button(tr('취소 ','Cancel ')+s,()=>{clearInterval(tm);result()});const tm=setInterval(()=>{if(!c.isConnected){clearInterval(tm);return}if(document.hidden)return;if(!--s){clearInterval(tm);ad=true;go()}else c.querySelector('span')!.textContent=tr('취소 ','Cancel ')+s},1000)},false,{c:'g',icon:'ad_video'})
+   if(!ad){preAd();button(tr('광고 보고 이어하기','Watch ad to continue'),()=>fullAd(()=>{ad=true;go()}),false,{c:'g',icon:'ad_video'})}
   }
  }
- rounds([['home',tr('홈','Home'),()=>abandon(home,'home'),won?'':'♥1'],['retry',tr('다시 도전','Try again'),()=>abandon(begin),won?'':'♥1']])
+ rounds([['home',tr('홈','Home'),()=>between(()=>abandon(home,'home'),true),won?'':'♥1'],['retry',tr('다시 도전','Try again'),()=>between(()=>abandon(begin)),won?'':'♥1']])
  sheet.classList.add('wait');const run=serial;setTimeout(()=>{if(run===serial)sheet.classList.remove('wait')},won?2300:1500)
 }
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=window.setTimeout(()=>{fly.classList.add('still');measure();draw();requestAnimationFrame(()=>fly.classList.remove('still'))},80)})
