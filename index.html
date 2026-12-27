@@ -68,7 +68,7 @@
 #drawer .di i{background:#FFFDF8;border:1px solid #B6D6D0;border-radius:50%}
 #drawer .di:active{background:#E3F7F2}
 #drawer hr{border-top-color:#DCE9E3}
-#drawer .dadm{margin:10px 12px 0;padding:8px 0 4px;background:#EFE9FA;border:1px solid #CFC2EC;border-radius:12px}#drawer .dadm>b{display:block;padding:0 18px 2px;font:800 12px var(--font);color:#5B4A8A}#drawer .dadm .di:active{background:#E2D8F5}#drawer .dadm>.dah{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-8px 0 -4px;padding:0 14px 0 18px;border:0;background:none;color:#5B4A8A;font:800 14px var(--font);text-align:left;cursor:pointer}.dah em{font:800 12px var(--font);background:#E8473F;color:#fff;border-radius:999px;padding:2px 7px}.dah em:empty{display:none}.dah i{margin-left:auto;width:9px;height:9px;border:solid #5B4A8A;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.dah[aria-expanded=true] i{transform:rotate(225deg) translate(-2px,-2px)}.dadm .daon{margin:4px 14px 6px;padding:8px 10px;border-radius:9px;background:#FFFDF8;text-align:center;color:#5B4A8A;font:700 12px/1.45 var(--font)}.dadm .daon b{display:block;font:850 17px var(--font);color:#123F50}/* 2026-12-18 운영자 칸은 다른 색으로 맨 아래 */
+#drawer .dadm{margin:10px 12px 0;padding:8px 0 4px;background:#EFE9FA;border:1px solid #CFC2EC;border-radius:12px}#drawer .dadm>b{display:block;padding:0 18px 2px;font:800 12px var(--font);color:#5B4A8A}#drawer .dadm .di:active{background:#E2D8F5}#drawer .dadm>.dah{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:-8px 0 -4px;padding:0 14px 0 18px;border:0;background:none;color:#5B4A8A;font:800 14px var(--font);text-align:left;cursor:pointer}.dah em{font:800 12px var(--font);background:#E8473F;color:#fff;border-radius:999px;padding:2px 7px}.dah em:empty{display:none}.dah i{margin-left:auto;width:9px;height:9px;border:solid #5B4A8A;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.dah[aria-expanded=true] i{transform:rotate(225deg) translate(-2px,-2px)}.dadm .daon{margin:4px 14px 6px;padding:4px 10px;border-radius:9px;background:#FFFDF8;text-align:center;color:#5B4A8A;font:700 12px/1.45 var(--font)}/* 2026-12-18 운영자 칸은 다른 색으로 맨 아래 */
 /* 레스토랑 채팅방 (2026-12-17) */
 #room.chat:not([hidden]){display:flex;flex-direction:column;overflow:hidden;bottom:auto!important;height:var(--vvh,var(--dvh,100dvh));transform:translateY(var(--vvt,0px));padding:calc(var(--sat) + 58px) 12px calc(var(--sab) + 8px)!important}#room.chat.kb{padding-bottom:8px!important}
 .ch1{flex:none;display:flex;align-items:center;gap:6px;width:100%;max-width:620px;margin:0 auto 6px;color:#123F50}.ch1>b{font:850 17px var(--font)}.ch1>span{font:700 12px var(--font);color:#526f78}.ch1>i{flex:1}.ch1 button{height:32px;padding:0 10px;border:1px solid #B6D6D0;border-radius:999px;background:#FFFDF8;color:#008183;font:800 12px var(--font);cursor:pointer;white-space:nowrap}.ch1 button[hidden]{display:none}
@@ -629,7 +629,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 .emotes .emx .emo{position:relative;width:36px;height:36px;border-radius:10px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.82)}.emotes .emx .emo img{width:28px;height:28px}.emotes .emx .emo::before{content:'';position:absolute;inset:-6px -3px}
 .emotes .emx .emo[aria-pressed=true]{background:#0E5E8C}
 /* 2026-12-25 사용자: 소리·동작 버튼도 위쪽 버튼(지도·확성기·내 캐릭터)과 같은 모양 */
-.zooms{bottom:calc(var(--sab) + 70px);gap:8px}#wxBtn{display:grid;place-items:center;color:#1F2A33;padding:0}#wxBtn[aria-pressed=false]{color:#7C8B94}@media(orientation:portrait){body:has(.ask:not([hidden])) #wxBtn{visibility:hidden}}/* 아래쪽 막대가 뜨면 반쯤 가려지므로 숨김 */#muteBtn,#emoT,#wxBtn{box-sizing:border-box;width:40px;height:40px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25);backdrop-filter:none}
+.zooms{bottom:calc(var(--sab) + 70px);gap:8px}#wxBtn{display:grid;place-items:center;color:#1F2A33;padding:0}#wxBtn.off{color:#7C8B94}#wxBtn[aria-expanded=true]{background:#D6F5EF}.wxp{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--sab) + 168px);width:min(312px,calc(100vw - 24px));box-sizing:border-box;padding:12px;border:2px solid #5CCFC0;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(10,30,40,.28);z-index:9;text-align:center;color:#123F50}.wxp[hidden]{display:none}.wxp p{margin:0 0 5px;font:800 12px/1.3 var(--font);color:#526F78}.wxp div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}.wxp div:last-child{grid-template-columns:1fr 1fr;margin:0}.wxp button{min-width:0;height:38px;padding:0;border:1px solid #B6D6D0;border-radius:10px;background:#fff;color:#123F50;font:700 13px/1.1 var(--font);text-align:center}.wxp button[aria-pressed=true]{background:#008183;border-color:#008183;color:#fff}.wxp.off div:not(:last-child) button{opacity:.5}@media(orientation:landscape) and (max-height:480px){.wxp{right:calc(max(12px,env(safe-area-inset-right,0px)) + 50px);bottom:calc(var(--sab) + 84px)}}@media(orientation:portrait){body:has(.ask:not([hidden])) #wxBtn{visibility:hidden}}/* 아래쪽 막대가 뜨면 반쯤 가려지므로 숨김 */#muteBtn,#emoT,#wxBtn{box-sizing:border-box;width:40px;height:40px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25);backdrop-filter:none}
 .emotes .emx .emo{box-sizing:border-box;border:2px solid #5CCFC0;border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25)}#emoT[aria-expanded=true]{background:#D6F5EF}#emoT img{width:28px;height:28px}
 /* 2026-12-21 버디 게시판: 버튼 높이 줄이기(글씨 그대로) · 정렬 줄 · 레벨·지역·장소는 한 줄. 누르는 범위는 보이는 것보다 위아래로 넓게 */
 .bdh button{height:34px;padding:0 14px}.bdk button{height:36px}.bdf .bds,#bdS,#bdDd{height:38px}.bdc{padding:9px 12px}.bdcs{margin:3px 0 -2px;gap:0 6px}.bdcx{display:flex;gap:5px;min-width:0;max-width:100%}.bdcx.w{flex-wrap:wrap}
@@ -763,7 +763,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인<em></em></button>  <button class="di" id="dBug" type="button" data-dact="bugadm"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고 확인<em></em></button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div></div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V203</div>
+ <div class="dver">V204</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -779,7 +779,8 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div id="toast" hidden></div><div id="safeLR" aria-hidden="true"></div>
 <button type="button" class="shout nok" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
-<div class="zooms"><button class="zoom" id="wxBtn" type="button" aria-label="시간·날씨 끄기" aria-pressed="true"></button><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기"></button></div>
+<div class="wxp" id="wxPan" role="group" aria-label="시간·날씨 고르기" hidden></div>
+<div class="zooms"><button class="zoom" id="wxBtn" type="button" aria-label="시간·날씨 고르기" aria-expanded="false" aria-controls="wxPan"></button><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기"></button></div>
 <div id="fx" aria-hidden="true"></div><div id="ptr" hidden aria-hidden="true"><img src="act/hand.webp?v=1222" alt=""></div>
 <div class="tut" id="tut" hidden role="status"></div>
 <div class="tut" id="dogBar" hidden role="status"></div><!-- 강아지 산책 -->
@@ -792,9 +793,9 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
-<script src="weather.js?v=1"></script><!-- 시간·날씨 (서울) -->
+<script src="weather.js?v=2"></script><!-- 시간·날씨 (서울) -->
 <script src="account.js?v=1238"></script>
-<script src="lang_en.js?v=1245"></script>
+<script src="lang_en.js?v=1246"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1675,9 +1676,9 @@ async function chBlocks(from){DM.tok++;if(from)CHT.bk=from;CHT.tok++;const tok=C
 /* 운영자: 신고 확인 · 정지 목록. 권한은 서버가 확인함(chat_need_admin) */
 let dmSeen=0,gbSeen=0,bdwSeen=0;
 function drawRep(){const m=AC.me||{},dm=acIn()?+m.dm||0:0,ct=m.adm?+m.ct||0:0,ws=m.adm?+m.ws||0:0,bg=m.adm?+m.bg||0:0,an=(m.adm?+m.rep||0:0)+ct+ws+bg,n=an+dm,d=document.getElementById('dRep'),b=document.getElementById('menuBtn');d.hidden=!m.adm;document.getElementById('dAdm').hidden=!m.adm;d.querySelector('em').textContent=(m.adm&&+m.rep)||'';document.querySelector('#dWish em').textContent=ws||'';document.querySelector('#dBug em').textContent=bg||'';document.querySelector('#dAh em').textContent=an>99?'99+':an||'';{const c=document.getElementById('dCert');c.hidden=!m.adm;c.querySelector('em').textContent=ct||''}certTell();document.querySelector('#dDm em').textContent=dm||'';/* 2026-12-21 사용자: 쪽지·방명록·버디 신청 알림을 한 말풍선에 모아 6초 (전에는 같은 때 오면 마지막 것만 3초) */const tell=[];if(+m.gb>gbSeen&&acIn()&&roomOpen!=='home')tell.push('방명록에 새 글이 있어요');gbSeen=+m.gb||0;if(+m.bdw>bdwSeen&&acIn()&&roomOpen!=='buddy')tell.push('버디 모임에 참여 신청이 왔어요');bdwSeen=+m.bdw||0;if(dm>dmSeen&&!document.getElementById('dmL')&&roomOpen!=='dm')tell.push('새 쪽지가 왔어요');dmSeen=dm;if(tell.length){toast(tell.map(KT).join('\n'));toastT=6}b.classList.toggle('rep',n>0);b.dataset.n=n>99?'99+':n||''}
-/* 운영자 칸 (2026-12-27 대표님): 기본은 접힘, 접혀 있어도 확인할 수가 보임. 접속한 회원 수는 펼칠 때만 서버에 물음(운영자가 아니면 서버가 거절) */
+/* 운영자 칸 (2026-12-27 대표님): 기본은 접힘, 접혀 있어도 확인할 수가 보임. 접속 인원은 펼칠 때만 서버에 물음(운영자가 아니면 서버가 거절) */
 function admFold(open){const h=document.getElementById('dAh'),b=document.getElementById('dAb');h.setAttribute('aria-expanded',!!open);b.hidden=!open;if(open)admOn()}
-async function admOn(){const e=document.getElementById('dOn');e.textContent='접속한 회원 세는 중…';const r=await chRpc('adm_online');e.innerHTML=r.err?KT(r.err==='PGRST202'?'준비중':'접속한 회원 수를 불러오지 못했어요'):`<b>접속한 회원 ${+r.d}명</b>메인 맵·오락실·훈련·채팅 화면 기준<br>클럽스트리트와 비회원은 빠져요`}
+async function admOn(){const e=document.getElementById('dOn');e.textContent='접속 인원 세는 중';const r=await chRpc('adm_online');e.textContent=r.err?KT(r.err==='PGRST202'?'준비중':'접속 인원을 불러오지 못했어요'):`접속 인원 ${+r.d}명`}
 document.getElementById('dAh').onclick=()=>admFold(document.getElementById('dAb').hidden);
 /* 처리 결과 줄: 누가·언제·어떻게. 다른 운영자가 먼저 처리했으면 알려 줌 */
 const admBy=(x,w,at)=>`<p class="admby"><b>${w}</b> · ${x.by?ESC(x.by):KT('처리한 사람 기록 없음')} · ${chDay(at)} ${chTime(at)}</p>`,ACTW={clear:'문제없음',hide:'가림',chat:'채팅 정지',account:'계정 정지'},admDone=d=>toast(`${d.by?d.by+'님이':'다른 운영자가'} 이미 확인했어요`);
@@ -2060,12 +2061,18 @@ let faceSrc=null;
 function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=document.getElementById('faceCv'),x=c.getContext('2d');x.clearRect(0,0,96,96);
   /* 얼굴과 상체까지 (2026-12-19 사용자): 칸(220×320)의 머리 위부터 약 175px를 96px에 */const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),top=305-t,k=96/175;x.imageSmoothingQuality='high';x.drawImage(cell,(96-220*k)/2,-(top-8)*k,220*k,320*k)}
 /* 2026-12-15 언어 바꾸기: ☰ 메뉴 글자·언어 버튼, 열려 있는 안내소는 다시 그림 */
-function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();kAll();document.querySelectorAll('iframe').forEach(kFrame);BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
-/* 소리 단추 위의 날씨 단추: 누르면 시간·날씨 켜기/끄기. 그림은 지금 맵에 보이는 날씨(맑은 밤은 달), 끄면 흐린 색에 빗금 */
+function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();wxPop();kAll();document.querySelectorAll('iframe').forEach(kFrame);BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
+/* 소리 단추 위의 날씨 단추: 누르면 시간·날씨 고르는 창(wxPan). 그림은 지금 맵에 보이는 날씨(맑은 밤은 달), 끄면 흐린 색에 빗금 */
 const WXI={sun:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>',moon:'<path d="M19.6 14.4A8.2 8.2 0 0 1 9.6 4.4a8.2 8.2 0 1 0 10 10z" fill="currentColor"/>',cloud:'<path d="M7 18.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.6 1A3.6 3.6 0 0 1 17 18.5z" fill="currentColor"/>',rain:'<path d="M7 14a3.6 3.6 0 0 1-.4-7.2 5.4 5.4 0 0 1 10.4.9A3.2 3.2 0 0 1 17 14z" fill="currentColor"/><path d="M8.4 17.6l-1.1 3M12.8 17.6l-1.1 3M17.2 17.6l-1.1 3"/>',snow:'<path d="M7 14a3.6 3.6 0 0 1-.4-7.2 5.4 5.4 0 0 1 10.4.9A3.2 3.2 0 0 1 17 14z" fill="currentColor"/><path d="M7.6 18.3h.01M12 20.8h.01M16.4 18.3h.01" stroke-width="3.2"/>'};let wxKey='';
-function wxIcon(){const on=WX.S.on,w=on?(WX.S.cur||'sun'):'sun',i=w==='sun'&&on&&WX.S.h<-1?'moon':w,k=i+on+LANG;if(k===wxKey)return;wxKey=k;const b=document.getElementById('wxBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+WXI[i]+(on?'':'<path d="M4 20.5L20 3.5" stroke="#fff" stroke-width="5.5"/><path d="M4 20.5L20 3.5"/>')+'</svg>';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',KT(on?'시간·날씨 끄기':'시간·날씨 켜기'))}
-function wxSet(on){store('wr_wx',on?'1':'0');WX.set(on);wxRow();wxIcon()}
-document.getElementById('wxBtn').onclick=()=>wxSet(!WX.S.on);setInterval(wxIcon,1000);
+function wxIcon(){const on=WX.S.on,w=on?(WX.S.cur||'sun'):'sun',i=w==='sun'&&on&&WX.S.h<-1?'moon':w,k=i+on+LANG;if(k===wxKey)return;wxKey=k;const b=document.getElementById('wxBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+WXI[i]+(on?'':'<path d="M4 20.5L20 3.5" stroke="#fff" stroke-width="5.5"/><path d="M4 20.5L20 3.5"/>')+'</svg>';b.classList.toggle('off',!on);b.setAttribute('aria-label',KT('시간·날씨 고르기'))}
+function wxSet(on){store('wr_wx',on?'1':'0');WX.set(on);wxRow();wxIcon();wxPop()}
+/* 고르는 창 (2026-12-27 대표님): 고른 것은 내 화면에만(WX.pick). 꺼 둔 채 시간·날씨를 고르면 함께 켜짐. 보트·요가·진주 등은 늘 실제 시간 */
+const WXT=[['시간','t',[['','지금'],['am','아침'],['day','낮'],['dusk','노을'],['night','밤']]],['날씨','w',[['','실제'],['sun','맑음'],['cloud','흐림'],['rain','비'],['snow','눈']]],['','o',[['1','켜기'],['0','끄기']]]],WXE={'아침':'Dawn','낮':'Day','밤':'Night'};
+var wxPan=document.getElementById('wxPan'),wxBtn=document.getElementById('wxBtn');
+function wxPop(){if(wxPan.hidden)return;const L=t=>LANG==='en'?WXE[t]||KT(t):t,on=WX.S.on;wxPan.classList.toggle('off',!on);wxPan.innerHTML=WXT.map(([h,k,v])=>(h?`<p>${L(h)}</p>`:'')+'<div>'+v.map(([i,n])=>`<button type="button" data-wx="${k}:${i}" aria-pressed="${k==='o'?(i==='1')===on:on&&WX.PK[k]===i}">${L(n)}</button>`).join('')+'</div>').join('')}
+function wxOpen(on){wxPan.hidden=!on;wxBtn.setAttribute('aria-expanded',on);wxPop()}
+wxPan.onclick=e=>{const b=e.target.closest('[data-wx]');if(!b)return;const[k,v]=b.dataset.wx.split(':');if(k==='o'){wxSet(v==='1');return}WX.pick(k==='t'?v:WX.PK.t,k==='w'?v:WX.PK.w);if(!WX.S.on)wxSet(true);wxIcon();wxPop()};
+wxBtn.onclick=()=>wxOpen(wxPan.hidden);document.addEventListener('pointerdown',e=>{if(!wxPan.hidden&&!e.target.closest('#wxPan,#wxBtn'))wxOpen(false)},true);setInterval(wxIcon,1000);
 /* ☰ 메뉴 '시간·날씨 보이기' 줄: 켜고 끄기와 지금 날씨 */
 function wxRow(){const b=document.getElementById('dWx'),m=WX.min(),w={sun:'맑음',cloud:'흐림',rain:'비',snow:'눈'}[WX.wx];b.setAttribute('aria-checked',WX.S.on);b.querySelector('small').textContent=KT('서울')+` ${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`+(w?` · ${KT(w)} · ${KT('자료 기상청')}`:'')}
 function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;wxRow();document.getElementById('dKakao').hidden=acIn();document.getElementById('dKnote').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
@@ -2398,7 +2405,7 @@ function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,4.4]:t.id==='photo'?[PHOTO.x
 var gateOn=true,going=false;function checkGate(){const g=W.gate;if(going||riding()||roomOpen)return;if(!inPoly13(g.poly,P.x,P.y)){gateOn=false;return}if(gateOn)return;gateOn=true;const lk=lvLock(g.id);if(lk)toast(lvMsg(lk));else if(DW.o)toast('산책을 마치면 갈 수 있어요');else mapGo(g)}
 const MAPBACK={x:252,y:361.5,dir:'right'};function mapGo(t){if(noNet())return;const c=t.id==='club';P.path=[];P.sit=null;store(POSK,JSON.stringify(c?MAPBACK:{x:W.start[0],y:W.start[1],dir:'left'}));if(c)store('wr_posclub','null');
   going=true;P.v=0;toast(c?'클럽스트리트로 가는 중':'리조트로 가는 중');toastT=20;/* 느린 인터넷: 새 화면이 열릴 때까지 그 자리에 섬 */setTimeout(()=>{going=false;P.v=13.26;toastT=0},20000);
-  location.replace(location.pathname+(c?'?map=club':''))}
+  try{sessionStorage.setItem('wxp',JSON.stringify(WX.PK))}catch(e){}/* 고른 시간·날씨는 맵을 옮길 때만 이어짐 */location.replace(location.pathname+(c?'?map=club':''))}
 function hideAsk(){askEl.hidden=true;askTri=null}
 document.getElementById('askNo').onclick=()=>{const t=askTri;hideAsk();if(t&&t.id==='sea'&&!t.lk)seaGo()};/* 바다: 보트를 타지 않고 바로 훈련 */
 document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t||t.lk)return;
@@ -3233,7 +3240,7 @@ addEventListener('resize',()=>{if(MAPV.open){mapSize();drawMap(performance.now()
 /* 강아지 산책 (2026-12-25 사용자): 맵에서 강아지를 누르면 산책. 3곳을 차례로 들르고 끝, 하루 첫 산책만 진주 3·XP 10(wr_dogw_날짜). Lv10부터.
    다른 회원에게도 보임(otDog, 서버 map_sync의 dg·da). 강아지는 내가 지나온 길(tr)을 따라와서 벽을 뚫지 않고, 물에는 들어가지 않고 기다림 */
 var DW={o:null,l:null,i:0,act:null,t:0,tr:[],scr:{},key:''};
-const DWN={dog_white:'흰둥이',dog_yellow:'황구',dog_baduki:'바둑이'},DWGAP=2.1,
+const DWN={dog_white:'흰둥이',dog_yellow:'누렁이',dog_baduki:'바둑이'},DWGAP=2.1,
   /* 들르는 곳 [종류, 안내, x, y]: 해변에서 뛰기 1곳 + 쉬기 1곳 + 냄새 맡기 1곳을 섞어서 냄 */
   DWP=[['run','해변으로 가요',95,172],['run','해변으로 가요',215,172],['run','해변으로 가요',285,176],['rest','중앙광장으로 가요',299,352],['rest','푸드코트로 가요',338,356],
     ['sniff','수영장으로 가요',267,293],['sniff','오락실로 가요',372,292],['sniff','아쿠아빌라로 가요',424,350],['sniff','강의실로 가요',200,292],['sniff','버디 매칭방으로 가요',230,318]],

@@ -1,7 +1,7 @@
 /* 시간·날씨 (2026-12-27 대표 결정): 맵 그림은 그대로 두고 위에 빛·비·눈을 얹음. 시간은 실제 한국 시간(서울 해 높이), 날씨는 서울 실제 날씨.
    index.html이 부르는 곳: ground(바닥 그린 뒤) · obj(건물·나무 하나 그린 뒤) · post(다 그린 뒤, 이름표·말풍선 앞) · init(맵 준비 끝)
    날씨 자료: tools/sea/fetch.py → data 브랜치 sea/seoul.json {t:'2026-12-27 22:17', wx:'sun|cloud|rain|snow'}. 못 받거나 3시간 넘게 지나면 맑음
-   건물·맵을 바꾸면 자리 표(Q 창 · G 빛 · ROOF 지붕 · BB 전광판 · POOL · SH 물가 선)도 고칠 것. 클럽스트리트 건물은 club_NN 이름이면 저절로 켜짐
+   건물·맵을 바꾸면 자리 표(LIT 창은 tools/build_lit.py · G 빛 · ROOF 지붕 · BB 전광판 · POOL · SH 물가 선)도 고칠 것. 클럽스트리트 건물은 club_NN 이름이면 저절로 켜짐
    ☰ 메뉴 '시간·날씨 보이기'(wr_wx, 처음 켜짐)를 끄면 지금까지의 낮 그대로 */
 window.WX=(()=>{
 let E,cx,cam,P,W2S,CLUB,vw=0,vh=0,dpr=1,last=0,D=1;
@@ -13,16 +13,11 @@ const now=()=>Date.now()+(E&&E.off?E.off():0),nowMin=()=>((now()+324e5)%864e5)/6
 /* ---- 해 높이마다 화면에 곱하는 색 ---- */
 const KEY=[[-12,[96,112,178],[96,112,178]],[-6,[142,146,196],[150,152,200]],[-1.5,[224,212,216],[228,220,230]],[3,[255,243,230],[255,248,244]],[9,[255,251,245],[255,253,250]],[16,[255,255,255],[255,255,255]]];
 function amb(h,am){const k=am?2:1;if(h<=KEY[0][0])return KEY[0][k];for(let i=1;i<KEY.length;i++)if(h<KEY[i][0])return mix(KEY[i-1][k],KEY[i][k],(h-KEY[i-1][0])/(KEY[i][0]-KEY[i-1][0]));return[255,255,255]}
-/* ---- 불빛 자리 (맵 그림 좌표, 건물은 건물 왼쪽 위에서 잰 것) ---- */
+/* ---- 밤에 켜지는 창 그림: 유리와 열린 문 안쪽만 있어 앞의 화분·문짝·난간을 덮지 않음. tools/build_lit.py가 만들고 아래 자리[x,y,너비,높이](건물 왼쪽 위에서 잰 것)도 찍어 줌 ---- */
 const WARM=[255,206,128],COOL=[120,214,255],WHITE=[255,244,220];
-const Q={
-'placed-classroom':[[306,317,603,168,603,271,306,410],[124,264,189,297,189,374,124,350]],
-'placed-shop_gear':[[161,147,393,257,393,361,161,243],[494,243,583,193,583,221,494,267],[33,339,86,364,86,447,33,424],[119,389,147,404,147,486,119,476],[187,411,264,450,264,533,187,500]],
-'placed-arcade':[[386,293,426,273,426,357,386,379],[436,250,471,233,471,317,436,333],[479,250,506,239,506,319,479,336],[524,229,557,211,557,293,524,309],[391,454,433,436,433,503,391,521],[437,403,469,389,469,464,437,479],[486,401,516,389,516,464,486,479],[521,364,550,351,550,430,521,444],[107,369,160,393,160,446,107,419],[186,410,261,444,261,500,186,464],[274,436,336,464,336,526,274,500]],
-'placed-groupbuy':[[156,267,243,313,243,420,156,377],[91,246,141,270,141,353,91,331],[256,329,306,354,306,434,256,411],[351,300,404,274,404,300,351,327],[453,250,503,227,503,256,453,277],[551,200,604,176,604,207,551,227],[304,186,349,157,389,199,344,221],[461,106,504,80,543,123,500,144]],
-'placed-aquavilla':[[451,236,596,179,596,276,451,347],[39,361,101,393,101,446,39,420],[116,400,179,431,179,486,116,457],[300,493,367,527,367,583,300,551],[231,460,263,474,263,553,231,539],[477,536],[593,476],[707,417]],
-'placed-information_kiosk':[[40,117,114,154,114,203,40,171],[164,153,259,110,259,167,164,213]],
-'burger-container':[[24,114,203,200,203,219,24,136]],'coffee-container':[[24,114,203,200,203,219,24,136]]};
+const LIT={'placed-classroom':[121,170,470,237],'placed-shop_gear':[34,146,550,394],'placed-arcade':[104,207,454,312],'placed-groupbuy':[91,37,512,393],'placed-aquavilla':[41,181,685,397],'placed-information_kiosk':[41,113,221,96],'burger-container':[181,166,24,45],'coffee-container':[179,166,26,45]},LP={};
+/* 밤에 그 건물이 처음 보일 때 한 번만 받음. 못 받으면 1분 뒤 다시 */
+function pane(k){const v=LP[k];if(v===undefined||v<0&&T>-v){LP[k]=null;IMG('m13/lit/'+k+'.webp?v=1').then(i=>LP[k]=i).catch(()=>LP[k]=-T-6e4)}return v&&v.width?v:null}
 /* 둘레로 번지는 빛 [x,y,반지름,색,세기] */
 const G={
 'placed-classroom':[[455,330,250,WARM,.85],[156,370,150,WARM,.8],[155,262,80,WHITE,.7]],
@@ -41,7 +36,6 @@ const POOL=[[1180,3952,1388,3840,1648,3968,1432,4084],[1692,4108,1980,3952,2848,
 const SH=[[0,1160],[680,1540],[1320,1760],[1920,2080],[2400,2360],[2800,2560],[3400,2860],[4104,3240]],shore=x=>{for(let i=1;i<SH.length;i++)if(x<=SH[i][0]){const a=SH[i-1],b=SH[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 3240};
 const X=x=>(x-cam.x)*cam.s,Y=y=>(y-cam.y)*cam.s;
 const poly=(g,q,ox,oy,k,fx,fy)=>{g.moveTo(fx(q[0]+ox)*k,fy(q[1]+oy)*k);for(let i=2;i<q.length;i+=2)g.lineTo(fx(q[i]+ox)*k,fy(q[i+1]+oy)*k);g.closePath()};
-const shape=(g,q,ox,oy,k=1)=>{if(q.length===2){g.moveTo((X(q[0]+ox)+19*cam.s)*k,Y(q[1]+oy)*k);g.ellipse(X(q[0]+ox)*k,Y(q[1]+oy)*k,19*cam.s*k,28*cam.s*k,.35,0,6.3);g.closePath()}else poly(g,q,ox,oy,k,X,Y)};
 /* 번지는 빛 그림은 색마다 한 번만 만듦 */
 const GL={};function glow(c){const k=c.join();if(GL[k])return GL[k];const v=document.createElement('canvas');v.width=v.height=128;const g=v.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,rgb(c));r.addColorStop(.3,rgb(c,.62));r.addColorStop(.65,rgb(c,.2));r.addColorStop(1,rgb(c,0));g.fillStyle=r;g.fillRect(0,0,128,128);return GL[k]=v}
 const night=()=>cl((3-S.h)/9),lit=()=>Math.max(night(),S.R*.42,S.N*.3);
@@ -86,7 +80,7 @@ function ground(){if(!E||!S.on)return;step();const s=cam.s;
 /* ---- 물건 하나를 그린 바로 뒤: 지붕 눈, 켜진 창 ---- */
 function obj(o,a,b,im){if(!E||!S.on)return;const s=cam.s;
  if(S.W>.01&&im&&im.naturalWidth&&!/glass|stool|boat|restaurant-roof|yoga-roof/.test(o.el)){cx.globalAlpha=S.W*.95;const R=ROOF[o.el];if(R){cx.globalAlpha=S.W*.86;cx.fillStyle='#F4F8FE';cx.beginPath();for(const q of R)poly(cx,q,o.x,o.y,1,X,Y);cx.fill('evenodd')}const c=cap(o,im);if(c)cx.drawImage(c,a,b,o.w*s,o.h*s);cx.globalAlpha=1}
- const n=lit();if(n>.02&&Q[o.el]){cx.fillStyle=rgb([255,214,130],.78*n);cx.beginPath();for(const q of Q[o.el])shape(cx,q,o.x,o.y);cx.fill()}
+ const n=lit();const L=n>.02&&LIT[o.el],m=L&&pane(o.el);if(m){cx.globalAlpha=.78*n;cx.drawImage(m,a+L[0]*s,b+L[1]*s,L[2]*s,L[3]*s);cx.globalAlpha=1}
 }
 /* ---- 다 그린 뒤, 이름표 전 ---- */
 let lb,lg,fla=0,T=0,ms=0,fps=.016,few=1,sunAt=-1e9,sunV=[45,false],freeAt=0,LT=null,LN=-1;const drops=[],flakes=[],spl=[];
@@ -157,10 +151,13 @@ function take(d){if(!d||!TG[d.wx]||!(at(d)>0))return false;D0=d;S.wx=d.wx;return
 async function pull(){if(busy||document.hidden||!S.on||Date.now()-got<18e5)return;busy=true;try{const r=await fetch(URL_+'?t='+Math.floor(Date.now()/6e5),{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!r.ok)throw 0;const d=await r.json();if(!take(d))throw 0;got=Date.now();try{sessionStorage.setItem('wx',JSON.stringify(d))}catch(e){}}catch(e){got=Date.now()-15e5}busy=false}   /* 못 받으면 5분 뒤 다시 */
 setInterval(()=>{if(E)pull()},3e4);document.addEventListener('visibilitychange',()=>{if(E)pull()});
 /* 지금 상태로 바로 맞춤(들어올 때·켤 때) */
-function snap(){[S.h,S.rise]=sunV=S.test||sun(now());const q=TG[S.wt||(fresh()?S.wx:'sun')];S.R=q[0];S.N=q[1];S.C=q[2];S.W=q[1]?1:0;if(!S.W)capFree(true)}
+function snap(){if(S.play)return;[S.h,S.rise]=sunV=S.test||sun(now());const q=TG[S.wt||(fresh()?S.wx:'sun')];S.R=q[0];S.N=q[1];S.C=q[2];S.W=q[1]?1:0;if(!S.W)capFree(true)}
+/* 날씨 단추의 고르는 창: 내 화면에만. t 시간('' 지금) · w 날씨('' 실제). 맵을 옮길 때만 이어지고 다시 들어오면 지금·실제 */
+const PT={am:[2,true],day:[45,false],dusk:[.5,false],night:[-30,false]},PK={t:'',w:''};
+function pick(t,w){PK.t=PT[t]?t:'';PK.w=TG[w]?w:'';S.test=PT[PK.t]||null;S.wt=PK.w||null;if(S.on)snap()}
 /* 밤에 사진을 찍을 때 1초 동안 둘레를 밝힘(얼굴이 어둡지 않게) */
 const flash=()=>{fla=performance.now()+1200};
 /* 숨은 것을 찾는 놀이 중에는 누구나 같게 낮·맑음으로. 끝나면 쌓였던 눈까지 그대로 돌아옴 */
 const DAY=[45,false];let keepW=0;function play(on){if(!!S.play===!!on)return;S.play=!!on;if(on)keepW=S.W;else{S.W=keepW;sunAt=-1e9}}
 function set(on){S.on=on;if(on){snap();pull()}else capFree(true)}
-return{init(o){E=o;({cx,cam,P,W2S,CLUB}=o);S.on=o.on;try{take(JSON.parse(sessionStorage.getItem('wx')||'null'))}catch(e){}snap();pull()},ground,obj,post,set,flash,play,S,sun,min:nowMin,get wx(){return fresh()?S.wx:null},stat:()=>({ms,fps,few,cap:CAP.size,mb:[...CAP.values()].reduce((a,v)=>a+(v.width||0)*(v.height||0)*4/1e6,0),big:capMax,job:JOB.length})}})();
+return{init(o){E=o;({cx,cam,P,W2S,CLUB}=o);S.on=o.on;try{take(JSON.parse(sessionStorage.getItem('wx')||'null'))}catch(e){}try{const p=JSON.parse(sessionStorage.getItem('wxp')||'null');sessionStorage.removeItem('wxp');if(p)pick(p.t,p.w)}catch(e){}snap();pull()},pick,PK,ground,obj,post,set,flash,play,S,sun,min:nowMin,get wx(){return fresh()?S.wx:null},stat:()=>({ms,fps,few,cap:CAP.size,mb:[...CAP.values()].reduce((a,v)=>a+(v.width||0)*(v.height||0)*4/1e6,0),big:capMax,job:JOB.length})}})();

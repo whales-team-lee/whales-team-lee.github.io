@@ -233,7 +233,8 @@ def seoul(T, S):
             S['seoul'] = old = vilage(60, 127, base)
         except Exception as e:
             log('서울 예보', e)
-    h = next((x for x in old.get('h', []) if x[0] == T.strftime('%Y%m%d%H00')), None)
+    # 새 예보는 발표 다음 시각부터 있어 발표한 시각(02·05·08·11·14·17·20·23시)에는 이번 시각이 없음 → 바로 다음 시각 것
+    h = next((x for x in old.get('h', []) if x[0] >= T.strftime('%Y%m%d%H00')), None)
     pty, src = None, '예보'
     for back in (0, 1):  # 이번 시각 실황이 아직 없으면 한 시간 전 것
         t = T - timedelta(hours=back)
