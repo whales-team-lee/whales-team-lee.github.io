@@ -760,7 +760,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V195</div>
+ <div class="dver">V196</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -790,7 +790,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1237"></script>
-<script src="lang_en.js?v=1237"></script>
+<script src="lang_en.js?v=1238"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -847,20 +847,20 @@ const J=u=>AGAIN(()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}));
 const AGAIN=async f=>{for(let n=0;;n++)try{return await f(n)}catch(e){if(n>2)throw e;await new Promise(r=>setTimeout(r,[600,1800,5000][n]+Math.random()*400))}};
 const IMG=u=>AGAIN(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=n&&!/^(blob|data):/.test(u)?u+(u.includes('?')?'&':'?')+'r='+n:u}));
 let W,O,CH,AM,PETS,NC,ground,img={};
-/* ===== 동호회 거리 (1단계: 구경만, 주소 ?map=club). 맵 자료는 club/ (tools/club/build_club.py). 메인 맵에만 있는 것(바다·배·쓰레기·조약돌·동물·NPC·광장 장식·튜토리얼)은 끄고, 맵 서버(자리·쓰레기·배)와도 주고받지 않음.
-   드나드는 자리: 메인 맵 남서쪽 길 끝(walk.json의 club) ↔ 동호회 거리 명예의 전당 계단 옆(club/walk.json의 resort), mapGo.
+/* ===== 클럽스트리트 (1단계: 구경만, 주소 ?map=club). 맵 자료는 club/ (tools/club/build_club.py). 메인 맵에만 있는 것(바다·배·쓰레기·조약돌·동물·NPC·광장 장식·튜토리얼)은 끄고, 맵 서버(자리·쓰레기·배)와도 주고받지 않음.
+   드나드는 자리: 메인 맵 남서쪽 길 끝(walk.json의 club) ↔ 클럽스트리트 명예의 전당 오른쪽(club/walk.json의 resort), mapGo.
    운영전고칠것: 명예의 전당 동상 3개의 이름은 가상 / 검은 건물 5채 지붕·간판의 WHALES·FREE DIVE는 원본 그림 그대로 */
 /* 튜토리얼을 마친 사람만 들어감(2026-12-27). 주소로 바로 열어도 마치기 전이면 메인 맵에서 시작하고 주소에서 map을 지움. 판정은 TM을 만드는 줄과 같음(wr_tm, 없으면 Lv10 = XP 1980) */
 const CLUB=(()=>{const q=new URLSearchParams(location.search);if(q.get('map')!=='club')return false;let t=null,x=0;try{t=JSON.parse(localStorage.getItem('wr_tm')||'null');x=+localStorage.getItem('wr_exp')||0}catch(e){}
   if(t&&typeof t==='object'?t.done:x>=1980)return true;q.delete('map');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}return false})(),MD=CLUB?'club/':'m13/',PLAZA=CLUB?{init(){},tick(){},floor(){},fx(){},mapFloor(){},noTrash(){return false},on(){return false}}:window.PLAZA;
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){let ov=await IMG(MD+'overview.webp?v='+(CLUB?1:23));
+async function G13(p){let ov=await IMG(MD+'overview.webp?v='+(CLUB?3:24));
   /* 전체 지도·작은 바탕 그림에도 공동구매 광고판 덮개(정사각형 판)를 얹음 (2026-12-19). 맵을 다시 만들면 지울 것 */
   if(!CLUB)try{const cov=await IMG('m13/gbuy_front.svg?v=1219'),c=document.createElement('canvas'),k=ov.width/p.W;c.width=ov.width;c.height=ov.height;const x=c.getContext('2d');x.drawImage(ov,0,0);x.drawImage(cov,2628*k,5250*k,800*k,650*k);ov=c}catch(e){}
   return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src=MD+'tiles/'+key+'.webp?v='+(CLUB?1:28)}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();im.src=MD+'tiles/'+key+'.webp?v='+(CLUB?3:29)}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -923,7 +923,7 @@ function peb13Drop(x,y,msg){if(!PEBC)return;tmEv('peb');const nm=pebName(PEBC);P
 let PEBTIP=false;function peb13Tick(){if(!PEBC){if(!PEBTIP&&tutHint('peb')&&PEB13&&!P.path.length){for(const p of PEB13)if(Math.abs(p.x-P.x)<3&&Math.abs(p.y-P.y)<3){PEBTIP=true;toast(pebName(p)+'을 누르면 주워요\n해변 안 원하는 곳을 누르면 그 자리에 내려놓아요');break}}return}if(inPoly13(W.trash.poly,P.x,P.y)&&canWalk(P.x,P.y))PEBLAST=[P.x,P.y];
   else{const [x,y]=PEBLAST||[PEBC.x-.5,PEBC.y-.5];peb13Drop(x,y,'은 해변에서만 옮길 수 있어요\n마지막 해변 자리에 내려놓았어요')}}
 /* 길 끝 'NEW 맵' 차단대 2m 앞에 오면 준비중 안내 (멀어졌다 다시 오면 또 안내) */
-/* 동호회 거리: 건물 문 앞에 오거나 건물을 누르면 '준비중' */
+/* 클럽스트리트: 건물 문 앞에 오거나 건물을 누르면 '준비중' */
 function clubTick(){let n=null;for(const l of W.lots)if(Math.hypot(l.gate[0]-P.x,l.gate[1]-P.y)<3.5)n=l;if(n&&n!==EXIT13)toast('준비중');EXIT13=n}
 function clubTap(ex,ey){const x=cam.x+ex/cam.s,y=cam.y+ey/cam.s;if(!W.lots.some(l=>inPoly13(l.poly,x,y)))return false;toast('준비중');return true}
 let EXIT13=null;function exit13Tick(){if(CLUB){clubTick();return}let near=null;for(const e of W.exitSpots)if(e.kind==='new'&&Math.hypot(e.x-P.x,e.y-P.y)<3.5){near=e;break}
@@ -944,7 +944,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all([...(CLUB?['club/walk.json?v=1','club/objects.json?v=1']:['m13/walk.json?v=50','m13/objects.json?v=21']),'chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all([...(CLUB?['club/walk.json?v=4','club/objects.json?v=4']:['m13/walk.json?v=51','m13/objects.json?v=21']),'chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
@@ -974,7 +974,7 @@ const LVACT={dress:2,sw:4,co2:4,o2:4,yel:6,chat:6,dm:6,gbw:6,yfl:7,deep:8,tfc:9,
 const LVNPC={yogat:6,t185:9,mfg:9};/* 열리기 전에는 '🔒 LvN에 열려요' 라고 말하는 NPC */
 
 localStorage.removeItem('wr_testopen');const lvAll=()=>false;/* 2026-12-21 베타: 시험용 전체 열기(?open=1)·레벨 10 채우기 없앰 */
-const lvLock=id=>id==='club'?(TM&&!TM.done?'tut':0):/* 동호회 거리는 레벨이 아니라 튜토리얼을 마쳐야 열림 */!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
+const lvLock=id=>id==='club'?(TM&&!TM.done?'tut':0):/* 클럽스트리트는 레벨이 아니라 튜토리얼을 마쳐야 열림 */!lvAll()&&(LVOPEN[id]||1)>lv()?LVOPEN[id]:0,lvActLock=a=>!lvAll()&&(LVACT[a]||1)>lv()?LVACT[a]:0;
 const lvMsg=n=>n==='tut'?'🔒 튜토리얼을 마치면 열려요':`🔒 Lv${n}부터 열려요`,npcLock=id=>!lvAll()&&(LVNPC[id]||1)>lv()?LVNPC[id]:0,npcLine=id=>npcLock(id)?`🔒 Lv${npcLock(id)}에 열려요`:LINES[id];
 /* 졸업 보상: 회원은 서버 econ_pay가 계정당 한 번만 줌(V149) */
 function lvCheck(){const L=lv(),seen=+(store('wr_lvseen')||0);/* 옛 Lv9 졸업 진주 100은 없앰 — 임무 튜토리얼 Lv9·Lv10 보상(tmStep·tmGrad) */
@@ -1384,7 +1384,7 @@ const DECKZ=.645;/* 데크 0.258m = 10.3px */const MATS=W.mats.filter(m=>!m.coac
 const YOGI=/* 2026-12-25 간판에 얼굴이 가리던 남자를 여자 왼쪽 매트로 (9 → 1) */[2,1].map((mi,j)=>({mat:mi,x:MATS[mi][0],y:MATS[mi][1],sheet:'yoga_'+j,ph:Math.random()*6,sit:{kind:'mat'},dir:'down',w:[{g:'f',nh:'long_straight',nhc:'dbrown',sk:1,ot:'basic',sc:'mint',pc:'white'},{g:'m',nh:'wave_curtain',nhc:'black',sk:2,ot:'glide',sc:'blue'}][j]}));
 const freeMats=()=>MATS.filter((m,i)=>!YOGI.some(y=>y.mat===i));
 const ROOMS={
- buddy:{en:'BUDDY MATCH',name:'버디 매칭방',bg:'#E3F3F3',d:'',a:[],lb:1},/* 2026-12-17 동호회 2채 자리. 동호회는 나중에 동호회 거리로 */
+ buddy:{en:'BUDDY MATCH',name:'버디 매칭방',bg:'#E3F3F3',d:'',a:[],lb:1},/* 2026-12-17 동호회 2채 자리. 동호회는 나중에 클럽스트리트로 */
  lobby:{en:'INFORMATION',name:'안내소',bg:'#DFF1FB',inv:1,a:[['쪽지함','dm','','img:m_mail.svg'],['오늘 출석 체크','checkin','','img:calendar'],['오늘의 퀘스트','quest','','img:goal'],'|',['이용안내','guide','','img:book'],['조작법','controls','','img:m_ctrl.svg'],['훈련 도구','train','','img:m_train.svg'],['리조트 지도','map','','img:pin'],['홈 화면에 추가','pwa','','img:m_app.png'],['자격 인증','cert','','img:m_cert.svg'],['닉네임 변경','rename','','img:memo'],'|',['공지사항','notice','','img:notice.svg'],['바라는 점','wish','','img:star_on'],['광고 문의','ad','','img:ad.svg'],['버그 신고하기','bug','','img:bug.svg'],['카카오 로그인','acct','','img:lock']],lb:1},/* 2026-12-15 ☰ 메뉴와 같은 목록·아이콘, 보조설명 없음 */
  classroom:{en:'CLASSROOM',name:'강의실',bg:'#E4EEFF',d:'프리다이빙 상식 O·X 퀴즈와 세미나. 퀴즈를 맞히면 경험치와 진주를 받아요.',note:'<div class="lc"><h4>세미나<span class="adtag">광고</span></h4><div class="pgrid"><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="세부 딥다이빙" aria-label="세부 딥다이빙 포스터"><img src="sem1.webp?v=1126" alt="세부 딥다이빙 포스터" loading="lazy"></button><button type="button" class="poster pimg" data-act="sem" data-url="" data-n="마우스필 세미나" aria-label="마우스필 세미나 포스터"><img src="sem2.webp?v=1126" alt="마우스필 세미나 포스터" loading="lazy"></button></div></div>',a:[['O·X 퀴즈','quiz','프리다이빙 상식 문제 풀기','img:t_ox.svg']],top:1,lb:1},
  restaurant:{en:'RESTAURANT',name:'레스토랑',bg:'#FFF0E3',d:'리조트 다이버들이 다 함께 수다 떠는 채팅방이에요.',note:'<div class="q">채팅방 이용 규칙</div><ul><li>카카오 회원만 이용할 수 있어요.</li><li>욕설·비방, 광고, 같은 말 반복(도배)은 금지예요.</li><li>불편한 말은 길게 눌러 신고하거나 차단해 주세요.</li><li>규칙을 어기면 채팅이나 계정이 정지될 수 있어요.</li><li>대화는 24시간 뒤에 지워져요.</li></ul>',a:[],foot:['채팅방 입장하기','chat'],lb:1},
@@ -1569,7 +1569,7 @@ const chErr=r=>toast(CHE[r&&r.e]||'연결이 안 돼요. 잠시 뒤 다시 해 �
 const chTime=s=>{const d=new Date(s),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 const chDay=s=>{const d=new Date(s);return `${d.getMonth()+1}월 ${d.getDate()}일`};
 const banWhen=b=>b.until?`${chDay(b.until)} ${chTime(b.until)}까지`:'영구 정지';
-async function chRpc(n,a){if(CLUB&&/^(map|peb|st|bt|boat|photo)_/.test(n))return{err:'club'};/* 동호회 거리: 메인 맵의 자리·쓰레기·배와 섞이지 않게 */try{const r=await AC.rpc(n,a);if(r.error)return{err:r.error.code||'net'};return{d:r.data}}catch(e){return{err:'net'}}}
+async function chRpc(n,a){if(CLUB&&/^(map|peb|st|bt|boat|photo)_/.test(n))return{err:'club'};/* 클럽스트리트: 메인 맵의 자리·쓰레기·배와 섞이지 않게 */try{const r=await AC.rpc(n,a);if(r.error)return{err:r.error.code||'net'};return{d:r.data}}catch(e){return{err:'net'}}}
 /* 얼굴: 머리와 앞모습만 받아서 그림(차림 전체를 만들지 않음). 같은 얼굴은 한 번만 */
 const CHF={};
 function chFace(k){const w=hkFix({...(k||{}),sk:+(k&&k.sk),ot:'glide',sc:'purple'});if(!Object.prototype.hasOwnProperty.call(C2HCI,w.nhc))w.nhc='dbrown';const key=[w.g,w.nh,w.nhc,w.sk].join('_');
@@ -2363,7 +2363,7 @@ function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.
   const nk=t.npc?npcLock(t.npc.id):0,lk=nk||lvLock(t.id);askTri.lk=lk;y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':t.id==='sea'?'트레이닝':'취소';document.getElementById('askX').hidden=!!lk||t.id!=='sea';if(lk)q.innerHTML=`${ESC(t.id==='sea'?'바다 · 보트 탑승':(t.name||''))}<b class="lvl">${EMI(lvMsg(lk))}</b>`;if(nk)q.innerHTML=`${ESC(t.nn)}<span class="nq">"${EMI(npcLine(t.npc.id))}"</span>`;askEl.hidden=false}
 // 팝업 기준점에서 멀어지면(지나치면) 자동으로 닫기
 function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,4.4]:t.id==='photo'?[PHOTO.x,PHOTO.y,PHOTO.r+.3]:[t.x,t.y,5.4]}/* 2026-12-03: 다가가는 거리 2배 (스팟 2.2·NPC 3.4) */
-/* 메인 맵 ↔ 동호회 거리: 화면을 새로 엶. 떠나기 전에 내 자리를 '돌아왔을 때 설 곳'(입구에서 3.5m 안쪽 길)으로 적어 두고, 동호회 거리는 늘 시작 자리에서 시작 */
+/* 메인 맵 ↔ 클럽스트리트: 화면을 새로 엶. 떠나기 전에 내 자리를 '돌아왔을 때 설 곳'(입구에서 3.5m 안쪽 길)으로 적어 두고, 클럽스트리트는 늘 시작 자리에서 시작 */
 const MAPBACK=[252,361.5];function mapGo(t){if(noNet()||lvLock(t.id))return;const [x,y]=t.id==='club'?MAPBACK:[W.start[0],W.start[1]];P.path=[];P.sit=null;P.x=x;P.y=y;P.dir=t.id==='club'?'right':'down';savePos();if(t.id==='club')store('wr_posclub','null');
   location.replace(location.pathname+(t.id==='club'?'?map=club':''))}
 function hideAsk(){askEl.hidden=true;askTri=null}
@@ -2990,7 +2990,7 @@ function gsCam(P0){const[mx,my]=W2S((P0.u+P0.v)/2,(P0.v-P0.u)/2),s=P0.s;return{x
 function gsTiles(P0){const c=gsCam(P0),T=ground.T;for(let r=Math.floor(c.y/T);r<=Math.min(ground.tr-1,Math.floor((c.y+GSH.H/c.s)/T));r++)for(let k=Math.floor(c.x/T);k<=Math.min(ground.tc-1,Math.floor((c.x+GSH.W/c.s)/T));k++){const im=ground.t[r+'_'+k];if(im&&!im.complete)return false}return true}
 /* 맵 캔버스를 잠깐 사진 크기로 바꿔 그리고 되돌림 (다음 화면이 그려지기 전에 끝나 깜빡이지 않음) */
 function gsDraw(P0,L,S){const K0=[vw,vh,dpr,cam,cv.width,cv.height],o=document.createElement('canvas');try{vw=GSH.W;vh=GSH.H;dpr=2;cam=gsCam(P0);cv.width=o.width=vw*2;cv.height=o.height=vh*2;cx.setTransform(2,0,0,2,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);drawGround13();drawBuoys();drawPebbles13();
-  const TS=(x,y)=>[(x-cam.x)*cam.s,(y-cam.y)*cam.s],x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40,vis=objs.filter(q=>q.x<x1&&q.x+q.w>cam.x-40&&q.y<y1&&q.y+q.h>cam.y-40);for(const q of vis){const m=img[q.src];if(!m.src&&!/^boat-/.test(q.el))m.src=q.src+'?v=17'}
+  const TS=(x,y)=>[(x-cam.x)*cam.s,(y-cam.y)*cam.s],x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40,vis=objs.filter(q=>q.x<x1&&q.x+q.w>cam.x-40&&q.y<y1&&q.y+q.h>cam.y-40);for(const q of vis){const m=img[q.src];if(!m.src&&!/^boat-/.test(q.el))m.src=q.src+'?v='+(q.src[0]==='c'?18:17)}
   const ps=S.map((p,i)=>{let k=-1;for(const q of vis)if(q.idx>k&&objBehind(q,p.x,p.y))k=q.idx;return{k:k+.5,p,i}}),it=[...vis.map(q=>({k:q.idx,o:q})),...ps].sort((a,b)=>a.k-b.k||(a.p?a.p.x+a.p.y:0)-(b.p?b.p.x+b.p.y:0)),[cw,ch]=NC.cell,z=NCS(),tag=[];
   for(const t of it){if(t.o){const q=t.o;if(q.el==='boat-blue'||q.el==='boat-orange'){boDraw(BO.s[q.el==='boat-blue'?0:1],TS,[]);continue}const m=img[q.src];if(m.complete&&m.naturalWidth)cx.drawImage(m,...TS(q.x,q.y),q.w*cam.s,q.h*cam.s);continue}
     const p=t.p,[a,b]=TS(...W2S(p.x,p.y));cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(a,b,(p.sit?11:9)*cam.s,3.2*cam.s,0,0,6.28);cx.fill();if(p.c)cx.drawImage(p.c,0,0,cw,ch,a-cw*z/2,b-NC.feet*z,cw*z,ch*z);tag.push([L[t.i].n,a,p.sit?b+14:b-250*z])}
@@ -3095,7 +3095,7 @@ function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.9
 // ---------- depth sorting against the baked object order
 for(const o of O.objects)img[o.src]=new Image();/* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
 const objs=O.objects.map((o,i)=>({...o,idx:i}));
-/* 동호회 거리: 사람을 그릴 순서. 몸과 겹칠 수 있는 물건만 보고, 벽·담 발자국의 앞쪽(동·남)이면 물건이 뒤(비스듬한 자리는 가까운 모서리와 견줌). 확실히 앞에 있는 물건(hi)보다는 늘 먼저 그림 */
+/* 클럽스트리트: 사람을 그릴 순서. 몸과 겹칠 수 있는 물건만 보고, 벽·담 발자국의 앞쪽(동·남)이면 물건이 뒤(비스듬한 자리는 가까운 모서리와 견줌). 확실히 앞에 있는 물건(hi)보다는 늘 먼저 그림 */
 function clubBehind(o,x,y){const [x0,x1,y0,y1]=o.box;return x<=x0&&y>=y1?x+y>=x0+y1:x>=x1&&y<=y0?x+y>=x1+y0:x>=x1||y>=y1}
 function clubK(L,x,y){const [mx,my]=W2S(x,y);let lo=-1,hi=1e9;for(const o of L){if(mx+16<o.x||mx-16>o.x+o.w||my+4<o.y||my-105>o.y+o.h)continue;if(clubBehind(o,x,y))lo=Math.max(lo,o.idx);else if(x<o.box[1]&&y<o.box[3])hi=Math.min(hi,o.idx)}return hi<lo?hi-.5:lo+.5}
 function objBehind(o,x,y){const [x0,x1,y0,y1]=o.box,inside=x>x0&&x<x1&&y>y0&&y<y1;if(o.k==='front')return x>=x1||y>=y1;
@@ -3935,7 +3935,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&!
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
-  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))m.src=o.src+'?v=17'}
+  const vis=objs.filter(o=>o.x<x1&&o.x+o.w>x0&&o.y<y1&&o.y+o.h>y0);for(const o of vis){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))m.src=o.src+'?v='+(o.src[0]==='c'?18:17)}
   const dyn=[...(riding()?[]:[{t:'p',o:P,x:P.x+(P.sit?(P.sit.ox??.12):0),y:P.y+(P.sit?(P.sit.oy??.12):0)}]),...YOGI.map(o=>({t:'y',o,x:o.x,y:o.y})),...NPCS.map(n=>({t:'n',o:n,x:n.x,y:n.y})),...otItems(),...[...OT.m.values()].filter(o=>o.dw).map(o=>({t:'od',o:o.dw.o,w:o,x:o.dw.o.x,y:o.dw.o.y})),...A.filter(o=>o.kind!=='gull'&&!o.roof).map(o=>({t:'a',o,x:o.x,y:o.y})),...TRASH.filter(o=>!o.got).map(o=>({t:'d',o,x:o.x,y:o.y})),...TRI.map(o=>({t:'tri',o,x:o.x,y:o.y-.01})),...BT.filter(t=>!t.done).map(o=>({t:'bt',o,x:o.x,y:o.y}))];/* STA 풀은 비워 둠 (2026-11-28) */
   for(const d of dyn){if(CLUB){d.k=clubK(vis,d.x,d.y);continue}let k=-1;for(const o of vis)if(o.idx>k&&objBehind(o,d.x,d.y))k=o.idx;d.k=k+.5}
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));

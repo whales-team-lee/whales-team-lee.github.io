@@ -247,7 +247,7 @@ window.KE={"메시햇":"Mesh Hat","캣후드 흰 귀":"Cat Hood White","캣후�
 "카카오 로그인 준비중": "Kakao login coming soon",
 "준비중": "Coming soon",
 "동호회 명예의 전당": "Club Hall of Fame",
-"동호회 거리": "Club Street",
+"클럽스트리트": "Club Street",
 "🔒 튜토리얼을 마치면 열려요": "🔒 Opens after the tutorial",
 "튜토리얼을 마치면 열려요": "Opens after the tutorial",
 "🔒 튜토리얼": "🔒 Tutorial",
