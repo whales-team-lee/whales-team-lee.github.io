@@ -18,6 +18,9 @@ WAY = (6.0, 10.0, 6.0)                    # 메인 맵으로 나가는 길: 오�
 SX, SY, ROAD, EDGE = 17.7, 12.0, 4.0, 3.0    # 땅 크기, 땅 사이 길 폭, 둘레 길(m)
 GATE = (5.25, 6.75)                       # 출입구: 땅의 오른쪽 앞 변(x = SX)에서 y가 이 사이
 JEJU = 'club_01'                          # 운영전고칠것: 팀 이름 '제주 숨비'와 벽 광고 글은 가상. 이 땅의 1층 흰 건물 대신 제주 돌집(종류 4). 명예의 전당 왼쪽 뒤, 앞에 검은 건물
+TEAMS = {'club_15': 'light', 'club_08': 'hanok', 'club_11': 'bali'}   # 운영전고칠것: 팀 이름(등대지기·달빛잠영·망고다이브)과 벽 광고 글은 가상
+#   예시 건물 더하기: teams/이름.svg(묶음 plot·rear·body·props·fence + 끝 글자)와 teams/이름.json(막힘표, 단위 m)을 넣고 위 표에 '땅': '이름' 한 줄 → svg·serve·pack 다시.
+#   막힘표의 이름표(id) 하나가 그림 하나. 건물에 딸린 낮은 디딤판(높이 0.25m 이하)은 막지 않고, 바닥 묶음(연못·풀장)은 막기만 함. 원래 있던 건물은 저절로 빠짐
 LEV = [[3, 1, 2, 3, 1], [2, 3, 0, 2, 3], [1, 2, 3, 1, 2]]      # 건물 종류: 원본과 같은 순서(왼쪽 → 오른쪽). 0 = 명예의 전당
 HALL = -7                                 # 명예의 전당을 뒤로 옮긴 거리(v). 둥근 단의 앞쪽이 땅을 0.23m 넘던 것 → 5.95m씩으로 땅 안에
 RX, RY = 1.5 * SX + ROAD + EDGE, 2.5 * SY + 2 * ROAD + EDGE  # 걷는 마름모의 반 폭(m)
@@ -30,6 +33,16 @@ BODY = {n: [1, 7, 1, 6.8] for n in (1, 2, 3)}; BODY[4] = [1, 7, 1, 7]   # 벽까
 RAIL = {1: {'rail1a': [7, 7.9, .58, 1.11], 'rail1b': [7, 7.9, 2.62, 6.68]}, 3: {'rail3a': [10.06, 10.17, .67, 1.11], 'rail3b': [10.06, 10.17, 2.62, 6.58]}}   # 마루 난간(1b는 ㄱ자). 문 앞은 1.5m 열림
 RAILS = {1: [[7, 7.9, .58, 1.11], [7.79, 7.9, 2.62, 6.68], [7, 7.9, 6.57, 6.68]], 3: list(RAIL[3].values())}   # 난간의 막힌 칸
 POOL = [0.95, 10.45, 7.5, 10.4]
+def team(name):
+    d = json.load(open(os.path.dirname(os.path.abspath(__file__)) + f'/teams/{name}.json', encoding='utf-8')); assert d['땅'] == [SX, SY] and tuple(d['출입구']['y']) == GATE, name
+    pic, block, high = {}, [], 0
+    for q in d['막힘']:
+        k, i, h, b = q['묶음'][:-1], q['id'], q['높이'], [q['x0'], q['x1'], q['y0'], q['y1']]
+        if k == 'body' and h <= .25: continue
+        if k != 'plot': pic.setdefault(i, [q['묶음'], b])
+        if k == 'body': high = max(high, h)
+        block.append((b, dict(body=.22, plot=.1, props=.12).get(k, .15)))
+    return pic, block, high
 def spot(u, v, r):                      # 그림 좌표(u,v)를 밑동으로 하는 소품 상자
     a, b = v / 25 + u / 50, v / 25 - u / 50
     return [a - r, a + r, b - r, b + r]
@@ -53,6 +66,8 @@ def layout(cfg):
     assert not any(old.values())
     for p in cfg['plots']:
         if p['id'] == JEJU: p['level'] = 4
+        if p['id'] in TEAMS: p['level'] = TEAMS[p['id']]
+    cfg['teams'] = {n: {i: q[0] for i, q in team(n)[0].items()} for n in TEAMS.values()}
     for s in cfg['guildStatues']: s['v'] += HALL
     cfg.update(hall=HALL, way=WAY, rx=RX, ry=RY, sx=SX, sy=SY); return cfg
 
@@ -63,6 +78,7 @@ def svg(src, wd):
     open(wd + '/bake.html', 'w', encoding='utf-8').write(open(os.path.dirname(os.path.abspath(__file__)) + '/bake.html', encoding='utf-8').read())
     import shutil
     for f in ('ad_clean.jpg', 'grass.png', 'jeju.svg'): shutil.copyfile(os.path.dirname(os.path.abspath(__file__)) + '/' + f, wd + '/' + f)
+    shutil.copytree(os.path.dirname(os.path.abspath(__file__)) + '/teams', wd + '/teams', dirs_exist_ok=True)
 
 def serve(wd):
     import http.server, urllib.parse
@@ -130,6 +146,8 @@ def pack(wd, out):
         elif n > 1:
             m = round((25 * b + PAD[0]) * K); cut(f'rear{n}W', op(f'rear{n}'), ox, oy, 0, m); cut(f'rear{n}N', op(f'rear{n}'), ox, oy, m, 0)
             m = round((25 * (a - b) + 25 * b + PAD[0]) * K); cut(f'fence{n}S', op(f'fence{n}'), ox, oy, 0, m); e = round((25 * (a - sum(GATE) / 2) + 25 * b + PAD[0]) * K); cut(f'fence{n}E', op(f'fence{n}'), ox, oy, e, 0); cut(f'fence{n}F', op(f'fence{n}'), ox, oy, m, e)
+    for n in TEAMS.values():
+        for k in team(n)[0]: cut(f'{n}_{k}', Image.open(f'{wd}/out/{n}_{k}.png').convert('RGBA'), (-25 * SY - PAD[0]) * Q, -PAD[1] * Q)
     for k in (1, 2, 3): cut(f'statue{k}', Image.open(f'{wd}/out/statue{k}.png').convert('RGBA'), -60 * Q, -150 * Q)
     # 놓기
     obs, block, lots = [], [], []
@@ -138,10 +156,13 @@ def pack(wd, out):
         if solid: block.append(solid)
     r = .22                                                          # 사람 발 반지름(m)
     for p in cfg['plots']:
-        n = p['level']; A, B = p['x'], p['y']; a, b = LOT[n]; u, v = p['u'], p['v']; mv = lambda q: [q[0] + A, q[1] + A, q[2] + B, q[3] + B]; i = p['id']
+        n = p['level']; A, B = p['x'], p['y']; a, b = LOT.get(n, (SX, SY)); u, v = p['u'], p['v']; mv = lambda q: [q[0] + A, q[1] + A, q[2] + B, q[3] + B]; i = p['id']
         g = lambda q, r=r: [q[0] - r, q[1] + r, q[2] - r, q[3] + r]
-        put(f'body{n}', i, mv(BODY[n]), u, v, g(mv(BODY[n])))
-        for k, q in PROP[n].items(): put(k, i + '-' + k, mv(q), u, v, g(mv(q), .12))
+        if n in TEAMS.values():
+            pic, bl, high = team(n); block += [g(mv(q), e) for q, e in bl]
+            for k, (_, q) in pic.items(): put(f'{n}_{k}', i if k.startswith('body') else i + '-' + k, mv(q), u, v)
+        else: put(f'body{n}', i, mv(BODY[n]), u, v, g(mv(BODY[n])))
+        for k, q in PROP.get(n, {}).items(): put(k, i + '-' + k, mv(q), u, v, g(mv(q), .12))
         for k, q in RAIL.get(n, {}).items(): put(k, i + '-' + k, mv(q), u, v)
         block += [g(mv(q), .12) for q in RAILS.get(n, [])]
         if n == 3: block.append(g(mv(POOL), .1))
@@ -149,15 +170,15 @@ def pack(wd, out):
             h = .35; block.append(g(mv(POOL4), .1))
             for k, q in dict(rear4W=[0, h, 0, b], rear4N=[0, a, 0, h], fence4S=[0, a, b - h, b], fence4E=[a - h, a, 0, GATE[0]], fence4F=[a - h, a, GATE[1], b]).items():
                 put(k, i + '-' + k[4:], mv(q), u, v); block.append(g(mv(q), .15))
-        elif n > 1:
+        elif n in (2, 3):
             put(f'rear{n}W', i + '-w', mv([0, .24, 0, b]), u, v); put(f'rear{n}N', i + '-n', mv([0, a, 0, .24]), u, v)
             put(f'fence{n}S', i + '-s', mv([0, a, b - .24, b]), u, v); put(f'fence{n}E', i + '-e', mv([a - .3, a, 0, GATE[0]]), u, v); put(f'fence{n}F', i + '-f', mv([a - .3, a, GATE[1], b]), u, v)
             t = .29                                                   # 담: 원본과 같은 두께. 출입구는 앞쪽(동) 가운데. 옆쪽(남) 구석의 틈은 뒷문 길(원본 그대로)
             block += [mv(q) for q in ([.12 - t, .12 + t, -.29, b + .29], [-.29, a + .29, .12 - t, .12 + t], [a - .15 - t, a - .15 + t, -.29, GATE[0] + .15], [a - .15 - t, a - .15 + t, GATE[1] - .15, b + .29],
                                       [-.29, .42, b - .12 - t, b - .12 + t], [1.03, a + .29, b - .12 - t, b - .12 + t])]
-        c = [[A + 1, B + 1], [A + 7, B + 1], [A + 7, B + 6.8], [A + 1, B + 6.8]]; P = lambda q: [round((q[0] - q[1]) * 32 + OX, 1), round((q[0] + q[1]) * 16 + OY, 1)]; z = TOP[n] * 34 * Q
+        c = [[A + 1, B + 1], [A + 7, B + 1], [A + 7, B + 6.8], [A + 1, B + 6.8]]; P = lambda q: [round((q[0] - q[1]) * 32 + OX, 1), round((q[0] + q[1]) * 16 + OY, 1)]; z = (TOP[n] if n in TOP else high * .8) * 34 * Q
         nn, ne, ns, nw = map(P, c); poly = [[nn[0], nn[1] - z], [ne[0], ne[1] - z], ne, ns, nw, [nw[0], nw[1] - z]]
-        lots.append(dict(id=i, level=n, gate=[round(2 * (A + SX + .9), 2), round(2 * (B + sum(GATE) / 2), 2)], poly=[[round(m, 1) for m in q] for q in poly]))
+        lots.append(dict(id=i, level=n, **(dict(team=1) if n == 4 or n in TEAMS.values() else {}), gate=[round(2 * (A + SX + .9), 2), round(2 * (B + sum(GATE) / 2), 2)], poly=[[round(m, 1) for m in q] for q in poly]))
     for s in cfg['guildStatues']:
         u, v, z = s['u'], s['v'], s['scale'] * .96; b = spot(u, v + 1, z); put('statue%d' % s['rank'], 'statue%d' % s['rank'], b, u, v, [b[0] - r, b[1] + r, b[2] - r, b[3] + r])
     for f, x, y, w1, h1, gx, gy in front: obs.append(dict(el='tree', k='club', x=round(x, 2), y=round(y, 2), w=w1, h=h1, box=[round(2 * q, 3) for q in (gx - .3, gx + .3, gy - .3, gy + .3)], src=f))      # 길 앞쪽에서 사람을 가릴 수 있는 나무만 따로

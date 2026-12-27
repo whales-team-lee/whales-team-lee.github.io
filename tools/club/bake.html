@@ -6,7 +6,7 @@ const post=(n,c)=>new Promise(r=>c.toBlob(b=>fetch('/save?n='+n,{method:'POST',b
 const draw=(svg)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))});
 const NS='xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
 async function shot(n,defs,body,x,y,w,h){const W=Math.round(w*K),H=Math.round(h*K),i=await draw(`<svg ${NS} viewBox="${x} ${y} ${w} ${h}" width="${W}" height="${H}">${defs}${body}</svg>`),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(i,0,0,W,H);URL.revokeObjectURL(i.src);await post(n,c);o.textContent+=n+'\n'}
-(async()=>{const only=/only=ground/.test(location.search);/* 건물·소품 그림이 그대로면 바닥만 다시 구움 */
+(async()=>{const only=/only=(ground|teams)/.test(location.search),TM=!/only=ground/.test(location.search);/* only=ground 바닥만, only=teams 바닥과 예시 건물(teams/)만 다시 구움 */
  const X=new XMLSerializer(),d=new DOMParser().parseFromString(await(await fetch('map.svg')).text(),'image/svg+xml'),s=d.documentElement,$=i=>d.getElementById(i),S=e=>X.serializeToString(e);
  /* 글씨: 길드 → 동호회 */
  for(const t of s.querySelectorAll('text'))if(t.textContent==='GUILD HALL OF FAME'){t.textContent='동호회 명예의 전당';t.setAttribute('letter-spacing','1')}
@@ -37,6 +37,9 @@ async function shot(n,defs,body,x,y,w,h){const W=Math.round(w*K),H=Math.round(h*
   if(n>1){it['rear'+n]=`<use href="#rear${n}"/>`+(n===3?J([p[23],p[24]]):'');it['fence'+n]=`<use href="#fence${n}"/>`}
   for(const k in it)await shot(k+'.png',defs,it[k],...box)}
  if(!only){const [a,b]=LOT[4],box=[-25*b-PAD[0],-PAD[1],25*(a+b)+PAD[0]+PAD[2],12.5*(a+b)+PAD[1]+PAD[3]],it={body4:jg('bodyJ'),rear4N:jw('rearJ','J_rearN'),rear4W:jw('rearJ','J_rearW'),fence4E:jw('fenceJ','J_fenceE1'),fence4F:jw('fenceJ','J_fenceE2'),fence4S:jw('fenceJ','J_fenceS'),p4_py:jw('propsJ','J_pyeongsang'),p4_t1:jw('propsJ','J_tree1'),p4_t2:jw('propsJ','J_tree2'),p4_ld:jw('propsJ','J_poolLadder')};for(const k in it)await shot(k+'.png','',it[k],...box)}
+ /* teams/의 예시 건물: 막힘표의 id마다 그림 하나, 바닥(plot)은 아래에서 함께 */
+ const C0=await(await fetch('cfg.json')).json(),TD={};for(const n in C0.teams){const q=new DOMParser().parseFromString(await(await fetch('teams/'+n+'.svg')).text(),'image/svg+xml');TD[n]=S([...q.documentElement.children].find(e=>/^plot/.test(e.id)));if(!TM)continue;
+  const [a,b]=LOT[4],box=[-25*b-PAD[0],-PAD[1],25*(a+b)+PAD[0]+PAD[2],12.5*(a+b)+PAD[1]+PAD[3]];for(const id in C0.teams[n]){const g=C0.teams[n][id],e=q.getElementById(g).cloneNode(id===g);if(id!==g)e.appendChild(q.getElementById(id).cloneNode(true));await shot(n+'_'+id+'.png','',S(e),...box)}}
  if(!only)for(const k of [1,2,3]){const g=$('guildStatue'+k).cloneNode(true),sc=k===1?1:.86;g.setAttribute('transform',`scale(${sc})`);await shot('statue'+k+'.png',defs,S(g),-60,-150,120,210)}
  /* 바닥: 앞뒤가 없는 것만(담·건물·소품은 빼고, 수영장은 바닥에). 자리는 cfg.json(build_club.py layout). 차례: 잔디 → 걷는 마름모 돌길 → 명예의 전당 → 땅과 문 앞 돌길 */
  const C=await(await fetch('cfg.json')).json(),uri=async f=>{const b=await(await fetch(f)).blob();return new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(b)})},pts=l=>l.map(([p,q])=>25*(p-q)+','+12.5*(p+q)).join(' '),poly=(x,y,a,b)=>pts([[x,y],[x+a,y],[x+a,y+b],[x,y+b]]);
@@ -45,7 +48,7 @@ async function shot(n,defs,body,x,y,w,h){const W=Math.round(w*K),H=Math.round(h*
  const pool=J(pr(3).slice(1,15)),G=C.rx,Y=C.ry,q=.1953125;/* 메인 맵 잔디 무늬 0.25배(1m = 32px)를 원본 25에 맞춘 값 */
  let g=`<defs><pattern id="mainGrass" patternUnits="userSpaceOnUse" width="1024" height="1024" patternTransform="matrix(${q} ${q/2} ${-q} ${q/2} 0 0)"><image width="1024" height="1024" href="${await uri('grass.png')}"/></pattern></defs><rect x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}" fill="url(#mainGrass)"/><polygon points="${pts([[-G,-Y],[G,-Y],[G,C.way[0]],[G+C.way[2],C.way[0]],[G+C.way[2],C.way[1]],[G,C.way[1]],[G,Y],[-G,Y]])}" fill="url(#publicFlatstoneV020)" stroke="#a9a58c" stroke-width="2.5" stroke-linejoin="round"/>`;
  {const z=$('plaza').cloneNode(true),f=[...z.children].filter(e=>e.tagName!=='polygon');for(const e of f)e.setAttribute('transform',`translate(0 ${C.hall}) `+(e.getAttribute('transform')||''));g+=S(z)}
- for(const p of C.plots){const n=p.level;g+=`<polygon points="${poly(p.x,p.y,C.sx,C.sy)}" fill="#a7c86b" stroke="#94b362" stroke-width=".7"/><g transform="translate(${p.u} ${p.v})">${n===4?jg('plotJ'):`<use href="#plot${n}"/>`}${n===3?pool:''}${(PATH[n]||[]).map(l=>`<polygon points="${pts(l)}" fill="url(#v15Paving)" stroke="#c9c4ac" stroke-width=".65"/>`).join('')}</g>`}
+ for(const p of C.plots){const n=p.level;g+=`<polygon points="${poly(p.x,p.y,C.sx,C.sy)}" fill="#a7c86b" stroke="#94b362" stroke-width=".7"/><g transform="translate(${p.u} ${p.v})">${n===4?jg('plotJ'):TD[n]?TD[n]:`<use href="#plot${n}"/>`}${n===3?pool:''}${(PATH[n]||[]).map(l=>`<polygon points="${pts(l)}" fill="url(#v15Paving)" stroke="#c9c4ac" stroke-width=".65"/>`).join('')}</g>`}
  /* 나가는 길 글씨: 메인 맵 '클럽스트리트'와 같은 글꼴·크기·색(patch_road.py), 화살표는 길 끝 쪽 */
  {const a=G+.6,b=(C.way[0]+C.way[1])/2;g+=`<g fill="#686868" opacity=".8" transform="matrix(25 12.5 -25 12.5 ${25*(a-b)} ${12.5*(a+b)})"><text x="-150" y="31.4" transform="scale(.01)" font-family="'Noto Sans KR','Apple SD Gothic Neo'" font-weight="700" font-size="99">리조트</text><polygon points="1.75,-.5 2.6,0 1.75,.5"/></g>`}
  const T=512/1.28,[x0,y0,W,H]=B;for(let r=0;r*T<H;r++)for(let c=0;c*T<W;c++)await shot(`g_${r}_${c}.png`,defs,g,x0+c*T,y0+r*T,Math.min(T,W-c*T),Math.min(T,H-r*T));
