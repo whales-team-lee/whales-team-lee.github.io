@@ -460,6 +460,7 @@ body{background:var(--sea);color:var(--ink);font-family:var(--font);overflow:hid
 .dpan .di{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 18px;font:700 15px var(--font);color:var(--ink);cursor:pointer;text-align:left}
 .dpan .di i{width:34px;height:34px;border-radius:10px;background:#F2F4F7;display:grid;place-items:center;font-style:normal;font-size:17px;flex:none}.di i svg,.dinv i svg{display:block}
 .dpan .di:active{background:#F5F7FA}
+#dWx span{flex:1;min-width:0;line-height:1.3}#dWx b{font:inherit;display:block}#dWx small{display:block;font:500 11px var(--font);color:#5B7480}#dWx u{flex:none;position:relative;width:42px;height:24px;border-radius:12px;background:#B9C7CC;transition:background .15s}#dWx u:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}#dWx[aria-checked=true] u{background:#008183}#dWx[aria-checked=true] u:after{left:21px}
 .av{position:fixed;inset:0;z-index:25;background:rgba(10,20,30,.35);display:flex;justify-content:center;align-items:flex-end}.av[hidden]{display:none}
 .av .ap{width:min(100%,460px);height:calc(100% - var(--sat) - 56px);background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
 .ap .ah{display:flex;align-items:center;padding:16px 18px 4px}.ap .ah b{flex:1;font:900 20px var(--font);color:var(--ink)}
@@ -628,7 +629,7 @@ html.app [data-dact="pwa"],html.app [data-act="pwa"]{display:none!important}
 .emotes .emx .emo{position:relative;width:36px;height:36px;border-radius:10px;border:1.5px solid rgba(255,255,255,.9);background:rgba(255,255,255,.82)}.emotes .emx .emo img{width:28px;height:28px}.emotes .emx .emo::before{content:'';position:absolute;inset:-6px -3px}
 .emotes .emx .emo[aria-pressed=true]{background:#0E5E8C}
 /* 2026-12-25 사용자: 소리·동작 버튼도 위쪽 버튼(지도·확성기·내 캐릭터)과 같은 모양 */
-.zooms{bottom:calc(var(--sab) + 70px)}#muteBtn,#emoT{box-sizing:border-box;width:40px;height:40px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25);backdrop-filter:none}
+.zooms{bottom:calc(var(--sab) + 70px);gap:8px}#wxBtn{display:grid;place-items:center;color:#1F2A33;padding:0}#wxBtn[aria-pressed=false]{color:#7C8B94}@media(orientation:portrait){body:has(.ask:not([hidden])) #wxBtn{visibility:hidden}}/* 아래쪽 막대가 뜨면 반쯤 가려지므로 숨김 */#muteBtn,#emoT,#wxBtn{box-sizing:border-box;width:40px;height:40px;border:2px solid #5CCFC0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25);backdrop-filter:none}
 .emotes .emx .emo{box-sizing:border-box;border:2px solid #5CCFC0;border-radius:11px;background:#fff;box-shadow:0 2px 8px rgba(10,30,40,.25)}#emoT[aria-expanded=true]{background:#D6F5EF}#emoT img{width:28px;height:28px}
 /* 2026-12-21 버디 게시판: 버튼 높이 줄이기(글씨 그대로) · 정렬 줄 · 레벨·지역·장소는 한 줄. 누르는 범위는 보이는 것보다 위아래로 넓게 */
 .bdh button{height:34px;padding:0 14px}.bdk button{height:36px}.bdf .bds,#bdS,#bdDd{height:38px}.bdc{padding:9px 12px}.bdcs{margin:3px 0 -2px;gap:0 6px}.bdcx{display:flex;gap:5px;min-width:0;max-width:100%}.bdcx.w{flex-wrap:wrap}
@@ -747,6 +748,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" type="button" data-dact="controls"><i><img src="logbook/icons/m_ctrl.svg" alt=""></i>조작법</button>
  <button class="di" type="button" data-dact="train"><i><img src="logbook/icons/m_train.svg" alt=""></i>훈련 도구</button>
  <button class="di" type="button" data-dact="map"><i><img src="logbook/icons/pin.webp" alt=""></i>리조트 지도</button>  <button class="di" type="button" data-dact="pwa"><i><img src="logbook/icons/m_app.png" alt=""></i>홈 화면에 추가</button>
+ <button class="di" id="dWx" type="button" role="switch" data-dact="wx"><i><img src="logbook/icons/m_wx.svg" alt=""></i><span><b>시간·날씨 보이기</b><small></small></span><u></u></button>
  <button class="di" type="button" data-dact="cert"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 인증</button>
  <button class="di" type="button" data-dact="rename"><i><img src="logbook/icons/memo.webp" alt=""></i>닉네임 변경</button>
  <hr>
@@ -761,7 +763,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인<em></em></button>  <button class="di" id="dBug" type="button" data-dact="bugadm"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고 확인<em></em></button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div></div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V202</div>
+ <div class="dver">V203</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -777,7 +779,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div id="toast" hidden></div><div id="safeLR" aria-hidden="true"></div>
 <button type="button" class="shout nok" id="shoutBar" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 9.5h3l10-5.5v16l-10-5.5h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="#FFD84D"/><ellipse cx="16.5" cy="12" rx="1.6" ry="8" fill="#FFD84D"/><path d="M7.5 15l1.6 5.2a1 1 0 0 0 1 .7h1.3a.8.8 0 0 0 .8-1L10.6 16" fill="#FFD84D"/><path d="M19.8 9.2l2-1.2M20.3 12h2.3M19.8 14.8l2 1.2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/></svg><span class="shwin"><span id="shoutTx"></span></span></button>
 <div class="ask shoutask" id="shoutAsk" hidden><b>외치기</b><p>리조트에 있는 모두에게 한마디를 전해요.<br>진주 <span id="shoutFee"></span>개가 들어요.</p><p class="shwarn">욕설·비방·차별·광고·개인정보가 담긴 글은 쓸 수 없어요. 어기면 외치기가 제한되고 글은 삭제될 수 있어요.</p><input id="shoutIn" maxlength="40" placeholder="한마디 (40자)"><div class="ab"><button type="button" id="shoutNo">취소</button><button type="button" id="shoutGo">외치기</button></div></div>
-<div class="zooms"><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기"></button></div>
+<div class="zooms"><button class="zoom" id="wxBtn" type="button" aria-label="시간·날씨 끄기" aria-pressed="true"></button><button class="zoom" id="muteBtn" type="button" aria-label="소리 끄기"></button></div>
 <div id="fx" aria-hidden="true"></div><div id="ptr" hidden aria-hidden="true"><img src="act/hand.webp?v=1222" alt=""></div>
 <div class="tut" id="tut" hidden role="status"></div>
 <div class="tut" id="dogBar" hidden role="status"></div><!-- 강아지 산책 -->
@@ -790,8 +792,9 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <div class="ask" id="ask" hidden role="dialog" aria-label="입장 확인"><div id="askT"></div><div class="ab"><button type="button" id="askNo">취소</button><button type="button" id="askYes">입장</button></div><button type="button" id="askX" aria-label="닫기" hidden>✕</button></div>
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
+<script src="weather.js?v=1"></script><!-- 시간·날씨 (서울) -->
 <script src="account.js?v=1238"></script>
-<script src="lang_en.js?v=1243"></script>
+<script src="lang_en.js?v=1245"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1489,7 +1492,7 @@ function guideHTML(l){const g=GUIDE[l],li=L=>'<ul>'+L.map(([a,b])=>`<li><b>${a}<
    `<p>${g.tip}</p><h4 style="margin:12px 0 0">${g.t[0]}</h4>${li(g.b)}<h4 style="margin:12px 0 0">${g.t[1]}</h4>${li(g.n)}<h4 style="margin:12px 0 0">${g.t[2]}</h4>${li(g.s)}`}
 function sub(html){roomEl.classList.remove('chat','kb');const _lr=ROOMS[roomOpen]||{},_lb=!!(_lr.lb||_lr.yoga);/* 로그북 테마 방은 안쪽 화면도 같은 테마 */roomEl.classList.toggle('lbt',_lb);roomEl.classList.toggle('tt',_lb||/class="(swbox|stp|tbl)/.test(html));/* 훈련 도구 화면이면 통일 테마 */roomEl.style.opacity='.999';requestAnimationFrame(()=>{roomEl.style.opacity=''});const _en=roomOpen==='lobby'&&LANG==='en';roomEl.innerHTML=head(roomOpen)+html+`<button type="button" class="rx back" data-act="home">${_en?'← Back':'← 뒤로'}</button><button type="button" class="rx" data-act="exit">${_en?'Exit':'나가기'}</button>`;roomEl.scrollTop=0}
 let roomFromMenu=false,roomMenu=false,roomMenuTop='';/* roomMenu = ☰ 메뉴에서 연 화면: 첫 화면 '← 뒤로' = ☰ 메뉴 (2026-12-22 사용자) */
-function menuOpen(){admFold(false);document.getElementById('drawer').hidden=false}
+function menuOpen(){admFold(false);wxRow();document.getElementById('drawer').hidden=false}
 function menuFix(){if(!roomMenu||roomEl.hidden)return;const x=roomEl.querySelector(':scope>.rx[data-act="exit"]');if(!x)return;let b=roomEl.querySelector(':scope>.rx.back');
   if(b&&!b.hidden&&b.dataset.act!=='exit'&&b.dataset.act!==roomMenuTop)return;/* 안쪽 화면은 원래 '뒤로' 그대로, 첫 화면의 '뒤로'(탭을 바꿔도)만 ☰ 메뉴로 */
   if(!b){b=document.createElement('button');b.type='button';b.className='rx back';b.textContent=KT('← 뒤로');x.before(b)}
@@ -2058,7 +2061,14 @@ function drawFace(){const o=HK.cur;if(!o||o===faceSrc)return;faceSrc=o;const c=d
   /* 얼굴과 상체까지 (2026-12-19 사용자): 칸(220×320)의 머리 위부터 약 175px를 96px에 */const cell=hkCell(o,'walk',0,0),t=hkTop(o,'walk',0,0),top=305-t,k=96/175;x.imageSmoothingQuality='high';x.drawImage(cell,(96-220*k)/2,-(top-8)*k,220*k,320*k)}
 /* 2026-12-15 언어 바꾸기: ☰ 메뉴 글자·언어 버튼, 열려 있는 안내소는 다시 그림 */
 function setLang(l){LANG=l==='en'?'en':'ko';store('wr_lang',LANG);drawMenuLang();kAll();document.querySelectorAll('iframe').forEach(kFrame);BWC.clear();document.querySelectorAll('.jlg button').forEach(b=>b.classList.toggle('on',b.dataset.jl===LANG))}
-function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;document.getElementById('dKakao').hidden=acIn();document.getElementById('dKnote').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
+/* 소리 단추 위의 날씨 단추: 누르면 시간·날씨 켜기/끄기. 그림은 지금 맵에 보이는 날씨(맑은 밤은 달), 끄면 흐린 색에 빗금 */
+const WXI={sun:'<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/>',moon:'<path d="M19.6 14.4A8.2 8.2 0 0 1 9.6 4.4a8.2 8.2 0 1 0 10 10z" fill="currentColor"/>',cloud:'<path d="M7 18.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.6 1A3.6 3.6 0 0 1 17 18.5z" fill="currentColor"/>',rain:'<path d="M7 14a3.6 3.6 0 0 1-.4-7.2 5.4 5.4 0 0 1 10.4.9A3.2 3.2 0 0 1 17 14z" fill="currentColor"/><path d="M8.4 17.6l-1.1 3M12.8 17.6l-1.1 3M17.2 17.6l-1.1 3"/>',snow:'<path d="M7 14a3.6 3.6 0 0 1-.4-7.2 5.4 5.4 0 0 1 10.4.9A3.2 3.2 0 0 1 17 14z" fill="currentColor"/><path d="M7.6 18.3h.01M12 20.8h.01M16.4 18.3h.01" stroke-width="3.2"/>'};let wxKey='';
+function wxIcon(){const on=WX.S.on,w=on?(WX.S.cur||'sun'):'sun',i=w==='sun'&&on&&WX.S.h<-1?'moon':w,k=i+on+LANG;if(k===wxKey)return;wxKey=k;const b=document.getElementById('wxBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+WXI[i]+(on?'':'<path d="M4 20.5L20 3.5" stroke="#fff" stroke-width="5.5"/><path d="M4 20.5L20 3.5"/>')+'</svg>';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',KT(on?'시간·날씨 끄기':'시간·날씨 켜기'))}
+function wxSet(on){store('wr_wx',on?'1':'0');WX.set(on);wxRow();wxIcon()}
+document.getElementById('wxBtn').onclick=()=>wxSet(!WX.S.on);setInterval(wxIcon,1000);
+/* ☰ 메뉴 '시간·날씨 보이기' 줄: 켜고 끄기와 지금 날씨 */
+function wxRow(){const b=document.getElementById('dWx'),m=WX.min(),w={sun:'맑음',cloud:'흐림',rain:'비',snow:'눈'}[WX.wx];b.setAttribute('aria-checked',WX.S.on);b.querySelector('small').textContent=KT('서울')+` ${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`+(w?` · ${KT(w)} · ${KT('자료 기상청')}`:'')}
+function drawMenuLang(){const d=document.getElementById('drawer');if(!d)return;wxRow();document.getElementById('dKakao').hidden=acIn();document.getElementById('dKnote').hidden=acIn();document.getElementById('dOut').hidden=!acIn();document.getElementById('dLang').innerHTML=langBar(1);d.querySelectorAll('[data-dact]').forEach(b=>{const t=mt(b.dataset.dact);if(!t)return;const n=[...b.childNodes].reverse().find(x=>x.nodeType===3);if(n)n.textContent=t})}
 drawMenuLang();kAll();
 /* ☰ 메뉴·안내소 공통 동작 (2026-12-15: 안내소 목록 = ☰ 메뉴 목록). 처리했으면 true */
 /* 2026-12-21 사용자: 홈 화면에 추가 = 주소창 없는 전체 화면. 안드로이드 크롬은 설치 창, 아이폰은 사파리 공유 버튼 안내, 카카오톡 안 브라우저는 사파리·크롬에서 열라고 안내 */
@@ -2092,7 +2102,7 @@ function menuAct(a){if(a==='pwa'){pwaAsk();return true}
     if(navigator.share)navigator.share({title:GAME_NAME,text:txt,url:u}).catch(()=>{});
     else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('초대 링크를 복사했어요')).catch(()=>toast('링크를 복사하지 못했어요'));return true}
   return false}
-document.getElementById('drawer').addEventListener('click',e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact,dr=document.getElementById('drawer');if(a==='lang_ko'||a==='lang_en'){setLang(a==='lang_en'?'en':'ko');return}/* 언어는 메뉴를 닫지 않고 바로 바꿈 */dr.hidden=true;
+document.getElementById('drawer').addEventListener('click',e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact,dr=document.getElementById('drawer');if(a==='lang_ko'||a==='lang_en'){setLang(a==='lang_en'?'en':'ko');return}/* 언어는 메뉴를 닫지 않고 바로 바꿈 */if(a==='wx'){wxSet(!WX.S.on);return}dr.hidden=true;
   if(a==='close')return;
   const mk=()=>{if(roomEl.hidden)return;roomMenu=true;if(roomOpen!=='train')roomFromMenu=true;const b=roomEl.querySelector(':scope>.rx.back');roomMenuTop=b&&!b.hidden?b.dataset.act:'';menuFix()};/* 훈련 도구는 도구에서 뒤로 = 목록 그대로 */
   if(menuAct(a)){mk();return}
@@ -3019,7 +3029,7 @@ function gsDraw(P0,L,S){const K0=[vw,vh,dpr,cam,cv.width,cv.height],o=document.c
     const p=t.p,[a,b]=TS(...W2S(p.x,p.y));cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(a,b,(p.sit?11:9)*cam.s,3.2*cam.s,0,0,6.28);cx.fill();if(p.c)cx.drawImage(p.c,0,0,cw,ch,a-cw*z/2,b-NC.feet*z,cw*z,ch*z);tag.push([L[t.i].n,a,p.sit?b+14:b-250*z])}
   if(L.length<=15)for(const t of tag)nameTag(String(t[0]),t[1],t[2]);o.getContext('2d').drawImage(cv,0,0)}finally{[vw,vh,dpr,cam]=K0;cv.width=K0[4];cv.height=K0[5]}return o}
 // 단체사진: 화면 캡처 (pic = 줄 맞춰 그린 단체사진, 없으면 지금 화면)
-function capturePhoto(pic){pic=pic instanceof HTMLCanvasElement?pic:null;const src=pic||cv;closeRoom();hideAsk();setTimeout(()=>{try{const url=src.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
+function capturePhoto(pic){pic=pic instanceof HTMLCanvasElement?pic:null;const src=pic||cv;closeRoom();hideAsk();if(!pic)WX.flash();setTimeout(()=>{try{const url=src.toDataURL('image/png');roomDoor=null;openRoom('photo');sub(`<div class="q">찰칵! 사진을 찍었어요</div><div class="seg"><button type="button" class="opt go" id="shotSave">사진 저장하기</button><button type="button" class="opt" id="shotShare">공유하기</button></div><img class="shot" src="${url}" alt="캡처한 리조트 화면">`);
     const TXT=LANG==='en'?'Photo from '+KT(GAME_NAME):GAME_NAME+'에서 찍은 사진',LINK=location.href.split('#')[0];let FILE=null,DL=null;
     /* 클릭 전에 파일과 저장 기능을 미리 준비 (클릭 직후 바로 호출해야 아이폰이 막지 않음) */
     src.toBlob(b=>{if(b)FILE=new File([b],'whales_resort_photo.png',{type:'image/png'})},'image/png');
@@ -4110,7 +4120,7 @@ function frame1(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&
   cam.x=Math.max(0,Math.min(ground.width-vw/cam.s,cam.x));cam.y=Math.max(0,Math.min(ground.height-vh/cam.s,cam.y));
   // draw
   cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingQuality='high';cx.fillStyle='#18B6C8';cx.fillRect(0,0,vw,vh);
-  drawGround13();PLAZA.tick(objs);PLAZA.floor(cx,cam);drawBuoys();drawPebbles13();drawRopes(now);drawBuddy();
+  drawGround13();WX.ground();PLAZA.tick(objs);PLAZA.floor(cx,cam);drawBuoys();drawPebbles13();drawRopes(now);drawBuddy();
   const TS=(mx,my)=>[(mx-cam.x)*cam.s,(my-cam.y)*cam.s];
   if(tapMark){tapMark.t-=dt;const [a,b]=TS(...W2S(tapMark.x,tapMark.y));cx.strokeStyle=`rgba(229,57,53,${Math.max(0,tapMark.t)})`;cx.lineWidth=2.5;/* 2026-12-03 누른 자리 표시 빨강 */cx.beginPath();cx.ellipse(a,b,(14-tapMark.t*6)*cam.s,(5-tapMark.t*2)*cam.s,0,0,6.28);cx.stroke();if(tapMark.t<=0)tapMark=null}
   const x0=cam.x-40,y0=cam.y-40,x1=cam.x+vw/cam.s+40,y1=cam.y+vh/cam.s+40;
@@ -4120,7 +4130,7 @@ function frame1(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&
   const items=[...vis.map(o=>({k:o.idx,o})),...dyn].sort((a,b)=>a.k-b.k||((a.x+a.y)||0)-((b.x+b.y)||0));
   const over=[];const headY=(sy)=>sy-(CH.feet-14)*CH.draw_scale*cam.s;
   const hk0=HK.cur,pool0=poolNow;/* 하나가 잘못돼도 나머지는 그림 */for(const it of items)try{
-    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;const pz=o.el==='plaza-tree';if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000,true);if(img[o.src].naturalWidth)cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);cx.globalAlpha=1;continue}
+    if(it.t===undefined){const o=it.o;if(o.el==='boat-blue'||o.el==='boat-orange'){boDraw(BO.s[o.el==='boat-blue'?0:1],TS,over);continue}const [a,b]=TS(o.x,o.y);if(o.k==='roof'&&P.x>o.box[0]&&P.x<o.box[1]&&P.y>o.box[2]&&P.y<o.box[3])cx.globalAlpha=.35;const pz=o.el==='plaza-tree';if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000,true);if(img[o.src].naturalWidth)cx.drawImage(img[o.src],a,b,o.w*cam.s,o.h*cam.s);if(pz)PLAZA.fx(cx,a,b,o.w*cam.s,now/1000);if(o.el==='placed-arcade'||o.el==='placed-aquavilla')drawAnimBld(o.el,TS,now);if(o.el==='placed-groupbuy')gbAdDraw(TS);WX.obj(o,a,b,img[o.src]);cx.globalAlpha=1;continue}
     const onDeck=[W.yoga,W.buddy].some(d=>it.x>d[0]&&it.x<d[1]&&it.y>d[2]&&it.y<d[3])&&!(it.o&&it.o.sit);/* 요가 데크·버디 매칭방 바닥판 (높이 같음) */const [mx,my]=W2S(it.x,it.y,onDeck?DECKZ:0),[sx,sy]=TS(mx,my);if(sx<-80||sy<-80||sx>vw+80||sy>vh+140)continue;
     if(it.t==='p'){DW.me=1;if(LU)luBack(sx,sy);if(RB){let top=null;if(P.sit)top=drawMeSit(sx,sy);else if(P.pickT>0){/* 쓰레기 줍기: 뒤돌아 앉기 2번 프레임(쪼그려 앉기) */cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,1,sx,sy,false)}else if(P.clean||P.tclean){P.cph=(P.cph||0)+.016;const f=[0,1][Math.floor(P.cph)%2];cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(sx,sy,9*cam.s,3.2*cam.s,0,0,6.28);cx.fill();top=drawNC('nc_sit',3,f,sx,sy,false)}else{/* 치우기: 뒤 서기↔뒤 쪼그려 */if(P.emo&&!moving)top=drawEmo(sx,sy);if(top===null&&LU&&!moving&&!poolNow)top=luPose(sx,sy);if(top===null)top=drawMeWalk(sx,sy,moving)}DW.me=0;
         const ty=Math.min(top,sy-36*cam.s)+2*cam.s;over.push(['id',G.id,sx,ty]);if(P.sayT>0)over.push(['say',P.say,sx,ty-14*cam.s])}
@@ -4141,10 +4151,12 @@ function frame1(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&
     cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(hx,hy,9*cam.s,2.8*cam.s,0,0,6.28);cx.fill();
     cx.save();cx.translate(sx,sy);if(o.vx<0)cx.scale(-1,1);cx.drawImage(img.gull,(Math.floor(o.ph)%4)*m.fw,0,m.fw,m.fh,-m.fw*s/2,-m.ground_y*s,m.fw*s,m.fh*s);cx.restore()}
   // name + speech always on top, so the ID stays visible when the body is behind a building
-  drawCarry13();drawTire13();if(BO.fl)flDrawMe(TS,over);for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}drawOver(over);luFront();tutArrow(now);
+  drawCarry13();drawTire13();if(BO.fl)flDrawMe(TS,over);for(const o of A)if(o.roof){const [mx,my]=W2S(o.roof[0],o.roof[1],o.roof[2]);o.mode='idle';drawPet(o,(mx-cam.x)*cam.s,(my-cam.y)*cam.s)}WX.post(objs);drawOver(over);luFront();tutArrow(now);
   if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.hidden=true;else if(toastT<.3)toastEl.style.opacity=toastT/.3;toastEl.style.visibility=onMap()?'hidden':''}
   if(RB&&HK.cur&&HK.cur!==faceSrc)drawFace();
   if(RB){yogaTick();photoTick()}if(RB){const sitWave=!!(P.clean||P.tclean||(P.sit&&(P.sit.kind==='mat'||(P.sit.kind==='bean'&&!P.sit.stool))));if(WPL!==sitWave){WPL=sitWave;BGM.k=null;mbIcon()}waveSet(sitWave)}bgmSync()}
+/* 시간·날씨 (weather.js). 소리는 소리 단추를 따름: 파도 소리가 나는 곳은 wr_wave3, 그 밖은 wr_bgm2, 방을 열면 멈춤 */
+WX.init({cx,cam,P,W2S,CLUB,on:store('wr_wx')!=='0',vs:()=>[vw,vh,dpr],ground:()=>ground,off:()=>acIn()&&SRV_OFF||0,me:()=>riding()?boCam():W2S(P.x,P.y),tri:()=>TRI.map(o=>W2S(o.x,o.y)),ac:()=>WAVE.ctx,snd:()=>!roomOpen&&(WPL?!WAVE.muted:BGM.on)});wxIcon();
 requestAnimationFrame(frame);
 })();
 </script>

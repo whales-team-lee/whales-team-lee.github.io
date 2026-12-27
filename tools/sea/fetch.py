@@ -5,6 +5,7 @@
 결과는 data 브랜치의 sea/ 폴더에 쓴다:
   sea/index.json        지점 목록·특보·태풍·갱신 시각
   sea/st/<지점코드>.json  지점별 물때·관측·부이·예보
+  sea/seoul.json        리조트 맵의 날씨 (서울, weather.js가 읽음)
   sea/state.json        다음 실행 때 다시 쓰는 저장분(호출 수를 줄이려고)
 
 인증키는 환경변수로만 받는다 (코드·로그에 남기지 않음):
@@ -220,6 +221,38 @@ def vilage(nx, ny, base):
         hours.setdefault(k, {})[c] = num(v) if c not in ('PCP',) else v
     return {'base': base[0] + base[1], 'h': [[k] + [hours[k].get(c) for c in ('TMP', 'SKY', 'PTY', 'POP', 'WSD', 'VEC', 'WAV')]
                                                 for k in sorted(hours)]}
+
+
+def seoul(T, S):
+    """리조트 맵의 날씨 (서울 격자 60,127). 비·눈은 초단기실황(지금 잰 값), 하늘은 단기예보. 실황을 못 받으면 그 시각 예보로.
+    비 PTY 1·2·4·5·6, 눈 3·7 (2·6은 비와 눈이 섞임) · 하늘 SKY 1 맑음, 3·4 흐림"""
+    base = vilage_base(T)
+    old = S.get('seoul') or {}
+    if old.get('base') != base[0] + base[1]:  # 예보는 새로 발표됐을 때만
+        try:
+            S['seoul'] = old = vilage(60, 127, base)
+        except Exception as e:
+            log('서울 예보', e)
+    h = next((x for x in old.get('h', []) if x[0] == T.strftime('%Y%m%d%H00')), None)
+    pty, src = None, '예보'
+    for back in (0, 1):  # 이번 시각 실황이 아직 없으면 한 시간 전 것
+        t = T - timedelta(hours=back)
+        try:
+            v = {r.get('category'): num(r.get('obsrValue')) for r in kma(
+                'VilageFcstInfoService_2.0', 'getUltraSrtNcst',
+                {'base_date': t.strftime('%Y%m%d'), 'base_time': t.strftime('%H00'), 'nx': 60, 'ny': 127}, 'seoul', rows=20)}
+        except Exception as e:
+            log('서울 실황', e)
+            continue
+        if v.get('PTY') is not None:
+            pty, src = v['PTY'], '실황'
+            break
+    if pty is None and h:
+        pty = h[3]
+    if pty is None:
+        return None
+    wx = 'snow' if pty in (3, 7) else 'rain' if pty else 'cloud' if h and (h[2] or 1) >= 3 else 'sun'
+    return {'t': T.strftime('%Y-%m-%d %H:%M'), 'wx': wx, 'pty': pty, 'sky': h and h[2], 'src': src}
 
 
 def has_wave(wx):
@@ -572,6 +605,16 @@ def main():
             log('기상청 부이', e)
             kb = S.get('kb', {})
     status['kmabuoy'] = f'{len(kb)}곳' if HUB else '키 없음'
+
+    # 0-3-1) 리조트 맵의 날씨. 못 받으면 지난 파일을 그대로 둠(게임이 3시간 지나면 맑음으로)
+    try:
+        sw = seoul(T, S)
+        if sw:
+            json.dump(sw, open(os.path.join(a.out, 'seoul.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        status['seoul'] = f"{sw['wx']} ({sw['src']})" if sw else '없음'
+    except Exception as e:
+        log('서울 날씨', e)
+        status['seoul'] = '실패'
 
     # 0-4) 파도 방향·주기 예보 (기상청 지역파랑모델, 해구별). 새 발표가 나왔을 때만 받음, 못 다 받으면 다음 시간에 이어서
     if HUB:
