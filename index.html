@@ -760,7 +760,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인</button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V197</div>
+ <div class="dver">V198</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -790,7 +790,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="vendor/supabase-2.120.1.js"></script>
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="account.js?v=1238"></script>
-<script src="lang_en.js?v=1238"></script>
+<script src="lang_en.js?v=1239"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1225"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -853,18 +853,18 @@ const drawErr=e=>{const k=String(e&&e.message||e);if((drawErr.m||(drawErr.m=new 
 let W,O,CH,AM,PETS,NC,ground,img={};
 /* ===== 클럽스트리트 (1단계: 구경만, 주소 ?map=club). 맵 자료는 club/ (tools/club/build_club.py). 메인 맵에만 있는 것(바다·배·쓰레기·조약돌·동물·NPC·광장 장식·튜토리얼)은 끄고, 맵 서버(자리·쓰레기·배)와도 주고받지 않음.
    드나드는 자리: 메인 맵 남서쪽 길 끝(walk.json의 club) ↔ 클럽스트리트 명예의 전당 오른쪽(club/walk.json의 resort), mapGo.
-   운영전고칠것: 명예의 전당 동상 3개의 이름은 가상 / 검은 건물 5채 지붕·간판의 WHALES·FREE DIVE는 원본 그림 그대로 */
+   운영전고칠것: 명예의 전당 동상 3개의 이름은 가상 / 검은 건물 5채 지붕·간판의 WHALES·FREE DIVE는 원본 그림 그대로 / 제주 돌집(club_01)의 팀 이름 '제주 숨비'와 벽 광고 글은 가상 */
 /* 튜토리얼을 마친 사람만 들어감(2026-12-27). 주소로 바로 열어도 마치기 전이면 메인 맵에서 시작하고 주소에서 map을 지움. 판정은 TM을 만드는 줄과 같음(wr_tm, 없으면 Lv10 = XP 1980) */
 const CLUB=(()=>{const q=new URLSearchParams(location.search);if(q.get('map')!=='club')return false;let t=null,x=0;try{t=JSON.parse(localStorage.getItem('wr_tm')||'null');x=+localStorage.getItem('wr_exp')||0}catch(e){}
   if(t&&typeof t==='object'?t.done:x>=1980)return true;q.delete('map');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}return false})(),MD=CLUB?'club/':'m13/',PLAZA=CLUB?{init(){},tick(){},floor(){},fx(){},mapFloor(){},noTrash(){return false},on(){return false}}:window.PLAZA;
 /* ===== 새 맵 V1.3: 맵 그림 조각 (tools/build_v13.py) ===== */
-async function G13(p){let ov=await IMG(MD+'overview.webp?v='+(CLUB?3:24));
+async function G13(p){let ov=await IMG(MD+'overview.webp?v='+(CLUB?6:24));
   /* 전체 지도·작은 바탕 그림에도 공동구매 광고판 덮개(정사각형 판)를 얹음 (2026-12-19). 맵을 다시 만들면 지울 것 */
   if(!CLUB)try{const cov=await IMG('m13/gbuy_front.svg?v=1219'),c=document.createElement('canvas'),k=ov.width/p.W;c.width=ov.width;c.height=ov.height;const x=c.getContext('2d');x.drawImage(ov,0,0);x.drawImage(cov,2628*k,5250*k,800*k,650*k);ov=c}catch(e){}
   return{width:p.W,height:p.H,ov,T:p.tile,tc:p.tcols,tr:p.trows,t:{}}}
 function drawGround13(){const g=ground,T=g.T,s=cam.s,x0=cam.x,y0=cam.y,x1=x0+vw/s,y1=y0+vh/s,k=g.ov.width/g.width;
   for(let r=Math.max(0,Math.floor(y0/T));r<=Math.min(g.tr-1,Math.floor(y1/T));r++)for(let c=Math.max(0,Math.floor(x0/T));c<=Math.min(g.tc-1,Math.floor(x1/T));c++){
-    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();imgTry(im,MD+'tiles/'+key+'.webp?v='+(CLUB?3:29))}
+    const key=r+'_'+c;let im=g.t[key];if(!im){im=g.t[key]=new Image();imgTry(im,MD+'tiles/'+key+'.webp?v='+(CLUB?6:29))}
     const tx=c*T,ty=r*T,tw=Math.min(T,g.width-tx),th=Math.min(T,g.height-ty),dx=(tx-x0)*s,dy=(ty-y0)*s;
     if(im.complete&&im.naturalWidth)cx.drawImage(im,dx,dy,tw*s+.5,th*s+.5);else cx.drawImage(g.ov,tx*k,ty*k,tw*k,th*k,dx,dy,tw*s+.5,th*s+.5)}}
 function inPoly13(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
@@ -948,7 +948,7 @@ function peb13Tap(ex,ey,wx,wy){peb13Init();const tx=cam.x+ex/cam.s,ty=cam.y+ey/c
 {const _di=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const h=im&&im.hd;if(h){if(a.length===8){a[0]*=h;a[1]*=h;a[2]*=h;a[3]*=h}else if(a.length===2)a.push(im.width/h,im.height/h)}return _di.call(this,im,...a)}}
 const RB=true; // 새 캐릭터 방식만 사용 (옛 캐릭터 파일 정리)
 try{
-  [W,O,CH,AM,PETS]=await Promise.all([...(CLUB?['club/walk.json?v=4','club/objects.json?v=4']:['m13/walk.json?v=51','m13/objects.json?v=21']),'chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
+  [W,O,CH,AM,PETS]=await Promise.all([...(CLUB?['club/walk.json?v=6','club/objects.json?v=6']:['m13/walk.json?v=52','m13/objects.json?v=21']),'chars.json','animals.json?v=1219','pets.json?v=1219'].map(J));
   W.animal=W.grid;PLAZA.init(W,O);CH.draw_scale=1.035;/* 2026-12-02 캐릭터 1.5배 (규격 64px의 1.5배) */ground=await G13(W.proj);
   const names=['gull','turtle',...Object.keys(PETS.sheets),...CH.npcs.map(n=>'npc_'+n.id),'npc_mfg','npc_judge','npc_coach','npc_local','npc_pools','npc_185','npc_yoga'];
   if(RB){NC=await J('nc.json?v=1124e');window.HKMETA=await J('char2/meta.json?v=1208');HKMETA.suit=await J('char2/suit/suit.json?v=1209b')}
@@ -1371,11 +1371,11 @@ function astar(sx,sy,tx,ty){
 const DIRROW={down:0,left:1,right:2,up:3};
 const faceOf=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)*R;return Math.abs(sx)>Math.abs(sy)?(sx<0?'left':'right'):(sy>0?'down':'up')};
 const scr2world=(sx,sy)=>{let wx=(sx/K+sy/(K*R))/2,wy=(sy/(K*R)-sx/K)/2;const n=Math.hypot(wx,wy)||1;return[wx/n,wy/n]};
-const POSK=CLUB?'wr_posclub':'wr_pos13';const SPAWN=(()=>{if(CLUB)return{x:W.start[0],y:W.start[1]};const lp=W.portals.find(p=>p.id==='lobby');if(lp)for(const d of [5.5,6,5,7,4]){if(canWalk(lp.x,lp.y+d))return{x:lp.x,y:lp.y+d}}return{x:294,y:326}})();/* 2026-12-15 처음 시작은 안내소 앞 (옛: 광장 가운데). 다시 들어오면 저장된 나간 자리(wr_pos13) */
-const P={x:SPAWN.x,y:SPAWN.y,dir:'down',path:[],ph:0,v:13.26,/* 2026-12-02 기본 걷기 1.5배 → 2026-12-23 지침 2장: 모두 1.3배 (10.2→13.26, 빠르게 26.52, 걷는 동작 14→18.2). 다른 회원도 P.v를 따름 */anim:18.2,sit:null,last:-1,cool:0,say:null,sayT:0,onArrive:null};
+const POSK=CLUB?'wr_posclub':'wr_pos13';const SPAWN=(()=>{if(CLUB)return{x:W.start[0],y:W.start[1],dir:'left'};const lp=W.portals.find(p=>p.id==='lobby');if(lp)for(const d of [5.5,6,5,7,4]){if(canWalk(lp.x,lp.y+d))return{x:lp.x,y:lp.y+d}}return{x:294,y:326}})();/* 2026-12-15 처음 시작은 안내소 앞 (옛: 광장 가운데). 다시 들어오면 저장된 나간 자리(wr_pos13) */
+const P={x:SPAWN.x,y:SPAWN.y,dir:SPAWN.dir||'down',path:[],ph:0,v:13.26,/* 2026-12-02 기본 걷기 1.5배 → 2026-12-23 지침 2장: 모두 1.3배 (10.2→13.26, 빠르게 26.52, 걷는 동작 14→18.2). 다른 회원도 P.v를 따름 */anim:18.2,sit:null,last:-1,cool:0,say:null,sayT:0,onArrive:null};
 // 재접속: 마지막으로 있던 자리에서 다시 시작 (이 기기에 저장)
 {const sp=jget(POSK,null);if(sp&&isFinite(sp.x)&&isFinite(sp.y)&&canWalk(sp.x,sp.y)){P.x=sp.x;P.y=sp.y;P.dir=sp.dir||'down'}}
-let posT=0;const savePos=()=>store(POSK,JSON.stringify({x:+P.x.toFixed(2),y:+P.y.toFixed(2),dir:P.dir}));
+let posT=0;const savePos=()=>going||store(POSK,JSON.stringify({x:+P.x.toFixed(2),y:+P.y.toFixed(2),dir:P.dir}));
 addEventListener('pagehide',savePos);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 /* 로컬다이버: 바다 입장 스팟(153,145)·사진 스팟(169,145)과 겹치지 않게 그 오른쪽 물가(walk.json localArea)에서만 거닒. 이 구역엔 쓰레기도 안 생김(avoidRect) (2026-12-25) */
 const LOCAL_HOME=W.npc.local;
@@ -2359,22 +2359,25 @@ function drawTri(t,sx,sy,now){const s=cam.s*1.5,/* 2026-12-02 입장 스팟 1.5�
   for(let k=0;k<4;k++){const am=ang+k*Math.PI/2+Math.PI/4;if(Math.sin(am)<=0)continue;/* 앞쪽 면만 */const p=pts[k],q=pts[(k+1)%4],lt=(1-Math.cos(am))/2;/* 왼쪽 위 빛 */
     cx.fillStyle=triMix(c[2],c[1],lt);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.lineTo(sx,tip);cx.closePath();cx.fill();cx.stroke()}
   cx.fillStyle=c[0];cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<4;k++)cx.lineTo(pts[k][0],pts[k][1]);cx.closePath();cx.fill();cx.stroke();
-  if(lk&&Math.hypot(t.x-P.x,t.y-P.y)>(lk==='tut'?4.5:2.5)){/* 바로 옆에 서면 닉네임과 겹치므로 숨김(입장 창이 대신 알려 줌) */const fs=Math.max(10,7*s);cx.font=`800 ${fs}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='middle';const tx=lk==='tut'?KT('🔒 튜토리얼'):`🔒 Lv${lk}`,tw=cx.measureText(tx).width+fs*.9,ty=top-w*.6-fs;cx.fillStyle='rgba(255,253,248,.95)';cx.strokeStyle='#9AA4AC';cx.lineWidth=1.2;cx.beginPath();cx.roundRect(sx-tw/2,ty-fs*.75,tw,fs*1.5,fs*.75);cx.fill();cx.stroke();cx.fillStyle='#123F50';emText(cx,tx,sx,ty+.5);cx.textAlign='start';cx.textBaseline='alphabetic'}}
+  if(lk&&Math.hypot(t.x-P.x,t.y-P.y)>2.5){/* 바로 옆에 서면 닉네임과 겹치므로 숨김(입장 창이 대신 알려 줌) */const fs=Math.max(10,7*s);cx.font=`800 ${fs}px 'Noto Sans KR',sans-serif`;cx.textAlign='center';cx.textBaseline='middle';const tx=`🔒 Lv${lk}`,tw=cx.measureText(tx).width+fs*.9,ty=top-w*.6-fs;cx.fillStyle='rgba(255,253,248,.95)';cx.strokeStyle='#9AA4AC';cx.lineWidth=1.2;cx.beginPath();cx.roundRect(sx-tw/2,ty-fs*.75,tw,fs*1.5,fs*.75);cx.fill();cx.stroke();cx.fillStyle='#123F50';emText(cx,tx,sx,ty+.5);cx.textAlign='start';cx.textBaseline='alphabetic'}}
 const askEl=document.getElementById('ask');let askTri=null,onTri=null;
 function showAsk(t){askTri=t;const q=document.getElementById('askT'),y=document.getElementById('askYes');
-  q.textContent=t.id==='sea'?'바다 · 보트 탑승':(t.name||'');q.hidden=!q.textContent;y.innerHTML=t.id==='sea'?'보트탑승':t.id==='resort'?'나가기':'입장';
+  q.textContent=t.id==='sea'?'바다 · 보트 탑승':(t.name||'');q.hidden=!q.textContent;y.innerHTML=t.id==='sea'?'보트탑승':'입장';
   if(t.npc&&t.nn){q.innerHTML=`${ESC(t.nn)}${t.line?`<span class="nq">"${ESC(t.line)}"</span>`:''}`;y.textContent=t.btn||'입장'}/* 2026-12-16 NPC 팝업: 별명 + 대사 + [취소][하는 일] */
   const nk=t.npc?npcLock(t.npc.id):0,lk=nk||lvLock(t.id);askTri.lk=lk;y.hidden=!!lk;askEl.classList.toggle('lk',!!lk);document.getElementById('askNo').textContent=lk?'확인':t.id==='sea'?'트레이닝':'취소';document.getElementById('askX').hidden=!!lk||t.id!=='sea';if(lk)q.innerHTML=`${ESC(t.id==='sea'?'바다 · 보트 탑승':(t.name||''))}<b class="lvl">${EMI(lvMsg(lk))}</b>`;if(nk)q.innerHTML=`${ESC(t.nn)}<span class="nq">"${EMI(npcLine(t.npc.id))}"</span>`;askEl.hidden=false}
 // 팝업 기준점에서 멀어지면(지나치면) 자동으로 닫기
 function askAnchor(t){return t.npc?[t.npc.x,t.npc.y,4.4]:t.id==='photo'?[PHOTO.x,PHOTO.y,PHOTO.r+.3]:[t.x,t.y,5.4]}/* 2026-12-03: 다가가는 거리 2배 (스팟 2.2·NPC 3.4) */
-/* 메인 맵 ↔ 클럽스트리트: 화면을 새로 엶. 떠나기 전에 내 자리를 '돌아왔을 때 설 곳'(입구에서 3.5m 안쪽 길)으로 적어 두고, 클럽스트리트는 늘 시작 자리에서 시작 */
-const MAPBACK=[252,361.5];function mapGo(t){if(noNet()||lvLock(t.id))return;const [x,y]=t.id==='club'?MAPBACK:[W.start[0],W.start[1]];P.path=[];P.sit=null;P.x=x;P.y=y;P.dir=t.id==='club'?'right':'down';savePos();if(t.id==='club')store('wr_posclub','null');
-  location.replace(location.pathname+(t.id==='club'?'?map=club':''))}
+/* 메인 맵 ↔ 클럽스트리트 (2026-12-27 대표님: 표식·확인 창 없이 길 끝에 닿으면 바로): 닿는 범위 W.gate.poly(walk.json)에 들어선 순간 한 번. 그 안에서 시작했으면 나갔다가 다시 와야 함.
+   화면을 새로 열기 전에 내 자리를 '돌아왔을 때 설 곳'(길 끝에서 7m 안쪽)으로 적어 두고, 클럽스트리트는 늘 시작 자리에서 시작 */
+var gateOn=true,going=false;function checkGate(){const g=W.gate;if(going||riding()||roomOpen)return;if(!inPoly13(g.poly,P.x,P.y)){gateOn=false;return}if(gateOn)return;gateOn=true;const lk=lvLock(g.id);if(lk)toast(lvMsg(lk));else if(DW.o)toast('산책을 마치면 갈 수 있어요');else mapGo(g)}
+const MAPBACK={x:252,y:361.5,dir:'right'};function mapGo(t){if(noNet())return;const c=t.id==='club';P.path=[];P.sit=null;store(POSK,JSON.stringify(c?MAPBACK:{x:W.start[0],y:W.start[1],dir:'left'}));if(c)store('wr_posclub','null');
+  going=true;P.v=0;toast(c?'클럽스트리트로 가는 중':'리조트로 가는 중');toastT=20;/* 느린 인터넷: 새 화면이 열릴 때까지 그 자리에 섬 */setTimeout(()=>{going=false;P.v=13.26;toastT=0},20000);
+  location.replace(location.pathname+(c?'?map=club':''))}
 function hideAsk(){askEl.hidden=true;askTri=null}
 document.getElementById('askNo').onclick=()=>{const t=askTri;hideAsk();if(t&&t.id==='sea'&&!t.lk)seaGo()};/* 바다: 보트를 타지 않고 바로 훈련 */
 document.getElementById('askYes').onclick=()=>{const t=askTri;hideAsk();if(!t||t.lk)return;
   const door=t.keep?[t.x,t.y]:[t.x+(t.id==='lobby'?0:1.6),t.y+(t.id==='lobby'?1.8:0)];
-  if(t.id==='club'||t.id==='resort')mapGo(t);else if(t.id==='dogwalk')dwStart(t.npc);else if(t.id==='rental')openShop();else if(t.id==='sea')boRide();else openRoom(t.id,door)};
+  if(t.id==='dogwalk')dwStart(t.npc);else if(t.id==='rental')openShop();else if(t.id==='sea')boRide();else openRoom(t.id,door)};
 const PHOTO=W.photo;let inPhoto=false;
 function checkTri(){if(riding())return;if(askTri&&!askEl.hidden){const [ax,ay,ar]=askAnchor(askTri);if(Math.hypot(ax-P.x,ay-P.y)>ar)hideAsk()}
 {const ip=Math.hypot(P.x-PHOTO.x,P.y-PHOTO.y)<PHOTO.r;if(ip&&!inPhoto&&askEl.hidden&&!roomOpen)showAsk({id:'photo',x:P.x,y:P.y,name:'단체사진 스팟',keep:true});inPhoto=ip}
@@ -3097,7 +3100,7 @@ function stepTurtle(o,dt){const px=o.x,py=o.y;o.ph+=dt*4/1.5;o.t-=dt;const sp=.9
   else{o.y-=sp*dt;const sh=shoreY(o.x);if(sh===null||o.y<sh-14){o.fade+=dt;if(o.fade>1.2)o.dead=true}}
   const d=(o.x-px)-(o.y-py);if(Math.abs(d)>1e-5)o.flip=d<0}
 // ---------- depth sorting against the baked object order
-for(const o of O.objects)img[o.src]=new Image();function objLoad(o){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))imgTry(m,o.src+'?v='+(o.src[0]==='c'?18:17))}
+for(const o of O.objects)img[o.src]=new Image();function objLoad(o){const m=img[o.src];if(!m.src&&!/^boat-/.test(o.el))imgTry(m,o.src+'?v='+(o.src[0]==='c'?20:17))}
 /* STA 풀 안의 사람·떠 있는 물건, 강의실 앞 가로등(19) 제거 */
 const objs=O.objects.map((o,i)=>({...o,idx:i}));
 /* 클럽스트리트: 사람을 그릴 순서. 몸과 겹칠 수 있는 물건만 보고, 벽·담 발자국의 앞쪽(동·남)이면 물건이 뒤(비스듬한 자리는 가까운 모서리와 견줌). 확실히 앞에 있는 물건(hi)보다는 늘 먼저 그림 */
@@ -3181,7 +3184,7 @@ function goLink(){const Q=new URLSearchParams(location.search);let g=Q.get('go')
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
 const MAPV={el:document.getElementById('mapv'),cv:document.getElementById('mapCv'),open:false,k:1};
-const MAP_LABELS=CLUB?[{t:'동호회 명예의 전당',x:W.fame[0]+3,y:W.fame[1]+3,p:{id:'fame'}},{t:'리조트로 돌아가기',x:W.portals[0].x+9,y:W.portals[0].y+9,p:{id:'resort'}}]:(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);const d=p.id==='club'?10:0;/* 레스토랑 이름표와 겹치지 않게 아래로 */out.push({t,x:p.x+d,y:p.y+d,p})}
+const MAP_LABELS=CLUB?[{t:'동호회 명예의 전당',x:W.fame[0]+3,y:W.fame[1]+3,p:{id:'fame'}},{t:'리조트로 돌아가기',x:W.portals[0].x,y:W.portals[0].y,p:{id:'resort'},go:[W.gate.go]}]:(()=>{const seen=new Set(),out=[];for(const p of W.portals){const t=p.label||(ROOMS[p.id]&&ROOMS[p.id].name);if(!t||seen.has(t))continue;seen.add(t);const d=p.id==='club'?10:0;/* 레스토랑 이름표와 겹치지 않게 아래로 */out.push({t,x:p.x+d,y:p.y+d,p,go:p.id==='club'?[W.gate.go]:null})}
   return out})();/* 2026-12-03 옛 맵 좌표 '요가장' 이름표 뺌(바다에 떠 있었음), 스토어와 겹치는 '상점'(표식 없는 입구)도 뺌 */
 function mapSize(){const mw=Math.min(innerWidth-20,1400),mh=innerHeight-130;let k=Math.min(mw/ground.width,mh/ground.height);if(matchMedia('(orientation:landscape) and (max-height:500px)').matches){const c=getComputedStyle(MAPV.el);k=(MAPV.el.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/ground.width}/* 가로 휴대폰: 폭에 맞춤 */MAPV.k=k;MAPV.cv.width=Math.round(ground.width*k*dpr);MAPV.cv.height=Math.round(ground.height*k*dpr);MAPV.cv.style.width=Math.round(ground.width*k)+'px';MAPV.cv.style.height=Math.round(ground.height*k)+'px'}
 function drawMap(now){const g=MAPV.cv.getContext('2d'),k=MAPV.k;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingQuality='high';g.drawImage(ground.ov,0,0,ground.width*k,ground.height*k);PLAZA.mapFloor(g,k);buoyMap(g,k);boatMap(g,k);
@@ -3919,7 +3922,7 @@ function frame1(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!P.sit&&
     if(canWalk(nx,ny)){P.x=nx;P.y=ny}else if(canWalk(nx,P.y))P.x=nx;else if(canWalk(P.x,ny))P.y=ny;P.dir=faceOf(wx,wy);P.ph+=dt*P.anim*mag;moving=true;P.sit=null;P.emo=null;P.run=false}
   else if(!roomOpen)moving=walkAlong(P,dt);
   const code=cell(W.grid,P.x,P.y);P.cool-=dt;if(code!==P.last){if([5,8,9,10,11,12].includes(code)&&P.cool<=0){trigger(code);P.cool=1.2}P.last=code}
-  const yIn=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];inYoga=yIn;checkTri();checkTrash.mv=moving;checkTrash();peb13Tick();exit13Tick();btTick(dt,moving);tutTick();dwHud();poolNow=inPool(P.x,P.y);
+  const yIn=P.x>W.yoga[0]&&P.x<W.yoga[1]&&P.y>W.yoga[2]&&P.y<W.yoga[3];inYoga=yIn;checkGate();checkTri();checkTrash.mv=moving;checkTrash();peb13Tick();exit13Tick();btTick(dt,moving);tutTick();dwHud();poolNow=inPool(P.x,P.y);
   
   if(P.sayT>0)P.sayT-=dt;
   for(const n of NPCS){if(n.fixed){n.at+=dt;n.near=Math.hypot(P.x-n.x,P.y-n.y)<2.6;continue}n.t-=dt;const mv=walkAlong(n,dt);n.moving=mv;

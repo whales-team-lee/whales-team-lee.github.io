@@ -14,18 +14,19 @@
 import sys, os, re, json, math
 BOX = (-1950, -1137.5, 3900, 2200)          # 그림 범위(원본 u·v): 맨 뒤 건물의 지붕과 둘레 잔디까지
 Q = 1.28
-EXIT = (15.8, 0.0)                       # 메인 맵으로 나가는 자리(게임 좌표): 명예의 전당 오른쪽. 8m 건물에도 가려지지 않는 곳
+WAY = (6.0, 10.0, 6.0)                    # 메인 맵으로 나가는 길: 오른쪽 둘레 길 밖으로 y 6~10m, 길이 6m. 끝에 닿으면 바로 나감(표식·확인 창 없음)
 SX, SY, ROAD, EDGE = 17.7, 12.0, 4.0, 3.0    # 땅 크기, 땅 사이 길 폭, 둘레 길(m)
 GATE = (5.25, 6.75)                       # 출입구: 땅의 오른쪽 앞 변(x = SX)에서 y가 이 사이
+JEJU = 'club_01'                          # 운영전고칠것: 팀 이름 '제주 숨비'와 벽 광고 글은 가상. 이 땅의 1층 흰 건물 대신 제주 돌집(종류 4). 명예의 전당 왼쪽 뒤, 앞에 검은 건물
 LEV = [[3, 1, 2, 3, 1], [2, 3, 0, 2, 3], [1, 2, 3, 1, 2]]      # 건물 종류: 원본과 같은 순서(왼쪽 → 오른쪽). 0 = 명예의 전당
 HALL = -7                                 # 명예의 전당을 뒤로 옮긴 거리(v). 둥근 단의 앞쪽이 땅을 0.23m 넘던 것 → 5.95m씩으로 땅 안에
 RX, RY = 1.5 * SX + ROAD + EDGE, 2.5 * SY + 2 * ROAD + EDGE  # 걷는 마름모의 반 폭(m)
-LOT = {1: (9.2, 8.3), 2: (11.2, 10.0), 3: (17.7, 12.0)}
+LOT = {1: (9.2, 8.3), 2: (11.2, 10.0), 3: (17.7, 12.0), 4: (17.7, 12.0)}
 PAD = (40, 240, 40, 40)
-TOP = {1: 3.6, 2: 6.7, 3: 7.0}          # 벽 높이(m): 건물을 눌렀는지 볼 때만 씀
+TOP = {1: 3.6, 2: 6.7, 3: 7.0, 4: 4.5}          # 벽 높이(m): 건물을 눌렀는지 볼 때만 씀
 
 # 땅(1:1칸 건물 m 좌표) 안의 물건 상자 [a0,a1,b0,b1]. 앞뒤 가림과 막힘의 기준은 벽·담의 발자국
-BODY = {n: [1, 7, 1, 6.8] for n in (1, 2, 3)}   # 벽까지. 마루는 걸음
+BODY = {n: [1, 7, 1, 6.8] for n in (1, 2, 3)}; BODY[4] = [1, 7, 1, 7]   # 벽까지. 마루는 걸음
 RAIL = {1: {'rail1a': [7, 7.9, .58, 1.11], 'rail1b': [7, 7.9, 2.62, 6.68]}, 3: {'rail3a': [10.06, 10.17, .67, 1.11], 'rail3b': [10.06, 10.17, 2.62, 6.58]}}   # 마루 난간(1b는 ㄱ자). 문 앞은 1.5m 열림
 RAILS = {1: [[7, 7.9, .58, 1.11], [7.79, 7.9, 2.62, 6.68], [7, 7.9, 6.57, 6.68]], 3: list(RAIL[3].values())}   # 난간의 막힌 칸
 POOL = [0.95, 10.45, 7.5, 10.4]
@@ -37,7 +38,9 @@ PROP = {
  2: {'p2_0': spot(-165.5, 123.4, .4), 'p2_1': spot(-124.25, 137, .25), 'p2_2': spot(119.5, 152.6, .25), 'p2_3': spot(-96.75, 159, .4),
      'p2_4': spot(62, 163.8, .25), 'p2_5': spot(-65.5, 172.6, .25), 'p2_6': spot(23.25, 202, .25)},
  3: {'p3_grill': [8.5, 9.55, 5.1, 6.55], 'p3_15': spot(277.25, 218.7, .45), 'p3_16': spot(238.75, 228.8, .45), 'p3_17': spot(304.25, 244, .45), 'p3_18': spot(85.5, 271, .45),
-     'p3_19': spot(144.25, 289, .45), 'p3_20': spot(159.5, 313.5, .45), 'p3_21': spot(132.5, 350, .35), 'p3_22': spot(6.25, 286.9, .3)}}
+     'p3_19': spot(144.25, 289, .45), 'p3_20': spot(159.5, 313.5, .45), 'p3_21': spot(132.5, 350, .35), 'p3_22': spot(6.25, 286.9, .3)},
+ 4: {'p4_py': [2.5, 5, 8.8, 10.6], 'p4_t1': [15.55, 16.05, 1.95, 2.45], 'p4_t2': [14.95, 15.45, 9.75, 10.25], 'p4_ld': [12.05, 12.65, 1.15, 1.25]}}
+POOL4 = [9, 14, 1.2, 4.2]
 
 def layout(cfg):
     old = {}
@@ -48,8 +51,10 @@ def layout(cfg):
             x, y = (r - 1) * (SX + ROAD) - SX / 2, (2 - c) * (SY + ROAD) - SY / 2
             if n: cfg['plots'].append(dict(id=old[n].pop(0), level=n, x=x, y=y, u=25 * (x - y), v=12.5 * (x + y)))
     assert not any(old.values())
+    for p in cfg['plots']:
+        if p['id'] == JEJU: p['level'] = 4
     for s in cfg['guildStatues']: s['v'] += HALL
-    cfg.update(hall=HALL, rx=RX, ry=RY, sx=SX, sy=SY); return cfg
+    cfg.update(hall=HALL, way=WAY, rx=RX, ry=RY, sx=SX, sy=SY); return cfg
 
 def svg(src, wd):
     t = open(src, encoding='utf-8').read(); os.makedirs(wd + '/out', exist_ok=True)
@@ -57,7 +62,7 @@ def svg(src, wd):
     i = t.index('const cfg=') + 10; json.dump(layout(json.JSONDecoder().raw_decode(t[i:])[0]), open(wd + '/cfg.json', 'w'))
     open(wd + '/bake.html', 'w', encoding='utf-8').write(open(os.path.dirname(os.path.abspath(__file__)) + '/bake.html', encoding='utf-8').read())
     import shutil
-    for f in ('ad_clean.jpg', 'grass.png'): shutil.copyfile(os.path.dirname(os.path.abspath(__file__)) + '/' + f, wd + '/' + f)
+    for f in ('ad_clean.jpg', 'grass.png', 'jeju.svg'): shutil.copyfile(os.path.dirname(os.path.abspath(__file__)) + '/' + f, wd + '/' + f)
 
 def serve(wd):
     import http.server, urllib.parse
@@ -88,7 +93,11 @@ def trees(m13, OX, OY, W, H):
             hit = any(abs(p) < RX and abs(q) < RY for i in range(9) for j in range(9) for p, q in [((x + w * i / 8 - OX) / 64 + (y + h * j / 8 - OY) / 32, (y + h * j / 8 - OY) / 32 - (x + w * i / 8 - OX) / 64)])
             if hit and tall and a + b > 0: put.pop(); continue                       # 길 앞쪽의 큰 나무는 사람을 가리므로 길에 닿지 않는 자리에만
             (fr if hit and a + b > 0 else bg).append((f, x, y, w, h, a, b))
-    bg.sort(key=lambda q: q[5] + q[6]); print('나무', len(bg), '+ 따로', len(fr)); return [q[:5] for q in bg], fr
+    def way(q):                                                          # 나가는 길 위와, 그 앞에서 길을 가리는 것은 뺌 (자리 뽑기 차례는 그대로)
+        f, x, y, w, h, a, b = q; X, Y0, Y1 = RX + WAY[2], WAY[0], WAY[1]
+        if RX - 1 < a < X + 1 and Y0 - 1 < b < Y1 + 1: return False
+        return not (a + b > RX + Y0 and any(RX < p < X and Y0 < r < Y1 for i in range(13) for j in range(13) for p, r in [((x + w * i / 12 - OX) / 64 + (y + h * j / 12 - OY) / 32, (y + h * j / 12 - OY) / 32 - (x + w * i / 12 - OX) / 64)]))
+    bg, fr = list(filter(way, bg)), list(filter(way, fr)); bg.sort(key=lambda q: q[5] + q[6]); print('나무', len(bg), '+ 따로', len(fr)); return [q[:5] for q in bg], fr
 
 def pack(wd, out):
     from PIL import Image
@@ -116,7 +125,9 @@ def pack(wd, out):
     for n, (a, b) in LOT.items():
         ox, oy = (-25 * b - PAD[0]) * Q, -PAD[1] * Q; op = lambda k: Image.open(f'{wd}/out/{k}.png').convert('RGBA')
         for k in [f'body{n}', *PROP[n], *RAIL.get(n, {})]: cut(k, op(k), ox, oy)
-        if n > 1:
+        if n == 4:
+            for k in ('rear4N', 'rear4W', 'fence4S', 'fence4E', 'fence4F'): cut(k, op(k), ox, oy)
+        elif n > 1:
             m = round((25 * b + PAD[0]) * K); cut(f'rear{n}W', op(f'rear{n}'), ox, oy, 0, m); cut(f'rear{n}N', op(f'rear{n}'), ox, oy, m, 0)
             m = round((25 * (a - b) + 25 * b + PAD[0]) * K); cut(f'fence{n}S', op(f'fence{n}'), ox, oy, 0, m); e = round((25 * (a - sum(GATE) / 2) + 25 * b + PAD[0]) * K); cut(f'fence{n}E', op(f'fence{n}'), ox, oy, e, 0); cut(f'fence{n}F', op(f'fence{n}'), ox, oy, m, e)
     for k in (1, 2, 3): cut(f'statue{k}', Image.open(f'{wd}/out/statue{k}.png').convert('RGBA'), -60 * Q, -150 * Q)
@@ -134,7 +145,11 @@ def pack(wd, out):
         for k, q in RAIL.get(n, {}).items(): put(k, i + '-' + k, mv(q), u, v)
         block += [g(mv(q), .12) for q in RAILS.get(n, [])]
         if n == 3: block.append(g(mv(POOL), .1))
-        if n > 1:
+        if n == 4:                                                    # 돌담 두께 0.35, 옆문 없음
+            h = .35; block.append(g(mv(POOL4), .1))
+            for k, q in dict(rear4W=[0, h, 0, b], rear4N=[0, a, 0, h], fence4S=[0, a, b - h, b], fence4E=[a - h, a, 0, GATE[0]], fence4F=[a - h, a, GATE[1], b]).items():
+                put(k, i + '-' + k[4:], mv(q), u, v); block.append(g(mv(q), .15))
+        elif n > 1:
             put(f'rear{n}W', i + '-w', mv([0, .24, 0, b]), u, v); put(f'rear{n}N', i + '-n', mv([0, a, 0, .24]), u, v)
             put(f'fence{n}S', i + '-s', mv([0, a, b - .24, b]), u, v); put(f'fence{n}E', i + '-e', mv([a - .3, a, 0, GATE[0]]), u, v); put(f'fence{n}F', i + '-f', mv([a - .3, a, GATE[1], b]), u, v)
             t = .29                                                   # 담: 원본과 같은 두께. 출입구는 앞쪽(동) 가운데. 옆쪽(남) 구석의 틈은 뒷문 길(원본 그대로)
@@ -167,7 +182,7 @@ def pack(wd, out):
         s = ''
         for i in range(n):
             a, b = o + (i + .5) * .5, o + (j + .5) * .5
-            s += '7' if abs(a) > lx or abs(b) > ly else '1' if any(q[0] < a < q[1] and q[2] < b < q[3] for q in block) else '0'
+            s += '7' if (abs(a) > lx or abs(b) > ly) and not (0 < a < RX + WAY[2] - .3 and WAY[0] + .3 < b < WAY[1] - .3) else '1' if any(q[0] < a < q[1] and q[2] < b < q[3] for q in block) else '0'
         rows.append(s)
     # 어디서든 빠져나올 수 있는 칸만 남김: 광장에서 못 가는 칸은 막음
     st = (int((3 - o) / .5), int((3 - o) / .5)); seen = {st}; q = [st]
@@ -179,7 +194,8 @@ def pack(wd, out):
     lost = sum(r.count('0') for r in rows) - len(seen); rows = [''.join('1' if ch == '0' and (i, j) not in seen else ch for i, ch in enumerate(s)) for j, s in enumerate(rows)]
     far = [-9999.0, -9999.0]
     walk = dict(cell=1.0, origin=[2 * o, 2 * o], cols=n, rows=n, grid=rows, proj=dict(OX=round(OX, 2), OY=round(OY, 2), K=16, R=.5, W=W, H=H, tile=512, tscale=2.0, tcols=nc, trows=nr),
-        lots=lots, start=[6.0, 6.0], portals=[dict(id='resort', type='scene', label='리조트로 돌아가기', x=EXIT[0], y=EXIT[1], marker=True)], tri=[['resort', *EXIT, '리조트로 돌아가기', False]], fame=[0.0, 0.0],
+        lots=lots, start=[62.0, 16.0], portals=[dict(id='resort', type='scene', label='리조트로 돌아가기', x=70.0, y=16.0, marker=True)], tri=[],
+        gate=dict(id='resort', poly=[[73, 11], [90, 11], [90, 21], [73, 21]], go=[77.0, 16.0]), fame=[0.0, 0.0],
         # 아래는 메인 맵에만 있는 것: 비워 두거나 맵 밖에 둠
         photo=dict(x=-9999, y=-9999, r=0), exits=[], exitSpots=[], beanbags=[], mats=[dict(id='m%d' % i, x=-9999, y=-9999, z=0, face='up', coach=False) for i in range(3)], yoga=[0, 0, 0, 0], buddy=[0, 0, 0, 0],
         npc=dict(coach=far, judge=far, pools=far, mfg=far, local=far, t185=far, yogat=far, localArea=[-9999, -9999, -9999, -9999]), trash=dict(kinds={}, sand=[], resort=[], poly=[], box=[0, 0]), bigTrash=[[], []], pebbles=[], roofs=[], npcs=[], unitsPerM=2.0, source='WHALES Club Village V021 골목 4m·출입구 가운데')
