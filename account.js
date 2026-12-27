@@ -7,7 +7,7 @@
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
-  LOCAL=/^(wr_pos13|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|tmart:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
+  LOCAL=/^(wr_pos13|wr_posclub|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|tmart:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
 /* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
   MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-|whales:)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
