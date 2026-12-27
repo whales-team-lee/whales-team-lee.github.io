@@ -440,6 +440,79 @@ PATCH += [
 ]
 
 PATCH += [
+  # 40. (2026-12-26 사용자: 2:2 대전 렉) ① 누르기는 상태 확인(poll)을 기다리지 않고 바로 보냄(누르기끼리는 차례대로) ② 누르는 즉시 고른 표시(PEND·WANT), 서버 답이 오면 서버 값으로
+  #     ③ 바뀐 칸만 다시 그림(전에는 42칸을 모두 새로 만들어 누르던 칸이 사라짐) ④ 늦게 온 옛 답은 버림(서버의 v). 서버 tools/mc-match/index.ts SEEN과 짝. 게임보다 서버를 먼저 올림
+  ('src/arena.ts', "function render(r:any){\n if(!r.started)", """let PEND=0,WANT:number[]=[],TAPN=0,VER=-1,TEAM=0
+function pickNow(i:number,tile:string){/* 누르는 즉시 보이는 고른 표시 */
+ const old=[...grid.children].findIndex(b=>b.classList.contains('mine')),same=old>=0&&(grid.children[old] as HTMLElement).dataset.id===tile
+ WANT=old===i?[]:same?[old,i]:[i];mark(WANT)
+}
+function mark(w:number[]){
+ for(const b of grid.children)if(b.classList.contains('mine')){b.classList.remove('mine');b.removeAttribute('data-team')}
+ for(const i of w){const b=grid.children[i];if(b&&!b.hasAttribute('data-team')){b.classList.add('mine');b.setAttribute('data-team',String(TEAM))}}
+}
+function render(r:any){
+ if(!r.started)"""),
+  ('src/arena.ts', "  rev=r.rev;grid.replaceChildren()\n  r.tiles.forEach((tile:string,i:number)=>{\n   const b=document.createElement('button')\n",
+   "  rev=r.rev;const all=grid.children.length!==42;if(all)grid.replaceChildren()\n  r.tiles.forEach((tile:string,i:number)=>{\n   if(!all&&(grid.children[i] as HTMLElement).dataset.id===tile)return\n   if(!all)WANT=WANT.filter(k=>k!==i)\n   const b=document.createElement('button');b.dataset.id=tile\n"),
+  ('src/arena.ts', "&&!b.classList.contains('mine');queue=queue.then(()=>send({op:'tap',i,rev:version,id:tile}))",
+   "&&!b.classList.contains('mine');if(!trial){PEND++;TAPN++;if(!taken)pickNow(i,tile)}queue=queue.then(()=>send({op:'tap',i,rev:version,id:tile}))"),
+  ('src/arena.ts', "   grid.append(b)\n", "   if(all)grid.append(b);else grid.children[i].replaceWith(b)\n"),
+  ('src/arena.ts', " tapSync(r.tiles,r.locks[r.seat]?.[0]??-1)\n", " TEAM=r.team\n tapSync(r.tiles,PEND?WANT.length===1?WANT[0]:-1:r.locks[r.seat]?.[0]??-1)\n"),
+  ('src/arena.ts', " for(const [i,team] of r.locks)if(i>=0)grid.children[i]?.setAttribute('data-team',String(team))\n",
+   " for(const [i,team] of r.locks)if(i>=0)grid.children[i]?.setAttribute('data-team',String(team))\n if(PEND)mark(WANT)\n"),
+  ('src/arena.ts', "async function send(data:object){\n if(!playing)return\n busy=true\n",
+   "async function send(data:object){\n const tap=!trial&&(data as any).op==='tap'\n if(!playing){if(tap)PEND--;return}\n busy++;const n0=TAPN\n"),
+  ('src/arena.ts', "const r=await api(data);lastContact=Date.now();render(r);out=r}catch{if(",
+   "let r:any;try{r=await api(data)}finally{if(tap)PEND--}lastContact=Date.now();out=r;if(!playing)return out/* 다른 답으로 이미 끝난 판 */\n  if(!trial&&(r.v===undefined?!tap&&TAPN!==n0:r.v<VER))return out/* 늦게 온 옛 답 */\n  VER=r.v??-1;render(r)}catch{if(!playing)return out;if("),
+  ('src/arena.ts', "finally{busy=false}", "finally{busy--}"),
+  ('src/arena.ts', "playing=false,busy=false\n", "playing=false,busy=0\n"),
+  ('src/arena.ts', "setInterval(()=>{if(playing&&!busy)queue=queue.then(()=>send({op:'poll'}))},trial?180:500)",
+   "setInterval(()=>{if(playing&&!busy){if(trial)queue=queue.then(()=>send({op:'poll'}));else void send({op:'poll'})}},trial?180:500)"),
+  ('src/arena.ts', "if(!trial&&playing&&!busy)queue=queue.then(()=>send({op:'poll'}));", "if(!trial&&playing&&!busy)void send({op:'poll'});"),
+]
+
+PATCH += [
+  # 41. (2026-12-26 비서 전달) 하던 대전이 있을 때 다른 방 초대를 열면 옛 방으로만 가던 문제: 경기 중이면 마치거나 나간 뒤 초대받은 방으로, 상대를 기다리던 중이면 바로 초대받은 방으로.
+  #     들어간 방 코드를 주소에도 적어 새로 고침을 초대로 잘못 보지 않게 함
+  ('src/arena.ts', "let PEND=0,", "let INV=''/* 하던 경기를 마치면 갈 초대받은 방 */\nconst invUrl=()=>'./arena.html?mode=2&code='+INV\nfunction invNote(){const t=document.createElement('div');t.className='invNote';t.textContent=tr('하던 경기를 마치면 초대받은 방으로 가요','Finish this match, then join the invited room');t.style.cssText='position:fixed;left:50%;bottom:3.5%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;background:#FFFDF8;border:2px solid #008183;border-radius:14px;padding:7px 11px;font:700 13px/1.4 sans-serif;color:#123F50;text-align:center;box-shadow:0 4px 14px #0003;pointer-events:none';document.body.append(t);setTimeout(()=>t.remove(),4500)}\nlet PEND=0,"),
+  ('src/arena.ts', "main.classList.add('playing');lobby.replaceChildren();note.textContent=''}",
+   "main.classList.add('playing');lobby.replaceChildren();note.textContent='';if(INV)invNote()}"),
+  ('src/arena.ts', "again:()=>{sessionStorage.setItem('mc:again',String(mode));",
+   "againLabel:INV?tr('초대받은 방으로','Go to invited room'):undefined,again:()=>{if(INV){location.href=invUrl();return}sessionStorage.setItem('mc:again',String(mode));"),
+  ('src/arena.ts', "sessionStorage.removeItem(sessionKey);location.href='./index.html'\n}", "sessionStorage.removeItem(sessionKey);location.href=INV?invUrl():'./index.html'\n}"),
+  ('src/arena.ts', "code:code.value.toUpperCase()}));await send(", "code:code.value.toUpperCase()}));if(!trial)history.replaceState(null,'','?mode=2&code='+code.value.toUpperCase());await send("),
+  ('src/arena.ts', "if(saved?.token){token=saved.token;mode=saved.mode;code.value=saved.code;lobby.replaceChildren();playing=true;lastContact=Date.now();void send({op:'poll'})}",
+   "if(saved?.token){const asked=(params.get('code')||'').toUpperCase();if(/^[0-9A-Z]{4,8}$/.test(asked)&&asked!==saved.code)INV=asked\n"
+   "  token=saved.token;mode=saved.mode;code.value=saved.code;lobby.replaceChildren();playing=true;lastContact=Date.now()\n"
+   "  void send({op:'poll'}).then(async(r:any)=>{if(!INV||!r||r.started||!playing)return\n"
+   "   playing=false;try{await api({op:'leave'})}catch{}\n"
+   "   sessionStorage.removeItem(sessionKey);location.replace(invUrl())})}"),
+]
+
+PATCH += [
+  # 42. (2026-12-27 감사) 서버에 내 번호표가 없을 때(session: 오래 자리를 비운 사이 다시 대전이 여러 번 지나감) 10초 기다려 '접속 실패'만 보이던 것:
+  #     그 번호표로 진주를 한 번 요청해 승패를 보여 줌. 점수는 모르므로 –. 두 번 지급은 서버(mc_bpaid)가 막음. 보통의 빠른 다시 대전은 서버가 직전 경기 결과(prev)를 주므로 여기까지 오지 않음
+  ('src/arena.ts', "async function finish(r:any){\n",
+   "async function lost(){\n playing=false;const key=token;token='';sessionStorage.removeItem(sessionKey)\n"
+   " const d=await battleRewardLost(key);if(!d){error();return}\n"
+   " main.classList.remove('playing');document.body.classList.remove('ar-urgent');grid.replaceChildren();timer.replaceChildren();timer.className='';rem.textContent=''\n"
+   " over(d.win,['–','–'],tr('자리를 비운 사이 경기가 끝났어요','The match ended while you were away')+payLine(d))\n}\n"
+   "async function finish(r:any){\n"),
+  ('src/arena.ts', " result(pop,{win,score:r.score,sub,againLabel:", " over(win,r.score,sub)\n}\nfunction over(win:boolean,score:any[],sub:string){\n result(pop,{win,score,sub,againLabel:"),
+  ('src/arena.ts', "VER=r.v??-1;render(r)}catch{if(!playing)return out;", "VER=r.v??-1;render(r)}catch(e:any){if(!playing)return out;if(!trial&&e?.message==='session'){void lost();return out}"),
+  ('src/arena.ts', "import {battleReward,battleRewardSrv,type BattleReward}", "import {battleReward,battleRewardSrv,battleRewardLost,type BattleReward}"),
+  ('src/battleRewards.ts', "export const RELEASE_DAILY=10\n",
+   "/** 결과를 못 받은 경기: 서버에 남은 결과로 받음. 서버가 준 것이 없으면 null (기기에서 셈하지 않음) */\n"
+   "export async function battleRewardLost(key:string):Promise<(BattleReward&{win:boolean})|null>{\n"
+   " let d:any=null;try{d=await (parent as any).WR_MC?.pay?.(key)}catch{}\n if(!d?.ok)return null\n return {...paid(d),win:!!d.win}\n}\n"
+   "function paid(d:any):BattleReward{\n if(d.p>0)change(w=>{w.pearls+=d.p})\n"
+   " const goals=(d.goals||[]).map((g:any)=>{const x=BATTLE_GOALS.find(b=>b[0]===g.k);return {ko:x?x[1]:g.k,en:x?x[2]:g.k,pearls:+g.p||0}})\n return {pearls:+d.p||0,capped:!!d.capped,goals}\n}\n\n"
+   "export const RELEASE_DAILY=10\n"),
+  ('src/battleRewards.ts', " if(d.p>0)change(w=>{w.pearls+=d.p})\n const goals=(d.goals||[]).map((g:any)=>{const x=BATTLE_GOALS.find(b=>b[0]===g.k);return {ko:x?x[1]:g.k,en:x?x[2]:g.k,pearls:+g.p||0}})\n return {pearls:+d.p||0,capped:!!d.capped,goals}\n}\n\n/** 결과를", " return paid(d)\n}\n\n/** 결과를"),
+]
+
+PATCH += [
   # 38. (2026-12-25 사용자 '지금 검사') 상점·아쿠아리움 열기는 먼저 서버(mc_buy, docs/supabase_mcsave.sql)에 적은 뒤에 진주를 뺌.
   #     리조트 WR_PEARL.buy(이름) → true 사도 됨 · 'had' 이미 산 수조(진주 안 뺌) · false 안 됨. 비회원·서버 문장 실행 전이면 true
   ('src/wallet.ts', "tut?():boolean}", "tut?():boolean,buy?(k:string):Promise<true|'had'|false>}"),

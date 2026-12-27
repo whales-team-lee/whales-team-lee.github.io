@@ -64,6 +64,9 @@ const IDS = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(3, '0'))
 const week = (now: number) => Math.floor((now + 9 * 3600000 - 4 * 86400000) / 604800000)
 /** 2026-12-22 사용자: 다 들어오면 3·2·1·READY·START (5초) 뒤 시작. 시작 시각은 서버가 정해 모든 휴대폰이 같은 순간에 시작 */
 export const CD = 5000
+/** 2026-12-26 사용자(2:2 렉): 상태만 묻는 요청은 바뀐 것이 없으면 저장하지 않음(저장이 겹치면 처음부터 다시 해서 늦어짐). '아직 있음' 표시만 이 간격으로 저장 */
+export const SEEN = 2000
+const same = (r: Room) => JSON.stringify({ ...r, players: r.players.map((p: Room) => ({ ...p, seen: 0 })) })
 const NEVER = -1e15 // 원본의 -Infinity (표에 저장하려고 숫자로)
 
 /* ---------- 대전 규칙 (match.mjs 의 2·4명 부분을 그대로, 방 하나씩 다룸) ---------- */
@@ -83,7 +86,7 @@ function resolveDepartures(r: Room) {
 export function expire(r: Room, now: number) {
   if (r.done) return
   // deno-lint-ignore no-explicit-any
-  const absent = r.players.filter((p: any) => !p.departed && now - p.seen > 10000)
+  const absent = r.players.filter((p: any) => !p.departed && now - p.seen > 10000 + SEEN)
   if (absent.length) {
     if (r.begin) { for (const p of absent) { p.departed = true; p.lock = -1 } resolveDepartures(r); if (r.done) return }
     // deno-lint-ignore no-explicit-any
@@ -101,7 +104,9 @@ export function join(r: Room | null, q: Room, now: number, uid: string, tok: str
   const code = String(q.code).toUpperCase()
   if (!/^[A-Z0-9]{4,8}$/.test(code)) throw Error('code')
   if (r) expire(r, now)
-  if (!r || r.done || r.players.every((p: Room) => now - p.seen > 600000)) r = newRoom(code, mode, now)
+  // 2026-12-27: 끝난 방을 새 방으로 바꿀 때 직전 경기를 prev에 남김 → 결과를 아직 못 받은 사람이 옛 번호표로 물어도 그 결과를 받음 (한 경기만, 판은 뺌)
+  const prev = r ? (r.done ? { ...r, tiles: [], prev: undefined } : r.prev) : undefined
+  if (!r || r.done || r.players.every((p: Room) => now - p.seen > 600000)) r = { ...newRoom(code, mode, now), prev }
   if (r.mode !== mode || r.begin || r.players.length >= mode) throw Error('full')
   r.players = r.players.filter((p: Room) => p.uid !== uid) // 같은 사람이 다시 들어오면 옛 자리 지움
   r.players.forEach((p: Room, i: number) => p.team = i % 2)
@@ -230,6 +235,8 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
     const tok = code + '.' + crypto.randomUUID()
     for (let n = 0; n < 8; n++) {
       const row = await store.get(code)
+      // 들어오는 순간 시간이 끝난 것으로 정해진 경기는 결과부터 저장하고 다시 (바로 새 방으로 바꾸면 결과 기록 mc_results가 안 남아 진주를 못 받음)
+      if (row && !row.state.done) { const old = structuredClone(row.state); expire(old, now); if (old.done) { await store.put(code, row.ver, old); continue } }
       const r = join(row ? row.state : null, q, now, uid, tok)
       if (await store.put(code, row ? row.ver : null, r)) return { token: tok }
     }
@@ -240,8 +247,14 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
   for (let n = 0; n < 8; n++) {
     const row = await store.get(code)
     if (!row) throw Error('session')
+    // 다시 대전으로 새 방이 된 뒤 옛 번호표로 물으면 직전 경기의 결과를 줌 (저장하지 않음, 새 방은 그대로)
+    const has = (r: Room) => r && r.players.some((p: Room) => p.tok === tok)
+    if (!has(row.state) && has(row.state.prev)) return { ...act(row.state.prev, tok, { op: 'poll' }, now), v: row.ver }
+    const poll = q.op === 'poll', was = poll ? same(row.state) : '', seen = row.state.players.find((p: Room) => p.tok === tok)?.seen ?? 0
     const res = act(row.state, tok, q, now)
-    if (await store.put(code, row.ver, row.state)) return res
+    // v = 방 저장 번호: 게임이 늦게 도착한 옛 답을 버리는 데 씀
+    if (poll && now - seen < SEEN && same(row.state) === was) return { ...res, v: row.ver }
+    if (await store.put(code, row.ver, row.state)) return { ...res, v: row.ver + 1 }
   }
   throw Error('busy')
 }
