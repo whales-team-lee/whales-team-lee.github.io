@@ -8,6 +8,7 @@ import {comboPop,comboTimer,comboEnd} from './comboFx'
 import {music,musicRate} from './music'
 import {change,tr,en} from './wallet'
 import {tmStageBg} from './tmScenes'
+import {setPad,padUrl,padMode} from './scenes'
 import {sfx,preload} from './tmSound'
 import {assign} from './tmSpecies'
 import {avatar} from './battleUi'
@@ -108,13 +109,13 @@ const setBoard=(seed:number)=>{B=boardOf(seed);face=assign([...new Set(B.map(t=>
 async function prep(seed:number){
  if(seedOn===seed)return;seedOn=seed;ld=0;setBoard(seed)
  const one=async(src:string)=>{for(let n=0;n<3;n++){if(await new Promise<boolean>(k=>{let got=false;const i=new Image(),t=setTimeout(()=>k(got),6000)/* 그림은 왔는데 푸는 일(decode)이 안 끝나면 받은 것으로 침 */,end=()=>{clearTimeout(t);k(true)};i.onload=()=>{got=true;(i.decode?.()||Promise.resolve()).then(end,end)};i.onerror=()=>{clearTimeout(t);setTimeout(()=>k(false),400)};i.src=src}))return}}
- await Promise.all([...new Set(Object.values(face))].map(id=>one('./tiles/t/'+id+'.webp')).concat(one(bgOf(seed))))
+ await Promise.all([...new Set(Object.values(face))].map(id=>one('./tiles/t/'+id+'.webp')).concat(one(padMode()?padUrl(bgOf(seed)):bgOf(seed))))
  if(seedOn===seed&&!ended){ld=1;void sync()}
 }
 function start(r:any,at:number){
  started=true;seedOn=r.seed;setBoard(r.seed);begin=r.at?r.at-off:at-r.elapsed
  const xs=B.map(t=>t.x),ys=B.map(t=>t.y);bounds={x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}
- document.documentElement.style.setProperty('--stage-bg','url('+bgOf(r.seed)+')')
+ document.documentElement.style.setProperty('--stage-bg','url('+bgOf(r.seed)+')');setPad(bgOf(r.seed))
  el('status').dataset.stage=S.demo?tr('연습','Practice'):tr('대전','Battle');fly.classList.add('still');measure();draw();requestAnimationFrame(()=>requestAnimationFrame(()=>fly.classList.remove('still')));if(now()<begin)count()
  if(sessionStorage.getItem(INV))toast(tr('하던 경기를 마치면 초대받은 방으로 가요','Finish this match, then join the invited room'))
 }

@@ -4,7 +4,7 @@ import {openSettings} from './settingsPop'
 import {mountWallet} from './walletPill'
 import {tr,en} from './wallet'
 import {unlocked,limit,type RecordBook} from './stages'
-import {PER_SCENE} from './scenes'
+import {PER_SCENE,setPad} from './scenes'
 import {tmSceneOf as sceneOf,tmStageName as stageName,tmStageBg as stageBg} from './tmScenes'
 import {mcb,round,el,info} from './battleUi'
 import './stages.css'
@@ -42,7 +42,7 @@ function draw(){
  const from=page*PER+1,to=Math.min(limit,from+PER-1),sc=sceneOf(from)
  $('scene').textContent=sc?stageName(from):tr('새로운 바다','New sea')
  $('range').textContent='STAGE '+from+' ~ '+to
- main.style.setProperty('--sg-bg','url('+new URL(stageBg(from),location.href).href+')')
+ main.style.setProperty('--sg-bg','url('+new URL(stageBg(from),location.href).href+')');setPad(stageBg(from))
  ;($('prev') as HTMLButtonElement).disabled=page<=0
  ;($('next') as HTMLButtonElement).disabled=page>=pages-1
  const cells=$('cells');cells.replaceChildren()

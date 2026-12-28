@@ -13,7 +13,7 @@ import {music,musicRate,musicDuck} from './music'
 import {change,read,resort,serverBuy,tr,en} from './wallet'
 import {between,fullAd,preAd} from './tmAd'
 import {limit} from './stages'
-import {KOREA_FROM} from './scenes'
+import {KOREA_FROM,setPad} from './scenes'
 import {tmStageBg} from './tmScenes'
 import {BASE,ALL_IDS} from './species'
 import {sfx,preload} from './tmSound'
@@ -242,7 +242,7 @@ function begin(){
  if(sheet.open)sheet.close()
  active=true;eraser=busy=ad=false;used=combo=best=0;ta&&=isTimed(level)&&!!book()[level]?.stars;last=-Infinity;landing=[];startAt=spent=0;lastTick=-1;resumeClock=false
  history.replaceState(null,'','?stage='+level+(ta?'&ta=1':''))
- document.documentElement.style.setProperty('--stage-bg','url('+new URL(tmStageBg(level),location.href).href+')')
+ document.documentElement.style.setProperty('--stage-bg','url('+new URL(tmStageBg(level),location.href).href+')');setPad(tmStageBg(level))
  const k='whales:tmart:v1:'+level;let turn=0;try{turn=Number(localStorage.getItem(k))||0;localStorage.setItem(k,String((turn+1)%997))}catch{}
  G=newGame(level,ta);if(heartTaken(level))for(const t of G.board)if(t.k==='heart_bonus')t.k='hb'   // 이미 받은 하트 타일은 생물로
  total=G.board.length;timed=isTimed(level);limitMs=timed?timeLimit(total)*1000:0

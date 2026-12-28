@@ -27,9 +27,10 @@ const devIn=d=>{if(d&&typeof d[DK]==='string')keep(DK,d[DK]);else L.removeItem(D
 /* 못 보낸 기록 (2026-12-28): 다른 곳에서 로그인해 로그아웃될 때나 로그인이 풀린 기기에 다른 회원이 들어올 때, 아직 서버에 없는 것이 있으면 그 회원 이름표로 이 기기에 남겼다가 같은 회원이 다시 로그인하면 돌려놓고 서버 기록과 합침. 다른 회원·비회원에게는 안 보이고 탈퇴하면 지움 */
 const LV=['ac_rev','ac_sent','ac_base','ac_try','ac_tn','ac_dev'],leftKey=u=>'ac_left_'+u,owed=()=>!!g('ac_try')||g('ac_sent')!==hash(pick(send))||(g('wr_payq')||'[]')!=='[]';
 /* 남기지 못했으면(자리가 끝내 모자람) 원래대로 되돌리고 false */
-const leftOut=()=>{const u=g('ac_uid');if(!u||!owed())return true;const all=pick(()=>true),v={t:Date.now(),d:pick(k=>send(k)||k==='wr_payq'||k===DK)},lv={};for(const k of LV)v[k]=lv[k]=g(k);const x=JSON.stringify(v);['ac_base','ac_try'].forEach(k=>L.removeItem(k));wipe()/* 같은 것을 두 벌 두지 않게 자리부터 비움 */;
+/* 기록을 지울 때는 늘 저장 번호·기준(LV)부터 지움 (2026-12-29 3차 점검): 지우는 도중 앱이 꺼져도 일부만 남은 기록이 서버를 덮지 않고, 다음에 열 때 서버 기록을 받음. 되돌리다 한 칸이라도 못 쓰면 번호·기준도 되돌리지 않음(그 칸을 지운 것으로 여겨 서버에서도 지우지 않게) */
+const leftOut=()=>{const u=g('ac_uid');if(!u||!owed())return true;const all=pick(()=>true),v={t:Date.now(),d:pick(k=>send(k)||k==='wr_payq'||k===DK)},lv={};for(const k of LV)v[k]=lv[k]=g(k);const x=JSON.stringify(v);LV.forEach(k=>L.removeItem(k));wipe()/* 같은 것을 두 벌 두지 않게 자리부터 비움 */;
   try{s(leftKey(u),x);return true}catch(e){v.ac_base=v.ac_try=v.ac_tn=null;try{s(leftKey(u),JSON.stringify(v));return true}catch(e){}}/* 자리가 모자라면 기준 없이(합칠 때 더하지 않음) */
-  for(const k in all)keep(k,all[k]);for(const k of LV)if(lv[k]!=null)keep(k,lv[k]);return false};
+  let ok=true;for(const k in all)try{s(k,all[k])}catch(x){ok=false}if(ok)for(const k of LV)if(lv[k]!=null)keep(k,lv[k]);return false};
 /* 돌려놓기: 다 쓴 뒤에 보관본을 지움. 두 벌 둘 자리가 없으면 먼저 지우고 쓰되, 그래도 안 되면 보관본을 되돌려 다음에 다시 */
 const leftIn=u=>{const K=leftKey(u),x=g(K);let v=null;try{v=JSON.parse(x)}catch(e){}if(!v||!v.d){L.removeItem(K);return false}
   for(let i=0;i<2;i++){if(i)L.removeItem(K);try{for(const k in v.d)s(k,v.d[k]);for(const k of LV)if(v[k]!=null)s(k,v[k]);L.removeItem(K);return true}catch(e){for(const k in v.d)L.removeItem(k);LV.forEach(k=>L.removeItem(k))}}
@@ -38,10 +39,13 @@ const leftIn=u=>{const K=leftKey(u),x=g(K);let v=null;try{v=JSON.parse(x)}catch(
 const spKey=u=>'ac_sp_'+u,spOut=()=>{const u=g('ac_uid'),v=g('wr_sp');if(!u)return;try{if(v&&JSON.parse(v).u===u)s(spKey(u),v)}catch(e){}},spIn=u=>{const v=g(spKey(u));if(v){s('wr_sp',v);L.removeItem(spKey(u))}};
 for(const k of Object.keys(L))if(/^ac_sp_/.test(k))try{if(!(Date.now()-Date.parse(JSON.parse(g(k)).d)<9*864e5))L.removeItem(k)}catch(e){L.removeItem(k)}/* 7일이 지난 판은 서버도 안 받으므로 지움 */
 for(const k of Object.keys(L))if(/^ac_left_/.test(k))try{if(!(Date.now()-JSON.parse(g(k)).t<30*864e5))L.removeItem(k)}catch(e){L.removeItem(k)}/* 못 보낸 기록도 30일이 지나면 지움: 다른 기기에서 탈퇴한 회원 것이 계속 남지 않게 (처리방침 1항) */
+/* 비회원 기록 되돌리기: 다 쓴 뒤에 보관본을 지움. 두 벌 둘 자리가 없으면 먼저 지우고 쓰되, 그래도 안 되면 보관본을 되돌려 다음에 열 때 다시 (2026-12-29) */
+const guestIn=()=>{const x=g('ac_guest');let o={};try{o=JSON.parse(x)||{}}catch(e){}for(let i=0;i<2;i++){if(i)L.removeItem('ac_guest');try{put(o);L.removeItem('ac_guest');return}catch(e){wipe()}}try{s('ac_guest',x)}catch(e){}};
 const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave,
   me:null,/* 채팅·정지 상태 {ban,adm,rep,dm,out} (docs/supabase_one.sql chat_me) */hold:()=>false,/* 물건 사기·보상 받기의 답을 기다리는 중이면 true (게임이 넣음) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push),
   run:()=>false,/* 훈련 중이면 true (게임이 넣음) */wait:()=>false,/* 훈련·오락실·로그북 중이면 true: 다른 기기 기록을 합치며 새로 고치는 것을 끝날 때까지 미룸 (게임이 넣음) */tok:async()=>{try{return (await sb.auth.getSession()).data.session?.access_token||''}catch(e){return ''}}/* 마린커넥트 실시간 대전 입장 확인용 (tools/mc-match) */};
 let sb=null,live=false,warned=false,off=false,refix=false,job=Promise.resolve();
+if(!g('ac_uid')&&g('ac_guest')!=null)try{const o=JSON.parse(g('ac_guest'))||{},n={};for(const k in o)if(g(k)==null)n[k]=o[k];put(n);L.removeItem('ac_guest')}catch(e){}/* 되돌리다 꺼졌음: 빠진 칸만 채움 */
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban');AC.moved=!AC.uid&&!!sessionStorage.getItem('ac_moved');sessionStorage.removeItem('ac_moved')/* 다른 곳에서 로그인해 로그아웃됨 */;AC.age=!!sessionStorage.getItem('ac_age');sessionStorage.removeItem('ac_age')/* 만 19세 확인부터 */}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=(mc|tm)(&|$)/.test(location.search)?location.search:/[?&]map=club(&|$)/.test(location.search)?'?map=club':''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
 /* 접속할 때 두 번 열리지 않게 (2026-12-28 대표 '한 번은 팅기고 다시 접속되는 느낌'): 게임은 그림을 다 받은 뒤 AC.begin()으로 로그인·서버 기록 확인을 기다렸다가 기록을 읽음.
@@ -121,8 +125,12 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
   return o}
 /* ==== 합치기 끝 */
 /* 서버 기록을 받아 이 기기에 씀. fresh = 새로 로그인(합치지 않음). 이 기기에만 두는 것(LOCAL — 아직 못 받은 보상 wr_payq 등)은 그대로 */
-function take(row,base,fresh){if(!fresh&&AC.wait())return false;AC.stop=true;const T=clean(row.data),stay=keys().filter(k=>LOCAL.test(k)).map(k=>[k,g(k)]),o=fresh?T:merge(base,pick(send),T);
-  L.removeItem('ac_base');tryOff();wipe();put(o);stay.forEach(([k,v])=>s(k,v));devIn(row.data);s('ac_rev',row.rev);s('ac_sent',hash(T));keep('ac_base',js(T));adult();next();return true}
+/* 쓰다가 자리가 모자라면 쓰기 전으로 되돌리고 false (2026-12-29 2차 감사): 일부만 남은 기록이 서버 기록을 덮거나, 못 보낸 기록이 사라지지 않게. 자리가 나면 다음 확인에서 다시 받음 */
+function take(row,base,fresh){if(!fresh&&AC.wait())return false;AC.stop=true;const T=clean(row.data),stay=keys().filter(k=>LOCAL.test(k)).map(k=>[k,g(k)]),o=fresh?T:merge(base,pick(send),T),all=pick(()=>true),lv=LV.map(k=>[k,g(k)]);
+  L.removeItem('ac_rev');L.removeItem('ac_base');tryOff();
+  try{wipe();put(o);stay.forEach(([k,v])=>s(k,v));devIn(row.data);s('ac_rev',row.rev);s('ac_sent',hash(T));adult()}
+  catch(e){LV.forEach(k=>L.removeItem(k));wipe();let ok=true;for(const k in all)try{s(k,all[k])}catch(x){ok=false}if(ok)for(const [k,v] of lv)if(v!=null)keep(k,v);AC.stop=false;if(!fresh&&!warned){warned=true;AC.say('휴대폰 저장 공간이 부족해요')}return false}
+  keep('ac_base',js(T));next();return true}
 const table=()=>sb.from('player_saves');
 const one=f=>(job=job.then(f,f).catch(()=>false));/* 한 번에 하나씩 */
 const same=(rev,d)=>{s('ac_rev',rev);s('ac_sent',hash(d));keep('ac_base',js(d));tryOff()};
@@ -159,11 +167,12 @@ async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 �
   if(!r.data&&!g('ac_adult')){/* 처음 가입인데 만 19세 확인이 없음(로그인이 풀렸거나 다른 곳에서 로그인해 로그아웃된 기기에서 다른 카카오 계정으로 들어옴): 가입시키지 않고 확인부터 물음 */AC.stop=true;try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_session');try{sessionStorage.setItem('ac_age','1')}catch(e){}reload();return}
   AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)try{s('ac_guest',JSON.stringify(pick(()=>true)))}catch(e){AC.stop=false;throw new Error('left')}/* 비회원 기록 보관. 자리가 없으면 아직 아무것도 바꾸지 않았으니 로그인만 멈추고 비회원으로 이어 감 */
   spOut();if(!leftOut()){let n=3;try{n=+(sessionStorage.getItem('ac_lf')||0)+1;sessionStorage.setItem('ac_lf',n)}catch(e){}if(n<3){L.removeItem(spKey(g('ac_uid')));AC.stop=false;throw new Error('left')}}/* 앞 회원의 못 보낸 기록을 남길 자리가 없음: 두 번까지는 로그인을 멈추고 그 기록을 지킴 */
-  wipe();LV.forEach(k=>L.removeItem(k));s('ac_uid',uid);const lf=leftIn(uid);if(!lf&&g(leftKey(uid))){let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}L.removeItem('ac_uid');wipe();for(const k in o)keep(k,o[k]);L.removeItem('ac_guest');AC.uid=null;AC.stop=false;throw new Error('left')}/* 돌려놓을 자리가 없음: 보관본을 지키고 비회원으로 되돌림. 자리가 나면 다음 로그인에서 */
+  const back=()=>{const w=g('wr_sp');LV.forEach(k=>L.removeItem(k));wipe();L.removeItem('ac_uid');guestIn();try{if(w&&JSON.parse(w).u===uid)keep(spKey(uid),w)}catch(e){}AC.uid=null;AC.stop=false;throw new Error('left')};/* 자리가 모자라 회원 기록을 다 쓰지 못함: 비회원으로 되돌림. 자리가 나면 다음 로그인에서 */
+  LV.forEach(k=>L.removeItem(k));wipe();let lf=false;try{s('ac_uid',uid);lf=leftIn(uid)}catch(e){back()}if(!lf&&g(leftKey(uid)))back();/* 돌려놓을 자리가 없음: 보관본은 지킴 */
   try{sessionStorage.removeItem('ac_lf')}catch(e){}/* 로그인됐으니 멈춘 횟수는 처음부터 */
-  s('wr_join','kakao');spIn(uid);
-  if(lf){AC.uid=uid;AC.stop=false;await pull();if(!AC.stop){adult();next()}return}/* 못 보낸 기록이 남아 있던 회원: 인터넷 없이 쓰다 돌아온 기기와 같은 길로 합침 */
-  if(r.data)take(r.data,null,true);else{put(carry);s('ac_rev',0);adult();next()}}
+  try{s('wr_join','kakao');spIn(uid)}catch(e){if(!lf)back()}
+  if(lf){AC.uid=uid;if(!early){try{adult()}catch(e){}next();return}/* 답이 늦어 게임이 이미 비회원으로 시작했음: 그 값이 회원 칸에 저장되기 전에 바로 새로 열고 거기서 합침 (2026-12-29 3차 점검, 전에는 서버의 회원 기록이 비회원 값으로 덮였음) */AC.stop=false;await pull();if(!AC.stop){try{adult()}catch(e){}next()}return}/* 못 보낸 기록이 남아 있던 회원: 인터넷 없이 쓰다 돌아온 기기와 같은 길로 합침 */
+  if(r.data){if(!take(r.data,null,true))back()}else{try{put(carry);s('ac_rev',0);adult()}catch(e){back()}next()}}
 /* 비회원 → 처음 가입 (2026-12-23 사용자 '튜토리얼·레벨만'): 튜토리얼 임무 진행과 레벨 XP(비회원은 Lv3까지 = 최대 230), 튜토리얼에서 산 조리만 넘김. 진주·옷·기록은 0부터(가입 축하 100) */
 let carry={};
 function guestCarry(){const o={};try{const t=JSON.parse(g('wr_tm')||'null');if(t&&!t.done&&t.L){o.wr_tm=JSON.stringify({L:Math.min(+t.L||1,3),k:+t.k||0,c:t.c||{},bank:0,sav:0});o.wr_exp=String(Math.min(+g('wr_exp')||0,230))}
@@ -181,8 +190,7 @@ async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회�
   if(AC.uid&&g('ac_uid')!==AC.uid){reload();return}/* 답을 기다리는 사이 다른 창이 먼저 치웠음: 또 치우면 되돌린 비회원 기록이 사라짐 */
   L.removeItem('ac_session');/* 서버에 못 알렸어도 이 기기의 로그인은 지움 */
   if(bye){L.removeItem(spKey(g('ac_uid')));L.removeItem(leftKey(g('ac_uid')))}else{spOut();if(!leftOut()){L.removeItem(spKey(g('ac_uid')));reload();return}/* 남길 자리가 없으면 기록을 지우지 않고 '로그인이 풀린 회원'으로 둠: 다시 로그인하면 이어서 저장 */}/* bye = 탈퇴 */
-  wipe();let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}put(o);
-  ['ac_uid',...LV,'ac_guest','ac_adult'].forEach(k=>L.removeItem(k));reload()}
+  LV.forEach(k=>L.removeItem(k));wipe();['ac_uid','ac_adult'].forEach(k=>L.removeItem(k));guestIn();reload()}
 /* 계정 정지 (2026-12-17): 정지됐으면 안내할 내용을 남기고 로그아웃. 서버 기록은 그대로. 확인을 못 했으면(인터넷 끊김 등) 막지 않음 — 저장은 서버가 막음(account_ok) */
 async function status(){if(AC.me)AC.me.out=false;/* 답을 못 받으면 로그아웃시키지 않음 */try{const r=await sb.rpc('chat_me');if(!r.error){AC.me=r.data;AC.meAt=Date.now()}}catch(e){}return AC.me&&AC.me.ban&&AC.me.ban.kind==='account'?AC.me.ban:null}
 async function kick(b){AC.stop=true;try{sessionStorage.setItem('ac_ban',JSON.stringify(b))}catch(e){}if(AC.uid){await clear();return}try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_session');L.removeItem('ac_adult');reload()}

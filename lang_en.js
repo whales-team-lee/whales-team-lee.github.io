@@ -1089,3 +1089,5 @@ Object.assign(window.KE,{"앨범에 보관돼요. 싫으면 스팟에서 나가�
 Object.assign(window.KE,{"다른 곳에서 로그인해 로그아웃됐어요": "Logged out: new login elsewhere", "대전 방 코드": "Battle room code", "쓰던 앱의 마린커넥트 대전에서 코드로 들어가기": "Use it in Marine Connect battle in your app", "쓰던 앱의 트리플매치 대전에서 코드로 들어가기": "Use it in Triple Match battle in your app", "코드 복사": "Copy code", "여기서 로그인": "Log in here", "여기서 로그인하면 쓰던 앱은 로그아웃돼요": "Logging in here logs out your app", "방 코드를 복사했어요": "Room code copied", "복사하지 못했어요. 코드를 적어 주세요": "Couldn't copy. Please write the code down"});
 /* 2026-12-28 로그인을 마치지 못했을 때 */
 Object.assign(window.KE,{"휴대폰 저장 공간이 부족해요": "Your phone is out of storage", "카카오 로그인을 마치지 못했어요.\n다시 해 주세요": "Couldn't finish Kakao login.\nPlease try again"});
+/* 2026-12-29 공식 사진 실패 알림 */
+Object.assign(window.KE,{"공식 사진에 남았는지 확인하지 못했어요": "Couldn't confirm you're in the official photo", "사진을 지우지 못했어요": "Couldn't delete the photo"});

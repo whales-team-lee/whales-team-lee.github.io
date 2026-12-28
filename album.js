@@ -14,16 +14,16 @@ const tx=(m,f,again)=>Promise.race([(async()=>{const d=await open();return new P
   new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),8000))]).catch(e=>{if(again||e&&/Quota|slow/.test(e.name+e.message))throw e;dbp=null;return tx(m,f,true)});
 const fit=(c,area,w)=>{const k=Math.min(1,w?w/c.width:Math.sqrt(area/(c.width*c.height))),o=document.createElement('canvas');o.width=Math.max(1,Math.round(c.width*k));o.height=Math.max(1,Math.round(c.height*k));const x=o.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0,o.width,o.height);return o};
 const jpg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?b.arrayBuffer().then(ok,no):no(new Error('blob')),'image/jpeg',q));
-const log=()=>{try{const a=JSON.parse(L.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&+x.at>0):[]}catch(e){return[]}},setLog=a=>{try{L.setItem(KEY,JSON.stringify(a.sort((x,y)=>y.at-x.at).slice(0,LOGMAX)))}catch(e){}};
+const log=()=>{try{const a=JSON.parse(L.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&+x.at>0):[]}catch(e){return[]}},mine=()=>!window.AC||!AC.stop&&(L.getItem('ac_uid')||null)===(AC.uid||null)/* 다른 창에서 로그아웃하거나 계정이 바뀌었으면 찍은 때를 쓰지 않음: 남의 기록에 섞임 (AC.own과 같은 확인, 2026-12-29) */,setLog=a=>{if(mine())try{L.setItem(KEY,JSON.stringify(a.sort((x,y)=>y.at-x.at).slice(0,LOGMAX)))}catch(e){}};
 const metas=o=>tx('readonly',(t,p,v)=>{t.index('o').getAll(o).onsuccess=e=>v.v=e.target.result}).then(a=>a.sort((x,y)=>y.at-x.at));
 /* 탈퇴한 계정의 사진을 이 휴대폰에서 지움(account.js clear). 지울 계정을 먼저 적어 두고(ac_drop) 다 지운 뒤에 뺌: 못 지웠거나 도중에 꺼졌으면 다음에 열 때 다시 */
 const DK='ac_drop',left=()=>{try{const a=JSON.parse(L.getItem(DK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},mark=a=>{try{if(a.length)L.setItem(DK,JSON.stringify(a));else L.removeItem(DK)}catch(e){}};
-const drop=async o=>{mark([...left().filter(x=>x!==o),o]);const a=await metas(o);await tx('readwrite',(t,p)=>a.forEach(x=>{t.delete(x.id);p.delete(x.id)}));mark(left().filter(x=>x!==o))};
-left().forEach(o=>drop(o).catch(()=>{}));
+const drop=async o=>{mark([...left().filter(x=>x!==o),o]);const a=await metas(o);await tx('readwrite',(t,p)=>a.forEach(x=>{t.delete(x.id);p.delete(x.id)}))};/* 적어 둔 것은 다음에 열 때 한 번 더 지우고 뺌: 그사이 만들던 사진이 늦게 담기지 않게 (2026-12-29) */
+left().forEach(o=>drop(o).then(()=>mark(left().filter(x=>x!==o))).catch(()=>{}));
 const ALB=window.ALB={MAX,log,ok:()=>!!window.indexedDB,
   /* 담기: 캔버스는 부르는 순간 바로 베껴 둠. 담았으면 {ok,cut:지운 장수}, 못 담았으면 {ok:false} — 찍은 때는 어느 쪽이든 남김 */
   async add(c,{at,off}){try{const o=who();setLog([{at},...log().filter(x=>x.at!==at)]);const big=fit(c,AREA),sm=fit(c,0,240);/* 여기까지는 기다림 없이. 캔버스 오류도 {ok:false}로 */
-    const [p,t]=await Promise.all([jpg(big,.86),jpg(sm,.72)]);big.width=sm.width=0;const id=o+'|'+at;await tx('readwrite',(T,P)=>{T.put({id,o,at,off:!!off,t});P.put(p,id)});
+    const [p,t]=await Promise.all([jpg(big,.86),jpg(sm,.72)]);big.width=sm.width=0;const id=o+'|'+at;if(!await tx('readwrite',(T,P,v)=>{if(left().includes(o))return;/* 탈퇴한 계정 */T.put({id,o,at,off:!!off,t});P.put(p,id);v.v=1}))return{ok:false};
       try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}/* 휴대폰이 마음대로 비우지 않게 부탁(들어줄지는 휴대폰이 정함) */
       const old=(await metas(o)).slice(MAX).map(x=>x.id);if(old.length)await tx('readwrite',(T,P)=>old.forEach(i=>{T.delete(i);P.delete(i)}));return{ok:true,cut:old.length}}catch(e){return{ok:false}}},
   /* 목록: 새것부터 {id,at,off,t(작은 그림)} */list:()=>metas(who()),

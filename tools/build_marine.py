@@ -889,6 +889,71 @@ PATCH += [
    "@media(max-width:374px){html body.ocean.mcp main header>div.wallet{padding:0 5px 0 3px!important}html body.ocean.mcp main header>div.wallet .wp{gap:2px!important;font-size:15px!important}html body.ocean.mcp main header>div.wallet .wp .wg{margin:0 1px!important;gap:3px!important}html body.ocean.mcp main header>div.wallet .wp b.lv{font-size:12px!important}}"),
 ]
 
+PATCH += [
+  # 53. (2026-12-29 대표) 패드 세로 배경: 3:4로 새로 그린 그림(theme/pad/, 52장)이 화면 전체를 채움. 전에는 가운데 칸만 그림이고 양옆은 흐린 띠였음.
+  #     --pad-bg는 늘 적어 두지만 그림은 패드(가로·세로 모두 600 이상)일 때만 받음 → 휴대폰은 전과 같고, 패드는 휴대폰 그림을 받지 않음.
+  #     첫 화면과 아쿠아리움은 54번
+  ('src/scenes.ts', "export const DEFAULT_BG='./theme/sea_play.webp'",
+   "export const DEFAULT_BG='./theme/sea_play.webp'\n"
+   "/** 패드용 배경 (tablet.css). padMode와 tablet.css의 조건은 같아야 함 */\n"
+   "export const padUrl=(u:string)=>u.replace('/theme/','/theme/pad/')\n"
+   "export const padMode=()=>matchMedia('(min-width:600px) and (min-height:600px)').matches\n"
+   "export const setPad=(u:string)=>document.documentElement.style.setProperty('--pad-bg','url('+new URL(padUrl(u),location.href).href+')')"),
+  ('src/play.ts', "import {stageBg} from './scenes'", "import {stageBg,setPad} from './scenes'"),
+  ('src/play.ts', "   document.documentElement.style.setProperty('--stage-bg','url('+new URL(stageBg(level),location.href).href+')')",
+   "   document.documentElement.style.setProperty('--stage-bg','url('+new URL(stageBg(level),location.href).href+')');setPad(stageBg(level))"),
+  ('src/stagesPage.ts', "import {sceneOf,stageName,stageBg,PER_SCENE} from './scenes'", "import {sceneOf,stageName,stageBg,PER_SCENE,setPad} from './scenes'"),
+  ('src/stagesPage.ts', " main.style.setProperty('--sg-bg','url('+new URL(stageBg(from),location.href).href+')')",
+   " main.style.setProperty('--sg-bg','url('+new URL(stageBg(from),location.href).href+')');setPad(stageBg(from))"),
+  ('src/tablet.css', "/* 양옆 빈 곳: 단색 대신 흐린 바다 배경 */",
+   "/* 패드: 배경 한 장이 화면 전체 (2026-12-29). 첫 화면·아쿠아리움은 아래의 흐린 바다 그대로 */\n"
+   "@media(min-width:600px) and (min-height:600px){\n"
+   "html body:is(.mcp,.stages,.arena,.dexp):not(#a#b),html body:is(.mcp,.stages,.arena,.dexp):not(#a#b)>main{background:none!important;box-shadow:none!important}\n"
+   "html body:is(.mcp,.stages,.arena,.dexp):not(#a#b)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:#1b78b8 var(--pad-bg,none) center bottom/cover no-repeat;filter:none;transform:none}\n"
+   "html body.arena:not(#a#b)::before{background-image:url(/theme/pad/sea_main.webp)}html body.arena:has(>main.playing):not(#a#b)::before{background-image:url(/theme/pad/sea_play.webp)}html body.dexp:not(#a#b)::before{background-image:url(/theme/pad/s01.webp)}\n"
+   "html body.arena:not(#a#b)>main::before{position:fixed}/* 대전 화면을 살짝 어둡게 하는 겹도 화면 전체로 */\n"
+   "}\n"
+   "/* 양옆 빈 곳: 단색 대신 흐린 바다 배경 */"),
+]
+
+PATCH += [
+  # 54. (2026-12-29 대표 '모든 배경') 패드에서 첫 화면과 아쿠아리움도 배경 한 장이 화면 전체. 물고기가 화면 끝까지 헤엄치게 수조 칸도 함께 넓힘.
+  #     저장값은 '몇 번 수조에 어떤 생물 몇 마리'뿐이고 자리는 없으므로 바꿀 것이 없음. 단추는 가운데 칸 자리 그대로
+  ('src/scenes.ts', "return night?t.night:t.bg}",
+   "return night?t.night:t.bg}\n/** 이 화면에서 쓸 수조 그림: 패드면 패드용 한 장만 받음 */\nexport const aquaUrl=(tier:number,night=false)=>{const u=aquaBg(tier,night);return padMode()?padUrl(u):u}"),
+  ('src/home.ts', "import {aquaBg,", "import {aquaBg,aquaUrl,setPad,"),
+  ('src/home.ts', "new URL(aquaBg(mainTank(s),!!s.night&&nightOpen()),location.href).href+')')}",
+   "new URL(aquaUrl(mainTank(s),!!s.night&&nightOpen()),location.href).href+')');setPad(aquaBg(mainTank(s),!!s.night&&nightOpen()))}"),
+  ('src/home.ts', "new URL(aquaBg(cur+(peek?1:0)", "new URL(aquaUrl(cur+(peek?1:0)"),
+  ('src/home.ts', "new URL(aquaBg(n,!!s.night", "new URL(aquaUrl(n,!!s.night"),
+  # 버튼 묶음의 자리는 화면이 커진 배율(zoom)로 나눠야 함: 패드에서 물고기가 단추 뒤로 내려가던 것
+  ('src/aquarium.ts', "this.cover.getBoundingClientRect().top-this.host.getBoundingClientRect().top-s*.7",
+   "(this.cover.getBoundingClientRect().top-this.host.getBoundingClientRect().top)/(this.host.getBoundingClientRect().height/this.host.offsetHeight||1)-s*.7"),
+  # 옛 사파리는 확대(zoom)된 칸의 자리를 확대 전 값으로 알려 줘 누른 타일이 어긋날 수 있음: 확대된 값을 알려 주는 브라우저에서만 확대하고 아니면 1배(배경은 그대로 화면 전체). 맥 새 사파리(WebKit)와 크롬은 확대됨 (2026-12-29)
+  ('src/tablet.ts', "const fit=()=>{\n",
+   "const zoomOk=()=>{const a=document.createElement('div');a.style.cssText='position:absolute;width:10px;height:1px;zoom:2';document.documentElement.append(a);const w=a.getBoundingClientRect().width;a.remove();return w>15}\nconst fit=()=>{\n"),
+  ('src/tablet.ts', "const z=w>=600?", "const z=w>=600&&zoomOk()?"),
+  # 성공 꽃가루·실패 물방울도 같은 배율(z)로 나눔: 패드에서 캐릭터보다 오른쪽 아래로 밀리던 것. 결과 창이 작게 시작해 커지는 순간에 재면 휴대폰도 z가 1보다 작아, 캐릭터보다 왼쪽에서 터지던 것이 가운데로 옴 (2026-12-29)
+  ('src/burstFx.ts', "const ox=fr.left-hr.left+fr.width/2,oy=fr.top-hr.top+fr.height*.45",
+   "const z=hr.width/host.offsetWidth||1,ox=(fr.left-hr.left+fr.width/2)/z,oy=(fr.top-hr.top+fr.height*.45)/z"),
+  ('src/failFx.ts', "const cx=fr.left-hr.left+fr.width/2,top=fr.top-hr.top",
+   "const z=hr.width/host.offsetWidth||1,cx=(fr.left-hr.left+fr.width/2)/z,top=(fr.top-hr.top)/z,fh=fr.height/z"),
+  ('src/failFx.ts', "(fr.height*.75)", "(fh*.75)"),
+  ('src/failFx.ts', "(fr.height*.85)", "(fh*.85)"),
+  ('src/tablet.css', "첫 화면·아쿠아리움은 아래의 흐린 바다 그대로 */", "첫 화면·아쿠아리움은 바로 아래 */"),
+  ('src/tablet.css', "/* 대전 화면을 살짝 어둡게 하는 겹도 화면 전체로 */\n",
+   "/* 대전 화면을 살짝 어둡게 하는 겹도 화면 전체로 */\n"
+   "/* 첫 화면·아쿠아리움: 수조(#tank)와 크게 보기(#viewer)를 화면 전체로, 단추는 가운데 칸 자리에 */\n"
+   "html body.mc:has(>main>#tank):not(#a#b),html body.mc:has(>main>#tank):not(#a#b)>main{background:none!important;box-shadow:none!important}\n"
+   "html body.mc:has(>main>#tank):not(#a#b)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:#3fb2ea var(--pad-bg,none) center bottom/cover no-repeat;filter:none;transform:none}\n"
+   "html body.mc>main>#tank{position:fixed;left:0;right:0}\n"
+   "html body.mc>main>#viewer{position:fixed;background-size:cover}\n"
+   "html body.mc #viewer #vclose{left:calc(50% - var(--tw)/2 + 12px)}html body.mc #viewer #decor{right:calc(50% - var(--tw)/2 + 12px)}html body.mc #viewer #vdex{right:calc(50% - var(--tw)/2 + 64px)}\n"
+   "html body.mc #loader{overflow:visible;background:none}html body.mc #loader::before{content:'';position:fixed;inset:0;z-index:-1;background:#3fb2ea var(--aqua-bg,none) center bottom/cover}html body.mc #loader .ld-fish{position:fixed;inset:0}\n"
+   "/* 스테이지 고르기: 칸 높이를 확대 전 화면 높이(100dvh)로 재서 시작 단추 아래가 잘리던 것 */\n"
+   "html body.stages main.sg #cells .cell{height:min(calc((var(--tw) - 64px) / 5 * 70 / 62),calc((var(--th) - 496px) / 5))}\n"),
+]
+
 def add_triple(M):
     for f, a, b in TRIPLE_PATCH:
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
@@ -919,6 +984,14 @@ def light_art(out):
                 q = os.path.join(r, f); s = open(q, encoding='utf-8').read()
                 if a in s: open(q, 'w', encoding='utf-8').write(s.replace(a, b)); n += 1
         assert n, ('부르는 곳이 없음', a)
+
+def pad_art(P):
+    """패드용 배경 52장 (2026-12-29): 원본보관/사천성_새로제작/패드배경/*.webp → theme/pad/. 이름은 휴대폰 배경과 같음"""
+    d = os.path.join(REPO, '원본보관', '사천성_새로제작', '패드배경'); o = os.path.join(P, 'theme', 'pad')
+    need = sorted(['sea_main.webp', 'sea_play.webp'] + ['s%02d%s.webp' % (i, n) for i in range(1, 26) for n in ('', 'n')])
+    assert sorted(f for f in os.listdir(d) if f.endswith('.webp')) == need, '패드 배경이 모자라거나 남음'
+    os.makedirs(o)
+    for f in need: shutil.copy(os.path.join(d, f), o)
 
 def late_css(D):
     """나중에 부르는 모듈(await import)의 모양 파일을 처음부터 받게 함 (2026-12-28): 트리플매치 홈은 마린커넥트 홈을 나중에 불러, 그 모양 파일이 오기 전에 단추 그림이 원래 크기(256)로 크게 보였음.
@@ -975,6 +1048,7 @@ def main():
     add_triple(M)
     one_font(M)
     T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
+    pad_art(os.path.join(M, 'public'))  # 빌드 전에 있어야 모양 파일의 주소가 바르게 바뀜
     env = dict(os.environ, PATH=NODEBIN + os.pathsep + os.environ.get('PATH', ''))
     run = lambda *c: subprocess.run(c, cwd=M, env=env, check=True)
     run('npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund')
