@@ -1,3 +1,4 @@
+-- 이 파일을 다시 실행했으면 docs/supabase_buy.sql도 그 뒤에 다시 실행할 것 (econ_buy·econ_sell·econ_check가 옛것으로 돌아감)
 -- 진주·XP 서버 검증 (2026-12-23 사용자 '한 번 보상 + 저장 검사'). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 기록은 지워지지 않는다.
 -- 먼저 docs/supabase.sql → docs/supabase_chat.sql 을 실행해 둔 상태여야 한다 (player_saves 표, chat_is_admin·chat_who 함수를 씀).
 --
@@ -168,18 +169,27 @@ insert into public.econ_items(item, price) values
   ('g_w4', 15),
   ('g_w5', 15),
   ('hair_allback', 50),
+  ('hair_buzz_cut', 50),
   ('hair_cathood_pink', 50),
   ('hair_cathood_white', 50),
+  ('hair_curly_bob', 50),
   ('hair_dread', 50),
   ('hair_high_bun', 50),
   ('hair_hush', 50),
+  ('hair_long_sleek', 50),
   ('hair_long_wavy', 50),
   ('hair_meshhat', 50),
   ('hair_mushroom', 50),
   ('hair_perm', 50),
+  ('hair_pixie_cut', 50),
   ('hair_pomade', 50),
   ('hair_ponytail', 50),
+  ('hair_side_pony', 50),
+  ('hair_soft_mohawk', 50),
   ('hair_space_buns', 50),
+  ('hair_spike', 50),
+  ('hair_twin_braids', 50),
+  ('hair_wet_slick', 50),
   ('hair_wolf', 50),
   ('suit_basic', 400),
   ('suit_camo', 350),

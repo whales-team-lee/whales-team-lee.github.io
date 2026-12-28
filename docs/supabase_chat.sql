@@ -1,5 +1,5 @@
 -- 레스토랑 채팅방 · 쪽지 · 방명록 · 외치기 · 자격 인증 · 버디 게시판 · 신고 · 정지 (2026-12-17, 방명록 12-18). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 대화·방명록·정지 기록은 지워지지 않는다.
--- 이 파일을 실행한 뒤에는 supabase_wish.sql → supabase_admin.sql도 차례로 실행한다 (운영자 함수와 chat_me가 supabase_admin.sql에 있음, 2026-12-27).
+-- 이 파일을 실행한 뒤에는 supabase_wish.sql → supabase_admin.sql → supabase_one.sql도 차례로 실행한다 (운영자 함수는 supabase_admin.sql, chat_me는 supabase_one.sql에 있음, 2026-12-28).
 -- 표는 아무도 직접 읽거나 쓸 수 없고(권한 없음 + RLS), 아래 함수로만 다룬다. 함수는 로그인한 회원만 부를 수 있다(비회원 불가).
 -- 보관: 채팅방 대화·외치기 24시간 / 쪽지 30일 / 방명록 글은 지울 때까지 / 처리한 신고 30일 / 정지 기록은 정지가 끝날 때까지. 10분마다 자동으로 지운다.
 create extension if not exists pg_cron;
@@ -784,7 +784,7 @@ create or replace function public.bd_wait(p uuid) returns bigint language sql st
   where b.user_id = p and j.st = 'wait' and b.done_at is null and not b.hidden and b.day + b.tm > public.bd_now() $$;
 
 -- 내 상태: 정지, 운영자인지, 처리 안 한 신고 수, 안 읽은 쪽지 수
--- chat_me: docs/supabase_admin.sql에 있음 (2026-12-27)
+-- chat_me: docs/supabase_one.sql에 있음 (2026-12-28)
 
 create or replace function public.chat_list(p_me uuid, p_after bigint, p_before bigint, p_n integer) returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'u', public.chat_tag(user_id), 'me', user_id = p_me, 'n', nick, 'lv', lv, 'k', look, 't', body, 'at', created_at, 'adm', public.chat_is_admin(user_id)) order by id), '[]')

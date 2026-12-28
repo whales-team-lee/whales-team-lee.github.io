@@ -511,6 +511,15 @@ window.KE={"리조트 주민":"Resort Resident","쓸 수 없는 닉네임이에�
 "울프컷": "Wolf cut",
 "드레드": "Dreads",
 "바가지머리": "Bowl cut",
+"픽시컷": "Pixie cut",
+"탱글 컬 단발": "Curly bob",
+"웨트 슬릭백": "Wet slick",
+"사이드 포니": "Side pony",
+"양갈래 땋은 머리": "Twin braids",
+"가벼운 모히칸": "Soft mohawk",
+"스파이크": "Spiky",
+"버즈컷": "Buzz cut",
+"장발 생머리": "Long sleek",
 "검정": "Black",
 "진갈색": "Dark brown",
 "연갈색": "Light brown",
@@ -1071,3 +1080,4 @@ Object.assign(window.KE,{"닉네임·소개":"Nickname & intro","한 줄 소개"
 /* 방명록 맨 위 대표 아쿠아리움 (2026-12-28) */
 Object.assign(window.KE,{"대표 아쿠아리움":"Main aquarium","대표 아쿠아리움에 아직 생물이 없어요":"No creatures in your main aquarium yet","아쿠아리움에 아직 생물이 없어요":"No creatures in this aquarium yet","방명록 받기":"Accept posts","새 글":"New","한마디 남기기 (60자)":"Leave a message (60 chars)","아직 글이 없어요.":"No posts yet.","아직 남겨진 글이 없어요.":"No posts yet."});
 window.KEP.push([/^(.+)님의 방명록$/,(m,a)=>`${a}'s guestbook`],[/^(.+) 방명록 글$/,(m,a)=>`Post by ${a}`]);
+Object.assign(window.KE,{"다른 곳에서 로그인해 로그아웃됐어요": "Logged out: new login elsewhere", "대전 방 코드": "Battle room code", "쓰던 앱의 마린커넥트 대전에서 코드로 들어가기": "Use it in Marine Connect battle in your app", "쓰던 앱의 트리플매치 대전에서 코드로 들어가기": "Use it in Triple Match battle in your app", "코드 복사": "Copy code", "여기서 로그인": "Log in here", "여기서 로그인하면 쓰던 앱은 로그아웃돼요": "Logging in here logs out your app", "방 코드를 복사했어요": "Room code copied", "복사하지 못했어요. 코드를 적어 주세요": "Couldn't copy. Please write the code down"});

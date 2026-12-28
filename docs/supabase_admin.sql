@@ -83,16 +83,7 @@ select cron.schedule('bug-clean', '37 4 * * *', 'select public.bug_clean()');
 create or replace function public.adm_online() returns integer language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select count(*) from public.map_here where at > now() - interval '20 seconds'); end $$;
 
--- ── 알림 숫자 ── 운영자에게만 ws(바라는 점)·bg(버그 신고) 확인 안 한 수를 더함
-create or replace function public.chat_me() returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('ban', public.chat_ban(auth.uid()), 'adm', public.chat_is_admin(auth.uid()),
-    'rep', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.chat_cases where done_at is null) else 0 end,
-    'ct', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.certs where st = 'wait') else 0 end, 'cs', public.cert_me(),
-    'ws', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.wish_messages where done_at is null) else 0 end,
-    'bg', case when public.chat_is_admin(auth.uid()) then (select count(*) from public.bug_reports where done_at is null) else 0 end,
-    'dm', case when public.chat_closed(auth.uid()) then 0 else public.dm_unread(auth.uid()) end,
-    'gb', case when public.chat_closed(auth.uid()) then 0 else public.gb_new(auth.uid()) end,
-    'bdw', case when public.cert_closed(auth.uid()) then 0 else public.bd_wait(auth.uid()) end) $$;
+-- ── 알림 숫자 ── chat_me는 docs/supabase_one.sql로 옮김 (2026-12-28). 이 파일을 다시 실행해도 그대로 남는다
 
 -- ── 신고 ── p_done: 처리한 것(30일 안, 최근 100개)
 drop function if exists public.chat_admin_list();
