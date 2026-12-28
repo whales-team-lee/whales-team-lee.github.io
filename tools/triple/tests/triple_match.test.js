@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {handle,boardOf,side,tapTile,STAGES,CD,LIMIT,LOCK,GRACE,PACE,HOLD} from '../src/tmMatch.mjs'
+import {handle,boardOf,side,tapTile,STAGES,CD,LIMIT,LOCK,GRACE,PACE,HOLD,LEAD,LOAD} from '../src/tmMatch.mjs'
 import E from '../src/tmEngine.mjs'
 const T0=1766700000000
 function world(){
@@ -14,7 +14,7 @@ function world(){
  const user=async a=>({A:'uidA',B:'uidB',C:'uidC'})[a]||null
  w.H=(q,a='')=>{w.calls++;return handle(q,store,user,a,w.t)}
  w.join=(a,code='1234X')=>w.H({op:'join',id:'aaaaaa',code},a).then(r=>r.token)
- w.sync=(token,from=0,picks=[],x={})=>w.H({op:'sync',token,from,picks,...x});w.st=()=>db.get('1234X').state
+ w.g={};const see=t=>r=>{if(r.g!==undefined)w.g[t]=r.g;return r};w.see=see;w.sync=(token,from=0,picks=[],x={})=>w.H({op:'sync',token,from,picks,g:w.g[token],...x}).then(see(token));w.st=()=>db.get('1234X').state
  return w
 }
 const sol=seed=>E.build(STAGES[seed%STAGES.length]).solution
@@ -38,7 +38,8 @@ test('대전: 상대가 나간 순간 못 보낸 누르기는 4초 동안만 받
  let w=world(),{a,b,s,seed}=await pair(w),m=set3(seed);w.t+=6000;await w.H({op:'leave',token:a});w.t+=2400;let r=await w.sync(b,0,s.slice(0,m));assert.equal(r.out,1);assert.equal(r.me.triples,1);assert.equal(w.st().players[1].s.triples,1);await w.sync(a,0,s.slice(0,m));assert.equal(w.st().players[0].s.triples,0)
  w=world();({a,b,s,seed}=await pair(w));m=set3(seed);w.t+=6000;await w.H({op:'leave',token:a});w.t+=4100;r=await w.sync(b,0,s.slice(0,m));assert.equal(r.out,1);assert.equal(r.me.triples,0)
  // 끊김(15초): 끝을 알리는 그 보내기에 실린 것도 셈
- w=world();({a,b,s,seed}=await pair(w));m=set3(seed);for(let i=0;i<5;i++){assert.equal(w.st().done,undefined);w.t+=2500;r=await w.sync(b,0,i<4?[]:s.slice(0,m))}assert.equal(r.out,1);assert.equal(w.st().quit,true);assert.equal(r.me.triples,1)})
+ w=world();({a,b,s,seed}=await pair(w));m=set3(seed);for(let i=0;i<7;i++){assert.equal(w.st().done,undefined);w.t+=2500;r=await w.sync(b,0,i<6?[]:s.slice(0,m))}assert.equal(r.out,1);   // START부터 셈
+ assert.equal(w.st().quit,true);assert.equal(r.me.triples,1)})
 // ---- 빠른 재대전 (1차 감사 2026-12-26): 상대가 결과를 받기 전에는 같은 코드로 새 판을 만들지 않음
 const clear=async(w,a,s)=>{let n=0,r;while(n<s.length){w.t+=2500;r=await w.sync(a,n,s.slice(n,n+9));n=r.n;if(r.out!==undefined)return r}return r}
 test('재대전: 다 비워 이긴 사람이 바로 다시 들어와도 상대는 결과와 진주를 받고, 받는 순간 방이 풀림',async()=>{
@@ -117,3 +118,55 @@ test('종료 뒤 1.5초 안에 둘 다 나가기: 다시 들어오기 전에 묶
  assert.equal(w.res.size,2);assert.equal(w.pay(a),3);assert.equal(w.pay(b),1);assert.equal(w.pay(a),'seen')}})
 test('종료 뒤 한 사람은 나가고 한 사람은 앱을 닫음: 누가 다시 들어오면 결과부터 저장됨',async()=>{for(const back of ['A','B']){const w=world(),{a,b,E:end}=await late(w);w.t=end+300;await w.H({op:'leave',token:a});w.t=end+9000;assert.equal(w.res.size,0);await assert.rejects(w.join(back),/wait/);assert.equal(w.res.size,2);w.t+=HOLD;await w.join(back);assert.equal(w.pay(a),3);assert.equal(w.pay(b),1)}})
 test('들어오는 순간 저장이 겹쳐도(다른 사람이 먼저 바꿈) 결과는 한 번만',async()=>{const w=world(),{a,b,E:end}=await late(w);w.t=end+300;await w.H({op:'leave',token:a});w.t=end+9000;await Promise.allSettled([w.join('A'),w.join('B'),w.sync(b,99)]);assert.equal(w.res.size,2);assert.equal(w.pay(a),3);assert.equal(w.pay(b),1);})
+// ---- 1:1 준비 (2026-12-27): 새 화면(rd:1)은 둘 다 준비 → 경기 화면을 열고(go) → 둘 다 다 받음(ld) → 시작 시각
+const nj=(w,a,code='1234X')=>w.H({op:'join',id:'aaaaaa',code,rd:1},a).then(r=>r.token),rdy=async(w,token,on=1)=>{if(w.g[token]!==w.st().g)await w.sync(token);return w.H({op:'ready',token,on,g:w.g[token]}).then(w.see(token))}/* 화면처럼 마지막으로 본 준비 번호를 붙임 */,run=async(w,ms,...k)=>{const B=w.st().begin;while(w.t<B-900){w.t+=1000;for(const t of k)await w.sync(t,99)}w.t=B+ms;for(const t of k)await w.sync(t,99)},s0=(w,t,x={})=>w.sync(t,0,[],x)
+test('준비: 둘 다 누르고 두 화면이 다 열려야 시작, 취소할 수 있음',async()=>{const w=world(),a=await nj(w,'A');let r=await rdy(w,a);assert.equal(r.wait.s[0].ok,false);const b=await nj(w,'B');w.t+=30000;await s0(w,a);r=await s0(w,b);assert.equal(r.started,false);assert.equal(r.seed,-1)
+ await rdy(w,a);r=await s0(w,b);assert.deepEqual(r.wait.s.map(p=>p.ok),[true,false]);await rdy(w,a,0);r=await rdy(w,b);assert.equal(r.wait.go,false);r=await rdy(w,a);assert.equal(r.wait.go,true);assert.equal(r.started,false);assert.ok(r.seed>=0)
+ await s0(w,a,{ld:1});w.t+=1500;r=await s0(w,b,{ld:1});assert.equal(r.started,true);assert.equal(r.elapsed,-(CD+LEAD));assert.equal(r.at,w.t+CD+LEAD);w.t+=1000;assert.ok((await s0(w,a)).elapsed<=-CD)})
+test('START 전에 나감: 패배 없음, 새 판으로 다시 기다림. START 뒤는 전처럼 짐',async()=>{const w=world();let a=await nj(w,'A'),b=await nj(w,'B');const st1=async()=>{await rdy(w,a);await rdy(w,b);await s0(w,a,{ld:1});return s0(w,b,{ld:1})}
+ await st1();const seed=w.st().seed;w.t+=3000;await w.H({op:'leave',token:b});let r=await s0(w,a);assert.equal(r.started,false);assert.equal(r.out,undefined);assert.equal(r.count,1);assert.equal(w.res.size,0);assert.notEqual(w.st().seed,seed);assert.equal(r.wait.s[0].ok,false)
+ b=await nj(w,'B');await rdy(w,a);await rdy(w,b);await w.H({op:'leave',token:b});r=await s0(w,a);assert.equal(r.wait.go,false)   // 화면을 여는 동안 나감
+ b=await nj(w,'B');r=await st1();assert.equal(r.started,true);await run(w,10,a,b);await w.H({op:'leave',token:b});r=await s0(w,a);assert.equal(r.out,0);assert.equal(w.res.size,2)})
+test('한 화면이 안 열림: 준비가 풀리고 다시 할 수 있음',async()=>{const w=world(),a=await nj(w,'A'),b=await nj(w,'B');await rdy(w,a);await rdy(w,b);let r;for(let i=0;i<4;i++){w.t+=LOAD/4+50;r=await s0(w,a,{ld:1})}assert.equal(r.started,false);assert.equal(r.wait.late,true);assert.equal(r.wait.go,false);await rdy(w,a);r=await rdy(w,b);assert.equal(r.wait.go,true);assert.equal(r.wait.late,false);await s0(w,a,{ld:1});assert.equal((await s0(w,b,{ld:1})).started,true)})
+test('옛 화면과 새 화면이 만나도 갇히지 않음',async()=>{for(const [o,n] of [['A','B'],['B','A']]){const w=world();let old,nw;if(o==='A'){old=await w.join(o);nw=await nj(w,n)}else{nw=await nj(w,n);old=await w.join(o)}let r=await s0(w,old);assert.equal(r.started,false);r=await rdy(w,nw);assert.equal(r.wait.go,true);r=await s0(w,nw,{ld:1});assert.equal(r.started,true);assert.equal((await s0(w,old)).started,true);w.t+=2000;await w.H({op:'leave',token:old});assert.equal((await s0(w,nw)).out,(await s0(w,nw)).seat)}
+ const w=world(),a=await w.join('A');await w.join('B');assert.equal((await s0(w,a)).elapsed,-CD)})
+test('준비한 사람이 화면을 떠나 있으면 시작하지 않고, 돌아오면 시작. 다시 대전도 준비부터',async()=>{const w=world();let a=await nj(w,'A'),b=await nj(w,'B');await rdy(w,a);w.t+=9000;let r=await rdy(w,b);assert.equal(r.wait.go,false);assert.equal(r.wait.s[0].away,true);r=await s0(w,a);assert.equal(r.wait.go,true);await s0(w,a,{ld:1});await s0(w,b,{ld:1});await run(w,10,a,b);await w.H({op:'leave',token:b});await s0(w,a)
+ a=await nj(w,'A');b=await nj(w,'B');r=await s0(w,b);assert.equal(r.started,false);assert.equal(r.count,2);await rdy(w,a);assert.equal((await rdy(w,b)).wait.go,true)})
+
+// ---- 2차 감사 (2026-12-28)
+const pr=async(w,gap=0)=>{const a=await nj(w,'A'),b=await nj(w,'B');await rdy(w,a);await rdy(w,b);await s0(w,a,{ld:1});w.t+=gap;const r=await s0(w,b,{ld:1});assert.equal(r.started,true);return {a,b}}
+test('시작 시각을 정한 뒤 소식이 없으면 지는 대신 시작을 물림, 돌아와 다시 준비하면 시작',async()=>{for(const gap of [0,5100,5900]){const w=world(),{a,b}=await pr(w,gap),sd=w.st().seed,B0=w.st().begin;let r;while(w.t<B0-900){w.t+=500;r=await s0(w,b);if(!r.started)break}
+ assert.equal(r.started,false);assert.equal(r.out,undefined);assert.equal(w.st().done,undefined);assert.equal(r.count,2);assert.equal(r.wait.late,true);assert.notEqual(w.st().seed,sd);assert.equal(w.res.size,0)
+ await s0(w,a);await rdy(w,a);await rdy(w,b);await s0(w,a,{ld:1});assert.equal((await s0(w,b,{ld:1})).started,true)}})
+test('카운트다운 중에 돌아오면 그대로, 끊김 15초는 START부터',async()=>{const w=world(),{a,b}=await pr(w,5900),B0=w.st().begin;let r;for(let i=0;i<8;i++){w.t+=500;await s0(w,b)}await s0(w,a);while(w.t<B0+100){w.t+=500;r=await s0(w,b)}assert.equal(r.started,true);assert.equal(r.out,undefined);w.t=B0+14900;assert.equal((await s0(w,b)).out,undefined);w.t=B0+15100;assert.equal((await s0(w,b)).out,1)})
+test('START 직후의 누르기가 먼저 저장된 뒤 START 전의 나가기가 닿음: 새 판은 처음부터, 앞 판의 누르기는 안 받음',async()=>{const w=world(),{a,b}=await pr(w),sd=w.st().seed,B0=w.st().begin,m=set3(sd);await run(w,1500,a,b);let r=await w.sync(a,0,sol(sd).slice(0,m),{seed:sd});assert.equal(r.me.triples,1)
+ w.t=B0-5;await w.H({op:'leave',token:b});assert.deepEqual(w.st().players[0].s,side());assert.equal(w.st().first,'expired');assert.equal(w.st().begin,0)
+ w.t=B0+2000;const c=await nj(w,'B');await rdy(w,a);await rdy(w,c);await s0(w,a,{ld:1});await s0(w,c,{ld:1});await run(w,1500,a,c);assert.notEqual(w.st().seed,sd);r=await w.sync(a,0,sol(sd).slice(0,3),{seed:sd});assert.equal(r.n,0);assert.equal(r.bad,false);assert.equal(r.me.triples+r.me.tray,0)
+ r=await w.sync(a,0,sol(w.st().seed).slice(0,2),{seed:w.st().seed});assert.equal(r.n,2)})
+test('그림을 받는 중에 새로 고치면 다시 받을 때까지 기다림',async()=>{const w=world(),a=await nj(w,'A'),b=await nj(w,'B');await rdy(w,a);await rdy(w,b);await s0(w,a,{ld:1});await s0(w,a);assert.equal((await s0(w,b,{ld:1})).started,false);assert.equal((await s0(w,a,{ld:1})).started,true)})
+test('옛 화면이 섞이면 물리지는 못해도 START 전에는 끊김으로 끝나지 않음',async()=>{const w=world(),o=await w.join('A'),b=await nj(w,'B');await rdy(w,b);await s0(w,o);w.t+=5900;let r=await s0(w,b,{ld:1});assert.equal(r.started,true);const B0=w.st().begin;while(w.t<B0-300){w.t+=500;r=await s0(w,b);assert.equal(r.out,undefined)}})
+test('물리는 시간대에 아무도 묻지 않고 START가 지나감: START 뒤 첫 말에서 한 번만 물림',async()=>{for(const who of ['b','a']){const w=world(),k=await pr(w),B0=w.st().begin;w.t=B0-5000;if(who==='b')await s0(w,k.b);w.t=B0+(who==='b'?200:5000);let r=await s0(w,k[who]);assert.equal(r.started,false);assert.equal(r.out,undefined);assert.equal(r.count,2);assert.equal(r.wait.late,true);assert.equal(w.st().done,undefined);assert.equal(w.res.size,0)
+ await rdy(w,k.a);await rdy(w,k.b);await s0(w,k.a,{ld:1});assert.equal((await s0(w,k.b,{ld:1})).started,true)}})
+test('START 뒤에 끊거나 START 순간에 일부러 끊으면 무르지 못하고 짐',async()=>{for(const ms of [20,0]){const w=world(),{a,b}=await pr(w),B0=w.st().begin;let r;if(ms)await run(w,ms,b,a);else{while(w.t<B0-900){w.t+=1000;await s0(w,a);await s0(w,b)}w.t=B0+20;await s0(w,b)}for(let i=0;i<17;i++){w.t+=1000;r=await s0(w,b)}assert.equal(r.out,1);assert.equal((await s0(w,a)).out,1)}})
+test('앞 판에서 늦게 닿은 준비·나가기는 새 판에 영향 없음',async()=>{const w=world(),{a,b}=await pr(w),g=w.g[a];while(w.st().begin){w.t+=500;await s0(w,b)}await w.H({op:'ready',token:a,on:1,g});await w.H({op:'ready',token:b,on:1,g});await w.H({op:'ready',token:a,on:1});assert.ok(!w.st().players.some(p=>p.ok))
+ await rdy(w,a);await rdy(w,b);await s0(w,a,{ld:1});await s0(w,b,{ld:1});await run(w,500,a,b);await w.H({op:'leave',token:a,g});let r=await s0(w,b);assert.equal(r.started,true);assert.equal(r.out,undefined);await w.H({op:'leave',token:a,g:w.g[a]});r=await s0(w,b);assert.equal(r.out,1)})
+test('물린 뒤 기다리는 중에 닿은 나가기는 자리를 비움',async()=>{const w=world(),{a,b}=await pr(w),g=w.g[a];while(w.st().begin){w.t+=500;await s0(w,b)}await w.H({op:'leave',token:a,g});const r=await s0(w,b);assert.equal(r.count,1);assert.equal(r.started,false)})
+test('새 화면은 판 번호가 맞아야 누르기를 받고, 옛 화면은 없어도 받음',async()=>{const w=world(),{a,b}=await pr(w);await run(w,3000,a,b);const sd=w.st().seed;assert.equal((await w.sync(a,0,sol(sd).slice(0,2))).n,0);assert.equal((await w.sync(a,0,sol(sd).slice(0,2),{seed:sd})).n,2)
+ const v=world(),o=await v.join('A'),y=await nj(v,'B');await s0(v,y);await rdy(v,y);await s0(v,y,{ld:1});await s0(v,o);v.t=v.st().begin+3000;await s0(v,y);assert.equal((await v.sync(o,0,sol(v.st().seed).slice(0,2))).n,2)})
+test('새로 고친 뒤 앞 화면의 늦은 그림 받음(ld)으로 시작되지 않음',async()=>{const w=world(),a=await nj(w,'A'),b=await nj(w,'B');await s0(w,a,{w:1});await s0(w,b);await w.H({op:'ready',token:a,on:1,g:w.st().g,w:1});await rdy(w,b);await s0(w,a,{w:1,ld:1});await s0(w,a,{w:2});await s0(w,a,{w:1,ld:1});assert.equal((await s0(w,b,{ld:1})).started,false);assert.equal((await s0(w,a,{w:2,ld:1})).started,true)})
+
+// ---- 대전 다섯 가지 (2026-12-28): 다시 저장한 말의 시각 · 앞 화면의 나가기 · 앞 판의 ld · 화면 번호
+const seenOf=(w,t)=>w.st().players.find(p=>p.tok===t).seen,keep=async(w,to,a,b,x={})=>{while(w.t<to){w.t=Math.min(to,w.t+1000);await s0(w,a,x);await s0(w,b)}}
+test('저장이 겹쳐 다시 해도 접속 시각이 과거로 돌아가지 않고 멀쩡한 판을 물리지 않음',async()=>{const w=world(),{a,b}=await pr(w),B0=w.st().begin,old=B0-6700;w.t=old
+ const g0=w.db.get.bind(w.db),row=structuredClone(g0('1234X'));let n=0   // 첫 읽기만 옛 방을 줌 = 그사이 뒤의 말들이 먼저 저장됨
+ await keep(w,old+5000,a,b);const t=w.t,last=seenOf(w,a);w.db.get=k=>n++?g0(k):row;n=0;w.t=old;await s0(w,a);w.db.get=g0;assert.ok(n>=2);assert.equal(seenOf(w,a),last)
+ w.t=B0-1000;await s0(w,b);w.t=B0+100;const r=await s0(w,b);assert.equal(r.started,true);assert.equal(r.out,undefined);assert.equal(w.st().begin,B0);assert.ok(t<B0)})
+test('앞 화면(w가 작은 것)의 늦은 나가기는 무시, 지금 화면의 나가기와 정말 떠난 것은 전처럼 짐',async()=>{for(const how of ['leave','gone']){const w=world(),{a,b}=await pr(w),B0=w.st().begin,L=x=>w.H({op:'leave',token:a,g:w.g[a],w:x});await s0(w,a,{w:1});w.t+=300;await s0(w,a,{w:2});await L(1);assert.equal(w.st().begin,B0);assert.equal(w.st().players.length,2)
+ await keep(w,B0+500,a,b,{w:2});await L(1);let r=await s0(w,b);assert.equal(r.started,true);assert.equal(r.out,undefined);if(how==='leave')await L(2);else for(let i=0;i<17;i++){w.t+=1000;await s0(w,b)}r=await s0(w,b);assert.equal(r.out,1)}
+ const v=world(),a=await nj(v,'A');await s0(v,a,{w:2});await v.H({op:'leave',token:a,w:1});assert.equal(v.st().players.length,1)})
+test('앞 판(g가 옛것)의 늦은 그림 받음(ld)으로 새 판이 시작되지 않음',async()=>{const w=world(),a=await nj(w,'A');let b=await nj(w,'B');await s0(w,a);const g=w.g[a];await w.H({op:'leave',token:b});b=await nj(w,'B');await rdy(w,a);await rdy(w,b);await s0(w,b,{ld:1});await s0(w,a,{ld:1,g});assert.equal(w.st().begin,0);assert.equal((await s0(w,a,{ld:1})).started,true)})
+test('START 전에 닿은 나가기는 상대의 START 뒤 저장과 겹쳐도 지지 않고, START 뒤에 닿은 나가기는 무르지 못함',async()=>{for(const ms of [-5,5]){const w=world(),{a,b}=await pr(w),B0=w.st().begin;await run(w,20,a,b);w.t=B0+ms;await w.H({op:'leave',token:b,g:w.g[b]});if(ms<0){assert.equal(w.st().begin,0);assert.equal(w.st().done,undefined)}else{assert.equal(w.st().done,true);assert.equal(w.st().out,0)}}})
+test('화면 번호 w: 저장이 지워지거나 막혀도 앞 화면보다 큼',async()=>{const m=new Map(),ok={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},bad={getItem(){throw 1},setItem(){throw 1}},was=globalThis.sessionStorage;let n=0;const sent=[]
+ globalThis.parent={WR_TM:{api:async d=>{sent.push(d.w);return {}}}};const open=async ss=>{Object.defineProperty(globalThis,'sessionStorage',{value:ss,configurable:true,writable:true});await new Promise(k=>setTimeout(k,3));const {api}=await import('../src/tmNet.ts?w='+(++n));await api({op:'sync'})}
+ await open(ok);await open(ok);m.clear();await open(ok);await open(bad);m.set('tm:w',String(Date.now()+9e6));await open(ok);delete globalThis.parent;Object.defineProperty(globalThis,'sessionStorage',{value:was,configurable:true,writable:true})
+ assert.equal(sent.length,5);for(let i=1;i<5;i++)assert.ok(Number.isInteger(sent[i])&&sent[i]>sent[i-1],sent.join())})

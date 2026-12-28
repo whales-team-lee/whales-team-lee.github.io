@@ -2,7 +2,7 @@
    index.html이 부르는 곳: ground(바닥 그린 뒤) · obj(건물·나무 하나 그린 뒤) · post(다 그린 뒤, 이름표·말풍선 앞) · init(맵 준비 끝)
    날씨 자료: tools/sea/fetch.py → data 브랜치 sea/seoul.json {t:'2026-12-27 22:17', wx:'sun|cloud|rain|snow'}. 못 받거나 3시간 넘게 지나면 맑음
    건물·맵을 바꾸면 자리 표(LIT 창은 tools/build_lit.py · G 빛 · ROOF 지붕 · BB 전광판 · POOL · SH 물가 선)도 고칠 것. 클럽스트리트 건물은 club_NN 이름이면 저절로 켜짐
-   ☰ 메뉴 '시간·날씨 보이기'(wr_wx, 처음 켜짐)를 끄면 지금까지의 낮 그대로 */
+   고르는 창에서 '낮'을 누르면 늘 낮·맑음(wr_wx=0), '지금'을 누르면 다시 켜짐 */
 window.WX=(()=>{
 let E,cx,cam,P,W2S,CLUB,vw=0,vh=0,dpr=1,last=0,D=1;
 const S={h:45,rise:false,wx:'sun',R:0,N:0,C:0,W:0,on:true};   /* R 비 · N 눈 · C 흐림 · W 쌓인 눈 (0~1). 시험: S.test=[해 높이, 오전인지], S.wt='rain' */
@@ -151,10 +151,11 @@ function take(d){if(!d||!TG[d.wx]||!(at(d)>0))return false;D0=d;S.wx=d.wx;return
 async function pull(){if(busy||document.hidden||!S.on||Date.now()-got<18e5)return;busy=true;try{const r=await fetch(URL_+'?t='+Math.floor(Date.now()/6e5),{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!r.ok)throw 0;const d=await r.json();if(!take(d))throw 0;got=Date.now();try{sessionStorage.setItem('wx',JSON.stringify(d))}catch(e){}}catch(e){got=Date.now()-15e5}busy=false}   /* 못 받으면 5분 뒤 다시 */
 setInterval(()=>{if(E)pull()},3e4);document.addEventListener('visibilitychange',()=>{if(E)pull()});
 /* 지금 상태로 바로 맞춤(들어올 때·켤 때) */
-function snap(){if(S.play)return;[S.h,S.rise]=sunV=S.test||sun(now());const q=TG[S.wt||(fresh()?S.wx:'sun')];S.R=q[0];S.N=q[1];S.C=q[2];S.W=q[1]?1:0;if(!S.W)capFree(true)}
-/* 날씨 단추의 고르는 창: 내 화면에만. t 시간('' 지금) · w 날씨('' 실제). 맵을 옮길 때만 이어지고 다시 들어오면 지금·실제 */
-const PT={am:[2,true],day:[45,false],dusk:[.5,false],night:[-30,false]},PK={t:'',w:''};
-function pick(t,w){PK.t=PT[t]?t:'';PK.w=TG[w]?w:'';S.test=PT[PK.t]||null;S.wt=PK.w||null;if(S.on)snap()}
+function snap(){if(S.play)return;[S.h,S.rise]=sunV=S.test||sun(now());const q=TG[S.cur=S.wt||(fresh()?S.wx:'sun')];S.R=q[0];S.N=q[1];S.C=q[2];S.W=q[1]?1:0;if(!S.W)capFree(true)}
+/* 날씨 단추의 고르는 창: 내 화면에만. t 시간('' 지금 · 'day' 늘 밝은 낮 · 0~1440 그날 서울의 그 시각, 분) · w 날씨('' 실제). 맵을 옮길 때만 이어지고 다시 들어오면 지금·실제.
+   시간만 바꾸면(슬라이더를 미는 동안) 해 높이만 바로 바꿈: 비·눈과 쌓인 눈은 그대로 둠 */
+const PK={t:'',w:''};
+function pick(t,w){const v=t===''||t==null?NaN:+t,w0=PK.w;PK.t=t==='day'?t:v>=0&&v<=1440?v:'';PK.w=TG[w]?w:'';S.test=PK.t==='day'?DAY:PK.t===''?null:sun(Math.floor((now()+324e5)/864e5)*864e5-324e5+PK.t*6e4);S.wt=PK.w||null;if(!S.on||S.play)return;if(PK.w===w0&&S.test)[S.h,S.rise]=sunV=S.test;else snap()}
 /* 밤에 사진을 찍을 때 1초 동안 둘레를 밝힘(얼굴이 어둡지 않게) */
 const flash=()=>{fla=performance.now()+1200};
 /* 숨은 것을 찾는 놀이 중에는 누구나 같게 낮·맑음으로. 끝나면 쌓였던 눈까지 그대로 돌아옴 */

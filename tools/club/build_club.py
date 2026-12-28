@@ -217,7 +217,7 @@ def pack(wd, out):
     far = [-9999.0, -9999.0]
     walk = dict(cell=1.0, origin=[2 * o, 2 * o], cols=n, rows=n, grid=rows, proj=dict(OX=round(OX, 2), OY=round(OY, 2), K=16, R=.5, W=W, H=H, tile=512, tscale=2.0, tcols=nc, trows=nr),
         lots=lots, start=[62.0, 16.0], portals=[dict(id='resort', type='scene', label='리조트로 돌아가기', x=70.0, y=16.0, marker=True)], tri=[],
-        gate=dict(id='resort', poly=[[73, 11], [90, 11], [90, 21], [73, 21]], go=[77.0, 16.0]), fame=[0.0, 0.0],
+        gate=dict(id='resort', poly=[[68.6, 11], [90, 11], [90, 21], [68.6, 21]], go=[77.0, 16.0]), fame=[0.0, 0.0],
         # 아래는 메인 맵에만 있는 것: 비워 두거나 맵 밖에 둠
         photo=dict(x=-9999, y=-9999, r=0), exits=[], exitSpots=[], beanbags=[], mats=[dict(id='m%d' % i, x=-9999, y=-9999, z=0, face='up', coach=False) for i in range(3)], yoga=[0, 0, 0, 0], buddy=[0, 0, 0, 0],
         npc=dict(coach=far, judge=far, pools=far, mfg=far, local=far, t185=far, yogat=far, localArea=[-9999, -9999, -9999, -9999]), trash=dict(kinds={}, sand=[], resort=[], poly=[], box=[0, 0]), bigTrash=[[], []], pebbles=[], roofs=[], npcs=[], unitsPerM=2.0, source='WHALES Club Village V021 골목 4m·출입구 가운데')

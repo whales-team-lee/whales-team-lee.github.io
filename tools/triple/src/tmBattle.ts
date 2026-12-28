@@ -34,10 +34,12 @@ function run(S:Session){
  const sec=document.querySelector('main section')!,tk=document.querySelector('main .track')!;sec.insertBefore(tk,el('clock'));const sw=new Image();sw.className='sw';sw.alt='';sw.src='./ui/stopwatch.webp';sec.prepend(sw)}
 const trayBox=el('tray');for(let i=0;i<TRAY;i++)trayBox.append(document.createElement('i'))
 const board=el('board'),fly=el('fly')
-{const q=el('next');q.querySelector('img')!.src='./ui/exit.webp';q.setAttribute('aria-label',tr('나가기','Leave'));q.onclick=leave}
+{const q=el('next');q.querySelector('img')!.src='./ui/exit.webp';q.setAttribute('aria-label',tr('나가기','Leave'));q.onclick=()=>void leave()}
 el('items').innerHTML='<div class="tduel">'+[0,1].map(i=>'<div class="ds t'+i+'">'+avatar(i,38)+'<div><b>'+(i?tr('상대','Rival'):tr('나','Me'))+'</b><span><i></i></span></div><strong>0</strong></div>').join('')+'</div>'
 const rows=[...document.querySelectorAll<HTMLElement>('.ds')]
 let B:T[]=[],me:Side=side(),face:Record<string,string>={},picks:number[]=[],acked=0,begin=0,foe={triples:0,tray:0,gone:false},started=false,over=false,ended=false,sending=false,again=false,contact=performance.now(),combo=0,last=-Infinity,lastTick=-1,shakeUntil=0,offline=false
+// 시작 맞추기 (2026-12-27): 서버 시계(t)와의 차이는 가장 빨리 온 답으로 잼. ld = 판 그림을 다 받음, soft = 지금 나가도 지지 않음
+let off=0,rtt=Infinity,ld=0,soft=true,seedOn=-1
 const now=()=>performance.now(),left=()=>Math.max(0,begin+LIMIT-Math.max(now(),begin))
 // ---- 연습 상대: 2.4초에 하나씩(보통 사람보다 조금 느림), 덮이지 않은 타일만 보고 고름
 let room:any=null
@@ -86,8 +88,11 @@ function tap(id:number){
 async function sync(full=0){
  if(ended)return;if(sending){again=true;return}sending=true
  const from=acked,send=picks.slice(0,120)
- try{const t0=now(),r=await call({op:'sync',from,picks:send,...(full?{full:1}:{})});if(ended)return;contact=now();offline=false
-  if(!started){if(!r.started){lobby();return}start(r,now()-(now()-t0)/2)}
+ try{const t0=now(),r=await call({op:'sync',from,picks:send,...(started?{seed:seedOn}:{})/* 어느 판에서 누른 것인지 */,...(full?{full:1}:{}),...(ld&&!started?{ld:1}:{})});if(ended)return;contact=now();offline=false
+  if(r.t&&contact-t0<rtt){rtt=contact-t0;off=r.t-(t0+rtt/2);if(started&&r.at&&now()<begin-900)begin=r.at-off}
+  soft=!r.started||!!r.soft
+  if(!r.started&&r.out===undefined){if(r.wait?.go){void prep(r.seed);return}back(r);return}
+  if(!started)start(r,now()-(now()-t0)/2)
   if(r.me?.state&&(r.bad||full)){me={...r.me.state,until:now()+r.me.state.until};picks=[];acked=r.n;over=false;landing=[]}
   else{const got=Math.max(0,r.n-acked);picks=picks.slice(got);acked=r.n}
   if(r.foe)foe=r.foe;draw()
@@ -96,22 +101,32 @@ async function sync(full=0){
  finally{sending=false}
  if(again){again=false;void sync()}
 }
+/** 시작 전으로 돌아감: 상대가 나갔거나 화면이 늦게 열림 → 같은 방에서 다시 기다림 */
+function back(r:any){ended=true;clearInterval(clock);sessionStorage.setItem('tm:why',r.wait?.late?'late':r.count<2?'left':'');sessionStorage.setItem(KEY,JSON.stringify({...S,wait:1}));lobby()}
+const setBoard=(seed:number)=>{B=boardOf(seed);face=assign([...new Set(B.map(t=>t.k))],50,seed)},bgOf=(seed:number)=>new URL(tmStageBg(1+seed%150),location.href).href
+/** 둘 다 준비한 뒤: 판 그림과 배경을 미리 받고 서버에 알림(ld). 그림마다 세 번까지, 그래도 안 되면 빼고 시작 */
+async function prep(seed:number){
+ if(seedOn===seed)return;seedOn=seed;ld=0;setBoard(seed)
+ const one=async(src:string)=>{for(let n=0;n<3;n++){if(await new Promise<boolean>(k=>{let got=false;const i=new Image(),t=setTimeout(()=>k(got),6000)/* 그림은 왔는데 푸는 일(decode)이 안 끝나면 받은 것으로 침 */,end=()=>{clearTimeout(t);k(true)};i.onload=()=>{got=true;(i.decode?.()||Promise.resolve()).then(end,end)};i.onerror=()=>{clearTimeout(t);setTimeout(()=>k(false),400)};i.src=src}))return}}
+ await Promise.all([...new Set(Object.values(face))].map(id=>one('./tiles/t/'+id+'.webp')).concat(one(bgOf(seed))))
+ if(seedOn===seed&&!ended){ld=1;void sync()}
+}
 function start(r:any,at:number){
- started=true;B=boardOf(r.seed);begin=at-r.elapsed;face=assign([...new Set(B.map(t=>t.k))],50,r.seed)
+ started=true;seedOn=r.seed;setBoard(r.seed);begin=r.at?r.at-off:at-r.elapsed
  const xs=B.map(t=>t.x),ys=B.map(t=>t.y);bounds={x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}
- document.documentElement.style.setProperty('--stage-bg','url('+new URL(tmStageBg(1+r.seed%150),location.href).href+')')
+ document.documentElement.style.setProperty('--stage-bg','url('+bgOf(r.seed)+')')
  el('status').dataset.stage=S.demo?tr('연습','Practice'):tr('대전','Battle');fly.classList.add('still');measure();draw();requestAnimationFrame(()=>requestAnimationFrame(()=>fly.classList.remove('still')));if(now()<begin)count()
  if(sessionStorage.getItem(INV))toast(tr('하던 경기를 마치면 초대받은 방으로 가요','Finish this match, then join the invited room'))
 }
-function count(){const box=document.createElement('div');box.className='tmcount';document.querySelector('main')!.append(box);document.body.classList.add('counting');let was='';const iv=setInterval(()=>{const l=begin-now(),t=l>4000?'3':l>3000?'2':l>2000?'1':l>0?'READY':'START!';if(t!==was){was=t;box.textContent=t;box.classList.toggle('w',t.length>1);if(!reduced)box.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.5},{transform:'scale(1)'}],{duration:260});sfx(t==='START!'?'match3':'tap')}if(l<=0){clearInterval(iv);document.body.classList.remove('counting');setTimeout(()=>box.remove(),600)}},50)}
-const clock=setInterval(()=>{if(!started||ended)return
+function count(){const box=document.createElement('div');box.className='tmcount';document.querySelector('main')!.append(box);document.body.classList.add('counting');let was='';const iv=setInterval(()=>{const l=begin-now();if(l>5000)return;const t=l>4000?'3':l>3000?'2':l>2000?'1':l>0?'READY':'START!';if(t!==was){was=t;box.textContent=t;box.classList.toggle('w',t.length>1);if(!reduced)box.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.5},{transform:'scale(1)'}],{duration:260});sfx(t==='START!'?'match3':'tap')}if(l<=0){clearInterval(iv);document.body.classList.remove('counting');setTimeout(()=>box.remove(),600)}},50)}
+const clock=setInterval(()=>{if(!started&&!ended)say(offline?tr('다시 연결하는 중…','Reconnecting…'):seedOn<0?'':ld?tr('상대 화면이 열리기를 기다려요','Waiting for your rival\'s screen'):tr('판을 준비하는 중…','Getting the board ready…'));if(!started||ended)return
  const l=left(),n=Math.ceil(l/1000);el('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');const pg=el('progress');pg.style.width=100*l/LIMIT+'%';pg.style.background=n<=10?'#ef4c5b':n<=30?'#f5d658':'#55ffe0'
  musicRate(n<=10&&n>0?1.15:1);if(n<=10&&n>0&&n!==lastTick&&now()>begin){lastTick=n;sfx('tick')}
  if(combo&&now()-last>5000){comboEnd(el('combo'),combo,tr('끝','END'));combo=0;comboShow()}
- say(offline?tr('다시 연결하는 중…','Reconnecting…'):foe.gone?tr('상대가 나갔어요','Rival left'):over&&!me.done?tr('결과를 확인하는 중…','Checking the result…'):now()<shakeUntil?tr('잠깐 쉬어요 ','Wait ')+Math.ceil((shakeUntil-now())/1000):'')
+ say(offline?tr('다시 연결하는 중…','Reconnecting…'):now()<begin-5000?tr('곧 시작해요','Starting soon'):foe.gone?tr('상대가 나갔어요','Rival left'):over&&!me.done?tr('결과를 확인하는 중…','Checking the result…'):now()<shakeUntil?tr('잠깐 쉬어요 ','Wait ')+Math.ceil((shakeUntil-now())/1000):'')
  if(!l&&!over){over=true;void sync();setTimeout(()=>void sync(),GRACE+350)}
 },100)
-let next=now()+SYNC;setInterval(()=>{if(ended||now()<next)return;next=now()+(offline||started&&!left()?1200:SYNC);if(started&&now()<begin-300)return;void sync()},200)
+let next=now()+700;setInterval(()=>{if(ended||now()<next)return;next=now()+(!started?700:now()<begin?1500:offline||!left()?1200:SYNC);if(started&&now()<begin-300&&(!soft||now()>begin-900))return;void sync()},200)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync()})
 function done(x:any){if(ended)return;ended=true;clearInterval(clock);musicRate(1);sessionStorage.removeItem(KEY);sessionStorage.setItem('tm:end',JSON.stringify({code:S.code,demo:S.demo,score:[0,0],...x}));lobby()}
 const claim=()=>settle(S.token,n=>change(w=>{w.pearls+=n}))
@@ -131,7 +146,7 @@ async function finish(r:any){
  if(!S.demo&&!r.forfeited){const p=await claim();if(p?.ok)sub+=prize(p);else if(!p||p.e==='net')sub+=tr('\n인터넷 문제로 진주를 아직 못 받았어요\n대전 방에 들어오면 다시 확인해요','\nPearls not received yet (connection)\nWe\'ll check again in the lobby')}else if(S.demo)sub+=tr('\n연습은 진주가 없어요','\nNo pearls in practice')
  await wait;ended=false;done({win,score:[r.me?.triples??me.triples,foe.triples],sub})
 }
-async function leave(){if(ended)return;if(!await ask(S.demo?tr('연습을 끝낼까요?','End practice?'):tr('지금 나가면 져요.\n나갈까요?','Leaving now counts as a loss.\nLeave?'),tr('나가기','Leave'),tr('취소','Cancel'),'no'))return;if(ended)return;ended=true;try{await call({op:'leave'})}catch{};sessionStorage.removeItem(KEY);if(sessionStorage.getItem(INV))lobby();else location.replace('./triple.html')}
+async function leave(sure=false){if(ended)return;const free=()=>soft&&(!started||now()<begin-Math.max(400,rtt))/* 나간다는 소식이 서버에 닿을 여유: 인터넷이 느리면 그만큼 더 */,was=!sure&&!S.demo&&free();if(!await ask(S.demo?tr('연습을 끝낼까요?','End practice?'):was?tr('시작 전이라 나가도 지지 않아요.\n나갈까요?','Leaving before the start is not a loss.\nLeave?'):tr('지금 나가면 져요.\n나갈까요?','Leaving now counts as a loss.\nLeave?'),tr('나가기','Leave'),tr('취소','Cancel'),'no'))return;if(ended)return;if(was&&!free())return leave(true)/* 묻는 사이 시작했으면 지는 것을 알리고 다시 물음 */;ended=true;try{await call({op:'leave'})}catch{};sessionStorage.removeItem(KEY);if(sessionStorage.getItem(INV))lobby();else location.replace('./triple.html')}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=window.setTimeout(()=>{if(!started)return;fly.classList.add('still');measure();draw();requestAnimationFrame(()=>fly.classList.remove('still'))},80)})
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('pointerdown',()=>{preload();music(3,()=>1)},{once:true})

@@ -7,7 +7,7 @@
 (function(){
 const URL_='https://wbspqgciwsnqiiblmvzi.supabase.co',KEY='sb_publishable_MrWQBoPuaM4rrIolcGFfSQ_2hyu_8X0';
 const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_last)$/,/* 기기 설정: 건드리지 않음 */
-  LOCAL=/^(wr_pos13|wr_posclub|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|whales:(art:v1:\d+|tmart:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
+  LOCAL=/^(wr_pos13|wr_posclub|wr_join|wr_shouts|wr_bugs|wr_wish|wr_payq|wr_sp|whales:(art:v1:\d+|tmart:v1:\d+|bgm:pos|arena:resume:v1|qa|resort:lv|lang))$/,/* whales: 중 이 기기에만 = 마린커넥트 판 섞기 순번·음악 위치·대전 이어하기·시험 표시·리조트가 열 때 넣는 레벨·언어 */
 /* 이 기기에만: 서버에 보내지 않음 (버그 사진은 너무 크고, 바라는 점은 이름 없이 남기는 글) */
   MINE=/^(wr_|static\.stopwatch\.|depth-rehearsal-|whales-|whales:)/,DAY=/_(\d{4}-\d{1,2}-\d{1,2})$/;
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
@@ -18,12 +18,21 @@ const pick=f=>{const o={};for(const k of keys())if(f(k))o[k]=g(k);return o};
 const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
 const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
 const wipe=()=>keys().forEach(k=>L.removeItem(k)),put=o=>{for(const k in o)if(MINE.test(k)&&!DEV.test(k)&&typeof o[k]==='string')s(k,o[k])};
+/* 하던 보물찾기·고양이 찾기와 못 보낸 결과(wr_sp)는 로그아웃해도 그 회원 이름표로 이 기기에 남겼다가, 같은 회원이 다시 들어오면 돌려줌 (2026-12-28). 다른 회원·비회원에게는 안 보이고 탈퇴하면 지움 */
+const spKey=u=>'ac_sp_'+u,spOut=()=>{const u=g('ac_uid'),v=g('wr_sp');if(!u)return;try{if(v&&JSON.parse(v).u===u)s(spKey(u),v)}catch(e){}},spIn=u=>{const v=g(spKey(u));if(v){s('wr_sp',v);L.removeItem(spKey(u))}};
+for(const k of Object.keys(L))if(/^ac_sp_/.test(k))try{if(!(Date.now()-Date.parse(JSON.parse(g(k)).d)<9*864e5))L.removeItem(k)}catch(e){L.removeItem(k)}/* 7일이 지난 판은 서버도 안 받으므로 지움 */
 const AC=window.AC={ok:!!KEY&&!!window.supabase,uid:null,busy:false,stop:false,msg:'',say(t){AC.msg=t},/* 게임이 준비되기 전 안내는 들고 있다가 게임이 띄움 */redraw(){},login,logout,leave,
   me:null,/* 채팅·정지 상태 {ban,adm,rep,dm} (docs/supabase_chat.sql chat_me) */rpc:(n,a)=>sb.rpc(n,a),sync:()=>one(push),
   wait:()=>false,/* 훈련·오락실·로그북 중이면 true: 다른 기기 기록을 합치며 새로 고치는 것을 끝날 때까지 미룸 (게임이 넣음) */tok:async()=>{try{return (await sb.auth.getSession()).data.session?.access_token||''}catch(e){return ''}}/* 마린커넥트 실시간 대전 입장 확인용 (tools/mc-match) */};
 let sb=null,live=false,warned=false,off=false,refix=false,job=Promise.resolve();
 AC.uid=g('ac_uid');try{AC.bye=sessionStorage.getItem('ac_bye')||'';sessionStorage.removeItem('ac_bye');AC.banned=JSON.parse(sessionStorage.getItem('ac_ban')||'null');sessionStorage.removeItem('ac_ban')}catch(e){}
 const reload=()=>{AC.stop=true;location.replace(location.pathname+(/[?&]go=wish(&|$)/.test(location.search)?'?go=wish':/[?&]go=(mc|tm)(&|$)/.test(location.search)?location.search:/[?&]map=club(&|$)/.test(location.search)?'?map=club':''))};/* ?go=wish(바라는 점 바로 가기)는 새로 고쳐도 남김 *//* stop: 새로 고치는 사이 게임이 옛 기록을 덮어쓰지 않게 */
+/* 접속할 때 두 번 열리지 않게 (2026-12-28 대표 '한 번은 팅기고 다시 접속되는 느낌'): 게임은 그림을 다 받은 뒤 AC.begin()으로 로그인·서버 기록 확인을 기다렸다가 기록을 읽음.
+   그 전(early)에 받은 서버 기록은 기기에 쓰기만 하고 그대로 이어 감. 게임이 이미 읽었으면(늦은 답) 전처럼 새로 고치되 로딩은 이어서(LD.keep).
+   기다리는 시간: 평소 6초, 로그인하고 돌아온 길 15초, 인터넷이 없으면 안 기다림 */
+let early=!!(window.LD&&LD.keep)/* 게임이 AC.begin()으로 기다리는 새 화면에서만. 휴대폰에 남은 옛 index.html은 기록을 이미 읽었으므로 전처럼 새로 고침 (안 하면 옛 진주가 서버 기록을 덮음) */,done;const first=new Promise(r=>done=r),next=()=>{if(early){AC.stop=false;AC.uid=g('ac_uid');return}if(window.LD&&LD.keep)LD.keep();try{sessionStorage.setItem('ac_new','1')}catch(e){}reload()};
+try{if(sessionStorage.getItem('ac_new')){sessionStorage.removeItem('ac_new');done()}}catch(e){}/* 방금 받아서 다시 연 것이면 또 기다리지 않음 */
+AC.begin=async()=>{if(navigator.onLine!==false)await Promise.race([first,new Promise(r=>setTimeout(r,AC.busy?15000:6000))]);early=false};
 const adult=()=>{const v=g('ac_adult');if(v&&!g('wr_adult'))s('wr_adult',v);L.removeItem('ac_adult')};/* 만 19세 이상 확인한 시각을 계정에 남김 */
 const js=o=>JSON.stringify(o),jp=x=>{try{const v=JSON.parse(x);return v&&typeof v==='object'?v:null}catch(e){return null}};
 const keep=(k,v)=>{try{s(k,v)}catch(e){L.removeItem(k)}};/* 자리가 모자라면 없이 감(합칠 때 지운 것만 구별 못 함) */
@@ -50,18 +59,20 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
     return {...t,claimed:cl,owned:ow,items:it,hearts:num(m.hearts)<=5&&num(t.hearts)<=5?Math.min(5,h):h,at:Math.max(num(m.at),num(t.at))}};
   const both=k=>M[k]!==B[k]&&T[k]!==B[k];
   for(const k of new Set([...Object.keys(B),...Object.keys(M),...Object.keys(T)])){const b=B[k],m=M[k],t=T[k];let r;
-    if(!both(k)||m===t&&!/^wr_(pearl|exp|train_)/.test(k)/* 똑같이 늘었어도 각자 받은 것 */||m===undefined||t===undefined)r=!both(k)?pick3(b,m,t):m===undefined?t:t===undefined?m:t;/* 지운 것과 고친 것이 부딪히면 남김 */
+    if(!both(k)||m===t&&!/^wr_(pearl|exp|tm$|train_)/.test(k)/* 똑같이 늘었어도 각자 받은 것 */||m===undefined||t===undefined)r=!both(k)?pick3(b,m,t):m===undefined?t:t===undefined?m:t;/* 지운 것과 고친 것이 부딪히면 남김 */
     else if(MGL[k]){const [id,so,mx]=MGL[k];let a=list(arr(b),arr(m),arr(t),id);if(so)a.sort(so);if(mx)a=a.slice(0,mx);r=js(a)}
     else if(nb)r=MGN.test(k)?t:/^wr_train_/.test(k)?String(Math.max(num(m),num(t))):k==='wr_logbook'?js({...obj(t),logs:list([],arr(js(obj(m).logs)),arr(js(obj(t).logs)),x=>x.id)}):t;/* 기준을 모르면 더하지 않음(두 배가 되지 않게) */
     else if(MGS.test(k))r=js(list(arr(b),arr(m),arr(t),js));
     else if(k==='wr_logbook'){const y=obj(b),z=obj(m),w=obj(t),f=n=>list(arr(js(y[n])),arr(js(z[n])),arr(js(w[n])),x=>x.id||x.name);r=js({...w,logs:f('logs'),presets:f('presets')})}
     else if(k==='wr_paid')r=js(map(obj(b),obj(m),obj(t)));
     else if(k==='wr_pearl')r=String(add(b,m,t));
-    else if(k==='wr_tm')r=tmOf(m)>tmOf(t)?m:t;
+    else if(k==='wr_tm'){r=tmOf(m)>tmOf(t)?m:t;if(!obj(m).done&&!obj(t).done)r=js({...obj(r),bank:add(obj(b).bank,obj(m).bank,obj(t).bank)})}/* 튜토리얼 중에 모아 둔 XP(bank)는 두 기기 것을 더함 (2026-12-28 2차 감사) */
     else if(k==='wr_exp')r=obj(M.wr_tm).done&&obj(T.wr_tm).done&&obj(B.wr_tm).done?String(add(b,m,t)):String(Math.max(num(m),num(t)));
     else if(/^wr_train_/.test(k))r=String(Math.min(4,add(b,m,t)));
     else if(/^wr_btday_/.test(k))r=String(Math.max(num(m),num(t)));
     else if(MGN.test(k)){const y=obj(m),z=obj(t);r={};for(const q of new Set([...Object.keys(y),...Object.keys(z)]))r[q]=Math.max(num(y[q]),num(z[q]));r=js(r)}
+    else if(k==='wr_qst'){const z=obj(m),w=obj(t),c={};for(const q in {...z.c,...w.c})c[q]=Math.max(num((z.c||{})[q]),num((w.c||{})[q]));r=z.d===w.d?js({d:w.d,c,p:[...new Set([...(w.p||[]),...(z.p||[])])]}):String(z.d)>String(w.d)?m:t}/* 오늘의 퀘스트 */
+    else if(k==='wr_spl'){const y=obj(m),z=obj(t),n=String(y.d||'')>String(z.d||'')?y:z,f=q=>Math.max(num(y[q]),num(z[q]))||1;r=js({...n,chest:f('chest'),cat:f('cat')})}/* 보물찾기·고양이 찾기 단계 */
     else if(k==='wr_qd'){const y=obj(b),z=obj(m),w=obj(t);r=z.d===w.d?js({...w,n:Math.min(4,add(y.d===w.d?y.n:0,z.n,w.n)),seen:[...new Set([...(w.seen||[]),...(z.seen||[])])],fail:Math.max(num(z.fail),num(w.fail))}):t}
     else if(k==='whales:marine:guest:solo:v1'||k==='whales:triple:solo:v1'){const y=obj(m),z=obj(t);r={...z};for(const q in y)r[q]=z[q]?{...z[q],stars:Math.max(num(z[q].stars),num(y[q].stars)),score:Math.max(num(z[q].score),num(y[q].score))}:y[q];r=js(r)}
     else if(k==='whales:local:wallet:v1')r=js(wallet(obj(b),obj(m),obj(t)));
@@ -73,23 +84,34 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
     else r=t;
     if(r!==undefined)o[k]=r}
   /* 두 기기에서 같은 날 똑같이 받은 하루 한 번 보상은 한 번만 */
-  if(!nb&&both('wr_pearl')&&both('wr_exp')){let p=0,x=0;const td=today(),tr='wr_train_'+td,dg='wr_dogw_'+td;
-    if(M.wr_checkin===td&&T.wr_checkin===td&&B.wr_checkin!==td){p+=20;x+=10}if(M[dg]&&T[dg]&&!B[dg]){p+=3;x+=10}
-    const n=Math.max(0,Math.min(num(M[tr])-num(B[tr]),num(M[tr])+num(T[tr])-num(B[tr])-4));p+=10*n;x+=10*n;
-    if(p)o.wr_pearl=String(Math.max(0,num(o.wr_pearl)-p));if(x&&obj(M.wr_tm).done&&obj(T.wr_tm).done&&obj(B.wr_tm).done)o.wr_exp=String(Math.max(0,num(o.wr_exp)-x))}
+  {let p=0,x=0;
+  /* 출석 진주 10·XP 20은 날마다 한 번 (2026-12-28 2차 감사). 출석한 날 = 날 목록 wr_ckd + 마지막 날 wr_checkin(옛 화면은 이것만 적음). 두 기기가 같은 날 받았으면 하루치씩 뺌(자정을 사이에 두어도, 튜토리얼 중이어도).
+     기준(B)을 모르면 진주·XP는 서버 것이므로, 서버가 모르는 날에 이 기기에서 받은 것을 더함. 합친 뒤 마지막 날은 늦은 날 — 옛 날로 돌아가면 오늘 또 받게 됨 */
+  const cf=d=>String(d).split('-').reduce((a,v)=>a*100+num(v),0),ck=q=>[...new Set([...arr(q.wr_ckd),q.wr_checkin].filter(d=>d&&typeof d==='string'))].sort((a,c)=>cf(a)-cf(c)),cb=ck(B),cm=ck(M),ct=ck(T),ca=ck({wr_ckd:js([...cm,...ct])});
+  if(ca.length){o.wr_checkin=ca[ca.length-1];if(M.wr_ckd||T.wr_ckd)o.wr_ckd=js(ca.slice(-31))}
+  const cn=nb?-cm.filter(d=>!ct.includes(d)&&(!ct.length||cf(d)>cf(ct[0]))).length:cm.filter(d=>ct.includes(d)&&!cb.includes(d)).length;if(!nb||T.wr_pearl!==undefined)p+=10*cn;if(!nb||T.wr_exp!==undefined)x+=20*cn;/* 기준도 서버 값도 없으면 이 기기 값을 그대로 쓰므로(출석까지 든 값) 다시 더하지 않음 */
+  if(!nb){const td=today(),tr='wr_train_'+td,Q=o=>{const q=obj(o.wr_qst);return q.p||[]},bq=obj(B.wr_qst).d===obj(M.wr_qst).d?Q(B):[],q2=obj(M.wr_qst).d===obj(T.wr_qst).d?Q(M).filter(i=>Q(T).includes(i)&&!bq.includes(i)).length:0;
+    p+=3*q2;x+=10*q2;
+    const n=Math.max(0,Math.min(num(M[tr])-num(B[tr]),num(M[tr])+num(T[tr])-num(B[tr])-4));p+=10*n;x+=10*n}
+    const tM=obj(M.wr_tm),tT=obj(T.wr_tm),tm=obj(o.wr_tm);if(p)o.wr_pearl=String(Math.max(0,num(o.wr_pearl)-p));
+    if(x&&tM.done&&tT.done&&(nb||obj(B.wr_tm).done))o.wr_exp=String(Math.max(0,num(o.wr_exp)-x));else if(x&&tm.L&&!tM.done&&!tT.done)o.wr_tm=js({...tm,bank:Math.max(0,num(tm.bank)-x)})/* 튜토리얼 중에는 XP가 bank에 있음 */
+    /* 한 기기는 졸업했고 다른 기기는 아직 튜토리얼이면(2026-12-28 2차 감사): 아직인 기기가 그사이 모은 XP(bank)를 졸업한 기록에 더함. 두 기기가 같이 받은 것(x)은 빼고, 졸업 때처럼 모두 370까지만 */
+    if(!nb&&!!tM.done!==!!tT.done&&!obj(B.wr_tm).done){const d=tM.done?tM:tT,u=tM.done?tT:tM,bk=num(d.bank),n=u.L?Math.max(0,num(u.bank)-num(obj(B.wr_tm).bank)-x):0,e=Math.min(370,bk+n)-Math.min(370,bk);
+      if(n){o.wr_tm=js({...tm,bank:bk+n});if(e>0)o.wr_exp=String(num(o.wr_exp)+e)}}}
   return o}
 /* ==== 합치기 끝 */
 /* 서버 기록을 받아 이 기기에 씀. fresh = 새로 로그인(합치지 않음). 이 기기에만 두는 것(LOCAL — 아직 못 받은 보상 wr_payq 등)은 그대로 */
 function take(row,base,fresh){if(!fresh&&AC.wait())return false;AC.stop=true;const T=clean(row.data),stay=keys().filter(k=>LOCAL.test(k)).map(k=>[k,g(k)]),o=fresh?T:merge(base,pick(send),T);
-  L.removeItem('ac_base');L.removeItem('ac_try');wipe();put(o);stay.forEach(([k,v])=>s(k,v));s('ac_rev',row.rev);s('ac_sent',hash(T));keep('ac_base',js(T));adult();reload();return true}
+  L.removeItem('ac_base');L.removeItem('ac_try');wipe();put(o);stay.forEach(([k,v])=>s(k,v));s('ac_rev',row.rev);s('ac_sent',hash(T));keep('ac_base',js(T));adult();next();return true}
 const table=()=>sb.from('player_saves');
 const one=f=>(job=job.then(f,f).catch(()=>false));/* 한 번에 하나씩 */
 const same=(rev,d)=>{s('ac_rev',rev);s('ac_sent',hash(d));keep('ac_base',js(d));L.removeItem('ac_try')};
 const mineOf=(d,y)=>!!y&&[...new Set([...Object.keys(d),...Object.keys(y)])].every(k=>d[k]===y[k]||k==='wr_own2'||k.startsWith('whales:')||FIX.some(f=>f[1]===k));/* 서버 기록이 내가 보낸 것(서버가 고친 것만 다름)인가 */
+const raw=d=>{const o={};for(const k in d||{})if(MINE.test(k)&&!DEV.test(k)&&!LOCAL.test(k)&&typeof d[k]==='string')o[k]=d[k];return o};
 async function pull(){const r=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(r.error)return false;
   if(!r.data){s('ac_rev',0);L.removeItem('ac_try');return true}
   if(r.data.rev===+g('ac_rev')){L.removeItem('ac_try');return true}
-  const T=clean(r.data.data),y=jp(g('ac_try')),mine=mineOf(T,y);if(mine&&hash(T)===hash(y)){same(r.data.rev,T);return true}/* 보낸 것이 저장됐는데 답만 못 받은 경우 */
+  const T=clean(r.data.data),y0=jp(g('ac_try')),y=y0&&clean(y0),mine=mineOf(raw(r.data.data),y0&&raw(y0))/* 내가 보낸 것인지는 지난 날짜 기록까지 든 원본끼리 비교 (2026-12-28): 한쪽만 빼면 내 것인 줄 몰라 진주가 두 번 더해지고, 둘 다 빼면 다른 기기가 날짜 기록만 바꾼 것을 내 것으로 알아 진주를 잃음 */;if(mine&&hash(T)===hash(y)){same(r.data.rev,T);return true}/* 보낸 것이 저장됐는데 답만 못 받은 경우 */
   const now=pick(send);if(hash(now)===hash(T)){same(r.data.rev,T);return true}return take(r.data,mine?y:jp(g('ac_base'))||(hash(now)===g('ac_sent')?now:null))}
 async function push(){if(!live||AC.stop)return false;if(refix&&AC.wait())return false;
   if(g('ac_try')&&(!await pull()||AC.stop))return false;/* 지난번에 보낸 것이 저장됐는지부터 확인 */
@@ -108,8 +130,8 @@ const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],[
 async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
   const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;
   AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
-  wipe();['ac_rev','ac_sent','ac_try','ac_base'].forEach(k=>L.removeItem(k));s('ac_uid',uid);s('wr_join','kakao');
-  if(r.data)take(r.data,null,true);else{put(carry);s('ac_rev',0);adult();reload()}}
+  spOut();wipe();['ac_rev','ac_sent','ac_try','ac_base'].forEach(k=>L.removeItem(k));s('ac_uid',uid);s('wr_join','kakao');spIn(uid);
+  if(r.data)take(r.data,null,true);else{put(carry);s('ac_rev',0);adult();next()}}
 /* 비회원 → 처음 가입 (2026-12-23 사용자 '튜토리얼·레벨만'): 튜토리얼 임무 진행과 레벨 XP(비회원은 Lv3까지 = 최대 230), 튜토리얼에서 산 조리만 넘김. 진주·옷·기록은 0부터(가입 축하 100) */
 let carry={};
 function guestCarry(){const o={};try{const t=JSON.parse(g('wr_tm')||'null');if(t&&!t.done&&t.L){o.wr_tm=JSON.stringify({L:Math.min(+t.L||1,3),k:+t.k||0,c:t.c||{},bank:0,sav:0});o.wr_exp=String(Math.min(+g('wr_exp')||0,230))}
@@ -124,31 +146,35 @@ async function leave(){/* 회원 탈퇴: 서버 함수 delete_me가 내 계정�
 async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회원 기록을 되돌림 */
   AC.stop=true;if(bye)try{sessionStorage.setItem('ac_bye',bye)}catch(e){}
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  if(bye)L.removeItem(spKey(g('ac_uid')));else spOut();/* bye = 탈퇴 */
   wipe();let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}put(o);
   ['ac_uid','ac_rev','ac_sent','ac_try','ac_base','ac_guest','ac_adult'].forEach(k=>L.removeItem(k));reload()}
 /* 계정 정지 (2026-12-17): 정지됐으면 안내할 내용을 남기고 로그아웃. 서버 기록은 그대로. 확인을 못 했으면(인터넷 끊김 등) 막지 않음 — 저장은 서버가 막음(account_ok) */
 async function status(){try{const r=await sb.rpc('chat_me');if(!r.error){AC.me=r.data;AC.meAt=Date.now()}}catch(e){}return AC.me&&AC.me.ban&&AC.me.ban.kind==='account'?AC.me.ban:null}
 async function kick(b){AC.stop=true;try{sessionStorage.setItem('ac_ban',JSON.stringify(b))}catch(e){}if(AC.uid){await clear();return}try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_adult');reload()}
-if(!AC.ok)return;
+if(!AC.ok){done();return}
+/* 대전 초대 주소(?go=mc|tm&code=방코드)의 code는 방 코드: 카카오 로그인이 돌려준 code로 읽고 지우던 것 고침 (2026-12-28, 그래서 초대 링크로 방에 못 갔음). 로그인 확인보다 먼저 wr_go(게임:방코드:연 때)로 옮겨 두면 맵이 준비된 뒤 goLink(index.html)가 열어 줌 */
+{const z=new URLSearchParams(location.search),w=z.get('go');if(w==='mc'||w==='tm')try{sessionStorage.setItem('wr_go',w+':'+(z.get('code')||'').replace(/[^0-9A-Za-z]/g,'').slice(0,8)+':'+Date.now());history.replaceState(null,'',location.pathname)}catch(e){}}
 const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');AC.busy=back;
 sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});
 const netErr=e=>!!e&&(e.name==='AuthRetryableFetchError'||navigator.onLine===false);/* 로그인이 풀린 것이 아니라 인터넷이 없어 확인을 못 한 것 */
-(async()=>{let ses=null;try{const r=await sb.auth.getSession();ses=r.data.session;off=netErr(r.error)}catch(e){off=navigator.onLine===false}
-  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);return}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
+(async()=>{let ses=null,fresh=false;try{const r=await sb.auth.getSession();ses=r.data.session;off=netErr(r.error)}catch(e){off=navigator.onLine===false}
+  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);if(AC.stop)return;fresh=true}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
   if(back){history.replaceState(null,'',location.pathname)}
+  if(q.has('error'))try{if(/^(mc|tm):/.test(sessionStorage.getItem('wr_go')||''))sessionStorage.removeItem('wr_go')}catch(e){}/* 카카오 로그인을 취소했으면 초대도 버림 */
   AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live&&!off;AC.redraw();
   if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
   const look=async f=>{if(!live||AC.stop)return;if(!f&&Date.now()-(AC.meAt||0)<22000)return;const b=await status();if(AC.stop)return;if(b)kick(b);else AC.redraw()};
   /* 2026-12-22: 맵에 있으면 게임이 맵 알림(map_tick)에 실어 20초마다 받음 — 그때는 여기서 따로 부르지 않음 */
   AC.meDue=()=>live&&!AC.stop&&Date.now()-(AC.meAt||0)>20000;
   AC.took=me=>{if(!live||AC.stop)return;if(!me||me.e||!('adm' in me)){AC.meAt=0;return}/* 서버가 잠깐 실패하면 전 상태 그대로, 다음에 따로 물어봄 (2026-12-22) */AC.me=me;AC.meAt=Date.now();if(me.ban&&me.ban.kind==='account')kick(me.ban);else AC.redraw()};
-  const start=async()=>{await one(pull);const ok=await one(push);look();return ok};
+  const start=async f=>{if(!f)await one(pull);setTimeout(done,1500);/* 게임은 기록 확인까지 기다리고, 저장(서버가 고쳐 줄 수 있음)은 1.5초까지만 기다림 */const ok=await one(push);done();look();return ok};
   /* 인터넷 없이 열었으면(off) 돌아왔을 때 로그인을 다시 확인하고 바로 저장 (2026-12-26). 전에는 게임을 다시 열어야 저장됐음 */
   let again=false;const relink=async()=>{if(again||live||!off||AC.stop||!AC.uid)return false;again=true;
     try{const r=await sb.auth.getSession(),x=r.data.session;if(x&&x.user.id===AC.uid){live=true;off=false;AC.out=false;AC.redraw();return await start()}
       if(!x&&!netErr(r.error)){off=false;AC.out=true;AC.redraw();AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요')}}catch(e){}finally{again=false}return false};
   AC.sync=()=>live?one(push):relink();
-  if(live)start();
+  if(live)start(fresh);else done();/* 방금 enter에서 받은 기록이면 다시 받지 않음 */
   setInterval(()=>{if(!document.hidden)look()},10000);/* 새 쪽지·방명록 알림 확인 20초마다 (2026-12-21, 전에는 1분) */
   const tick=()=>{if(live&&!AC.stop)one(push);else relink()};setInterval(tick,20000);addEventListener('online',tick);
   document.addEventListener('visibilitychange',()=>{if(!live||AC.stop){if(!document.hidden)relink();return}if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look(1)}})})();

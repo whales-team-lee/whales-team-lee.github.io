@@ -2,7 +2,10 @@
  "dog": [
   "dog_white",
   "dog_yellow",
-  "dog_baduki"
+  "dog_baduki",
+  "dog_black",
+  "dog_choco",
+  "dog_gray"
  ],
  "cat": [
   "cat_gray",
@@ -42,6 +45,51 @@
   },
   "dog_baduki": {
    "img": "pets/dog_baduki.png",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up",
+    "sit"
+   ],
+   "frames": 4,
+   "sc": 0.281
+  },
+  "dog_black": {
+   "img": "pets/dog_black.webp",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up",
+    "sit"
+   ],
+   "frames": 4,
+   "sc": 0.281
+  },
+  "dog_choco": {
+   "img": "pets/dog_choco.webp",
+   "fw": 150,
+   "fh": 150,
+   "ground_y": 133,
+   "rows": [
+    "down",
+    "left",
+    "right",
+    "up",
+    "sit"
+   ],
+   "frames": 4,
+   "sc": 0.281
+  },
+  "dog_gray": {
+   "img": "pets/dog_gray.webp",
    "fw": 150,
    "fh": 150,
    "ground_y": 133,

@@ -1,6 +1,6 @@
 // 시험: node tools/mc-match/test.mjs — 가짜 저장소로 1:1 대전 (서버에 아무것도 보내지 않음)
 // 시계(T)를 직접 움직여 카운트다운·동시 누르기·마지막 두 칸·다시 대전까지 확인 (2026-12-22)
-import {handle,route,CD} from './index.ts'
+import {handle,route,CD,LEAD,LOAD} from './index.ts'
 const db=new Map(),store={async get(c){const r=db.get(c);return r?{ver:r.ver,state:structuredClone(r.state)}:null},
  async put(c,v,s){const r=db.get(c);if(v===null){if(r)return false;db.set(c,{ver:1,state:structuredClone(s)});return true}if(!r||r.ver!==v)return false;db.set(c,{ver:v+1,state:structuredClone(s)});return true}}
 const user=async a=>a==='Bearer A'?'uidA':a==='Bearer B'?'uidB':null
@@ -197,3 +197,85 @@ r=await H({op:'leave',token:b}).catch(e=>({e:e.message}));ok(true,'나가기 '+J
  {const C='9500A',k=[];for(let i=0;i<2;i++)k.push(await J(C,2,i));T+=CD;await po(k[0].token,{op:'leave'});old(C);const b=await J(C,2,1,{v:2});r=await po(b.token);ok(r.team===1&&r.room.me===1,'끝난 옛 방에서 다시 대전 → 팀 그대로');await J(C,2,0,{v:2});ok(teams(C)==='01','둘 다 오면 팀 0·1')}
  // 옛 서버로 되돌렸다가 다시 새 서버: 번호가 섞여 있어도 맞음
  {const C='9600A',k=[];for(let i=0;i<3;i++)k.push(await J(C,4,i,{v:2}));const s=st(C);delete s.players[1].slot;s.players[0].slot=3;s.players.forEach((p,i)=>p.team=i%2);await po(k[0].token);ok(new Set(st(C).players.map(p=>p.slot)).size===3&&st(C).players.every(p=>p.team===p.slot%2),'자리 번호가 섞인 방 → 겹치지 않고 팀과 맞음')}}
+
+// 1:1 준비 (2026-12-27): 새 화면(rd:1)은 둘 다 준비 + 그림 다 받음 뒤에만 시작. 옛 화면과 만나도 갇히지 않음
+{const J=async(w,c,x={})=>(await H({op:'join',mode:2,v:2,rd:1,id:w==='A'?'aaaaaa':'bbbbbb',code:c,...x},'Bearer '+w)).token,LD=new Set(),ld=(t,x)=>{if(x.ld)LD.add(t);return LD.has(t)?{ld:1}:{}},GN={},see=t=>r=>{if(r.g!==undefined)GN[t]=r.g;return r},P=(t,x={})=>H({op:'poll',token:t,g:GN[t],...x,...ld(t,x)}).then(see(t)),RD=async(t,on=1,x={})=>{if(!('g' in x))await P(t);return H({op:'ready',token:t,on,g:GN[t],...x,...ld(t,x)}).then(see(t))}   // 화면은 그림을 다 받은 뒤 START까지 말할 때마다 ld를 붙임
+ const RUN=async(c,ms,...k)=>{const B=st(c).begin;while(T<B-600){T+=1000;for(const t of k)await P(t)}T=B+ms;for(const t of k)await P(t)}   // 화면처럼 START까지 계속 물음
+ let C='7001A',x=await J('A',C);r=await RD(x);ok(!r.room.s[0].ok,'혼자 있을 때는 준비가 눌리지 않음')
+ let y=await J('B',C);T+=30000;await P(x);r=await P(y);ok(!r.started&&r.room.rd===1&&!r.room.s[0].ok&&!r.room.s[1].ok,'둘이 모여도 준비 전에는 시작하지 않음 (30초)')
+ await RD(x);r=await P(y,{ld:1});ok(!r.started&&r.room.s[0].ok&&!r.room.s[1].ok,'누가 준비했는지 상대에게 보임')
+ await RD(x,0);r=await RD(y);ok(!r.started&&!r.room.s[0].ok&&r.room.s[1].ok,'준비 취소하면 시작하지 않음')
+ r=await RD(x);ok(!r.started&&!st(C).begin,'둘 다 준비해도 한쪽 그림이 덜 왔으면 시작하지 않음')
+ T+=700;r=await P(x,{ld:1});ok(r.started&&r.elapsed===-(CD+LEAD)&&r.at===T+CD+LEAD&&r.t===T,'그림까지 다 받으면 시작 시각이 정해짐 ('+(CD+LEAD)/1000+'초 뒤)')
+ T+=1000;r=await P(y);ok(r.elapsed<=-CD,'1초 늦게 안 사람도 3부터 봄');ok(!r.pre&&!r.tiles.length,'판은 아직 안 보냄')
+ T=st(C).begin-2000;r=await P(y);ok(r.pre.filter(Boolean).length===42&&!r.tiles.length,'시작 2초 전: 판을 미리 줌')
+ {const q=pairs(st(C).tiles)[0];r=await H({op:'tap',token:y,i:at(q[0]),rev:0,id:q[0].id});ok(r.locks[1][0]===-1,'미리 받은 판을 눌러도 START 전에는 무시')}
+ // START 전에 나가면 진 것이 아님
+ const seed=st(C).seed;await H({op:'leave',token:y});r=await P(x);ok(!r.started&&r.out===undefined&&r.count===1&&!st(C).done&&st(C).seed!==seed&&!r.room.s[0].ok,'카운트다운 중 나감 → 패배 없음, 남은 사람은 새 판으로 다시 기다림')
+ y=await J('B',C);await P(y,{ld:1});await RD(x);r=await RD(y);ok(r.started&&r.score.join()==='0,0','다시 들어와 준비하면 시작')
+ await RUN(C,10,x,y);await H({op:'leave',token:y});r=await P(x);ok(r.out===0,'START 뒤에 나가면 전처럼 짐')
+ // 다시 대전도 준비부터
+ x=await J('A',C);y=await J('B',C);await P(x,{ld:1});r=await P(y,{ld:1});ok(!r.started&&r.count===2,'다시 대전도 준비를 눌러야 시작');await RD(x);r=await RD(y);ok(r.started,'다시 대전 시작')
+ // 그림을 못 받음
+ C='7002A';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await RD(x);await RD(y);for(let i=0;i<4;i++){T+=5100;await P(x);r=await P(y)}
+ ok(!r.started&&r.room.late===1&&!r.room.s.some(p=>p.ok),LOAD/1000+'초 안에 그림을 못 받으면 준비가 풀리고 알려 줌');await P(y,{ld:1});await RD(x);r=await RD(y);ok(r.started&&!r.room.late,'그 뒤 다시 준비하면 시작')
+ // 둘 다 준비한 뒤 한 사람이 새로 고침 → 예전 준비가 남지 않고 20초 시계도 새로 (2026-12-28 1차 감사)
+ C='7008A';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await RD(x);await RD(y);T+=5000;await P(x);y=await J('B',C);r=await P(x);ok(!st(C).go&&!r.room.s.some(p=>p.ok),'다시 들어오면 둘 다 준비 전');for(let i=0;i<3;i++){T+=5100;await P(x);await P(y)}await RD(x);T+=300;r=await RD(y);ok(!r.room.late&&r.room.s.every(p=>p.ok),'20초가 지나 눌러도 준비가 풀리지 않음');r=await P(y,{ld:1});ok(r.started,'그림을 다 받으면 시작')
+ // 자리를 비움
+ C='7003A';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await P(y,{ld:1});await RD(x);T+=9000;r=await RD(y);ok(!r.started&&r.room.s[0].away,'준비한 사람이 화면을 떠나 있으면 시작하지 않음');r=await P(x);ok(r.started,'돌아오면 시작')
+ // 옛 화면과 새 화면
+ for(const [o,n] of [['A','B'],['B','A']]){C='71'+o+'0A';T+=1000;const old=(await H({op:'join',mode:2,v:2,id:'aaaaaa',code:C},'Bearer '+o)).token,nw=await J(n,C);r=await P(old);ok(!r.started&&r.count===2,'옛 화면('+o+')과 새 화면: 새 화면이 준비하기 전에는 기다림');await P(nw,{ld:1});r=await RD(nw);ok(r.started,'새 화면만 준비하면 시작');await H({op:'leave',token:old});r=await P(nw);ok(r.out===nw_team(C,nw),'옛 화면이 카운트다운 중 나가면 전처럼 끝남')}
+ function nw_team(c,t){return st(c).players.find(p=>p.tok===t).team}
+ C='7005A';const o1=(await H({op:'join',mode:2,v:2,id:'aaaaaa',code:C},'Bearer A')).token;await H({op:'join',mode:2,id:'bbbbbb',code:C},'Bearer B');r=await P(o1);ok(r.started&&r.elapsed===-CD,'옛 화면끼리는 전과 똑같이 바로 5초')
+
+ // 2차 감사 (2026-12-28): 시작 시각을 정할 때 소식이 5.1~6초 지난 사람
+ for(const gap of [5100,5900]){C='7'+gap+'B';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await P(y,{ld:1});await RD(x);T+=gap;r=await RD(y);ok(r.started,gap+'ms 지난 사람이 있어도 시작 시각은 정해짐');const sd=st(C).seed;let left=null
+  for(let i=0;i<20&&!left;i++){T+=500;r=await P(y);if(!r.started||r.out!==undefined)left={t:st(C).begin||T,r}}
+  ok(left&&!left.r.started&&left.r.out===undefined&&!st(C).done&&st(C).players.length===2&&st(C).seed!==sd&&r.room.late===1&&!r.room.s.some(p=>p.ok),'START 전에 소식이 없으면 지는 대신 시작을 물림 (자리 그대로, 새 판, 준비부터)')
+  await P(x);await RD(x);r=await RD(y);ok(r.started&&!r.room.late,'돌아와서 다시 준비하면 시작')}
+ // 소식이 6초 가까이 없다가 카운트다운 중에 돌아오면 그대로 시작
+ C='7201B';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await P(y,{ld:1});await RD(x);T+=5900;await RD(y);for(let i=0;i<9;i++){T+=500;await P(y)}r=await P(x);ok(r.started&&r.out===undefined,'카운트다운 중에 돌아오면 그대로');while(T<st(C).begin+100){T+=500;await P(x);r=await P(y)}ok(r.started&&r.out===undefined&&r.elapsed>=0,'START까지 이어짐')
+ T+=11000;r=await P(y);ok(r.out===undefined,'START 뒤 11초 끊김은 아직');T+=1600;r=await P(y);ok(r.out!==undefined,'START 뒤 12초 넘게 끊기면 전처럼 짐')
+ // 나간다는 소식(START 전에 닿음)보다 START 직후의 누르기가 먼저 저장된 경우: 새 판은 0부터
+ C='7202B';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await P(y,{ld:1});await RD(x);await RD(y);{const B0=st(C).begin;await RUN(C,20,x,y);const q=pairs(st(C).tiles)[0];const u=await H({op:'tap',token:x,i:at(q[0]),rev:st(C).rev,id:q[0].id});await H({op:'tap',token:x,i:at(q[1]),rev:u.rev,id:q[1].id});ok(st(C).score.join()!=='0,0','A가 START 직후 한 쌍을 맞춤');const rv=st(C).rev
+  T=B0-5;await H({op:'leave',token:y});T=B0+40;const s=st(C);ok(!s.begin&&s.score.join()==='0,0'&&!s.hits.length&&s.first==='expired'&&s.players.length===1&&s.players[0].lock===-1&&!s.players[0].until&&s.rev>rv,'시작을 물리면 점수·맞춘 기록·고른 칸이 모두 처음부터')
+  y=await J('B',C);await P(y,{ld:1});await RD(x);await RD(y);await RUN(C,10,x,y);r=await P(x);ok(r.started&&r.score.join()==='0,0'&&r.tiles.filter(Boolean).length===42,'새 판은 0점, 42칸');const n=pairs(st(C).tiles)[0];r=await H({op:'tap',token:x,i:at(n[0]),rev:rv,id:n[0].id});ok(r.locks[0][0]===-1,'앞 판에서 늦게 온 누르기는 안 받음')}
+ // 그림을 받는 중에 같은 번호표로 새로 고침: 다시 다 받을 때까지 기다림
+ C='7203B';x=await J('A',C);y=await J('B',C);await P(x,{ld:1});await P(y,{ld:1});await RD(x);await H({op:'poll',token:x});r=await RD(y);ok(!r.started,'새로 고친 휴대폰이 그림을 다시 받기 전에는 시작하지 않음');r=await P(x);ok(r.started,'다 받으면 시작')
+ // 옛 화면이 섞인 1:1과 2:2: 물리지 못하는 대신 START 전에는 끊김으로 지지 않음
+ {C='7204B';const o=(await H({op:'join',mode:2,v:2,id:'aaaaaa',code:C},'Bearer A')).token;y=await J('B',C);await P(y,{ld:1});await P(o);T+=5900;r=await RD(y);ok(r.started,'옛 화면이 5.9초 지났어도 시작');while(T<st(C).begin-400){T+=500;r=await P(y);if(r.out!==undefined)break}ok(r.out===undefined,'옛 화면이 섞여도 START 전에는 끊김으로 끝나지 않음')}
+ // 2차 감사 다시 (2026-12-28): 물리는 시간대에 아무도 묻지 않고 START가 지나감 → START 뒤 첫 말에서 한 번만 물림
+ const PAIR=async c=>{x=await J('A',c);y=await J('B',c);await P(x,{ld:1});await P(y,{ld:1});await RD(x);await RD(y);return st(c).begin}
+ for(const [who,ms] of [['남은 사람',200],['끊겼던 사람',5000]]){C='73'+(ms/200)+'C';const B0=await PAIR(C);T=B0-5000;if(ms===200)await P(y);T=B0+ms;r=await P(ms===200?y:x);ok(!r.started&&r.out===undefined&&r.room.late===1&&r.count===2&&!st(C).done,'START 전에 끊긴 채 지나감 → '+who+'이 먼저 말하면 바로 물림');await P(x);await P(y);await RD(x);r=await RD(y);ok(r.started,'다시 준비하면 시작')}
+ C='7302C';{const B0=await PAIR(C);await RUN(C,20,y,x);T=B0+100;for(let i=0;i<14;i++){T+=1000;r=await P(y)}ok(r.out===1,'START 뒤에 끊으면 무르지 못하고 짐');ok((await P(x)).out===1,'돌아와도 그대로')}
+ C='7303C';{const B0=await PAIR(C);while(T<B0-600){T+=1000;await P(x);await P(y)}T=B0+20;for(let i=0;i<14;i++){T+=1000;r=await P(y)}ok(r.out===1,'START 순간에 일부러 끊어도 짐')}
+ C='7307C';{const B0=await PAIR(C);T=B0-4100;await P(x);await P(y);T=B0-3000;await P(x);T=B0+50;r=await P(y);ok(!r.started,'START 4.1초 전이 마지막 말이면 물림');await P(x);await RD(x);await RD(y);const B1=st(C).begin;T=B1-4100;await P(x);await P(y);T=B1-3500;await P(x);await P(y);T=B1+50;r=await P(y);ok(r.started&&r.out===undefined,'START 3.5초 전에 말이 닿았으면 안 물림')}
+ // 앞 판에서 늦게 닿은 준비·나가기
+ C='7304C';{await PAIR(C);const g=GN[x];while(st(C).begin){T+=500;await P(y)}await H({op:'ready',token:x,on:1,g});await H({op:'ready',token:y,on:1,g});ok(!st(C).players.some(p=>p.ok),'앞 판의 늦은 준비는 새 판의 준비가 아님');await H({op:'ready',token:x,on:1});ok(!st(C).players.some(p=>p.ok),'준비 번호가 없는 준비도 안 받음')
+  await P(x);await RD(x);await RD(y);await RUN(C,500,x,y);await H({op:'leave',token:x,g});r=await P(y);ok(r.started&&r.out===undefined,'앞 판의 늦은 나가기로 새 경기에서 지지 않음');await H({op:'leave',token:x,g:GN[x]});r=await P(y);ok(r.out===1,'지금 판의 나가기는 전처럼 짐')}
+ C='7305C';{await PAIR(C);const g=GN[x];while(st(C).begin){T+=500;await P(y)}await H({op:'leave',token:x,g});r=await P(y);ok(r.count===1&&!r.started,'기다리는 중에 닿은 나가기는 자리를 비움')}
+ // 새로 고친 뒤 앞 화면(w가 작은 것)의 늦은 '그림 다 받음'
+ C='7306C';x=await J('A',C);y=await J('B',C);await H({op:'poll',token:x,w:1,ld:1});await RD(x,1,{w:1,g:st(C).g});await H({op:'poll',token:x,w:2});await H({op:'poll',token:x,w:1,ld:1});ok(!st(C).players[0].ld,'앞 화면의 늦은 ld는 안 받음');await RD(y);await H({op:'poll',token:y,ld:1});ok(!st(C).begin,'새 화면이 그림을 받기 전에는 시작하지 않음');await H({op:'poll',token:x,w:2,ld:1});ok(!!st(C).begin,'다 받으면 시작')
+ // 2026-12-28 대전 다섯 가지 (트리플매치는 tools/triple/tests/triple_match.test.js)
+ // 저장이 겹쳐 다시 하는 사이 뒤의 말이 먼저 저장됨: 접속 시각이 과거로 돌아가지 않고 멀쩡한 판을 물리지 않음
+ const seenOf=(c,t)=>st(c).players.find(p=>p.tok===t).seen,LEAVE=(t,w)=>H({op:'leave',token:t,g:GN[t],w})
+ C='7401D';{const B0=await PAIR(C),g0=store.get,old=B0-6700;T=old;let hook=async()=>{while(T<old+5000){T+=500;await P(x);await P(y)}}
+  store.get=async c=>{const row=await g0(c);if(hook){const h=hook;hook=null;await h()}return row};const q=pairs(st(C).tiles)[0];await handle({op:'tap',token:x,i:at(q[0]),rev:0,id:q[0].id},store,user,'',old);store.get=g0
+  ok(seenOf(C,x)>=old+5000-2000,'다시 저장해도 접속 시각이 뒤로 가지 않음');while(T<B0-400){T+=500;await P(y)}T=B0+100;r=await P(y);ok(r.started&&r.out===undefined&&st(C).begin===B0,'멀쩡한 판을 물리지 않음')
+  await P(x);const keep=seenOf(C,x);await handle({op:'tap',token:x,i:0,rev:0,id:'000'},store,user,'',B0-3000);ok(seenOf(C,x)>=keep,'늦게 처리된 옛 말도 접속 시각을 되돌리지 않음')}
+ // 시간 안에 닿은 누르기는 상대의 저장과 겹쳐 다시 해도 닿은 시각으로 셈
+ C='7402D';{await PAIR(C);await RUN(C,500,x,y);while(T<st(C).end-1000){T+=1000;await P(x);await P(y)}T=st(C).end-20;const q=pairs(st(C).tiles)[0],u=await H({op:'tap',token:x,i:at(q[0]),rev:st(C).rev,id:q[0].id}),g0=store.get;let n=0;store.get=async c=>{const row=await g0(c);if(!n++)await handle({op:'tap',token:y,i:99,rev:0},store,user,'',T);return row}
+  await H({op:'tap',token:x,i:at(q[1]),rev:u.rev,id:q[1].id});store.get=g0;ok(n===3&&st(C).score.join()==='2,0','끝나기 직전에 닿은 누르기는 다시 저장해도 셈')}
+ // 앞 화면(w가 작은 것)의 늦은 나가기
+ C='7403D';{const B0=await PAIR(C);await H({op:'poll',token:x,w:1});T+=500;await H({op:'poll',token:x,w:2});await LEAVE(x,1);ok(st(C).begin===B0&&st(C).players.length===2,'카운트다운 중 앞 화면의 늦은 나가기로 시작을 물리지 않음');while(T<B0+500){T+=500;await H({op:'poll',token:x,w:2});await P(y)}
+  await LEAVE(x,1);r=await P(y);ok(r.started&&r.out===undefined,'START 뒤 앞 화면의 늦은 나가기로 지지 않음');await LEAVE(x,2);r=await P(y);ok(r.out===1,'지금 화면의 나가기는 전처럼 짐')}
+ C='7404D';{const B0=await PAIR(C);await H({op:'poll',token:x,w:2});while(T<B0+500){T+=500;await H({op:'poll',token:x,w:2});await P(y)}await LEAVE(x,1);for(let i=0;i<14;i++){T+=1000;r=await P(y)}ok(r.out===1,'앞 화면의 나가기 뒤 정말 떠났으면 끊김으로 짐')}
+ C='7405D';x=await J('A',C);await H({op:'poll',token:x,w:2});await LEAVE(x,1);ok(st(C).players.length===1,'기다리는 중에도 새 화면의 자리는 그대로')
+ // 앞 판(g가 옛것)의 늦은 '그림 다 받음'
+ C='7406D';x=await J('A',C);y=await J('B',C);{const g=st(C).g;await P(x,{ld:0});await H({op:'leave',token:y});y=await J('B',C);await P(x);await P(y,{ld:1});await RD(x);await RD(y);await P(y,{ld:1});await H({op:'poll',token:x,g,ld:1});ok(!st(C).begin,'앞 판의 늦은 ld로 시작하지 않음');r=await P(x,{ld:1});ok(r.started,'지금 판의 ld로 시작')}
+ // 화면 번호: 저장이 지워지거나 막혀도 앞 화면보다 큼 (tools/build_marine.py 51과 같은 식)
+ {const src=(await import('node:fs')).readFileSync(new URL('../build_marine.py',import.meta.url),'utf8').match(/const WN=(\(\(\)=>\{let n=Date\.now\(\).*?\}\)\(\))\\n/)[1],W=ss=>Function('sessionStorage','return '+src.replace('!||','||'))(ss),m=new Map(),S={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},w1=W(S),w2=W(S);m.clear();await new Promise(k=>setTimeout(k,3));const w3=W(S);await new Promise(k=>setTimeout(k,3));const w4=W({getItem(){throw 1},setItem(){throw 1}});ok(w2>w1&&w3>w2&&w4>w3&&[w1,w4].every(Number.isInteger),'화면 번호는 저장이 지워지거나 막혀도 커짐')
+  m.set('mc:w',String(Date.now()+9e6));ok(W(S)>Date.now()+9e6-1000,'휴대폰 시계가 뒤로 가도 앞 번호보다 큼')}
+}
+console.log('끝')
+

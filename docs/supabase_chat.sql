@@ -422,7 +422,30 @@ declare me uuid := auth.uid(); b jsonb; t text := lower(btrim(coalesce(p_q, ''))
       where position(t in lower(g.nick)) > 0 and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = g.user_id) order by r, g.nick limit 20) q, lateral public.chat_who(q.user_id) w));
 end $$;
 
--- 방명록 열기. p_u가 없으면 내 것. 30개씩
+-- 방명록 맨 위 대표 아쿠아리움 (2026-12-28). 저장 기록에서 보일 것만: n 수조 번호(1~25), f 생물 번호와 수, t 밤.
+-- 다른 수조·진주·하트·보유 수는 내보내지 않음. 번호와 수는 여기서 범위를 확인(가진 수까지, 생물 001~100). 잘못된 기록이면 null = 수조 없이 방명록만
+-- 수: 숫자가 아니면 0 (기록은 기기가 보낸 것이라 모양을 믿지 않음)
+create or replace function public.gb_int(j jsonb, hi integer) returns integer language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(j) = 'number' then least(greatest(floor((j#>>'{}')::numeric), 0), hi)::integer else 0 end $$;
+create or replace function public.gb_aqua(p uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare a jsonb; o jsonb; x jsonb; f jsonb; n integer; begin
+  if exists(select 1 from public.kakao_unlinks k join auth.users u on u.id = k.user_id where k.user_id = p and coalesce(u.last_sign_in_at, '-infinity') <= k.at) then return null; end if;   -- 카카오 연결을 끊은 회원: 계정이 지워지기 전에도 안 보냄 (다시 로그인하면 돌아옴)
+  select (s.data->>'whales:aquarium:v1')::jsonb, ((s.data->>'whales:local:wallet:v1')::jsonb)->'owned' into a, o from public.player_saves s where s.user_id = p;
+  if jsonb_typeof(a) is distinct from 'object' then a := '{}'; end if;
+  if jsonb_typeof(o) is distinct from 'object' then o := '{}'; end if;
+  n := least(greatest(public.gb_int(a->'main', 25), 1), greatest(public.gb_int(a->'tier', 25), 1));
+  if jsonb_typeof(a->'tanks') = 'object' then x := (a->'tanks')->(n::text);
+  elsif jsonb_typeof(a->'picks') = 'array' and a->'picks' <> '[]'::jsonb then -- 옛 기록: 1번 수조에 한 마리씩
+    if n = 1 then select jsonb_object_agg(q.k, 1) into x from (select distinct e.k from jsonb_array_elements_text(a->'picks') e(k) where e.k is not null) q; end if;
+  else -- 아직 안 꾸몄으면 만난 생물 여섯
+    select jsonb_object_agg(q.k, 1) into x from (select e.k from jsonb_each(o) e(k, v) where e.k ~ '^(0[0-9]{2}|100)$' and e.k <> '000' and public.gb_int(e.v, 1) = 1 order by e.k collate "C" limit 6) q; end if;
+  if jsonb_typeof(x) is distinct from 'object' then x := '{}'; end if;
+  select jsonb_object_agg(q.k, q.c) into f from (
+    select e.k, least(public.gb_int(e.v, 999), public.gb_int(o->e.k, 999)) c from jsonb_each(x) e(k, v) where e.k ~ '^(0[0-9]{2}|100)$' and e.k <> '000') q where q.c > 0;
+  return jsonb_build_object('n', n, 'f', coalesce(f, '{}'), 't', coalesce((a->'night') = 'true'::jsonb, false));
+exception when others then return null; end $$;
+-- 방명록 열기. p_u가 없으면 내 것. 30개씩. aq = 남의 대표 아쿠아리움(내 것은 휴대폰에 있으므로 안 보냄, 더 보기에도 안 보냄)
+-- 수조가 안 보이는 회원: 내가 차단한 사람(한 줄 소개와 같은 기준. 나를 차단한 사람 것은 보임 = 차단한 것을 알 수 없게), 계정이 정지된 회원. 방명록 글은 그대로 열림 (2026-12-28 2차 감사)
 create or replace function public.gb_open(p_u text default null, p_before bigint default null) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); o uuid; b jsonb; w record; sn bigint; begin
   if me is null then return '{"e":"login"}'; end if;
@@ -435,6 +458,7 @@ declare me uuid := auth.uid(); o uuid; b jsonb; w record; sn bigint; begin
   if o = me and p_before is null then
     update public.gb_who set seen = greatest(seen, coalesce((select max(id) from public.gb_messages where owner = me), 0)) where user_id = me; end if;
   return jsonb_build_object('n', case when public.chat_bad(w.nick) or public.chat_link(w.nick) then '다이버' else w.nick end, 'lv', w.lv, 'k', w.look, 'me', o = me, 'off', coalesce((select off from public.gb_who where user_id = o and user_id = me), false), 'why', case when o <> me then public.gb_why(me, o) end,
+    'aq', case when o <> me and p_before is null and public.chat_ban(o, 'account') is null and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = o) then public.gb_aqua(o) end,
     'c', (select count(*) from public.gb_messages g where g.owner = o and not g.hidden and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = g.writer)),
     'l', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'u', public.chat_tag(q.writer), 'n', q.nick, 'lv', q.lv, 'k', q.look, 't', q.body, 'at', q.created_at, 'me', q.writer = me, 'new', o = me and q.id > coalesce(sn, 0)) order by q.id desc), '[]')
       from (select * from public.gb_messages g where g.owner = o and not g.hidden and (p_before is null or g.id < p_before)

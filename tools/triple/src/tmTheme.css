@@ -25,3 +25,11 @@ html body.tm.dexp .tl{background-image:url(/ui/tm_tile.png)}
 html body.tm.dexp .dcard .en{color:var(--t-rib)}
 html body.tm.dexp .dcard .chip{border-color:var(--t-rib);background:#ebe2ff}
 html body.tm .mcb:not(#_):not(#_a):disabled,html body.tm dialog .mcb:not(#_):not(#_a):not(#_b):disabled span{--f:#dcdae3;--d:#a29fb0;color:#7d7a8c!important}
+/* 대전 준비 (2026-12-27) */
+html body.tm .slots{align-items:flex-start;gap:10px}
+html body.tm .slot{flex:1 1 0;min-width:0;text-align:center}
+html body.tm .slot .nm{display:block;margin-top:6px;font-weight:900;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t-ink)}
+html body.tm .slot em{display:inline-block;margin-top:6px;padding:4px 11px;border-radius:12px;font:900 13px/1.2 inherit;font-style:normal;font-weight:900;background:#e4deee;color:#5a5170}
+html body.tm .slot em.ok{background:#1f9d57;color:#fff}html body.tm .slot em.away{background:#c9343a;color:#fff}
+html body.tm .slots .vsTxt{align-self:center}
+html body.tm .tipLine{white-space:pre-line;min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}

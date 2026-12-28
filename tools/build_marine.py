@@ -624,7 +624,7 @@ code.className='code';code.maxLength=5;code.autocapitalize='characters';code.spe
 code.value=(params.get('code')||'').toUpperCase().slice(0,8);code.placeholder='1234A'
 '''),
   ('src/arena.ts', "'Connection failed'),tr('방 코드나 서버를 확인해 주세요.','Check the room code and server.'))\n pop.onclose=()=>location.reload()\n}\n/* ---------- 로비 ---------- */\nfunction battleLobby(){\n lobby.replaceChildren()\n const art=new Image();art.className='hero';art.alt='';art.src=ui('battle')\n const c=card()\n const row=el('div','row')\n row.append(mcb(tr('바꾸기','New'),'w sm','retry',()=>{code.value=newCode()}),mcb(tr('초대하기','Invite'),'b sm','share',()=>invite(code.value,note)))\n c.append(el('p','label',tr('방 코드 · 눌러서 친구 코드 입력','Room code · tap to enter a friend\\'s code')),code,row);code.onfocus=code.onclick=()=>setTimeout(()=>code.select(),0)\n lobby.append(art,c,\n  mcb(tr('1 : 1 대전','1 vs 1'),'y big','battle',()=>go(2)),\n  mcb(tr('2 : 2 팀 대전','2 vs 2'),'b',null,()=>go(4)),\n  mcb(tr('컴퓨터와 연습','Practice vs CPU'),'g','play',()=>location.href='./arena.html?mode=demo'))\n note.textContent=tr('같은 방 코드로 들어온 친구와 대결해요','Battle friends who enter the same room code')\n}\nfunction waiting(r:any){\n title.textContent=tr('대전 준비','Get ready')\n note.textContent=tr('TIP · 콤보를 이으면 점수가 더 빨리 올라가요','TIP · Keep combos going to pull ahead')\n lobby.replaceChildren()\n const c=card()\n const slots=el('div','slots')\n const side=(team:number)=>{\n  const box=el('div','team')\n  for(let i=team;i<mode;i+=2){\n   const s=el('div','slot t'+team)\n   const filled=i<r.count\n   s.innerHTML=avatar(team,mode===2?84:58,!filled)\n   s.append(el('small','',i===r.seat?tr('나','Me'):filled?(team===r.team?tr('우리 팀','Ally'):tr('상대','Rival')):tr('기다리는 중','Waiting')))\n   box.append(s)\n  }\n  return box\n }\n slots.append(side(0),el('b','vsTxt','VS'),side(1))\n const dots=el('div','dots');dots.innerHTML='<i></i><i></i><i></i>'\n c.append(el('h3','',tr('상대를 기다리는 중…','Waiting for players…')),slots,dots,el('p','label',tr('방 코드 ','Room ')+code.value.toUpperCase()+' · '+r.count+' / '+mode),\n  mcb(tr('친구 초대하기','Invite a friend'),'b','share',()=>invite(code.value.toUpperCase(),note)))\n lobby.append(c)\n}\n",
-   "'Connection failed'),tr('인터넷 연결을 확인하고 다시 해 주세요.','Check your internet connection and try again.'))\n pop.onclose=()=>trial?location.reload():location.replace('./arena.html?mode=2')\n}\n/* ---------- 로비 ---------- */\nconst CODE_OK=/^[0-9A-Z]{4,8}$/\n/** 첫 화면: 방 만들기 · 코드로 들어가기 (초대 링크로 왔으면 들어가기 하나) */\nfunction battleLobby(view:'home'|'make'|'enter'=CODE_OK.test((params.get('code')||'').toUpperCase())?'enter':'home',msg=''){\n title.textContent=tr('실시간 대전','Live battle');lobby.replaceChildren()\n const art=new Image();art.className='hero';art.alt='';art.src=ui('battle')\n const c=card(),back=()=>mcb(tr('뒤로','Back'),'w sm backBtn',null,()=>battleLobby('home'));c.classList.add('door')\n if(view==='home')c.append(el('h3','',tr('친구와 대전','Play with friends')),\n  mcb(tr('방 만들기','Create a room'),'y big','battle',()=>battleLobby('make')),\n  mcb(tr('코드로 들어가기','Enter a code'),'b big','next',()=>{code.value='';battleLobby('enter')}))\n else if(view==='make')c.append(el('h3','',tr('몇 명이 할까요?','How many players?')),\n  mcb(tr('1 : 1 대전','1 vs 1'),'y big','battle',()=>go(2,'make')),\n  mcb(tr('2 : 2 팀 대전','2 vs 2'),'b big','battle',()=>go(4,'make')),back())\n else{\n  c.append(el('h3','',code.value?tr('이 방으로 들어갈까요?','Join this room?'):tr('친구에게 받은 방 코드','Room code from your friend')),code,\n   mcb(tr('들어가기','Join'),'y big','next',()=>go(0,'enter')),back())\n  code.onkeydown=e=>{if(e.key==='Enter'){code.blur();void go(0,'enter')}}\n  if(!code.value)setTimeout(()=>code.focus(),0)\n }\n lobby.append(art,c);if(view==='home')lobby.append(mcb(tr('컴퓨터와 연습','Practice vs CPU'),'g','play',()=>location.href='./arena.html?mode=demo'))\n note.textContent=msg\n}\nconst teamName=(n:number)=>n?tr('파랑 팀','Blue team'):tr('빨강 팀','Red team')\nlet SIG='',PICK=-1,begun=false\nconst RECON=tr('재접속 중…','Reconnecting…')\n/** 대기 화면: 바뀐 것이 있을 때만 다시 그림(누르던 버튼이 사라지지 않게) */\nfunction waiting(r:any){\n const R=r.room;if(!R){if(!SIG)note.textContent=tr('곧 시작해요','Starting soon');return}\n const go=!!r.started,sig=JSON.stringify(R)+PICK+go;if(sig===SIG)return\n if(!SIG)note.textContent='';SIG=sig\n title.textContent=tr('대전 준비','Get ready');lobby.replaceChildren()\n const four=R.mode===4,host=!go&&R.host===R.me,full=R.s.every((x:any)=>x),here=R.s.every((x:any)=>x&&!x.away),c=card();c.classList.add('wait')\n const top=el('div','codeLine');top.append(el('small','',tr('방 코드','Room code')),el('b','',code.value.toUpperCase()))\n const mine=el('p','mine t'+R.me%2);mine.append(tr('나는 ','You are on the '),el('b','',teamName(R.me%2)))\n const sides=el('div','sides')\n for(const side of [0,1]){\n  const box=el('div','side t'+side);box.append(el('h4','',teamName(side)))\n  for(let s=side;s<R.mode;s+=2){\n   const x=R.s[s],b=document.createElement(four&&host?'button':'div');b.className='seat'+(s===R.me?' me':'')+(x?'':' none')+(PICK===s?' pick':'')\n   b.innerHTML=avatar(side,36,!x)\n   const w=el('span','who');w.append(el('b','',x?x.n||tr('다이버','Diver'):tr('빈자리','Empty')))\n   const tag=x?[s===R.me?tr('나','Me'):'',four&&s===R.host?tr('방장','Host'):'',x.away?tr('자리 비움','Away'):''].filter(Boolean).join(' · '):''\n   if(tag)w.append(el('small',x.away?'away':'',tag));b.append(w)\n   if(four&&host)b.onclick=()=>seat(s,!!x)\n   box.append(b)\n  }\n  sides.append(box)\n }\n c.append(top,mine,sides)\n const share=()=>mcb(four&&host?tr('초대하기','Invite'):tr('친구 초대하기','Invite friends'),'y','share',()=>invite(code.value.toUpperCase(),note))\n if(go)c.append(el('p','tip',tr('곧 시작해요','Starting soon')))\n else if(four){\n  c.append(el('p','tip',host?PICK>=0?tr('바꿀 자리를 누르세요','Now tap the seat to swap with'):tr('두 자리를 차례로 누르면 서로 바뀌어요','Tap two seats to swap them'):tr('방장이 시작하면 경기가 시작돼요','The host will start the match')))\n  const row=el('div','row');c.append(row);if(!full)row.append(share())\n  if(host){const n=R.s.filter((x:any)=>x).length,b=mcb(!full?tr('시작 ','Start ')+n+' / 4':here?tr('시작','Start'):tr('자리 비운 사람을 기다려요','Waiting for away player'),here?'y big':'off',here?'play':null,()=>{b.disabled=true;void send({op:'start'}).then(()=>{b.disabled=false})});b.disabled=!here;row.append(b)}\n  if(!row.childElementCount)row.remove()\n }else{c.append(el('p','tip',full?tr('상대가 돌아오면 시작해요','Starts when your rival is back'):tr('친구가 들어오면 바로 시작해요','Starts as soon as your friend joins')));if(!full)c.append(share())}\n lobby.append(c)\n}\n/** 방장: 두 자리를 차례로 누르면 서로 바뀜 (빈자리면 옮김) */\nfunction seat(s:number,taken:boolean){\n if(PICK<0){if(!taken)return;PICK=s}\n else if(PICK===s)PICK=-1\n else{const a=PICK;PICK=-1;void send({op:'swap',a,b:s});return}\n if(lastWait)waiting(lastWait)\n}\nlet lastWait:any=null\n/** 기다리던 방이 없어짐 (오래 비웠거나 서버에서 지워짐) */\nfunction closed(){playing=false;token='';SIG='';sessionStorage.removeItem(sessionKey);code.value='';battleLobby('home',tr('방이 닫혔어요. 다시 만들어 주세요','The room was closed. Please create a new one'))}\n"),
+   "'Connection failed'),tr('인터넷 연결을 확인하고 다시 해 주세요.','Check your internet connection and try again.'))\n pop.onclose=()=>trial?location.reload():location.replace('./arena.html?mode=2')\n}\n/* ---------- 로비 ---------- */\nconst LEFT=()=>tr('상대가 시작 전에 나갔어요','Your rival left before the start')\nconst CODE_OK=/^[0-9A-Z]{4,8}$/\n/** 첫 화면: 방 만들기 · 코드로 들어가기 (초대 링크로 왔으면 들어가기 하나) */\nfunction battleLobby(view:'home'|'make'|'enter'=CODE_OK.test((params.get('code')||'').toUpperCase())?'enter':'home',msg=''){\n title.textContent=tr('실시간 대전','Live battle');lobby.replaceChildren()\n const art=new Image();art.className='hero';art.alt='';art.src=ui('battle')\n const c=card(),back=()=>mcb(tr('뒤로','Back'),'w sm backBtn',null,()=>battleLobby('home'));c.classList.add('door')\n if(view==='home')c.append(el('h3','',tr('친구와 대전','Play with friends')),\n  mcb(tr('방 만들기','Create a room'),'y big','battle',()=>battleLobby('make')),\n  mcb(tr('코드로 들어가기','Enter a code'),'b big','next',()=>{code.value='';battleLobby('enter')}))\n else if(view==='make')c.append(el('h3','',tr('몇 명이 할까요?','How many players?')),\n  mcb(tr('1 : 1 대전','1 vs 1'),'y big','battle',()=>go(2,'make')),\n  mcb(tr('2 : 2 팀 대전','2 vs 2'),'b big','battle',()=>go(4,'make')),back())\n else{\n  c.append(el('h3','',code.value?tr('이 방으로 들어갈까요?','Join this room?'):tr('친구에게 받은 방 코드','Room code from your friend')),code,\n   mcb(tr('들어가기','Join'),'y big','next',()=>go(0,'enter')),back())\n  code.onkeydown=e=>{if(e.key==='Enter'){code.blur();void go(0,'enter')}}\n  if(!code.value)setTimeout(()=>code.focus(),0)\n }\n lobby.append(art,c);if(view==='home')lobby.append(mcb(tr('컴퓨터와 연습','Practice vs CPU'),'g','play',()=>location.href='./arena.html?mode=demo'))\n note.textContent=msg\n}\nconst teamName=(n:number)=>n?tr('파랑 팀','Blue team'):tr('빨강 팀','Red team')\nlet SIG='',PICK=-1,begun=false\nconst RECON=tr('재접속 중…','Reconnecting…')\n/** 대기 화면: 바뀐 것이 있을 때만 다시 그림(누르던 버튼이 사라지지 않게) */\nfunction waiting(r:any){\n const R=r.room;if(!R){if(!SIG)note.textContent=tr('곧 시작해요','Starting soon');return}\n const go=!!r.started,sig=JSON.stringify(R)+PICK+go;if(sig===SIG)return\n if(!SIG||note.textContent===LEFT()&&R.s.every((x:any)=>x)/* 다시 들어오면 나갔다는 말을 지움 */)note.textContent='';SIG=sig\n title.textContent=tr('대전 준비','Get ready');lobby.replaceChildren()\n const four=R.mode===4,host=!go&&R.host===R.me,full=R.s.every((x:any)=>x),here=R.s.every((x:any)=>x&&!x.away),c=card();c.classList.add('wait')\n const top=el('div','codeLine');top.append(el('small','',tr('방 코드','Room code')),el('b','',code.value.toUpperCase()))\n const mine=el('p','mine t'+R.me%2);mine.append(tr('나는 ','You are on the '),el('b','',teamName(R.me%2)))\n const sides=el('div','sides')\n for(const side of [0,1]){\n  const box=el('div','side t'+side);box.append(el('h4','',teamName(side)))\n  for(let s=side;s<R.mode;s+=2){\n   const x=R.s[s],b=document.createElement(four&&host?'button':'div');b.className='seat'+(s===R.me?' me':'')+(x?'':' none')+(PICK===s?' pick':'')\n   b.innerHTML=avatar(side,36,!x)\n   const w=el('span','who');w.append(el('b','',x?x.n||tr('다이버','Diver'):tr('빈자리','Empty')))\n   const tag=x?[s===R.me?tr('나','Me'):'',four&&s===R.host?tr('방장','Host'):'',x.away?tr('자리 비움','Away'):''].filter(Boolean).join(' · '):''\n   if(tag)w.append(el('small',x.away?'away':'',tag));b.append(w)\n   if(four&&host)b.onclick=()=>seat(s,!!x)\n   box.append(b)\n  }\n  sides.append(box)\n }\n c.append(top,mine,sides)\n const share=()=>mcb(four&&host?tr('초대하기','Invite'):tr('친구 초대하기','Invite friends'),'y','share',()=>invite(code.value.toUpperCase(),note))\n if(go)c.append(el('p','tip',tr('곧 시작해요','Starting soon')))\n else if(four){\n  c.append(el('p','tip',host?PICK>=0?tr('바꿀 자리를 누르세요','Now tap the seat to swap with'):tr('두 자리를 차례로 누르면 서로 바뀌어요','Tap two seats to swap them'):tr('방장이 시작하면 경기가 시작돼요','The host will start the match')))\n  const row=el('div','row');c.append(row);if(!full)row.append(share())\n  if(host){const n=R.s.filter((x:any)=>x).length,b=mcb(!full?tr('시작 ','Start ')+n+' / 4':here?tr('시작','Start'):tr('자리 비운 사람을 기다려요','Waiting for away player'),here?'y big':'off',here?'play':null,()=>{b.disabled=true;void send({op:'start'}).then(()=>{b.disabled=false})});b.disabled=!here;row.append(b)}\n  if(!row.childElementCount)row.remove()\n }else{c.append(el('p','tip',full?tr('상대가 돌아오면 시작해요','Starts when your rival is back'):tr('친구가 들어오면 바로 시작해요','Starts as soon as your friend joins')));if(!full)c.append(share())}\n lobby.append(c)\n}\n/** 방장: 두 자리를 차례로 누르면 서로 바뀜 (빈자리면 옮김) */\nfunction seat(s:number,taken:boolean){\n if(PICK<0){if(!taken)return;PICK=s}\n else if(PICK===s)PICK=-1\n else{const a=PICK;PICK=-1;void send({op:'swap',a,b:s});return}\n if(lastWait)waiting(lastWait)\n}\nlet lastWait:any=null\n/** 기다리던 방이 없어짐 (오래 비웠거나 서버에서 지워짐) */\nfunction closed(){playing=false;token='';SIG='';sessionStorage.removeItem(sessionKey);code.value='';battleLobby('home',tr('방이 닫혔어요. 다시 만들어 주세요','The room was closed. Please create a new one'))}\n"),
   ('src/arena.ts', r'''function cdRun(at:number){
  if(cdEl)return
  const box=el('div','cdown');cdEl=box;document.body.append(box);let last=''
@@ -802,7 +802,7 @@ PATCH += [
 TRIPLE = os.path.join(REPO, 'tools', 'triple')
 TRIPLE_PATCH = [
   # 트리플매치 화면 5개도 함께 빌드
-  ('vite.config.ts', "'stages.html'", "'stages.html','triple.html','triple_play.html','triple_stages.html','triple_arena.html','triple_battle.html'"),
+  ('vite.config.ts', "'stages.html'", "'stages.html','triple.html','triple_play.html','triple_stages.html','triple_arena.html','triple_battle.html','aqua.html'"),
   # 우리바다 생물: 두 게임 중 어느 쪽이든 STAGE 151에 닿으면 열림
   ('src/species.ts', "export const uriOpen=(reached:number)=>reached>=KOREA_FROM",
    "const tmReached=()=>{try{const b=JSON.parse(localStorage.getItem('whales:triple:solo:v1')||'{}');let n=1;while(b[n]?.stars)n++;return n}catch{return 1}}\nexport const uriOpen=(reached:number)=>Math.max(reached,tmReached())>=KOREA_FROM"),
@@ -820,13 +820,73 @@ TRIPLE_PATCH = [
   ('src/music.ts', 'src.loopStart=0;src.loopEnd=buf.duration', 'src.loopStart=head;src.loopEnd=head+dur'),
   ('src/music.ts', 'src.start(0,offset)', 'src.start(0,head+offset)'),
 ]
+PATCH += [
+  # 49. (2026-12-27 1:1 대전 시작) 둘이 모이면 닉네임·'준비' 버튼, 둘 다 누르고 판 그림을 다 받으면 3·2·1을 처음부터 함께 봄. 시작 전에 나가면 지지 않음.
+  #     옛 서버(room.rd 없음)와 만나면 전처럼 바로 시작. 서버 tools/mc-match/index.ts
+  ('src/arena.ts', '3. 1 : 1은 둘이 모이면 바로 시작해요.',
+   '3. 1 : 1은 둘 다 준비를 누르면 시작해요.'),
+  ('src/arena.ts', '3. 1 vs 1 starts as soon as both are in.',
+   '3. 1 vs 1 starts when both tap Ready.'),
+  ('src/arena.ts', '/** 대기 화면: 바뀐 것이 있을 때만',
+   "/** 판 그림(001~010)을 미리 받고 서버에 알림(ld): 두 휴대폰이 다 받아야 1:1이 시작됨. 그림마다 세 번까지, 그래도 안 되면 빼고 시작 (2026-12-27) */\nlet LD=0,PICS:HTMLImageElement[]|null=null,OKAT=0,PRE:string[]|null=null,CDR:any=null,OFF=0,RTT=Infinity\nasync function pics(){\n if(PICS)return;PICS=[]\n const one=async(src:string)=>{for(let n=0;n<3;n++){if(await new Promise<boolean>(k=>{const i=new Image(),t=setTimeout(()=>k(false),6000);PICS!.push(i);i.onload=()=>{clearTimeout(t);k(true)};i.onerror=()=>{clearTimeout(t);setTimeout(()=>k(false),400)};i.src=src}))return}}\n await Promise.all(Array.from({length:10},(_,i)=>one('./tiles/t/'+String(i+1).padStart(3,'0')+'.webp')))\n LD=1;if(playing&&!begun)void send({op:'poll'})\n}\n/** 대기 화면: 바뀐 것이 있을 때만"),
+  ('src/arena.ts', 'const go=!!r.started,sig=JSON.stringify(R)+PICK+go;if(sig===SIG)return',
+   'const go=!!r.started,meOk=!!R.rd&&R.s[R.me]?.ok&&R.s.every((x:any)=>x);OKAT=meOk?OKAT||Date.now():0\n const long=meOk&&Date.now()-OKAT>30000,sig=JSON.stringify(R)+PICK+go+long;if(sig===SIG)return'),
+  ('src/arena.ts', "x.away?tr('자리 비움','Away'):''].filter(Boolean).join(' · '):''\n   if(tag)w.append(el('small',x.away?'away':'',tag))",
+   "x.away?tr('자리 비움','Away'):''].filter(Boolean).join(' · '):''\n   if(tag)w.append(el('small',x.away?'away':'',tag));if(x&&R.rd&&full&&!x.away)w.append(el('em',x.ok?'ok':'',x.ok?tr('준비 완료','Ready'):tr('준비 전','Not ready')))"),
+  ('src/arena.ts', " }else{c.append(el('p','tip',full?",
+   " }else if(R.rd){\n  const foe=R.s[1-R.me],me=R.s[R.me]\n  c.append(el('p','tip',!full?tr('친구가 들어오면 둘 다 준비를 눌러요','Once your friend joins, both tap Ready'):R.late?tr('연결이 늦어 준비가 풀렸어요\\n다시 준비를 눌러 주세요','The connection was slow\\nPlease tap Ready again'):foe.away?tr('상대가 잠깐 자리를 비웠어요','Your rival is away for a moment'):me.ok&&foe.ok?tr('판을 준비하는 중…','Getting the board ready…'):me.ok?long?tr('상대가 아직 준비하지 않았어요\\n지금 나가도 지지 않아요','Your rival is not ready yet\\nLeaving now is not a loss'):tr('상대가 준비하기를 기다려요','Waiting for your rival to be ready'):foe.ok?tr('상대는 준비됐어요','Your rival is ready'):tr('둘 다 준비를 누르면 시작해요','Starts when both are ready')))\n  if(!full)c.append(share())\n  else{const b=me.ok?mcb(tr('준비 취소','Cancel ready'),'w',null,()=>rdy(b,0)):mcb(tr('준비','Ready'),'y big','confirm',()=>rdy(b,1));c.append(b)}\n }else{c.append(el('p','tip',full?"),
+  ('src/arena.ts', '/** 방장: 두 자리를 차례로',
+   "const rdy=(b:HTMLButtonElement,on:number)=>{b.disabled=true;void send({op:'ready',on}).then(()=>{b.disabled=false})}\n/** 방장: 두 자리를 차례로"),
+  ('src/arena.ts', 'let cdEl:HTMLElement|null=null\nfunction cdRun(at:number,team=-1){',
+   "let cdEl:HTMLElement|null=null,cdStop=()=>{}\nfunction cdRun(at0:number|(()=>number),team=-1){\n const at=typeof at0==='function'?at0:()=>at0"),
+  ('src/arena.ts', '  const left=at-performance.now()\n',
+   '  const left=at()-performance.now();if(left>5000)return/* 두 휴대폰에 소식이 닿을 여유 */\n'),
+  ('src/arena.ts', "if(left<=0){clearInterval(iv);if(!trial&&playing&&!busy)void send({op:'poll'});",
+   "if(left<=0){clearInterval(iv);if(PRE&&CDR&&playing&&!main.classList.contains('playing'))render({...CDR,elapsed:0,tiles:PRE,room:undefined});if(!trial&&playing&&!busy)void send({op:'poll'});"),
+  ('src/arena.ts', " },50)\n}\nlet INV=''",
+   " },50)\n cdStop=()=>{clearInterval(iv);box.remove();badge?.remove();cdEl=null;cdStop=()=>{}}\n}\nlet INV=''"),
+  ('src/arena.ts', ' if(!r.started){lastWait=r;waiting(r);return}\n',
+   " if(!r.started){const back=begun;if(back){begun=false;cdStop();PRE=CDR=null;SIG='';/* START 직전에 물리면 이미 연 판을 치워야 준비 버튼이 다시 보임 */main.classList.remove('playing');document.body.classList.remove('ar-urgent');grid.replaceChildren();timer.replaceChildren();timer.className='';rem.textContent='';rev=-1;hud=undefined;WANT=[]}lastWait=r;waiting(r);if(back&&!r.room?.late)note.textContent=LEFT();return}\n"),
+  ('src/arena.ts', ' if(!trial&&r.elapsed<0){waiting(r);cdRun(performance.now()-r.elapsed,r.team);return}',
+   " if(!trial&&r.elapsed<0){if(main.classList.contains('playing'))return/* 시작한 뒤 늦게 온 답 */;if(r.pre)PRE=r.pre;CDR=r;waiting(r);const t=performance.now()-r.elapsed;cdRun(r.at?()=>r.at-OFF:t,r.team);return}"),
+  ('src/arena.ts', 'try{r=await api(data)}finally',
+   'try{const t0=performance.now();r=await api(LD&&!begun?{...data,ld:1}:data);const w=performance.now()-t0;if(!trial&&r?.t&&w<RTT){RTT=w;OFF=r.t-(t0+w/2)}}finally'),
+  ('src/arena.ts', "api({op:'join',v:2,id,",
+   "api({op:'join',v:2,rd:1,id,"),
+  ('src/arena.ts', 'token=j.token;if(!trial)mode=',
+   'token=j.token;if(!trial)void pics();if(!trial)mode='),
+  ('src/arena.ts', 'token=saved.token;mode=saved.mode;',
+   'void pics();token=saved.token;mode=saved.mode;'),
+  ('src/arena2.css', '.ar .seat .who small.away{color:#c9343a}',
+   '.ar .seat .who small.away{color:#c9343a}.ar .seat .who em{display:inline-block;margin-top:5px;padding:4px 10px;border-radius:12px;font-style:normal;font-weight:900;font-size:12px;line-height:1.2;background:#e3e7ea;color:#51626e}.ar .seat .who em.ok{background:#1f9d57;color:#fff}.ar .wait .tip{white-space:pre-line}'),
+]
+
+PATCH += [
+  # 50. (2026-12-28) 아쿠아리움으로 바로 열 때(?aqua=1: 아쿠아빌라·도감에서 돌아올 때)는 게임 접속 화면과 첫 화면 없이 수조만.
+  #     mc:booted를 건드리지 않아야 그 뒤 오락실에서 게임을 처음 열 때 접속 화면이 전처럼 나옴. AQV = 스크립트가 오기 전부터 첫 화면 단추를 숨김(triple.html에도 같은 줄)
+  ('index.html', '</title>', '</title><script>/[?&]aqua=1/.test(location.search)&&document.documentElement.classList.add("aqv")</script>'),
+  ('src/mc.css', 'body.viewing #topbar,', '.aqv #topbar,.aqv #actions,body.viewing #topbar,'),
+  ('src/home.ts', "if(new URLSearchParams(location.search).get('aqua')==='1'){history.replaceState(null,'','./index.html');setTimeout(()=>id('aqua').click(),300)}",
+   "const AQ=new URLSearchParams(location.search).get('aqua')==='1';if(AQ)history.replaceState(null,'','./index.html')"),
+  ('src/home.ts', "document.body.classList.remove('viewing');renderTank(false)\n}",
+   "document.body.classList.remove('viewing');AQ&&!document.body.classList.contains('enter-quick')?enter(false):renderTank(false)\n}"),
+  ('src/home.ts', "if(!booted&&!reduced){", "if(AQ){id('aqua').click();document.documentElement.classList.remove('aqv')}else if(!booted&&!reduced){"),
+]
+
+PATCH += [
+  # 51. (2026-12-28 2차 감사) 대전: 늦게 닿은 말을 서버가 가려내게 붙임. g = 마지막으로 본 준비 번호, w = 이 화면을 연 번호(연 시각, 앞 번호보다는 늘 크게). 2026-12-28: 저장(sessionStorage)이 지워지거나 막혀도 1로 돌아가 서버가 계속 거절하지 않게. 트리플매치는 tmNet.ts
+  ('src/arena.ts', "async function api(data:object){\n",
+   "let GN:number|undefined,GT=0\nconst WN=(()=>{let n=Date.now();try{n=Math.max(n,(+sessionStorage.getItem('mc:w')!||0)+1);sessionStorage.setItem('mc:w',String(n))}catch{}return n})()\nasync function api(data:object){\n"),
+  ('src/arena.ts', "return MC.api({token,...data})}/* 실시간 대전 = 리조트 서버 */",
+   "const r=await MC.api({token,g:GN,w:WN,...data});if(r?.g!==undefined&&r.t>=GT){GN=r.g;GT=r.t}return r}/* 실시간 대전 = 리조트 서버 */"),
+]
 
 def add_triple(M):
     for f, a, b in TRIPLE_PATCH:
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
-    for f in ('triple.html', 'triple_play.html', 'triple_stages.html', 'triple_arena.html', 'triple_battle.html'):
+    for f in ('triple.html', 'triple_play.html', 'triple_stages.html', 'triple_arena.html', 'triple_battle.html', 'aqua.html'):  # aqua.html = 방명록 맨 위 대표 아쿠아리움(수조만)
         shutil.copy(os.path.join(TRIPLE, f), M)
     for d, to in (('src', 'src'), ('ui', 'public/ui'), ('audio', 'public/audio'), ('tests', 'tests')):
         for f in os.listdir(os.path.join(TRIPLE, d)):
@@ -852,6 +912,46 @@ def light_art(out):
                 if a in s: open(q, 'w', encoding='utf-8').write(s.replace(a, b)); n += 1
         assert n, ('부르는 곳이 없음', a)
 
+def late_css(D):
+    """나중에 부르는 모듈(await import)의 모양 파일을 처음부터 받게 함 (2026-12-28): 트리플매치 홈은 마린커넥트 홈을 나중에 불러, 그 모양 파일이 오기 전에 단추 그림이 원래 크기(256)로 크게 보였음.
+    vite가 적어 둔 목록(__vite__mapDeps)에서 html에 없는 것을 맨 뒤에 같은 차례로 더함 → 겹치는 모양의 이기는 순서가 전과 같음"""
+    import re
+    for f in sorted(os.listdir(D)):
+        if not f.endswith('.html'): continue
+        p = os.path.join(D, f); h = open(p, encoding='utf-8').read(); add = []
+        for js in re.findall(r'<script type="module" crossorigin src="\./(assets/[^"]+\.js)"', h):
+            m = re.search(r'm\.f=(\[[^\]]*\])', open(os.path.join(D, js), encoding='utf-8').read())
+            for x in __import__('json').loads(m.group(1)) if m else []:
+                u = './assets/' + x[2:]
+                if u in h: continue
+                assert os.path.isfile(os.path.join(D, 'assets', x[2:])), x
+                add.append('<link rel="stylesheet" crossorigin href="%s">' % u if x.endswith('.css') else '<link rel="modulepreload" crossorigin href="%s">' % u)
+        if f == 'triple.html': assert sum('stylesheet' in a for a in add) == 5, add
+        if add:
+            i = h.rindex('<link rel="stylesheet"'); i = h.index('>', i) + 1
+            open(p, 'w', encoding='utf-8').write(h[:i] + ''.join('\n  ' + a for a in add) + h[i:]); print('late_css', f, len(add))
+
+def one_font(M):
+    """공용 글씨체 Noto Sans KR (2026-12-28, 리조트와 같은 fonts/noto): 휴대폰마다 다른 기본 글씨를 바꿈. 꾸밈 글씨(Fredoka MC, 로고 그림)는 그대로"""
+    import re
+    n = 0
+    for d in [os.path.join(M, 'src'), M]:
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(('.css', '.ts', '.html')): continue
+            p = os.path.join(d, f); s = open(p, encoding='utf-8').read()
+            t = re.sub(r'''(?:ui-rounded|-apple-system),(?:(['"])Apple SD Gothic Neo\1,)?(?:"Noto Sans KR",)?(?=system-ui|sans-serif)''', 'Noto Sans KR,', s)
+            t = re.sub(r'(\d(?:px)? )(?=system-ui|sans-serif)', r'\1Noto Sans KR,', t)
+            assert 'ui-rounded' not in t and '-apple-system' not in t, f
+            n += s != t
+            if s != t: open(p, 'w', encoding='utf-8').write(t)
+    assert n > 10, n
+
+def font_link(D):
+    for f in sorted(os.listdir(D)):
+        if not f.endswith('.html') or f == 'aqua.html': continue  # 글씨가 없는 화면
+        p = os.path.join(D, f); h = open(p, encoding='utf-8').read(); assert h.count('</title>') == 1, f
+        open(p, 'w', encoding='utf-8').write(h.replace('</title>', '</title><link rel="stylesheet" href="../fonts/noto/noto.css?v=1">'))
+
 def main():
     assert os.path.isdir(WORK) and not os.listdir(WORK), '임시 작업 폴더는 비어 있는 새 폴더여야 함'
     with zipfile.ZipFile(ZIP) as z:
@@ -865,6 +965,7 @@ def main():
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
     add_triple(M)
+    one_font(M)
     T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
     env = dict(os.environ, PATH=NODEBIN + os.pathsep + os.environ.get('PATH', ''))
     run = lambda *c: subprocess.run(c, cwd=M, env=env, check=True)
@@ -875,6 +976,8 @@ def main():
     for u in UNUSED:
         os.remove(os.path.join(D, u))
     light_art(D)
+    late_css(D)
+    font_link(D)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     shutil.copytree(D, OUT)

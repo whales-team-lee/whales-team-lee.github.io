@@ -64,6 +64,9 @@ const IDS = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(3, '0'))
 const week = (now: number) => Math.floor((now + 9 * 3600000 - 4 * 86400000) / 604800000)
 /** 2026-12-22 사용자: 다 들어오면 3·2·1·READY·START (5초) 뒤 시작. 시작 시각은 서버가 정해 모든 휴대폰이 같은 순간에 시작 */
 export const CD = 5000
+/** 2026-12-27 사용자: 1:1은 둘 다 '준비'를 누르고 두 휴대폰이 판 그림을 다 받아야 시작 시각을 정함. LEAD = 그 소식이 두 휴대폰에 닿을 여유(3부터 함께 보게), LOAD = 이 안에 그림을 못 받으면 준비를 풂
+ *  옛 화면(rd 없음)은 준비 버튼이 없으므로 들어오면 준비된 것으로 봄 → 방에 갇히지 않음 */
+export const LEAD = 2000, LOAD = 20000
 /** 2026-12-26 사용자(2:2 렉): 상태만 묻는 요청은 바뀐 것이 없으면 저장하지 않음(저장이 겹치면 처음부터 다시 해서 늦어짐). '아직 있음' 표시만 이 간격으로 저장 */
 export const SEEN = 2000
 const same = (r: Room) => JSON.stringify({ ...r, players: r.players.map((p: Room) => ({ ...p, seen: 0 })) })
@@ -71,6 +74,8 @@ const same = (r: Room) => JSON.stringify({ ...r, players: r.players.map((p: Room
 export const WAIT_HOST = 180000, WAIT = 60000
 /** 이 시간 안에 소식이 있어야 '자리에 있음' (시작하려면 모두 있어야 함) */
 const HERE = 6000
+/** 2026-12-28 2차 감사: START 순간에 이 시간 넘게 소식이 없었으면 START 전에 끊긴 사람. 화면은 0.5초마다 물음 */
+const GONE = 4000
 const NEVER = -1e15 // 원본의 -Infinity (표에 저장하려고 숫자로)
 
 /* ---------- 대전 규칙 (match.mjs 의 2·4명 부분을 그대로, 방 하나씩 다룸) ---------- */
@@ -90,13 +95,32 @@ function resolveDepartures(r: Room) {
 const hostOf = (r: Room) => r.players.find((p: Room) => p.tok === r.host) || r.players[0]
 const isHost = (r: Room, p: Room) => hostOf(r) === p
 /** 시작 전 자리: slot 0·2 빨강, 1·3 파랑. 누가 나가도 다른 사람의 자리는 그대로 */
-function drop(r: Room, out: Room[]) { r.players = r.players.filter((p: Room) => !out.includes(p)); r.host = hostOf(r)?.tok }
+function drop(r: Room, out: Room[]) { r.players = r.players.filter((p: Room) => !out.includes(p)); r.host = hostOf(r)?.tok; unready(r) }
+/** g = 준비 번호: 준비가 풀릴 때마다(드나듦·늦음·시작 물림) 올림. 새 화면은 자기가 본 번호를 붙여 보내므로 앞 판에서 늦게 온 준비·나가기를 가려냄 (2026-12-28 2차 감사) */
+const unready = (r: Room) => { r.go = 0; r.g = (r.g || 0) + 1; for (const p of r.players) p.ok = false }
+const isOk = (p: Room) => !p.rd || p.ok, isLd = (p: Room) => !p.rd || p.ld
+/** 새 화면끼리의 1:1에서 START 전에 나가면 진 것이 아님: 시작을 물리고 새 판으로 다시 기다림 */
+const early = (r: Room, now: number) => r.mode === 2 && r.begin && now < r.begin && r.players.every((p: Room) => p.rd)
+/** 2026-12-28 2차 감사: 나간다는 소식과 엇갈려 START 직후의 누르기가 먼저 저장됐을 수 있으므로 점수·고른 칸까지 모두 처음부터. 판 번호는 이어서 올림 → 앞 판에서 늦게 온 누르기는 번호가 옛것이라 안 받음 */
+function undo(r: Room, now: number, out: Room[] = []) {
+  r.begin = r.end = r.on = 0; r.seed = (r.seed * 7919 + now) % 1000000; r.tiles = start(IDS, r.seed).board
+  r.score = [0, 0]; r.streaks = [0, 1].map(() => ({ last: NEVER, count: 0, best: 0 })); r.hits = []; r.first = 'expired'; r.pairCount = 0; r.extra = undefined; r.rev++; r.dealt = r.rev
+  for (const p of r.players) { p.lock = -1; p.until = 0; p.previous = -1; p.cooldown = 0; p.tapAt = 0 }
+  drop(r, out)
+}
 function begin(r: Room, now: number) {
   if (r.begin || r.players.length !== r.mode || r.players.some((p: Room) => now - p.seen > HERE)) return
-  r.players.sort((a: Room, b: Room) => a.slot - b.slot); r.begin = now + CD; r.end = r.begin + 120000
+  r.players.sort((a: Room, b: Room) => a.slot - b.slot); r.begin = now + CD + (r.players.some((p: Room) => p.rd) ? LEAD : 0); r.end = r.begin + 120000
 }
-/** 1:1은 두 명이 오면 저절로. 2:2는 방장이 '시작'을 누름 (방장이 옛 화면이면 시작 버튼이 없으므로 전처럼 저절로) */
-const auto = (r: Room, now: number) => { if (r.mode === 2 || hostOf(r)?.v !== 2) begin(r, now) }
+/** 1:1은 두 명이 모두 준비되면. 2:2는 방장이 '시작'을 누름 (방장이 옛 화면이면 시작 버튼이 없으므로 전처럼 저절로) */
+function auto(r: Room, now: number) {
+  if (r.mode !== 2) { if (hostOf(r)?.v !== 2) begin(r, now); return }
+  if (r.begin || r.players.length !== 2) return
+  if (r.go && now - r.go > LOAD) { unready(r); r.late = now }
+  if (!r.players.every(isOk)) return
+  r.go = r.go || now
+  if (r.players.every(isLd)) begin(r, now)
+}
 /** 옛 서버(V192)가 만들었거나 고친 방: 자리 번호·방장이 없거나 팀과 어긋남 → 채움. 경기 중·끝난 방은 팀을 그대로 두고 번호만 순서대로 */
 function fill(r: Room) {
   if (r.players.some((p: Room) => !Number.isInteger(p.slot) || p.slot % 2 !== p.team)) {
@@ -108,11 +132,24 @@ function fill(r: Room) {
   }
   if (!r.host) r.host = r.players[0]?.tok
 }
+/** START 뒤 처음 온 말에서 딱 한 번(on): START 전에 끊긴 사람이 있는데 물리는 시간대에 아무도 묻지 않아 그냥 지나간 것이면 그때 물림.
+ *  한 번 지나가면 다시 물리지 않으므로, START 뒤에 끊거나 나가서 지는 경기를 무르는 길은 없음 */
+function opened(r: Room, now: number) {
+  if (!r.begin || now < r.begin || r.on || r.done) return
+  r.on = 1
+  if (r.mode === 2 && r.players.every((p: Room) => p.rd && !p.departed) && r.players.some((p: Room) => r.begin - Math.max(p.seen, r.begin - CD - LEAD) > GONE)) { undo(r, now); r.late = now }
+}
 export function expire(r: Room, now: number) {
   fill(r); if (r.prev) fill(r.prev)
   if (r.done) return
+  opened(r, now)
+  // 2026-12-28 2차 감사: START 전에는 끊겨도 지지 않음. 새 화면끼리의 1:1은 시작 시각을 정한 뒤 HERE 동안 소식이 없는 사람이 있으면 시작을 물리고(자리는 그대로) 다시 준비. 끊김은 START부터 셈
+  if (r.begin && now < r.begin) {
+    if (early(r, now) && r.players.some((p: Room) => now - Math.max(p.seen, r.begin - CD - LEAD) > HERE)) { undo(r, now); r.late = now }
+    return
+  }
   // deno-lint-ignore no-explicit-any
-  const absent = r.players.filter((p: any) => !p.departed && now - p.seen > (r.begin ? 10000 + SEEN : isHost(r, p) ? WAIT_HOST : WAIT))
+  const absent = r.players.filter((p: any) => !p.departed && now - Math.max(p.seen, r.begin) > (r.begin ? 10000 + SEEN : isHost(r, p) ? WAIT_HOST : WAIT))
   if (absent.length) {
     if (r.begin) { for (const p of absent) { p.departed = true; p.lock = -1 } resolveDepartures(r); if (r.done) return }
     else drop(r, absent)
@@ -145,29 +182,38 @@ export function join(r: Room | null, q: Room, now: number, uid: string, tok: str
     if (!gone) throw Error('full')
     r.players = r.players.filter((p: Room) => p !== gone)
   }
+  unready(r) // 들어오는 사람이 있으면 예전 준비는 모두 풀고 둘 다 다시 누름 (20초 시계도 새로)
   // 자리: 있던 자리 → 직전 경기의 자리(다시 대전해도 팀 그대로) → 빈자리
   const last = r.prev && r.prev.mode === mode ? r.prev.players.find(mine) : null, free = (s: unknown) => Number.isInteger(s) && !r.players.some((p: Room) => p.slot === s)
   const slot = [before?.slot, last?.slot, 0, 1, 2, 3].find(free)
-  r.players.push({ id: q.id, uid, tok, v: q.v === 2 ? 2 : 1, n: name, slot, team: slot % 2, seen: now, lock: -1, until: 0 })
+  r.players.push({ id: q.id, uid, tok, v: q.v === 2 ? 2 : 1, rd: q.rd === 1, ok: false, ld: false, n: name, slot, team: slot % 2, seen: now, lock: -1, until: 0 })
   if (wasHost || r.players.length === 1 || (last && last.tok === r.prev.host)) r.host = tok // 다시 대전이면 방장도 그대로
   auto(r, now)
   return r
 }
 // 방 안에서 한 번 (poll · tap · leave). 응답은 원본과 같은 모양
-export function act(r: Room, tok: string, q: Room, now: number) {
+// came = 이 말이 서버에 닿은 시각 (now는 이미 저장된 말보다 과거가 되지 않게 맞춘 시각, tick)
+export function act(r: Room, tok: string, q: Room, now: number, came = now) {
   let p = r.players.find((a: Room) => a.tok === tok)
   if (!p) throw Error('session')
+  if (now < r.begin) p.seen = now // 카운트다운 중에 지금 말을 건 사람은 끊긴 것이 아님
   expire(r, now)
   p = r.players.find((a: Room) => a.tok === tok)
   if (!p) throw Error('expired')
   if (p.departed && !r.done) throw Error('expired')
-  p.seen = now
+  const g = r.g || 0, past = q.g !== undefined && q.g !== g // past = 앞 판(준비가 풀리기 전)에서 보낸 말이 늦게 옴
+  const page = Number.isInteger(q.w) ? q.w : 0, shut = page < (p.w || 0); if (!shut) p.w = page // w = 화면을 연 번호. shut = 새로 고치기 전 화면에서 늦게 온 말
+  p.seen = now; if (!r.begin && !shut && !past) p.ld = q.ld === 1 // 그림을 받는 중에 새로 고치면 다시 받는 중으로. 앞 판에서 늦게 온 말은 안 봄
   if (q.op === 'leave' && !r.done) {
+    if (shut) return {} // 새로 고치기 전 화면에서 늦게 온 나가기: 새 화면이 이어 하고 있음. 정말 떠났으면 끊김으로 짐
     if (!r.begin) drop(r, [p])
+    else if (past) return {} // 앞 판에서 보낸 나가기: 그 뒤 새 판에서 다시 준비를 눌러 시작했으므로 여기 있는 사람
+    else if (early(r, came)) undo(r, now, [p])
     else { p.departed = true; p.lock = -1; resolveDepartures(r) }
     return {}
   }
-  if (!r.begin && isHost(r, p) && r.mode === 4) {
+  if (q.op === 'ready' && q.g === g && !shut && !r.begin && r.mode === 2 && r.players.length === 2) { p.ok = q.on === 1; r.late = 0; if (!p.ok) r.go = 0 }
+  if (!r.begin && !past && isHost(r, p) && r.mode === 4) {
     if (q.op === 'start') begin(r, now)
     if (q.op === 'swap' && [q.a, q.b].every(s => Number.isInteger(s) && s >= 0 && s < 4) && q.a !== q.b)
       for (const x of r.players) { if (x.slot === q.a) x.slot = q.b; else if (x.slot === q.b) x.slot = q.a; x.team = x.slot % 2 }
@@ -220,8 +266,10 @@ export function act(r: Room, tok: string, q: Room, now: number) {
     locks: r.players.map((a: Room) => [a.until > now && b[a.lock] ? b[a.lock].y * 6 + b[a.lock].x : -1, a.team]), score: r.score, started: !!r.begin,
     elapsed: r.begin ? now - r.begin : 0, miss,
     // 경기 전(카운트다운까지)만: 자리마다 닉네임·자리 비움, 방장 자리, 내 자리
-    room: r.done || (r.begin && now >= r.begin) ? undefined : { mode: r.mode, host: hostOf(r).slot, me: p.slot, s: Array.from({ length: r.mode }, (_, s) => { const x = r.players.find((a: Room) => a.slot === s); return x ? { n: x.n || '', away: now - x.seen > HERE } : null }) },
-    left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out }
+    room: r.done || (r.begin && now >= r.begin) ? undefined : { mode: r.mode, rd: r.mode === 2 ? 1 : 0, late: r.late ? 1 : 0, host: hostOf(r).slot, me: p.slot, s: Array.from({ length: r.mode }, (_, s) => { const x = r.players.find((a: Room) => a.slot === s); return x ? { n: x.n || '', away: now - x.seen > HERE, ok: isOk(x) } : null }) },
+    left: Math.max(0, r.end - Math.max(now, r.begin)), out: r.out,
+    // g = 준비 번호, t·at = 서버 시계와 시작 시각(휴대폰이 START 순간을 더 정확히 맞춤), pre = 시작 직전에 미리 주는 판(인터넷이 느려도 START에 바로 보이게. 누르기는 시작 뒤에만 받음)
+    g: r.g || 0, t: now, at: r.begin || undefined, pre: r.begin && now < r.begin && r.begin - now < 2500 ? Array.from({ length: 42 }, (_, i) => r.tiles.find((t: Tile) => t.y * 6 + t.x === i)?.id || '') : undefined }
 }
 
 /* ---------- 주간 타임어택 확인 (2026-12-23 V157) ----------
@@ -274,8 +322,10 @@ export async function taHandle(q: Room, store: Room, user: (t: string) => Promis
 
 /* ---------- 저장 (mc_rooms 표, 버전 번호가 같을 때만 바꿈 → 동시에 눌러도 하나씩) ---------- */
 // store: get(code) → {ver,state}|null, put(code,ver|null,state) → true(저장됨)|false(누가 먼저 바꿈)
-export async function handle(q: Room, store: Room, user: (t: string) => Promise<string | null>, auth: string, now = Date.now()) {
-  if (q.op === 'ta_start' || q.op === 'ta_end') return taHandle(q, store, user, auth, now)
+/** 2026-12-28: 저장이 겹쳐 다시 하거나 늦게 읽은 말은, 그사이 저장된 말보다 과거의 시각으로 적지 않음(접속 시각이 뒤로 가 멀쩡한 판이 물리던 것). 겹치지 않으면 닿은 시각 그대로 */
+const tick = (r: Room, now: number) => Math.max(now, ...(r?.players || []).map((p: Room) => p.seen))
+export async function handle(q: Room, store: Room, user: (t: string) => Promise<string | null>, auth: string, came = Date.now()) {
+  if (q.op === 'ta_start' || q.op === 'ta_end') return taHandle(q, store, user, auth, came)
   if (q.op === 'join') {
     const uid = await user(auth)
     if (!uid) throw Error('login')
@@ -283,7 +333,7 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
     const tok = code + '.' + crypto.randomUUID()
     const name = String(store.nick ? await store.nick(uid).catch(() => '') || '' : '').slice(0, 12)
     for (let n = 0; n < 8; n++) {
-      const row = await store.get(code)
+      const row = await store.get(code), now = tick(row?.state, came)
       // 들어오는 순간 시간이 끝난 것으로 정해진 경기는 결과부터 저장하고 다시 (바로 새 방으로 바꾸면 결과 기록 mc_results가 안 남아 진주를 못 받음)
       if (row && !row.state.done) { const old = structuredClone(row.state); expire(old, now); if (old.done) { await store.put(code, row.ver, old); continue } }
       const r = join(row ? row.state : null, q, now, uid, tok, name)
@@ -296,13 +346,16 @@ export async function handle(q: Room, store: Room, user: (t: string) => Promise<
   for (let n = 0; n < 8; n++) {
     const row = await store.get(code)
     if (!row) throw Error('session')
+    const now = tick(row.state, came)
     // 다시 대전으로 새 방이 된 뒤 옛 번호표로 물으면 직전 경기의 결과를 줌 (저장하지 않음, 새 방은 그대로)
     const has = (r: Room) => r && r.players.some((p: Room) => p.tok === tok)
     if (!has(row.state) && has(row.state.prev)) return { ...act(row.state.prev, tok, { op: 'poll' }, now), v: row.ver }
     const poll = q.op === 'poll', was = poll ? same(row.state) : '', seen = row.state.players.find((p: Room) => p.tok === tok)?.seen ?? 0
-    const res = act(row.state, tok, q, now)
+    const res = act(row.state, tok, q, now, came)
     // v = 방 저장 번호: 게임이 늦게 도착한 옛 답을 버리는 데 씀
-    if (poll && now - seen < SEEN && same(row.state) === was) return { ...res, v: row.ver }
+    // START 4초 전(GONE)부터 처음 온 말은 바로 적음: 2초마다만 적으면 끊긴 시간이 실제보다 길어 보여 잘못 물림
+    const mark = row.state.begin - GONE, near = row.state.begin && now >= mark && seen < mark
+    if (poll && !near && now - seen < SEEN && same(row.state) === was) return { ...res, v: row.ver }
     if (await store.put(code, row.ver, row.state)) return { ...res, v: row.ver + 1 }
   }
   throw Error('busy')

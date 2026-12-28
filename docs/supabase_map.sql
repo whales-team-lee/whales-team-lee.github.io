@@ -105,8 +105,8 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
     'd', case when p->>'d' in ('up','down','left','right') then p->>'d' end, 'a', case when p->>'a' in ('sit','clean','wave','ok','v','heart','float') then p->>'a' end,   -- float: 배에서 뛰어들어 부이에 떠 있음 (2026-12-23)
     -- 2026-12-21: 게임·채팅·훈련 화면을 연 동안 (다른 사람 화면에 작은 띠)
     'b', case when p->>'b' in ('game','chat','train') then p->>'b' end,
-    -- 2026-12-25: 산책시키는 강아지와 동작 (Lv10부터 — 레벨은 아래 update에서 확인)
-    'dg', case when p->>'dg' in ('white','yellow','baduki') then p->>'dg' end, 'da', case when p->>'dg' in ('white','yellow','baduki') and p->>'da' in ('run','rest','sniff') then p->>'da' end));
+    -- 2026-12-25: 산책시키는 강아지(2026-12-27 여섯 마리)와 동작 (Lv10부터 — 레벨은 아래 update에서 확인)
+    'dg', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') then p->>'dg' end, 'da', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') and p->>'da' in ('run','rest','sniff') then p->>'da' end));
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
   n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
   update public.map_here set x = mx, y = my, st = case when lv >= 10 then s else s - 'dg' - 'da' end, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;

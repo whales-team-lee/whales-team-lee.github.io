@@ -21,6 +21,11 @@ if (D && D.serve) {
       if (!r.ok) throw Error('db'); return (await r.json()).length === 1
     },
   }
+  // 욕설을 걸러 둔 닉네임 (docs/supabase_chat.sql gb_who, 읽을 권한은 docs/supabase_mc.sql 끝의 grant). 못 읽으면 '다이버'로 보임
+  Object.assign(store, { async nick(uid: string) {
+    const r = await fetch(`${D.env.get('SUPABASE_URL')}/rest/v1/gb_who?user_id=eq.${uid}&select=nick`, { headers: H0 })
+    if (!r.ok) return ''; return (await r.json())[0]?.nick || ''
+  } })
   const user = async (auth: string) => {
     if (!auth) return null
     const r = await fetch(D.env.get('SUPABASE_URL') + '/auth/v1/user', { headers: { apikey: KEY, Authorization: auth } })

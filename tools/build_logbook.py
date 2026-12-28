@@ -165,6 +165,11 @@ rep("""${IB('settings','diveOpen',expanded.has(d.id)?'selected':'',id(d.id),'다
     """${IB(expanded.has(d.id)?'down':'up','diveOpen','ghost',id(d.id)+` aria-expanded="${!expanded.has(d.id)}"`,'다이빙 상세 설정')}</div>${!expanded.has(d.id)?`""")
 rep("/* 필수 표시 */", "/* 필수 표시 */\n.drow .req .reqb{margin-left:3px;padding:1px 5px}")
 
+# 16. (2026-12-28) 공용 글씨체 Noto Sans KR (fonts/noto, tools/build_font.py). 숫자 칸의 ui-monospace(폭이 같은 숫자)는 그대로
+rep('</title><style>', '</title><link rel="stylesheet" href="../fonts/noto/noto.css?v=1"><style>')
+n = len(re.findall(r"(?<=[ :])system-ui(?=,)", s)); assert n == 3, n
+s = re.sub(r"(?<=[ :])system-ui(?=,)", "'Noto Sans KR',system-ui", s)
+
 assert 'mark(' not in s and 'seed' not in s and 'demo-' not in s
 
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(s)

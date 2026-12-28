@@ -50,6 +50,7 @@ html body.ocean.mcp.tm main header .wp :is(.wg,.hv,.hv b,.wg>b:not(.lv)){color:#
 html body.ocean.mcp.tm main header>div.wallet{padding:0 10px 0 6px;justify-content:center}
 html body.ocean.mcp.tm main header>div .wp{flex:1;justify-content:space-evenly;gap:4px}
 html body.ocean.mcp.tm main header .wp>*{margin:0!important}
+html body.ocean.mcp.tm main header>div.wallet .wp small{margin:0 0 0 2px!important}/* 하트 수와 남은 시간이 겹치지 않게 */
 /* 가로로 든 휴대폰 (2026-12-26): 쟁반은 왼쪽 세로 한 줄, 아이템(대전은 점수)은 오른쪽 — 타일이 누를 수 있는 크기로 남게 */
 @media (orientation:landscape) and (max-height:520px){
 html body.ocean.mcp.tm:has(#items) main:not(#_){display:grid!important;width:100%!important;max-width:860px!important;grid-template:'h h h' auto 's s s' auto 't b i' minmax(0,1fr)/auto minmax(0,1fr) auto;gap:4px 10px!important;padding-top:4px!important;padding-bottom:6px!important}

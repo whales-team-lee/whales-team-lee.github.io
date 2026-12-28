@@ -99,8 +99,8 @@ drop function if exists public.chat_admin_list();
 create or replace function public.chat_admin_list(p_done boolean default false) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin perform public.chat_need_admin(); return (select coalesce(jsonb_agg(q.j order by case when p_done then -extract(epoch from q.done_at) end, q.n desc, q.msg_id), '[]') from (
   select c.msg_id, c.done_at, (select count(*) from public.chat_reports r where r.msg_id = c.msg_id) n, jsonb_build_object('id', c.msg_id, 'n', c.nick, 't', c.body, 'at', c.said_at, 'done', c.done_at, 'act', c.act, 'by', public.adm_nick(c.done_by),
-    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 3000000000000000, 'bd', c.msg_id >= 3000000000000000 and c.msg_id < 4000000000000000,
-    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.bd_posts p where p.id = c.msg_id - 3000000000000000), false) or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false),
+    'dm', c.msg_id < 0, 'map', c.msg_id >= 4000000000000000, 'sh', c.msg_id >= 1000000000000000 and c.msg_id < 2000000000000000, 'gb', c.msg_id >= 2000000000000000 and c.msg_id < 3000000000000000, 'bd', c.msg_id >= 3000000000000000 and c.msg_id < 4000000000000000, 'in', c.msg_id >= 900000000000000 and c.msg_id < 1000000000000000,
+    'hid', c.msg_id < 0 or c.hid_at is not null or coalesce((select hidden from public.bd_posts p where p.id = c.msg_id - 3000000000000000), false) or coalesce((select hidden from public.gb_messages g where g.id = c.msg_id - 2000000000000000), false) or coalesce((select hidden from public.sh_messages m where m.id = c.msg_id - 1000000000000000), false) or coalesce((select hidden from public.chat_messages m where m.id = c.msg_id), false) or coalesce((select i.hidden from public.intros i where i.case_id = c.msg_id), false),
     'ctx', case when exists(select 1 from public.chat_messages m where m.id = c.msg_id) then public.chat_ctx(c.msg_id) else c.ctx end,
     'past', (select count(*) from public.chat_cases o where o.hash = c.hash and o.msg_id <> c.msg_id and o.act is distinct from 'clear'),
     'ban', (select jsonb_build_object('kind', b.kind, 'auto', b.auto, 'until', case when b.until = 'infinity' then null else b.until end) from public.chat_bans b where b.hash = c.hash and b.until > now() order by (b.kind = 'account') desc limit 1),
@@ -127,6 +127,7 @@ declare c public.chat_cases; rs text; u timestamptz; begin
   update public.gb_messages set hidden = (p_act <> 'clear') where id = p_msg - 2000000000000000;
   update public.sh_messages set hidden = (p_act <> 'clear') where id = p_msg - 1000000000000000;
   update public.bd_posts set hidden = (p_act <> 'clear') where id = p_msg - 3000000000000000;
+  update public.intros set hidden = (p_act <> 'clear') where case_id = p_msg;   -- 한 줄 소개 (docs/supabase_intro.sql). 그사이 글을 바꿨으면 새 글은 그대로
   update public.chat_cases set done_at = now(), act = p_act, done_by = auth.uid() where msg_id = p_msg;
   -- 문제없음으로 바뀌어 자동 정지 기준에 안 맞으면 자동 정지도 풀림
   if p_act = 'clear' and not public.chat_due(c.hash) then
