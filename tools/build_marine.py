@@ -329,7 +329,7 @@ PATCH += [
    " for(let g=0;g<1500;g++){const w=inventory(0),met=new Set();for(let n=1;n<=999;n++){const pool=n<151?B:all\n"
    "  const l=clearLoot(w,n,3,pool,Math.random,all.filter(x=>!met.has(x))).filter(x=>all.includes(x.id));for(const x of l){assert(pool.includes(x.id));sum+=x.count;if(n===999&&!met.has(x.id))last++;met.add(x.id)}}\n"
    "  assert.equal(met.size,100)}\n console.log('creatures per run',sum/1500,'given at 999',last/1500)\n})\ntest('bundle purchase and local ad daily limit'"),
-  # 21. 아쿠아빌라 'MY 아쿠아리움'으로 열었으면 아쿠아리움을 닫을 때 게임 첫 화면이 아니라 아쿠아빌라로 돌아감 (2026-12-22, 위쪽 띠를 숨긴 뒤)
+  # 21. 리조트(방명록 수조의 톱니)에서 열었으면 아쿠아리움을 닫을 때 게임 첫 화면이 아니라 방명록으로 돌아감 (2026-12-22, 위쪽 띠를 숨긴 뒤)
   ('src/home.ts', "id('vclose').onclick=()=>{\n", "id('vclose').onclick=()=>{\n try{if((window.frameElement as HTMLElement|null)?.dataset.aq){(parent as any).WR_PUZZLE_EXIT();return}}catch{}\n"),
   # 22. 실시간 대전·타임어택·컴퓨터와 연습의 효과음을 스테이지와 같게 (2026-12-22 사용자): 고르면 tap, 다른 그림이거나 길이 막히면 wrong + 진동.
   #     서버 답을 기다리지 않고 이 기기에서 판단(소리만, 규칙은 그대로). 연습(demo.ts)도 큰 타일 그림을 씀
@@ -862,7 +862,7 @@ PATCH += [
 ]
 
 PATCH += [
-  # 50. (2026-12-28) 아쿠아리움으로 바로 열 때(?aqua=1: 아쿠아빌라·도감에서 돌아올 때)는 게임 접속 화면과 첫 화면 없이 수조만.
+  # 50. (2026-12-28) 아쿠아리움으로 바로 열 때(?aqua=1: 방명록 톱니·도감에서 돌아올 때)는 게임 접속 화면과 첫 화면 없이 수조만.
   #     mc:booted를 건드리지 않아야 그 뒤 오락실에서 게임을 처음 열 때 접속 화면이 전처럼 나옴. AQV = 스크립트가 오기 전부터 첫 화면 단추를 숨김(triple.html에도 같은 줄)
   ('index.html', '</title>', '</title><script>/[?&]aqua=1/.test(location.search)&&document.documentElement.classList.add("aqv")</script>'),
   ('src/mc.css', 'body.viewing #topbar,', '.aqv #topbar,.aqv #actions,body.viewing #topbar,'),
