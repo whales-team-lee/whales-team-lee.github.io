@@ -285,13 +285,13 @@ declare me uuid := new.user_id; d date := (now() at time zone 'Asia/Seoul')::dat
   end if;
   gp := gp + dp::integer;
   -- XP (튜토리얼 동안 = 누적 2,350 이하는 검사하지 않음)
-  dx := nx - ox;
+  dx := nx - greatest(ox, 2350);   -- 그날 XP에는 2,350을 넘은 몫만 셈: 졸업까지 오른 몫이 하루 600에 들어가 잘리지 않게 (2026-12-28 1차 감사)
   if dx > 0 then
     if nx > 2350 then
       axl := greatest(0, 600 - gx);
       if dx > axl then
-        insert into public.econ_flags(user_id, what, tried, kept) values (me, 'xp', nx, greatest(ox + axl, 0));
-        nx := greatest(ox + axl, 0); dx := axl; new.data := jsonb_set(new.data, '{wr_exp}', to_jsonb(nx::text));
+        insert into public.econ_flags(user_id, what, tried, kept) values (me, 'xp', nx, greatest(ox, 2350) + axl);
+        nx := greatest(ox, 2350) + axl; dx := axl; new.data := jsonb_set(new.data, '{wr_exp}', to_jsonb(nx::text));
       end if;
     end if;
     gx := gx + dx::integer;
