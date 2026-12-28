@@ -881,6 +881,14 @@ PATCH += [
    "const r=await MC.api({token,g:GN,w:WN,...data});if(r?.g!==undefined&&r.t>=GT){GN=r.g;GT=r.t}return r}/* 실시간 대전 = 리조트 서버 */"),
 ]
 
+PATCH += [
+  # 52. (2026-12-28) 혼자 하기 위쪽 칸: 360 너비에서 하트 충전 시간이 보이고 진주가 다섯 자리면 얼굴이 일시정지 단추를 3.5px 덮던 것. 그림 크기는 그대로, 좁은 화면만 간격과 글씨를 줄임(트리플매치도 같은 칸)
+  ('src/play2.css',
+   "html body.ocean.mcp main header>div.wallet .wp b.lv{font-size:13px!important;color:#2a86d6!important;margin-right:4px!important}",
+   "html body.ocean.mcp main header>div.wallet .wp b.lv{font-size:13px!important;color:#2a86d6!important;margin-right:4px!important}\n"
+   "@media(max-width:374px){html body.ocean.mcp main header>div.wallet{padding:0 5px 0 3px!important}html body.ocean.mcp main header>div.wallet .wp{gap:2px!important;font-size:15px!important}html body.ocean.mcp main header>div.wallet .wp .wg{margin:0 1px!important;gap:3px!important}html body.ocean.mcp main header>div.wallet .wp b.lv{font-size:12px!important}}"),
+]
+
 def add_triple(M):
     for f, a, b in TRIPLE_PATCH:
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()

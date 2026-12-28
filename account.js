@@ -60,7 +60,7 @@ const clean=d=>{const o={};for(const k in d||{})if(MINE.test(k)&&!DEV.test(k)&&s
 /* ==== 합치기 (2026-12-26 사용자): 인터넷 없이 훈련한 기기와 다른 기기의 기록이 둘 다 바뀌었을 때. B = 마지막으로 같았던 기록(모르면 null), M = 이 기기, T = 서버.
    한쪽만 바꾼 것은 바꾼 쪽, 둘 다 바꾼 것은 종류별로(목록은 모으고 지운 것은 지움, 진주·XP는 늘고 준 만큼 더함), 그 밖의 설정은 서버 것.
    마린커넥트는 서버 검사(docs/supabase_mcsave.sql)에 맞게: 한 단계의 보상은 한 번만 */
-const MGL={'wr_tlog':[x=>x.at+'|'+x.k,(a,b)=>b.at-a.at,100],'depth-rehearsal-records':[x=>x.at||x.date||x.summary],'whales-empty-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100],'whales-full-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100]};
+const MGL={'wr_album':[x=>x.at,(a,b)=>b.at-a.at,200]/* 단체사진을 찍은 때 (album.js) */,'wr_tlog':[x=>x.at+'|'+x.k,(a,b)=>b.at-a.at,100],'depth-rehearsal-records':[x=>x.at||x.date||x.summary],'whales-empty-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100],'whales-full-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100]};
 const MGS=/^(wr_own2|wr_seen|wr_sea_favs|wr_(trash13|oses|oyoga)_.*|whales:dex:(met|seen))$/,MGN=/^wr_(tp13|tn13)_/;
 function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const v=jp(x);return Array.isArray(v)?v:[]},obj=x=>{const v=typeof x==='string'?jp(x):x;return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
   const pick3=(b,m,t)=>m===b?t:t===b?m:t;/* 한쪽만 바꿨으면 그쪽, 둘 다면 서버 */
@@ -157,9 +157,10 @@ const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],[
 async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
   const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;if(!AC.own())return;/* 다른 창이 먼저 들어왔으면 새로 열어 그대로 이어 감 */
   if(!r.data&&!g('ac_adult')){/* 처음 가입인데 만 19세 확인이 없음(로그인이 풀렸거나 다른 곳에서 로그인해 로그아웃된 기기에서 다른 카카오 계정으로 들어옴): 가입시키지 않고 확인부터 물음 */AC.stop=true;try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_session');try{sessionStorage.setItem('ac_age','1')}catch(e){}reload();return}
-  AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)s('ac_guest',JSON.stringify(pick(()=>true)));/* 비회원 기록 보관 */
+  AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)try{s('ac_guest',JSON.stringify(pick(()=>true)))}catch(e){AC.stop=false;throw new Error('left')}/* 비회원 기록 보관. 자리가 없으면 아직 아무것도 바꾸지 않았으니 로그인만 멈추고 비회원으로 이어 감 */
   spOut();if(!leftOut()){let n=3;try{n=+(sessionStorage.getItem('ac_lf')||0)+1;sessionStorage.setItem('ac_lf',n)}catch(e){}if(n<3){L.removeItem(spKey(g('ac_uid')));AC.stop=false;throw new Error('left')}}/* 앞 회원의 못 보낸 기록을 남길 자리가 없음: 두 번까지는 로그인을 멈추고 그 기록을 지킴 */
   wipe();LV.forEach(k=>L.removeItem(k));s('ac_uid',uid);const lf=leftIn(uid);if(!lf&&g(leftKey(uid))){let o={};try{o=JSON.parse(g('ac_guest'))||{}}catch(e){}L.removeItem('ac_uid');wipe();for(const k in o)keep(k,o[k]);L.removeItem('ac_guest');AC.uid=null;AC.stop=false;throw new Error('left')}/* 돌려놓을 자리가 없음: 보관본을 지키고 비회원으로 되돌림. 자리가 나면 다음 로그인에서 */
+  try{sessionStorage.removeItem('ac_lf')}catch(e){}/* 로그인됐으니 멈춘 횟수는 처음부터 */
   s('wr_join','kakao');spIn(uid);
   if(lf){AC.uid=uid;AC.stop=false;await pull();if(!AC.stop){adult();next()}return}/* 못 보낸 기록이 남아 있던 회원: 인터넷 없이 쓰다 돌아온 기기와 같은 길로 합침 */
   if(r.data)take(r.data,null,true);else{put(carry);s('ac_rev',0);adult();next()}}
@@ -174,8 +175,8 @@ async function logout(){/* 다 저장한 뒤에만 나감. 못 했으면 false *
   await clear();return true}
 async function leave(){/* 회원 탈퇴: 서버 함수 delete_me가 내 계정을 지우면 기록(player_saves)도 함께 지워짐. 못 했으면 false */
   return one(async()=>{if(AC.stop||!live)return false;const {error}=await sb.rpc('delete_me');if(error)return false;await clear('회원 탈퇴가 끝났어요');return true})}
-async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회원 기록을 되돌림 */
-  AC.stop=true;if(AC.uid&&g('ac_uid')!==AC.uid){reload();return}/* 같은 브라우저의 다른 창에서 이미 로그아웃함: 비회원 기록을 지우지 않게 */if(bye)try{sessionStorage.setItem('ac_bye',bye)}catch(e){}
+async function clear(bye){/* 이 기기에서 회원 기록을 치우고 비회원 기록을 되돌림. bye = 탈퇴한 계정(여기서 했거나 다른 기기에서 이미 함): 이 휴대폰의 단체사진 앨범도 지움 */
+  AC.stop=true;if(AC.uid&&g('ac_uid')!==AC.uid){reload();return}/* 같은 브라우저의 다른 창에서 이미 로그아웃함: 비회원 기록을 지우지 않게 */if(bye){try{sessionStorage.setItem('ac_bye',bye)}catch(e){}try{await window.ALB.drop(AC.uid)}catch(e){}}
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   if(AC.uid&&g('ac_uid')!==AC.uid){reload();return}/* 답을 기다리는 사이 다른 창이 먼저 치웠음: 또 치우면 되돌린 비회원 기록이 사라짐 */
   L.removeItem('ac_session');/* 서버에 못 알렸어도 이 기기의 로그인은 지움 */
@@ -197,12 +198,12 @@ if(!AC.ok){done();return}
 const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');AC.busy=back;
 sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});
 const netErr=e=>!!e&&(e.name==='AuthRetryableFetchError'||navigator.onLine===false);/* 로그인이 풀린 것이 아니라 인터넷이 없어 확인을 못 한 것 */
-(async()=>{let ses=null,fresh=false;try{const r=await sb.auth.getSession();ses=r.data.session;off=netErr(r.error)}catch(e){off=navigator.onLine===false}
-  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);if(AC.stop)return;fresh=true}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true}
+(async()=>{let ses=null,fresh=false,full=false;/* full = 저장 공간이 모자라 로그인을 멈춤 */try{const r=await sb.auth.getSession();ses=r.data.session;off=netErr(r.error)}catch(e){off=navigator.onLine===false}
+  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);if(AC.stop)return;fresh=true}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true;full=!!e&&(e.message==='left'||e.name==='QuotaExceededError')}
   if(back){history.replaceState(null,'',location.pathname)}
   if(q.has('error'))try{if(/^(mc|tm):/.test(sessionStorage.getItem('wr_go')||''))sessionStorage.removeItem('wr_go')}catch(e){}/* 카카오 로그인을 취소했으면 초대도 버림 */
   AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live&&!off;AC.redraw();
-  if((back||AC.err)&&!ses)AC.say('카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
+  if((back||AC.err)&&!ses)AC.say(full?'휴대폰 저장 공간이 부족해요':'카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
   const look=async f=>{if(!live||AC.stop)return;if(!f&&Date.now()-(AC.meAt||0)<22000)return;const b=await status();if(AC.stop)return;if(b)kick(b);else{AC.redraw();if(AC.me&&AC.me.out)moved()}};
   /* 2026-12-22: 맵에 있으면 게임이 맵 알림(map_tick)에 실어 20초마다 받음 — 그때는 여기서 따로 부르지 않음 */
   AC.meDue=()=>live&&!AC.stop&&Date.now()-(AC.meAt||0)>20000;

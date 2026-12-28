@@ -23,6 +23,7 @@ select cron.schedule('mc-clean', '*/15 * * * *', 'select public.mc_clean()');
 -- 대전이 끝나는 순간(방 상태 done) 방 안 사람마다 결과를 mc_results에 남김(같은 방 코드로 '다시 대전'을 해도 앞 경기 결과는 남음, 2일 보관).
 -- 게임은 경기가 끝나면 mc_battle_pay(경기 번호표)를 부르고, 서버가 그 결과로 진주를 정함 (게임 battleRewards.ts와 같은 숫자):
 --   한 판 승 3 · 패 1, 하루 대전 진주 20까지(한국 날짜) / 목표 보상 첫 승 20 · 10승 30 · 50승 50 · 100승 100 · 10연승 50 (계정마다 한 번)
+--   상대가 나가서 이겼는데 우리 편 점수가 0이면 이긴 것으로 보이지만 진주·승수·연승 모두 그대로 (2026-12-28 대표 결정: 바로 나가기를 되풀이해 보상이 쌓이던 것. 2:2는 팀 점수)
 --   경기를 나간 사람·무효 경기는 없음, 같은 경기는 한 번만. 목표 보상은 econ_log 'mcg'에 남겨 하루 진주 검사에서 더 받을 수 있는 몫으로 셈.
 --   처음 기록을 만들 때 그 계정의 옛 기기 기록(whales:marine:battle:v1)에서 이미 받은 목표만 받은 것으로 옮김(다시 주지 않게).
 create table if not exists public.mc_results (
@@ -33,6 +34,7 @@ create table if not exists public.mc_results (
   departed boolean not null default false,
   at       timestamptz not null default now()
 );
+alter table public.mc_results add column if not exists score integer;   -- 우리 편 점수(방 상태 score). 이 칸이 생기기 전 결과는 비어 있고 전처럼 보상
 create table if not exists public.mc_bstat (
   user_id uuid primary key references auth.users(id) on delete cascade,
   day     date,
@@ -55,8 +57,8 @@ do $$ declare t text; begin
 
 create or replace function public.mc_room_done() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.mc_results(tok, user_id, team, out, departed)
-    select p->>'tok', (p->>'uid')::uuid, (p->>'team')::smallint, new.state->>'out', coalesce((p->>'departed')::boolean, false)
+  insert into public.mc_results(tok, user_id, team, out, departed, score)
+    select p->>'tok', (p->>'uid')::uuid, (p->>'team')::smallint, new.state->>'out', coalesce((p->>'departed')::boolean, false), (new.state->'score'->>((p->>'team')::integer))::integer
     from jsonb_array_elements(coalesce(new.state->'players', '[]')) p
     where p->>'tok' is not null and (p->>'uid') ~ '^[0-9a-f-]{36}$' and (p->>'team') ~ '^[0-9]$'
       and exists (select 1 from auth.users u where u.id = (p->>'uid')::uuid)
@@ -71,7 +73,7 @@ create trigger mc_room_done_u after update on public.mc_rooms for each row
 
 create or replace function public.mc_battle_pay(p_token text) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); x public.mc_results; s public.mc_bstat; d date := (now() at time zone 'Asia/Seoul')::date;
-  win boolean; pay integer; give integer; extra integer := 0; g jsonb := '[]'; old jsonb; r record; begin
+  win boolean; zero boolean; pay integer; give integer; extra integer := 0; g jsonb := '[]'; old jsonb; r record; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
   select * into x from public.mc_results where tok = p_token and user_id = me;
@@ -87,16 +89,16 @@ declare me uuid := auth.uid(); x public.mc_results; s public.mc_bstat; d date :=
   end if;
   select * into s from public.mc_bstat where user_id = me for update;
   if s.day is distinct from d then s.day := d; s.today := 0; end if;
-  win := x.out::integer = x.team;
-  pay := case when win then 3 else 1 end;
+  win := x.out::integer = x.team; zero := win and coalesce(x.score, 1) < 1;   -- 점수 없이 이기는 길은 상대가 나간 것뿐
+  pay := case when zero then 0 when win then 3 else 1 end;
   give := greatest(0, least(pay, 20 - s.today)); s.today := s.today + give;
-  if win then s.wins := s.wins + 1; s.streak := s.streak + 1; s.best := greatest(s.best, s.streak); else s.streak := 0; end if;
+  if zero then null; elsif win then s.wins := s.wins + 1; s.streak := s.streak + 1; s.best := greatest(s.best, s.streak); else s.streak := 0; end if;
   for r in select * from (values ('win1', 20, s.wins >= 1), ('win10', 30, s.wins >= 10), ('win50', 50, s.wins >= 50), ('win100', 100, s.wins >= 100), ('streak10', 50, s.best >= 10)) v(k, p, ok) loop
     if r.ok and not (r.k = any(s.goals)) then s.goals := s.goals || r.k; extra := extra + r.p; g := g || jsonb_build_array(jsonb_build_object('k', r.k, 'p', r.p)); end if;
   end loop;
   update public.mc_bstat set day = s.day, today = s.today, wins = s.wins, streak = s.streak, best = s.best, goals = s.goals where user_id = me;
   if extra > 0 then begin insert into public.econ_log(user_id, kind, amount) values (me, 'mcg', extra); exception when undefined_table then null; end; end if;
-  return jsonb_build_object('ok', true, 'win', win, 'p', give, 'capped', give < pay, 'goal', extra, 'goals', g, 'wins', s.wins, 'streak', s.streak);
+  return jsonb_build_object('ok', true, 'win', win, 'p', give, 'capped', give < pay, 'why', case when zero then 'zero' end, 'goal', extra, 'goals', g, 'wins', s.wins, 'streak', s.streak);
 end $$;
 
 create or replace function public.mc_clean() returns void language sql security definer set search_path = '' as $$
