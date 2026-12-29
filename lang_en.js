@@ -1091,3 +1091,4 @@ Object.assign(window.KE,{"다른 곳에서 로그인해 로그아웃됐어요": 
 Object.assign(window.KE,{"휴대폰 저장 공간이 부족해요": "Your phone is out of storage", "카카오 로그인을 마치지 못했어요.\n다시 해 주세요": "Couldn't finish Kakao login.\nPlease try again"});
 /* 2026-12-29 공식 사진 실패 알림 */
 Object.assign(window.KE,{"공식 사진에 남았는지 확인하지 못했어요": "Couldn't confirm you're in the official photo", "사진을 지우지 못했어요": "Couldn't delete the photo"});
+Object.assign(window.KE,{"리조트 쓰레기를 주웠어요": "Picked up resort trash", "Lv10 달성했어요!": "I reached Lv10!", "첫 외치기는 무료로 남겨 둘게요": "Your first shout stays free", "첫 외치기 1회는 무료로 남아 있어요.": "Your first shout is still free.", "이번은 무료예요.": "This one is free."});

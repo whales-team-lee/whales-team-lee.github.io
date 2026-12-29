@@ -123,6 +123,7 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
     if(!nb&&!!tM.done!==!!tT.done&&!obj(B.wr_tm).done){const d=tM.done?tM:tT,u=tM.done?tT:tM,bk=num(d.bank),n=u.L?Math.max(0,num(u.bank)-num(obj(B.wr_tm).bank)-x):0,e=Math.min(370,bk+n)-Math.min(370,bk);
       if(n){o.wr_tm=js({...tm,bank:bk+n});if(e>0)o.wr_exp=String(num(o.wr_exp)+e)}}}
   return o}
+AC.mix=merge;/* 창 두 개 (index.html winMix): 이 창이 들고 있던 값과 다른 창이 저장한 값을 같은 규칙으로 합침 (2026-12-29) */
 /* ==== 합치기 끝 */
 /* 서버 기록을 받아 이 기기에 씀. fresh = 새로 로그인(합치지 않음). 이 기기에만 두는 것(LOCAL — 아직 못 받은 보상 wr_payq 등)은 그대로 */
 /* 쓰다가 자리가 모자라면 쓰기 전으로 되돌리고 false (2026-12-29 2차 감사): 일부만 남은 기록이 서버 기록을 덮거나, 못 보낸 기록이 사라지지 않게. 자리가 나면 다음 확인에서 다시 받음 */
@@ -167,14 +168,14 @@ async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 �
   if(!r.data&&!g('ac_adult')){/* 처음 가입인데 만 19세 확인이 없음(로그인이 풀렸거나 다른 곳에서 로그인해 로그아웃된 기기에서 다른 카카오 계정으로 들어옴): 가입시키지 않고 확인부터 물음 */AC.stop=true;try{await sb.auth.signOut({scope:'local'})}catch(e){}L.removeItem('ac_session');try{sessionStorage.setItem('ac_age','1')}catch(e){}reload();return}
   AC.stop=true;carry=!AC.uid&&!r.data?guestCarry():{};if(!AC.uid)try{s('ac_guest',JSON.stringify(pick(()=>true)))}catch(e){AC.stop=false;throw new Error('left')}/* 비회원 기록 보관. 자리가 없으면 아직 아무것도 바꾸지 않았으니 로그인만 멈추고 비회원으로 이어 감 */
   spOut();if(!leftOut()){let n=3;try{n=+(sessionStorage.getItem('ac_lf')||0)+1;sessionStorage.setItem('ac_lf',n)}catch(e){}if(n<3){L.removeItem(spKey(g('ac_uid')));AC.stop=false;throw new Error('left')}}/* 앞 회원의 못 보낸 기록을 남길 자리가 없음: 두 번까지는 로그인을 멈추고 그 기록을 지킴 */
-  const back=()=>{const w=g('wr_sp');LV.forEach(k=>L.removeItem(k));wipe();L.removeItem('ac_uid');guestIn();try{if(w&&JSON.parse(w).u===uid)keep(spKey(uid),w)}catch(e){}AC.uid=null;AC.stop=false;throw new Error('left')};/* 자리가 모자라 회원 기록을 다 쓰지 못함: 비회원으로 되돌림. 자리가 나면 다음 로그인에서 */
+  const back=()=>{const w=g('wr_sp');LV.forEach(k=>L.removeItem(k));wipe();L.removeItem('ac_uid');guestIn();try{if(w&&JSON.parse(w).u===uid)keep(spKey(uid),w)}catch(e){}AC.uid=null;late=!early;AC.stop=late;throw new Error('left')};/* 자리가 모자라 회원 기록을 다 쓰지 못함: 비회원으로 되돌림. 자리가 나면 다음 로그인에서. late = 게임이 이미 앞 회원 값으로 시작했음: 그 값이 비회원 칸에 저장되지 않게 멈춘 채 아래에서 새로 엶 (2026-12-29) */
   LV.forEach(k=>L.removeItem(k));wipe();let lf=false;try{s('ac_uid',uid);lf=leftIn(uid)}catch(e){back()}if(!lf&&g(leftKey(uid)))back();/* 돌려놓을 자리가 없음: 보관본은 지킴 */
   try{sessionStorage.removeItem('ac_lf')}catch(e){}/* 로그인됐으니 멈춘 횟수는 처음부터 */
   try{s('wr_join','kakao');spIn(uid)}catch(e){if(!lf)back()}
   if(lf){AC.uid=uid;if(!early){try{adult()}catch(e){}next();return}/* 답이 늦어 게임이 이미 비회원으로 시작했음: 그 값이 회원 칸에 저장되기 전에 바로 새로 열고 거기서 합침 (2026-12-29 3차 점검, 전에는 서버의 회원 기록이 비회원 값으로 덮였음) */AC.stop=false;await pull();if(!AC.stop){try{adult()}catch(e){}next()}return}/* 못 보낸 기록이 남아 있던 회원: 인터넷 없이 쓰다 돌아온 기기와 같은 길로 합침 */
   if(r.data){if(!take(r.data,null,true))back()}else{try{put(carry);s('ac_rev',0);adult()}catch(e){back()}next()}}
 /* 비회원 → 처음 가입 (2026-12-23 사용자 '튜토리얼·레벨만'): 튜토리얼 임무 진행과 레벨 XP(비회원은 Lv3까지 = 최대 230), 튜토리얼에서 산 조리만 넘김. 진주·옷·기록은 0부터(가입 축하 100) */
-let carry={};
+let carry={},late=false;
 function guestCarry(){const o={};try{const t=JSON.parse(g('wr_tm')||'null');if(t&&!t.done&&t.L){o.wr_tm=JSON.stringify({L:Math.min(+t.L||1,3),k:+t.k||0,c:t.c||{},bank:0,sav:0});o.wr_exp=String(Math.min(+g('wr_exp')||0,230))}
   const own=(JSON.parse(g('wr_own2')||'[]')||[]).filter(x=>/^g_shoe_flipflop_[a-z]+$/.test(x)).slice(0,1);if(own.length){o.wr_own2=JSON.stringify(own);const w=JSON.parse(g('wr_wear')||'null');if(w&&w.gear&&w.gear.shoe==='flipflop_'+own[0].slice(16))o.wr_wear=JSON.stringify({g:w.g,gear:{shoe:w.gear.shoe}})}}catch(e){}return o}
 async function login(){if(!AC.ok){AC.say('카카오 로그인 준비중');return}
@@ -207,10 +208,12 @@ const q=new URLSearchParams(location.search),back=q.has('code')||q.has('error');
 sb=supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',storageKey:'ac_session'}});
 const netErr=e=>!!e&&(e.name==='AuthRetryableFetchError'||navigator.onLine===false);/* 로그인이 풀린 것이 아니라 인터넷이 없어 확인을 못 한 것 */
 (async()=>{let ses=null,fresh=false,full=false;/* full = 저장 공간이 모자라 로그인을 멈춤 */try{const r=await sb.auth.getSession();ses=r.data.session;off=netErr(r.error)}catch(e){off=navigator.onLine===false}
-  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);if(AC.stop)return;fresh=true}}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(x){}ses=null;AC.err=true;full=!!e&&(e.message==='left'||e.name==='QuotaExceededError')}
+  try{if(ses&&ses.user.id!==AC.uid){AC.busy=true;const b=await status();if(b){await kick(b);return}await enter(ses.user.id);if(AC.stop)return;fresh=true}}catch(e){const so=sb.auth.signOut({scope:'local'}).catch(()=>{});await(late?Promise.race([so,new Promise(r=>setTimeout(r,3000))]):so);ses=null;AC.err=true;full=!!e&&(e.message==='left'||e.name==='QuotaExceededError');
+    if(late){L.removeItem('ac_session');/* 서버에 못 알렸으면 로그인이 남아 새로 열기가 되풀이됨 */try{sessionStorage.setItem('ac_full','1')}catch(x){}reload();return}}/* 안내는 새로 연 뒤에 */
   if(back){history.replaceState(null,'',location.pathname)}
   if(q.has('error'))try{if(/^(mc|tm):/.test(sessionStorage.getItem('wr_go')||''))sessionStorage.removeItem('wr_go')}catch(e){}/* 카카오 로그인을 취소했으면 초대도 버림 */
   AC.busy=false;live=!!ses;AC.out=!!AC.uid&&!live&&!off;AC.redraw();
+  try{if(sessionStorage.getItem('ac_full')){sessionStorage.removeItem('ac_full');AC.err=full=true}}catch(e){}
   if((back||AC.err)&&!ses)AC.say(full?'휴대폰 저장 공간이 부족해요':'카카오 로그인을 마치지 못했어요.\n다시 해 주세요');else if(AC.out&&navigator.onLine)AC.say('로그인이 풀렸어요.\n☰ 메뉴에서 다시 로그인해 주세요');
   const look=async f=>{if(!live||AC.stop)return;if(!f&&Date.now()-(AC.meAt||0)<22000)return;const b=await status();if(AC.stop)return;if(b)kick(b);else{AC.redraw();if(AC.me&&AC.me.out)moved()}};
   /* 2026-12-22: 맵에 있으면 게임이 맵 알림(map_tick)에 실어 20초마다 받음 — 그때는 여기서 따로 부르지 않음 */
