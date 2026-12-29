@@ -208,7 +208,8 @@ insert into public.econ_items(item, price) values
   ('suit_ss02_gd', 300),
   ('suit_ss02_pu', 300),
   ('suit_ss02_rd', 300),
-  ('suit_tank', 50)
+  ('suit_tank', 50),
+  ('suit_tux', 400)
 on conflict (item) do update set price = excluded.price;
 
 -- 사기: 서버 가격으로 기록. 이미 산 것이면 had (진주를 다시 빼지 않음)

@@ -67,7 +67,7 @@ const GEAR=(()=>{
   // stage: 'behind' = 헤어 뒤보다 먼저, 'over' = 몸 바로 위, 'top' = 헤어 앞 다음 (hd = 헤어와 같은 자리에 그리는 함수)
   function draw(x,o,F,m,stage,hd){const g=o.gear;if(!g)return;const L=F.face==='L',s=F.view==='side'?F.face||'R':'',c=!window.hkNoCase&&g.hcase,q=CP[nk(F.k)];
     if(stage==='behind'){fin(x,o,F,'behind');if(c&&q&&q[2])put(x,c[F.k],m,q,L);if(g.bag&&!g.bag.sl&&g.bag[F.k+'_b'])put(x,g.bag[F.k+'_b'],m,BP[nk(F.k)],L)}
-    else if(stage==='over'){if(g.shoe)asBody(x,g.shoe[F.k],m,L);if(g.nclip&&hd&&!g.robe){const im=g.nclip[(F.view==='side'?(F.face==='R'?'right':'left'):F.view)+'U'];if(im)hd(im)}/* 노즈클립 목끈: 머리와 같은 자리 (몸 위, 머리 아래) */if(g.belt&&!g.robe)asBody(x,g.belt[F.k+s],m,L);
+    else if(stage==='over'){if(g.shoe)asBody(x,g.shoe[F.k],m,L);if(g.nclip&&hd&&!g.robe){const im=g.nclip[(F.view==='side'?(F.face==='R'?'right':'left'):F.view)+'U'];if(im)hd(im)}/* 노즈클립 목끈: 머리와 같은 자리 (몸 위, 머리 아래) */if(g.belt&&!g.robe){asBody(x,g.belt[F.k+s],m,L);if(g.onBelt)g.onBelt(x,F.k,m,L)/* 한복 노리개 (index.html jsBuild) */}
       if(g.dc&&!g.robe){const im=g.dc[F.k+s];if(im){if(L)x.drawImage(im,-(m.w-m.neck[0]),-m.neck[1]);else x.drawImage(im,-m.neck[0],-m.neck[1])}}/* 왼쪽 보기 시계는 뒤집은 몸 좌표로 그려 둔 그림 */
       if(g.robe&&g.robe[F.k]){const r=g.rc=g.rc||{};put(x,r[F.k]=r[F.k]||window.hkSkin(g.robe[F.k],g.sk),m,RP[nk(F.k)],L)}/* 로브 그림의 손은 내 피부색으로 */
       const sl=()=>{const b=L&&side(F.k)?'_b':'',im=g.bag[F.k+b],p=SP[nk(F.k)+b];if(im&&p)x.drawImage(im,p[0],p[1])};if(g.bag&&g.bag.sl){if(F.view==='back')sl()}else if(g.bag&&g.bag[F.k])put(x,g.bag[F.k],m,BP[nk(F.k)],L);/* 가방은 로브 위 */

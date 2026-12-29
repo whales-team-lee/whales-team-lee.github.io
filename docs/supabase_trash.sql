@@ -1,4 +1,5 @@
--- 작은 쓰레기 함께 보기 (2026-12-21 베타). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 괜찮다.
+-- 작은 쓰레기 (2026-12-21 베타, 2026-12-29부터 나에게만 보임). Supabase → SQL Editor에서 한 번 실행한다. 다시 실행해도 괜찮다.
+-- 지금 게임은 st_day·st_take만 쓴다. 아래 '함께 보기'(st_slots·st_sync·st_pick)는 아직 새로 고치지 않은 옛 화면 때문에 남겨 둔 것 — 옛 화면이 모두 없어지면 지울 수 있다.
 -- 카카오 회원은 모두 같은 작은 쓰레기를 본다: 해변(zone 0) 10개 · 리조트 길·광장(zone 1) 10개. 비회원은 지금처럼 자기 기기에서만.
 -- 누가 하나를 주우면 모두에게서 사라지고, 3~8분 뒤(랜덤) 같은 구역의 랜덤 자리·랜덤 종류로 하나가 새로 나온다 (2026-12-21 사용자).
 -- 시간 걸리는 쓰레기(양동이·상자·봉지·타이어)는 먼저 다 치운 사람이 가짐.
@@ -72,6 +73,52 @@ declare me uuid := auth.uid(); kk smallint; v integer[]; d date := (now() at tim
   else update public.st_paid set cn = cn + 1 where user_id = me and day = d returning cn into c; end if;
   return jsonb_build_object('ok', true, 'p', gem, 'x', gem * 2, 'u', used + gem, 'cap', cap, 'c', c);
 end $$;
+-- 2026-12-29 (대표): 작은 쓰레기는 나에게만 보임. 회원마다 날마다 해변 10 · 리조트 10, 다 주우면 그날은 끝.
+--   자리는 게임이 날짜와 회원 번호로 정하고, 서버는 주운 것(got, 비트: 해변 0~9 · 리조트 10~19)과 진주만 맡음.
+--   해변 종류는 번호로 고정: 0~3 페트병 1 · 4~5 양동이 1 · 6~7 상자 2 · 8 검은 봉지 3 · 9 폐타이어 6 = 19 (게임 TRASH_SAND와 같아야 함). 리조트는 모두 1.
+alter table public.st_paid add column if not exists got integer not null default 0;
+alter table public.st_paid add column if not exists la jsonb not null default '{}';   -- 오늘 준 답 {표시: 답}: 답을 잃고 다시 물으면 같은 답(하루 20개까지, 이틀 뒤 지워짐)
+create or replace function public.st_kind(z integer, n integer) returns integer[] language sql immutable set search_path = '' as $$
+  select case when z = 1 or n < 4 then array[1, 0] when n < 6 then array[1, 1] when n < 8 then array[2, 1] when n = 8 then array[3, 1] else array[6, 1] end $$;
+
+-- 오늘 주운 것. p_got = 서버가 안 되던 동안 그 기기에서 주운 것(진주는 기기에서 이미 셈) → 다시 못 줍게 적어 둠
+create or replace function public.st_day(p_day text default null, p_got integer default 0) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); d date := (now() at time zone 'Asia/Seoul')::date; g integer; m integer := coalesce(p_got, 0) & 1048575; begin
+  if me is null then return '{"e":"login"}'; end if;
+  select got into g from public.st_paid where user_id = me and day = d;
+  if p_day = d::text and (m & ~coalesce(g, 0)) <> 0 then
+    insert into public.st_paid as s (user_id, day, got) values (me, d, m) on conflict (user_id, day) do update set got = s.got | excluded.got returning got into g;
+  end if;
+  return jsonb_build_object('d', d::text, 'g', coalesce(g, 0));
+end $$;
+
+-- 줍기: 진주 p · XP x · 그 칸 오늘 받은 진주 u. 이미 주운 것이거나 날이 바뀌었으면 gone
+create or replace function public.st_take(p_day text, p_zone integer, p_n integer, p_key text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); d date := (now() at time zone 'Asia/Seoul')::date; q public.st_paid; v integer[]; b integer; used integer; cap integer; gem integer; r jsonb; begin
+  if me is null then return '{"e":"login"}'; end if;
+  if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
+  if p_zone is null or p_n is null or p_zone not in (0, 1) or p_n not between 0 and 9 or length(coalesce(p_key, '')) not between 6 and 40 then return '{"e":"bad"}'; end if;
+  if p_day is distinct from d::text then
+    -- 자정 직전에 주웠는데 답을 잃고 자정 뒤에 다시 물은 것이면 그때 답을 그대로
+    select la->p_key into r from public.st_paid where user_id = me and day = d - 1 and day::text = p_day;
+    return coalesce(r, '{"gone":true}');
+  end if;
+  insert into public.st_paid(user_id, day) values (me, d) on conflict do nothing;
+  select * into q from public.st_paid where user_id = me and day = d for update;
+  b := 1 << (p_zone * 10 + p_n);
+  if q.got & b <> 0 then return coalesce(q.la->p_key, '{"gone":true}'); end if;
+  v := public.st_kind(p_zone, p_n);
+  used := case when v[2] = 1 then q.pt when p_zone = 1 then q.pr else q.pn end;
+  cap := case when v[2] = 1 then 15 else 10 end;
+  gem := greatest(0, least(v[1], cap - used));
+  r := jsonb_build_object('ok', true, 'p', gem, 'x', gem * 2, 'u', used + gem);
+  update public.st_paid set got = got | b, la = la || jsonb_build_object(p_key, r),
+    pt = pt + case when v[2] = 1 then gem else 0 end,
+    pr = pr + case when v[2] = 0 and p_zone = 1 then gem else 0 end,
+    pn = pn + case when v[2] = 0 and p_zone = 0 then gem else 0 end where user_id = me and day = d;
+  return r;
+end $$;
+
 -- 지난 기록 지우기 (하루 한 번)
 create or replace function public.st_clean() returns void language sql security definer set search_path = '' as $$
   delete from public.st_paid where day < (now() at time zone 'Asia/Seoul')::date - 2 $$;
@@ -81,5 +128,5 @@ select cron.schedule('st-clean', '41 4 * * *', 'select public.st_clean()');
 do $$ declare f record; begin
   for f in select p.oid::regprocedure s, p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'st\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.s);
-    if f.n in ('st_sync', 'st_pick') then execute format('grant execute on function %s to authenticated', f.s); end if;
+    if f.n in ('st_sync', 'st_pick', 'st_day', 'st_take') then execute format('grant execute on function %s to authenticated', f.s); end if;
   end loop; end $$;

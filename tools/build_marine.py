@@ -111,6 +111,9 @@ PATCH = [
   ('src/play2.css',
    "width:min(100%,calc((100dvh - 230px) * .8727))!important",
    "width:min(100%,calc((100dvh - 205px) * .8727))!important"),
+  # 아래 안내 줄이 있을 때(1~3스테이지·새 장애물)는 그 줄 높이만큼 판을 작게: 단추 잘림·파란 띠 (2026-12-29 감사). 트리플매치(.tm)는 판 크기를 따로 정함
+  ('src/play2.css', "html body.ocean.mcp.lesson main #name{",
+   "html:not(.tablet) body.ocean.mcp.lesson:not(.tm):has(#items) main #board{width:min(100%,calc((100dvh - 245px) * .8727))!important}\nhtml body.ocean.mcp.lesson main #name{"),
   ('src/arena2.css',
    "width:min(100%,calc((100dvh - 300px)*.835))",
    "width:min(calc(min(100%,calc((100dvh - 205px) * .8727)) * .88),calc((100dvh - 260px) * .837))"),# 뒤쪽 값: 짧은 화면(360×640)에서 판이 왼쪽 아래 뒤로 버튼 위에서 끝나게 (2026-12-21)
@@ -952,6 +955,19 @@ PATCH += [
    "html body.mc #loader{overflow:visible;background:none}html body.mc #loader::before{content:'';position:fixed;inset:0;z-index:-1;background:#3fb2ea var(--aqua-bg,none) center bottom/cover}html body.mc #loader .ld-fish{position:fixed;inset:0}\n"
    "/* 스테이지 고르기: 칸 높이를 확대 전 화면 높이(100dvh)로 재서 시작 단추 아래가 잘리던 것 */\n"
    "html body.stages main.sg #cells .cell{height:min(calc((var(--tw) - 64px) / 5 * 70 / 62),calc((var(--th) - 496px) / 5))}\n"),
+]
+
+PATCH += [
+  # 55. (2026-12-29 대표 '파란띠와 아래의 버튼도 짤립니다') 컴퓨터: 바깥 칸은 540인데 게임이 480까지라 양옆에 바탕색이 보이던 것 → 600까지 폭을 채움(패드는 tablet.css가 따로 정함).
+  #     스테이지: 정해진 칸 높이가 화면보다 커서 시작 단추가 잘리던 것 → 칸 줄이 남는 높이만큼만 차지함. 대전 첫 화면: 낮은 화면에서는 위 그림이 줄어 '컴퓨터와 연습'이 가려지지 않음
+  ('src/play2.css', "width:min(100%,480px)!important;max-width:480px;", "width:min(100%,600px)!important;max-width:600px;"),
+  ('src/mc.css', "max-width:480px;height:100dvh", "max-width:600px;height:100dvh"),
+  ('src/stages.css', "#cells .cell{aspect-ratio:auto;height:min(calc((min(100vw,480px) - 64px) / 5 * 70 / 62),calc((100dvh - 322px) / 5))}",
+   ".sg-card{display:flex;flex-direction:column;min-height:0}.sg-head,#go,#tip{flex:none}\n"
+   "#cells{min-height:0;grid-auto-rows:minmax(0,min(calc((min(100vw,600px) - 64px) / 5 * 70 / 62),calc((100dvh - 322px) / 5)))}#cells .cell{aspect-ratio:auto;height:auto;min-height:0}"),
+  ('src/tablet.css', "html body.stages main.sg #cells .cell{height:min(calc((var(--tw) - 64px) / 5 * 70 / 62),calc((var(--th) - 496px) / 5))}",
+   "html body.stages main.sg #cells{grid-auto-rows:minmax(0,min(calc((var(--tw) - 64px) / 5 * 70 / 62),max(50px,calc((var(--th) - 496px) / 5))))}"),
+  ('src/arena2.css', "#lobby>.hero{width:118px;", "#lobby>.hero{min-height:44px;object-fit:contain;width:118px;"),
 ]
 
 def add_triple(M):

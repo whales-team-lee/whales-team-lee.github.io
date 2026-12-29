@@ -1,8 +1,8 @@
-/* 단체사진 앨범 (2026-12-28). 사진 스팟에서 찍은 사진을 이 휴대폰에만 담아 두고 아쿠아빌라 › 사진첩에서 봄 (index.html albView)
+/* 단체사진 앨범 (2026-12-28). 공식 사진에서 '아쿠아빌라에 남기기'를 누른 것만 이 휴대폰에 담아 두고 아쿠아빌라 › 사진첩에서 봄 (index.html albView)
    - 사진은 브라우저 저장 공간(IndexedDB)에: 회원 기록(localStorage → player_saves)과 자리가 달라 저장을 막지 않음. 서버로 보내지 않음
    - 목록용 작은 그림(t)과 큰 사진(p)을 따로 둠: 목록을 열 때 큰 사진을 모두 읽지 않게
    - 계정마다 따로(o): 한 휴대폰을 둘이 써도 남의 앨범이 안 보임. 계정마다 MAX장, 넘치면 오래된 것부터 지움
-   - wr_album = 찍은 때만(인원도, 다른 회원 닉네임도, 공식 사진인지도 없음: '남기지 않기'인 회원의 참여가 서버에 남지 않게. 공식 표시는 이 휴대폰의 사진(off)에만). 회원이면 계정에 함께 저장되어 다른 휴대폰에서도 언제 찍었는지 보임(합치기는 account.js MGL) */
+   - wr_album = 담은 사진을 찍은 때만(인원도, 다른 회원 닉네임도 없음). 공식 사진은 찍은 때를 공식 시각(08:50·12:50)으로 맞춰, 같은 회차를 두 번 담아도 한 장. 회원이면 계정에 함께 저장되어 다른 휴대폰에서도 언제 찍었는지 보임(합치기는 account.js MGL) */
 (function(){
 const MAX=100,KEY='wr_album',LOGMAX=200,AREA=780*1688,who=()=>window.AC&&AC.uid||'guest',L=localStorage;
 let dbp=null;
@@ -21,9 +21,9 @@ const DK='ac_drop',left=()=>{try{const a=JSON.parse(L.getItem(DK)||'[]');return 
 const drop=async o=>{mark([...left().filter(x=>x!==o),o]);const a=await metas(o);await tx('readwrite',(t,p)=>a.forEach(x=>{t.delete(x.id);p.delete(x.id)}))};/* 적어 둔 것은 다음에 열 때 한 번 더 지우고 뺌: 그사이 만들던 사진이 늦게 담기지 않게 (2026-12-29) */
 left().forEach(o=>drop(o).then(()=>mark(left().filter(x=>x!==o))).catch(()=>{}));
 const ALB=window.ALB={MAX,log,ok:()=>!!window.indexedDB,
-  /* 담기: 캔버스는 부르는 순간 바로 베껴 둠. 담았으면 {ok,cut:지운 장수}, 못 담았으면 {ok:false} — 찍은 때는 어느 쪽이든 남김 */
-  async add(c,{at,off}){try{const o=who();setLog([{at},...log().filter(x=>x.at!==at)]);const big=fit(c,AREA),sm=fit(c,0,240);/* 여기까지는 기다림 없이. 캔버스 오류도 {ok:false}로 */
-    const [p,t]=await Promise.all([jpg(big,.86),jpg(sm,.72)]);big.width=sm.width=0;const id=o+'|'+at;if(!await tx('readwrite',(T,P,v)=>{if(left().includes(o))return;/* 탈퇴한 계정 */T.put({id,o,at,off:!!off,t});P.put(p,id);v.v=1}))return{ok:false};
+  /* 담기: 캔버스는 부르는 순간 바로 베껴 둠. 담았으면 {ok,cut:지운 장수}, 못 담았으면 {ok:false}. 찍은 때(wr_album)는 담았을 때만 적음 */
+  async add(c,{at,off}){try{const o=who();const big=fit(c,AREA),sm=fit(c,0,240);/* 여기까지는 기다림 없이. 캔버스 오류도 {ok:false}로 */
+    const [p,t]=await Promise.all([jpg(big,.86),jpg(sm,.72)]);big.width=sm.width=0;const id=o+'|'+at;if(!await tx('readwrite',(T,P,v)=>{if(left().includes(o))return;/* 탈퇴한 계정 */T.put({id,o,at,off:!!off,t});P.put(p,id);v.v=1}))return{ok:false};if(o===who())setLog([{at},...log().filter(x=>x.at!==at)]);
       try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}/* 휴대폰이 마음대로 비우지 않게 부탁(들어줄지는 휴대폰이 정함) */
       const old=(await metas(o)).slice(MAX).map(x=>x.id);if(old.length)await tx('readwrite',(T,P)=>old.forEach(i=>{T.delete(i);P.delete(i)}));return{ok:true,cut:old.length}}catch(e){return{ok:false}}},
   /* 목록: 새것부터 {id,at,off,t(작은 그림)} */list:()=>metas(who()),

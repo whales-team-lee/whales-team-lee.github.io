@@ -310,7 +310,6 @@ window.KE={"리조트 주민":"Resort Resident","쓸 수 없는 닉네임이에�
 "글을 올렸어요": "Posted",
 "초대 링크를 복사했어요": "Invite link copied",
 "링크를 복사하지 못했어요": "Couldn't copy the link",
-"성별을 바꿨어요. 다른 성별 전용 옷은 잠겨요": "Gender changed. Clothes for the other gender are locked.",
 "숨 참는 중에 눌러 주세요": "Tap while holding your breath",
 "HOLD는 최고 기록의 80% 이하로 맞췄어요": "HOLD set to 80% of your best or less",
 "소리를 시작하지 못했어요. 다시 눌러 주세요.": "Couldn't start the sound. Please tap again.",
@@ -421,10 +420,8 @@ window.KE={"리조트 주민":"Resort Resident","쓸 수 없는 닉네임이에�
 "마린커넥트에서 모은 해양생물": "Marine life you collected in Marine Connect",
 "로그북": "Logbook",
 "나의 다이빙 기록": "My dive log",
-"여기서 함께 사진을 남겨요.": "Take a photo together here.",
 "지금 화면 캡처하기": "Capture the screen now",
 "지금 모습을 사진으로 남기기": "Save how you look right now",
-"공식 단체사진 시간": "Official group photo times",
 "오전 08:50 · 오후 12:50": "08:50 AM · 12:50 PM",
 "오전 08:50 · 오후 12:50 · 스팟 안에 있으면 자동 촬영": "08:50 AM · 12:50 PM · taken automatically in the spot",
 "5분 뒤 공식 단체사진이에요\n사진 스팟 안에 서 있으면 자동으로 찍혀요": "Official group photo in 5 minutes\nStand in the photo spot to be in it",
@@ -443,8 +440,6 @@ window.KE={"리조트 주민":"Resort Resident","쓸 수 없는 닉네임이에�
 "전국 다이빙풀 안내": "Dive pools across Korea",
 "로컬다이버 · 오늘의 바다": "Local Diver · Today's ocean",
 "로컬다이버 오늘의 바다": "Local Diver: today's ocean",
-"닉네임은 정한 날부터 1주일 동안 바꿀 수 없어요.": "You can't change your nickname for 1 week after setting it.",
-"성별은 정한 날부터 1주일 동안 바꿀 수 없어요.": "You can't change your gender for 1 week after setting it.",
 "바라는 점": "Wishes",
 "이름 없이 남겨져요. 리조트에 바라는 점을 자유롭게 적어 주세요.": "It's anonymous. Tell us anything you'd like for the resort.",
 "바라는 점 (80자)": "Your wish (80 characters)",
@@ -834,7 +829,6 @@ window.KEP=[
  [/^다른 다이버가 먼저 들었어요$/,'Another diver picked it up first'],[/^(조약돌|조개껍질)이 제자리로 돌아갔어요$/,(m,a)=>`The ${K(a)} went back to its place`],[/^(조약돌|조개껍질)을 들지 못했어요$/,(m,a)=>`Could not pick up the ${K(a)}`],[/^(조약돌|조개껍질)을 옮기지 못했어요$/,(m,a)=>`Could not move the ${K(a)}`],
  [/^(조약돌|조개껍질)을 들었어요$/,(m,a)=>`Picked up the ${K(a)}`],
  [/^(조약돌|조개껍질)은 해변에서만 옮길 수 있어요$/,(m,a)=>`The ${K(a)} can only be moved on the beach`],
- [/^성별은 (\d+)일 뒤에 진주 (\d+)개로 바꿀 수 있어요$/,'You can change gender in $1 days for $2 pearls'],
  [/^외치기는 5분에 한 번이에요$/,'You can shout once every 5 minutes'],
  [/^(\d+)분 (\d+)초 뒤에 다시 외칠 수 있어요$/,'You can shout again in $1 min $2 sec'],
  [/^진주 (\d+)개로 외쳤어요$/,'Shouted for $1 pearls'],
@@ -946,16 +940,12 @@ window.KEP=[
  [/^강사만 신청할 수 있는 글이에요$/,'Only instructors can apply to this post'],
  [/^강사만 연락할 수 있는 글이에요$/,'Only instructors can contact this poster'],
  [/^자격 인증을 한 사람만 (신청할|연락할|올릴) 수 있어요\.$/,(m,a)=>`only certified divers can ${{'신청할':'apply','연락할':'contact','올릴':'post'}[a]}.`],
- [/^(닉네임|성별)은 정한 날부터 1주일 동안 바꿀 수 없어요\.$/,(m,a)=>`You can't change your ${a==='닉네임'?'nickname':'gender'} for a week after setting it.`],
  [/^(\d+)일$/,'$1 days'],
  [/^뒤에 진주 (\d+)개로 바꿀 수 있어요\.$/,'later, you can change it for $1 pearls.'],
- [/^성별을 바꾸면 진주 (\d+)개를 써요\. 산 장비는 그대로이고, 다른 성별 전용 옷은 잠겨요\.$/,'Changing gender costs $1 pearls. Your gear stays, and outfits only for the other gender are locked.'],
- [/^진주 (\d+)개로 변경$/,'Change for $1 pearls'],
  [/^(.+) 헤어가 곧 진열돼요\.$/,(m,a)=>`${K(a)} hair is coming soon.`],
  [/^웨이트 (\d+)개$/,(m,n)=>n==='1'?'1 weight':`${n} weights`],
  [/^가진 (.+) 장비가 없어요\. 스토어에서 살 수 있어요\.$/,(m,a)=>`You have no ${K(a)}. You can buy some in the Store.`],
  [/^(\d+) 돌려받기$/,'Get $1 back'],
- [/^성별은 (\d+)일 뒤에 진주 (\d+)개로 바꿀 수 있어요$/,'You can change gender in $1 days for $2 pearls'],
  [/^진주 (\d+)개를 돌려드려요!$/,'you get $1 pearls back!'],
  [/^진주 (\d+)을 돌려드려요$/,'You get $1 pearls back'],
  [/^(.+)[은는] Lv(\d+)부터 살 수 있어요$/,(m,a,n)=>`${K(a)} can be bought from Lv${n}`],
@@ -1053,7 +1043,7 @@ Object.assign(window.KE,{"메쉬백팩": "Mesh backpack", "메쉬백팩 블랙":
 /* 2026-12-25 메쉬 슬링백 */
 Object.assign(window.KE,{"메쉬 슬링백": "Mesh sling bag", "메쉬 슬링백 라임": "Mesh sling bag Lime", "메쉬 슬링백 민트": "Mesh sling bag Mint", "메쉬 슬링백 스카이": "Mesh sling bag Sky", "메쉬 슬링백 라벤더": "Mesh sling bag Lavender", "메쉬 슬링백 핑크": "Mesh sling bag Pink"});
 /* 2026-12-25 단체사진 */
-Object.assign(window.KE,{"단체사진 찍기": "Take a group photo", "스팟에 모인 다이버와 줄 맞춰 한 장": "Line up with divers at the spot", "사진을 만드는 중이에요": "Making the photo"});
+Object.assign(window.KE,{"사진을 만드는 중이에요": "Making the photo"});
 
 /* 2026-12-25 강아지 산책 */
 Object.assign(window.KE,{"흰둥이":"Snowy","누렁이":"Amber","바둑이":"Patch","산책 가자! 멍!":"Let's go for a walk! Woof!","산책하기":"Walk","오늘의 퀘스트":"Today's quests","강아지 산책시키기":"Walk a dog","산책 중":"Walking","배에서 내린 뒤에 할 수 있어요":"You can do this after getting off the boat","산책 갈래? 멍!":"Walk with me? Woof!","또 가자! 멍!":"Let's go again! Woof!","그만하기":"Stop","해변으로 가요":"Head to the beach","중앙광장으로 가요":"Head to the plaza","푸드코트로 가요":"Head to the food court","수영장으로 가요":"Head to the pool","오락실로 가요":"Head to the arcade","아쿠아빌라로 가요":"Head to the Aqua Villa","강의실로 가요":"Head to the classroom","버디 매칭방으로 가요":"Head to Buddy Match","신나게 뛰고 있어요":"Running around happily","잠깐 쉬고 있어요":"Taking a short rest","냄새를 맡고 있어요":"Sniffing around","킁킁":"Sniff sniff","헥헥":"Pant pant"});
@@ -1081,14 +1071,23 @@ Object.assign(window.KE,{"닉네임·소개":"Nickname & intro","한 줄 소개"
 Object.assign(window.KE,{"대표 아쿠아리움":"Main aquarium","대표 아쿠아리움에 아직 생물이 없어요":"No creatures in your main aquarium yet","아쿠아리움에 아직 생물이 없어요":"No creatures in this aquarium yet","방명록 받기":"Accept posts","새 글":"New","한마디 남기기 (60자)":"Leave a message (60 chars)","아직 글이 없어요.":"No posts yet.","아직 남겨진 글이 없어요.":"No posts yet."});
 window.KEP.push([/^(.+)님의 방명록$/,(m,a)=>`${a}'s guestbook`],[/^(.+) 방명록 글$/,(m,a)=>`Post by ${a}`]);
 /* 2026-12-28 단체사진 앨범 · 공식 사진 */
-Object.assign(window.KE,{"사진 스팟에서 나가 공식 사진을 찍지 않았어요": "You left the photo spot, so you're not in the official photo", "사진첩에 담지 못했어요. 사진을 저장해 주세요": "Couldn't add it to your album. Please save the photo", "단체사진": "Group photos", "공식 사진": "Official photos", "공식": "Official", "공식 사진에서 빠지기": "Leave official photos", "모든 공식 사진에서 나를 빼기": "Remove me from all official photos", "이 사진에서 나를 빼기": "Remove me from this photo", "이 사진에서 나를 뺐어요": "You were removed from this photo", "모든 공식 사진에서 나를 뺐어요": "You were removed from all official photos", "빼지 못했어요. 인터넷 연결을 확인해 주세요": "Couldn't remove you. Please check your connection", "이 사진에서 빠졌어요": "You're no longer in this photo", "이 사진 지우기": "Delete this photo", "사진을 찾지 못했어요": "Couldn't find the photo", "불러오지 못했어요. 인터넷 연결을 확인해 주세요": "Couldn't load. Please check your connection", "메인 맵에서 볼 수 있어요": "Available on the main map", "레벨, 진주, 구매한 옷과 헤어, 훈련기록, 로그북, 사진첩, 아쿠아리움이 모두 지워지고 되돌릴 수 없어요.": "Your level, pearls, purchased outfits and hair, training records, logbook, photo album and aquarium will all be deleted. This can't be undone.", "공식 사진 보기": "See official photos", "내가 나온 공식 단체사진": "Official group photos you're in", "사진첩": "Photo album", "사진첩에 담았어요 ›": "Saved to your photo album ›", "훈련": "Training", "사진 없이 남은 기록을 지울까요?": "Delete the records without a photo?", "이 사진을 지울까요?": "Delete this photo?", "모든 공식 사진에서 나를 뺄까요?": "Remove yourself from all official photos?", "빼기": "Remove"});
-window.KEP.push([/^Lv(\d+)에 아쿠아빌라가 열리면 언제든 다시 볼 수 있어요$/,'Open it any time once the Aqua Villa unlocks at Lv$1'],[/^사진첩이 (\d+)장을 넘어 가장 오래된 사진을 지웠어요$/,'Your album went over $1 photos, so the oldest one was removed'],[/^사진 없이 남은 기록 \((\d+)\)$/,'Records without a photo ($1)']);
+Object.assign(window.KE,{"사진 스팟에서 나가 공식 사진을 찍지 않았어요": "You left the photo spot, so you're not in the official photo", "단체사진": "Group photos", "공식 사진": "Official photos", "공식": "Official", "이 사진 지우기": "Delete this photo", "사진을 찾지 못했어요": "Couldn't find the photo", "불러오지 못했어요. 인터넷 연결을 확인해 주세요": "Couldn't load. Please check your connection", "메인 맵에서 볼 수 있어요": "Available on the main map", "레벨, 진주, 구매한 옷과 헤어, 훈련기록, 로그북, 사진첩, 아쿠아리움이 모두 지워지고 되돌릴 수 없어요.": "Your level, pearls, purchased outfits and hair, training records, logbook, photo album and aquarium will all be deleted. This can't be undone.", "공식 사진 보기": "See official photos", "사진첩": "Photo album", "사진첩에 담았어요 ›": "Saved to your photo album ›", "훈련": "Training", "이 기기에 없는 사진의 기록을 지울까요?": "Delete records of photos not on this device?", "이 사진을 지울까요?": "Delete this photo?", "빼기": "Remove"});
+window.KEP.push([/^Lv(\d+)에 아쿠아빌라가 열리면 언제든 다시 볼 수 있어요$/,'Open it any time once the Aqua Villa unlocks at Lv$1'],[/^이 기기에 없는 사진 \((\d+)\)$/,'Photos not on this device ($1)']);
 /* 2026-12-28 공식 사진 보관 답 */
-Object.assign(window.KE,{"곧 공식 단체사진을 찍어요": "Official group photo coming up", "보관하는 것": "What we keep", "날짜, 닉네임, 차림, 회원 번호": "Date, nickname, outfit, member number", "공식 사진 다시 보기": "Viewing them again", "보는 사람": "Who can see", "사진에 나온 회원, 운영자": "Members in it, admins", "보관 기간": "How long", "탈퇴하거나 뺄 때까지": "Until you leave or remove it", "이 사진부터 앨범에 남길까요?": "Keep photos from this one on?", "방금 찍은 사진부터 앨범에 남길게요": "We'll keep your official photos from this one", "10분이 지나 이 사진은 남길 수 없어요": "It's been over 10 minutes, so this photo can't be kept", "지금은 이 사진을 남길 수 없어요": "This photo can't be kept right now", "답을 저장하지 못했어요. 인터넷 연결을 확인해 주세요": "Couldn't save your answer. Please check your connection"});
-Object.assign(window.KE,{"앨범에 보관돼요. 싫으면 스팟에서 나가세요": "Kept in the album. Leave the spot to skip it", "5분 뒤 공식 단체사진이에요\n사진 스팟 안에 서 있으면 자동으로 찍혀요\n앨범에 보관돼요. 싫으면 스팟에서 나가세요": "Official group photo in 5 minutes\nStand in the photo spot to be in it\nKept in the album. Leave the spot to skip it", "곧 공식 단체사진을 찍어요\n앨범에 보관돼요. 싫으면 스팟에서 나가세요": "Official group photo coming up\nKept in the album. Leave the spot to skip it", "공식 사진을 앨범에 남길까요?": "Keep official photos?", "공식 사진 보관": "Keep official photos", "남기지 않아도 사진은 찍히고, 언제든 바꿀 수 있어요": "Photos are taken either way. Change anytime", "남기지 않기": "Don't keep", "다음 공식 사진부터 앨범에 남길게요": "We'll keep your official photos from the next one", "공식 사진을 앨범에 남기지 않을게요": "We won't keep your official photos", "고르지 않으면 남기지 않아요": "Not kept unless you choose", "남기지 않기로 바꿔도 지난 사진은 남아요": "Past photos stay even if you change this", "오늘 공식 사진에는 지금 나만 있어요": "You're the only one in today's photo for now", "아직 없어요. 08:50, 12:50에 스팟에서 찍어요": "None yet. Taken at the spot at 08:50, 12:50", "이 사진에서 나를 뺄까요?": "Remove yourself from this photo?", "되돌릴 수 없어요": "This can't be undone", "사진첩을 열 수 없어요. 사진은 바로 저장하세요": "Can't open the album. Save photos right away", "이 휴대폰에만 있어요. 남길 사진은 저장하세요": "Only on this phone. Save ones to keep", "사진 스팟에서 단체사진을 찍으면 담겨요": "Group photos from the photo spot go here"});
+Object.assign(window.KE,{"보는 사람": "Who can see"});
+Object.assign(window.KE,{"남기지 않기": "Don't keep", "아직 없어요. 08:50, 12:50에 스팟에서 찍어요": "None yet. Taken at the spot at 08:50, 12:50", "되돌릴 수 없어요": "This can't be undone", "사진첩을 열 수 없어요. 사진은 바로 저장하세요": "Can't open the album. Save photos right away", "이 휴대폰에만 있어요. 남길 사진은 저장하세요": "Only on this phone. Save ones to keep"});
 Object.assign(window.KE,{"다른 곳에서 로그인해 로그아웃됐어요": "Logged out: new login elsewhere", "대전 방 코드": "Battle room code", "쓰던 앱의 마린커넥트 대전에서 코드로 들어가기": "Use it in Marine Connect battle in your app", "쓰던 앱의 트리플매치 대전에서 코드로 들어가기": "Use it in Triple Match battle in your app", "코드 복사": "Copy code", "여기서 로그인": "Log in here", "여기서 로그인하면 쓰던 앱은 로그아웃돼요": "Logging in here logs out your app", "방 코드를 복사했어요": "Room code copied", "복사하지 못했어요. 코드를 적어 주세요": "Couldn't copy. Please write the code down"});
 /* 2026-12-28 로그인을 마치지 못했을 때 */
 Object.assign(window.KE,{"휴대폰 저장 공간이 부족해요": "Your phone is out of storage", "카카오 로그인을 마치지 못했어요.\n다시 해 주세요": "Couldn't finish Kakao login.\nPlease try again"});
 /* 2026-12-29 공식 사진 실패 알림 */
-Object.assign(window.KE,{"공식 사진에 남았는지 확인하지 못했어요": "Couldn't confirm you're in the official photo", "사진을 지우지 못했어요": "Couldn't delete the photo"});
+Object.assign(window.KE,{"사진을 지우지 못했어요": "Couldn't delete the photo"});
+/* 2026-12-29 사진 스팟 새 화면 */
+Object.assign(window.KE,{"손들기": "Wave", "오케이": "OK", "포즈": "Poses", "다음 공식 사진": "Next official photo", "오전 08:50": "08:50 AM", "오후 12:50": "12:50 PM", "내일 오전 08:50": "Tomorrow 08:50 AM", "오전 08:50 공식 사진": "08:50 AM official photo", "오후 12:50 공식 사진": "12:50 PM official photo", "공식 사진은 모두가 볼 수 있어요": "Everyone can see official photos", "공식 사진이 찍혔어요": "You're in the official photo", "사진이 찍혔어요": "Photo taken", "이 사진을 내 아쿠아빌라에도 남길까요?": "Keep it in your Aqua Villa too?", "저장하기": "Save", "이번 사진은 이미 찍혔어요": "This photo was already taken", "연결이 끊겨 확인하지 못했어요": "Connection lost, couldn't confirm", "이제 공식 사진은 모두가 볼 수 있어요": "Everyone can now see official photos", "원하지 않으면 존 밖으로 나가 주세요": "Step out of the zone if you'd rather not be in it", "공식 사진을 가져오면 여기에 담겨요": "Official photos you keep go here", "가져옴": "Kept", "사진을 만들지 못했어요": "Couldn't make the photo", "사진을 담지 못했어요. 저장하기로 남겨 주세요": "Couldn't add it. Please use Save", "사진첩이 가득 찼어요<br>가장 오래된 사진이 지워져요": "Your album is full.<br>The oldest photo will be removed", "사진첩이 가득 찼어요": "Your album is full", "가장 오래된 사진이 지워져요": "The oldest photo will be removed", "사진첩에 담았어요": "Saved to your photo album"});
+window.KEP.push([/^(\d+)분 뒤 공식 사진을 찍어요$/,'Official photo in $1 min']);
 Object.assign(window.KE,{"리조트 쓰레기를 주웠어요": "Picked up resort trash", "Lv10 달성했어요!": "I reached Lv10!", "첫 외치기는 무료로 남겨 둘게요": "Your first shout stays free", "첫 외치기 1회는 무료로 남아 있어요.": "Your first shout is still free.", "이번은 무료예요.": "This one is free."});
+/* 2026-12-29 닉네임·성별 바꾸기 팝업 */
+Object.assign(window.KE,{"바꾸기": "Change", "지금 쓰는 닉네임이에요": "That's already your nickname", "성별을 바꿨어요": "Gender changed", "남자 전용 옷과 헤어는 잠겨요": "Male-only outfits and hair will be locked", "여자 전용 옷과 헤어는 잠겨요": "Female-only outfits and hair will be locked", "남자 전용": "Male only", "여자 전용": "Female only", "남자 캐릭터만 쓸 수 있어요": "Only male characters can use this", "여자 캐릭터만 쓸 수 있어요": "Only female characters can use this"});
+window.KEP.push([/^(닉네임|성별)은 (\d+)일 뒤에 바꿀 수 있어요$/,(m,a,n)=>`You can change your ${a==='성별'?'gender':'nickname'} in ${n} ${n==='1'?'day':'days'}`],[/^지금 (\d+)개 있어요$/,'You have $1 now'],[/^진주 (\d+)개로 (닉네임|성별)을 바꿀까요\?$/,(m,n,a)=>`Change your ${a==='성별'?'gender':'nickname'} for ${n} pearls?`],[/^진주 (\d+)개$/,'$1 pearls']);
+Object.assign(window.KE,{"저승사자 한복": "Grim Reaper Hanbok", "저승사자 한복을 받았어요": "You got the Grim Reaper Hanbok", "한복과 함께 쓸 수 없어요": "Can't be worn with the hanbok", "한복은 벗었어요": "Hanbok taken off", "바지": "Pants", "치마": "Skirt"});
+Object.assign(window.KE,{"3·1절 세트": "March 1st Set", "3·1절 세트를 받았어요": "You got the March 1st Set", "3·1절 세트와 함께 쓸 수 없어요": "Can't be worn with the March 1st Set", "3·1절 세트는 벗었어요": "March 1st Set taken off", "두루마기": "Durumagi", "저고리": "Jeogori"});
+Object.assign(window.KE,{"정장 슈트": "Tuxedo Suit", "로열블루": "Royal blue", "스카이블루": "Sky blue", "에메랄드": "Emerald", "그린": "Green", "정장": "Suit", "넥타이": "Tie", "한 번 저장에 진주 10 (정장·넥타이 함께 바꿔도 10)": "10 pearls per save (suit and tie together is still 10)"});

@@ -41,7 +41,7 @@ update public.econ_items i set lv = v.lv from (values
   (17, 'suit_redcamo suit_ss02_bl suit_ss02_gd suit_ss02_pu suit_ss02_rd'),
   (20, 'g_bag_bk g_bag_lm g_bag_lv g_bag_mt g_bag_pk g_bag_sk g_fin_mono1'),
   (22, 'suit_mh_black suit_mh_blue suit_mh_purple suit_mh_red'),
-  (25, 'g_fin_night_carbon')
+  (25, 'g_fin_night_carbon suit_tux')
 ) v(lv, l) where i.item = any(string_to_array(v.l, ' '));
 
 -- 글자로 저장된 목록·표 읽기 (깨졌으면 빈 것)

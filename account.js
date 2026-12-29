@@ -133,11 +133,16 @@ function take(row,base,fresh){if(!fresh&&AC.wait())return false;AC.stop=true;con
   catch(e){LV.forEach(k=>L.removeItem(k));wipe();let ok=true;for(const k in all)try{s(k,all[k])}catch(x){ok=false}if(ok)for(const [k,v] of lv)if(v!=null)keep(k,v);AC.stop=false;if(!fresh&&!warned){warned=true;AC.say('휴대폰 저장 공간이 부족해요')}return false}
   keep('ac_base',js(T));next();return true}
 const table=()=>sb.from('player_saves');
-const one=f=>(job=job.then(f,f).catch(()=>false));/* 한 번에 하나씩 */
+/* 창끼리도 한 번에 하나씩 (2026-12-29): 한 창이 서버와 맞추는 동안 다른 창은 차례를 기다림. LKW만큼 기다려도 안 오면(그 창이 매달리거나 얼었음) 차례를 넘겨받아 그대로 함. 화면을 떠날 때(lkQ까지)는 기다리지 않음. navigator.locks가 없으면 전처럼 바로 */
+const LKW=4000;let lkQ=0,lkGo=null;
+const lk=f=>{const N=navigator.locks;if(!N||Date.now()<lkQ)return f();return new Promise((ok,no)=>{let p=null,t=0;
+  const run=()=>{if(p)return p;clearTimeout(t);lkGo=null;p=Promise.resolve().then(f);p.then(ok,no);return p=p.catch(()=>{})},ask=o=>{try{N.request('ac_sync',o,run).catch(run)}catch(e){run()}};
+  lkGo=run;t=setTimeout(()=>{run();ask({steal:true})},LKW);ask({})})};
+const one=f=>(job=job.then(()=>lk(f)).catch(()=>false));/* 한 번에 하나씩 */
 const same=(rev,d)=>{s('ac_rev',rev);s('ac_sent',hash(d));keep('ac_base',js(d));tryOff()};
 const mineOf=(d,y)=>!!y&&[...new Set([...Object.keys(d),...Object.keys(y)])].every(k=>d[k]===y[k]||k==='wr_own2'||k.startsWith('whales:')||FIX.some(f=>f[1]===k));/* 서버 기록이 내가 보낸 것(서버가 고친 것만 다름)인가 */
 const raw=d=>{const o={};for(const k in d||{})if(MINE.test(k)&&!DEV.test(k)&&!LOCAL.test(k)&&typeof d[k]==='string')o[k]=d[k];return o};
-async function pull(){const r=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(r.error||!AC.own())return false;
+async function pull(){const rv=g('ac_rev'),r=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(r.error||!AC.own()||g('ac_rev')!==rv)return false;
   if(!r.data||r.data.rev===+g('ac_rev')){if(!r.data)s('ac_rev',0);if(!g('ac_tn'))tryOff();return true}/* 표시(ac_tn)가 있는 저장은 늦게 도착할 수 있으므로 지우지 않고, push가 같은 것을 같은 표시로 다시 보냄 (2026-12-28 1차 감사) */
   const T=clean(r.data.data),y0=jp(g('ac_try')),y=y0&&clean(y0),tn=g('ac_tn'),in1=!!tn&&devs(r.data.data[DK]).some(v=>v[0]===g('ac_dev')&&v[1]===tn)/* 보낸 것이 들어갔나: 저장 표시로 확실히 앎 */,b0=jp(g('ac_base')),mine=y0&&tn?in1:mineOf(raw(r.data.data),y0&&raw(y0))/* 표시가 없던 옛 저장. 내가 보낸 것인지는 지난 날짜 기록까지 든 원본끼리 비교 (2026-12-28): 한쪽만 빼면 내 것인 줄 몰라 진주가 두 번 더해지고, 둘 다 빼면 다른 기기가 날짜 기록만 바꾼 것을 내 것으로 알아 진주를 잃음 */;if(mine&&hash(T)===hash(y)){devIn(r.data.data);same(r.data.rev,T);return true}/* 보낸 것이 저장됐는데 답만 못 받은 경우 */
   const now=pick(send);if(hash(now)===hash(T)&&(!b0||hash(clean(b0))===hash(T))/* 두 곳이 우연히 똑같이 번 것이면 합침 */){devIn(r.data.data);same(r.data.rev,T);return true}return take(r.data,mine?y:b0||(hash(now)===g('ac_sent')?now:null))}
@@ -150,9 +155,9 @@ async function push(){if(!live||!AC.own())return false;if(refix&&AC.wait())retur
   if(r.error&&r.error.code==='23503'){await clear('이미 탈퇴한 계정이에요');return false}/* 다른 기기에서 이미 탈퇴함 */
   if(r.error&&r.error.code!=='23505'){const c=r.error.code||'',st=+r.status||0;if(/^(22|23)/.test(c)||st>=400&&st<500&&![401,403,408,429].includes(st))tryOff();/* 서버가 내용 때문에 거절한 것(너무 큼·못 받는 글자)은 들어갔을 리 없으므로 다시 보내지 않음: 다음에는 지금 기록으로. 끊김·시간 초과·서버 고장은 그대로 다시 보냄 */if(!warned&&navigator.onLine){warned=true;AC.say('기록을 서버에 저장하지 못했어요.\n잠시 뒤 다시 저장할게요')}return false}
   if(r.error||!r.data.length){await pull();return false}
-  keep(DK,st);same(r.data[0].rev,data);warned=false;refix=false;
+  if((+g('ac_rev')||0)!==rev)return false;keep(DK,st);same(r.data[0].rev,data);warned=false;refix=false;
   /* 2026-12-23 저장 검사(docs/supabase_econ.sql): 서버가 진주·XP나 한 번 받은 표시를 고쳐 저장했으면 서버 기록을 받아 맞춤 */
-  const v=r.data[0];if(FIX.some(([a,k])=>(v[a]??null)!==(data[k]??null))){const f=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(!AC.own())return false;if(!f.error&&f.data&&!take(f.data,data)){refix=true;s('ac_sent','')}}/* 훈련 중이면 끝난 뒤 다시 맞춤 */
+  const v=r.data[0];if(FIX.some(([a,k])=>(v[a]??null)!==(data[k]??null))){const f=await table().select('data,rev').eq('user_id',AC.uid).maybeSingle();if(!AC.own())return false;if(!f.error&&f.data&&f.data.rev===v.rev&&+g('ac_rev')===v.rev&&!take(f.data,data)){refix=true;s('ac_sent','')}}/* 훈련 중이면 끝난 뒤 다시 맞춤 */
   return y?push():true}
 /* 스토어에서 사기·중고로 팔기 (2026-12-28, docs/supabase_buy.sql econ_buy2·econ_sell2): 서버가 저장된 기록에서 진주·물건을 한 번에 바꾸고, 바꾼 칸(x.d)을 돌려줌. 저장과 한 줄로 세워 서로 끼어들지 않음.
    답을 못 받으면 한 번 더 물음(서버는 또 빼거나 주지 않고 같은 답을 줌). 그래도 못 받거나 그사이 다른 곳이 저장했으면 서버 기록과 합침 — 화면이 새로 열리고 바뀐 진주·물건이 들어 있음 */
@@ -160,8 +165,8 @@ const lim=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r({error:{code:'slow'
 AC.deal=(fn,arg,done)=>one(async()=>{if(!live||AC.stop||!await push()||AC.stop||refix)return{e:'net'};
   const rev=+g('ac_rev')||0,b=jp(g('ac_base'))||pick(send);let r;for(let i=0;i<2;i++){try{r=await lim(sb.rpc(fn,arg))}catch(e){r={error:{code:''}}}if(!r.error||r.error.code==='PGRST202')break}
   if(!AC.own())return{e:'net'};if(r.error&&r.error.code==='PGRST202')return{e:'soon'};const x=r.data;if(!r.error&&x&&x.e)return x;
-  if(r.error||!x||!x.mine||x.rev!==rev+1){keep('ac_try',js(b));await pull();return{e:'net'}}
-  same(x.rev,{...b,...x.d});if(done)done(x);/* 화면의 진주·물건도 여기서 바로: 한 겹이라도 늦으면 그 틈에 줄 서 있던 저장이 사기 전 진주를 올려 값이 두 번 빠졌음 (2026-12-28 1차 감사) */return x});
+  if(r.error||!x||!x.mine||x.rev!==rev+1){if(!g('ac_try')&&(+g('ac_rev')||0)===rev)keep('ac_try',js(b));/* 기다리는 사이 옆 창이 저장했거나 저장하는 중이면 그 창의 기록을 낡은 것으로 덮지 않음 (2026-12-29 1차 감사) */await pull();return{e:'net'}}
+  if((+g('ac_rev')||0)===rev)same(x.rev,{...b,...x.d});if(done)done(x);/* 화면의 진주·물건도 여기서 바로: 한 겹이라도 늦으면 그 틈에 줄 서 있던 저장이 사기 전 진주를 올려 값이 두 번 빠졌음 (2026-12-28 1차 감사) */return x});
 const FIX=[['p','wr_pearl'],['x','wr_exp'],['w','wr_welcome'],['gr','wr_grad'],['sp','wr_sprefund'],['cf','wr_cfref'],['t','wr_tm'],['mf','wr_mcfix']],SEL='rev,'+FIX.map(([a,k])=>a+':data->>'+k).join(',');
 async function enter(uid){/* 새로 로그인: 서버 기록을 먼저 받아 본 뒤에 기기 기록을 바꿈 */
   const r=await table().select('data,rev').eq('user_id',uid).maybeSingle();if(r.error)throw r.error;if(!AC.own())return;/* 다른 창이 먼저 들어왔으면 새로 열어 그대로 이어 감 */
@@ -228,5 +233,5 @@ const netErr=e=>!!e&&(e.name==='AuthRetryableFetchError'||navigator.onLine===fal
   if(live)start(fresh);else done();/* 방금 enter에서 받은 기록이면 다시 받지 않음 */
   setInterval(()=>{if(!document.hidden)look()},10000);/* 새 쪽지·방명록 알림 확인 20초마다 (2026-12-21, 전에는 1분) */
   const tick=()=>{if(!AC.own())return;if(live)one(push);else relink()};setInterval(tick,20000);addEventListener('online',tick);
-  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop){if(!document.hidden)relink();return}if(document.hidden)tick();else{one(async()=>{if(await push())await pull()});look(1)}})})();
+  document.addEventListener('visibilitychange',()=>{if(!live||AC.stop){if(!document.hidden)relink();return}if(document.hidden){lkQ=Date.now()+1500;if(lkGo)lkGo();tick()}else{lkQ=0;one(async()=>{if(await push())await pull()});look(1)}})})();
 })();

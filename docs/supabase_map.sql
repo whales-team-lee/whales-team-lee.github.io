@@ -28,8 +28,10 @@ create or replace function public.map_own_fix(w jsonb, o jsonb) returns jsonb la
 declare g jsonb; ot text := w->>'ot'; sc text := w->>'sc'; need text; k text; v text; nw integer; begin
   if w is null or jsonb_typeof(w) <> 'object' then return w; end if;
   if o is null or jsonb_typeof(o) <> 'array' then o := '[]'; end if;
-  need := case ot when 'basic' then 'suit_basic' when 'wcamo' then 'suit_camo' when 'wredcamo' then 'suit_redcamo' when 'tank' then 'suit_tank'
+  need := case ot when 'basic' then 'suit_basic' when 'wcamo' then 'suit_camo' when 'wredcamo' then 'suit_redcamo' when 'tank' then 'suit_tank' when 'tux' then 'suit_tux'
     when 'mh' then 'suit_mh_' || coalesce(sc, '') when 'ss01' then 'suit_ss01_' || coalesce(sc, '') when 'ss02' then 'suit_ss02_' || coalesce(sc, '')
+    when 'js' then 'suit_js'   -- 2026-12-29 저승사자 한복 (sc: m 바지형·갓, f 치마형·족두리)
+    when 'm31' then 'suit_m31'   -- 2026-12-29 3·1절 세트 (sc: m 두루마기, f 저고리·치마)
     when 'glide' then null else '-' end;
   if need is not null and not (o ? need) then w := (w - 'pc') || '{"ot":"glide","sc":"purple"}'; end if;
   if (w->>'nh') in ('space_buns','high_bun','hush','long_wavy','ponytail','meshhat','cathood_white','cathood_pink','perm','allback','pomade','wolf','dread','mushroom',
@@ -84,7 +86,7 @@ exception when others then return '{}'; end $$;
 
 -- 내 자리를 알리고, 가까운 다이버 20명의 자리를 받는다
 create or replace function public.map_sync(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my real; s jsonb; pts jsonb; n integer; nk text; begin
+declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my real; s jsonb; pts jsonb; n integer; nk text; z boolean; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_closed(me) then return '{"e":"soon"}'; end if;
   mx := public.map_num(p->'x', -20, 560); my := public.map_num(p->'y', -20, 560);
@@ -108,6 +110,9 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
     'b', case when p->>'b' in ('game','chat','train') then p->>'b' end,
     -- 2026-12-25: 산책시키는 강아지(2026-12-27 여섯 마리)와 동작 (Lv10부터 — 레벨은 아래 update에서 확인)
     'dg', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') then p->>'dg' end, 'da', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') and p->>'da' in ('run','rest','sniff') then p->>'da' end));
+  -- 2026-12-29: 사진 스팟(반지름 4.5 = m13/walk.json photo.r) 안에서 고른 포즈. 존 밖이면 저절로 빠짐
+  z := (mx - 169) ^ 2 + (my - 145) ^ 2 < 20.25;
+  if z and p->>'q' in ('wave','ok','v','heart','sit') then s := s || jsonb_build_object('q', p->>'q'); end if;
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
   n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
   update public.map_here set x = mx, y = my, st = case when lv >= 10 then s else s - 'dg' - 'da' end, act_at = case when act_n = n then act_at else now() end, act_n = n, at = now() where user_id = me;
@@ -116,11 +121,11 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
       || case when jsonb_typeof(p->'kv') = 'array' and p->'kv' ? (q.tag || ':' || left(md5(q.look::text), 6)) then '{}' else jsonb_build_object('k', q.look, 'v', left(md5(q.look::text), 6)) end), '[]')
     from (select * from public.map_here m where m.user_id <> me and m.at > now() - interval '12 seconds'
         and not exists(select 1 from public.chat_blocks k where k.user_id = me and k.target = m.user_id)
-      order by (m.x - mx) ^ 2 + (m.y - my) ^ 2 limit 20) q));
+      order by (m.x - mx) ^ 2 + (m.y - my) ^ 2 limit 20) q)) || case when z then jsonb_build_object('u', public.chat_tag(me)) else '{}' end;   -- u: 내 표시(사진 줄 순서를 미리보기에서도 같게)
 end $$;
 
 -- 2026-12-22 전송량 줄이기: 맵에 있을 때 2.5초마다 부르는 함수 하나. 맵 자리(m)와 함께, 때가 된 것만 같이 받음 (따로 부르면 응답마다 머리글이 붙어 전송량이 늘어남)
--- p.xt: st(작은 쓰레기) · sh {after}(외치기) · bt 슬롯(큰 쓰레기) · pb {after,h}(조약돌) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
+-- p.xt: st(작은 쓰레기, 2026-12-29부터 옛 화면만) · sh {after}(외치기) · bt 슬롯, br 몇 번째(큰 쓰레기) · pb {after,h}(조약돌) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
 create or replace function public.map_tick(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if auth.uid() is null then return '{"e":"login"}'; end if;
@@ -131,7 +136,7 @@ declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if x ? 'st' then begin r := r || jsonb_build_object('st', public.st_sync()); exception when others then r := r || '{"st":{"e":"x"}}'; end; end if;
   if x ? 'pb' then begin r := r || jsonb_build_object('pb', public.peb_sync(coalesce(x->'pb', '{}'))); exception when others then r := r || '{"pb":{"e":"x"}}'; end; end if;   -- 조약돌 (docs/supabase_peb.sql, 2026-12-23)
   if x ? 'bo' then begin r := r || jsonb_build_object('bo', public.boat_sync(coalesce(x->'bo', '{}') - 'op')); exception when others then r := r || '{"bo":{"e":"x"}}'; end; end if;
-  if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1))); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
+  if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1), (x->>'br')::integer)); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
   return r;
 end $$;
 

@@ -2,7 +2,7 @@
 -- 먼저 docs/supabase.sql → docs/supabase_chat.sql 을 실행해 둔 상태여야 한다(chat_ban 함수를 씀).
 -- 카카오 회원은 모두 같은 큰 쓰레기 2개(해변 왼쪽 끝·오른쪽 끝)를 본다. 비회원은 지금처럼 자기 기기에서만 치운다.
 -- 규칙 (CLAUDE.md 5장·진주경제 문서, 2026-12-21 채팅): 혼자 1배 · 2명 2배 · 3명 4배, 최대 3명, 진행률 50% 전까지만 새로 참여,
---   끝나는 순간 옆에서 치우고 있던 사람만 보상(각자 전부, 혼자/함께에 따라 다름), 치우면 30분 뒤 새 쓰레기.
+--   끝나는 순간 옆에서 치우고 있던 사람만 보상(각자 전부, 혼자/함께에 따라 다름), 치우면 1분 뒤 같은 쪽 끝에 새 쓰레기 (2026-12-29 대표, 전에는 30분).
 --   2026-12-23: 보상(진주·XP)과 하루 2회(한국 날짜, 계정마다)는 서버가 정함 — bt_sync가 돌려주는 w의 p·x·n, 3번째부터 full
 --   걸리는 시간: 플라스틱 더미 30분, 나머지 1시간 (혼자 기준). 게임은 4초마다 bt_sync를 부른다.
 --   2026-12-25: 치우던 중 소식이 끊기면(다른 앱·화면 꺼짐·게임 닫음) 마지막 소식부터 10분(bt_hold)까지 자리를 지키고 시간도 흐른다.
@@ -90,7 +90,7 @@ declare r record; n integer; t timestamptz; e timestamptz; pp double precision; 
         exit when n = 0;
         e := least(e, now()); rt := public.bt_rate(n);
         if pp + extract(epoch from e - t) * rt >= need then          -- 이 구간 안에서 끝남: 그때 자리에 있던 사람이 보상
-          fin := t + make_interval(secs => greatest(0, need - pp) / rt) + interval '30 minutes';
+          fin := t + make_interval(secs => greatest(0, need - pp) / rt) + interval '1 minute';
           insert into public.bt_wins(slot, round, user_id, kind, team)
             select r.slot, r.round, user_id, r.kind, n > 1 from public.bt_people where slot = r.slot and round = r.round and until > t
             on conflict do nothing;
@@ -111,7 +111,9 @@ end $$;
 
 -- 게임이 4초마다: p_slot = 지금 치우는 쓰레기(0·1) · -1 걸어서 떠남 · -2 보기만(자리는 그대로). 예전 게임은 안 치울 때 늘 -1
 -- 두 쓰레기 상태를 돌려줌. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
-create or replace function public.bt_sync(p_slot integer default -1) returns jsonb language plpgsql security definer set search_path = '' as $$
+-- 2026-12-29: p_round = 게임이 보고 있던 쓰레기 번호. 나가 있는 동안 새 쓰레기로 바뀌었으면(1분 뒤 나옴) 멀리서 참여되지 않게. 옛 화면은 안 보냄(전처럼)
+drop function if exists public.bt_sync(integer);
+create or replace function public.bt_sync(p_slot integer default -1, p_round integer default null) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; q integer := coalesce(p_slot, -2); w jsonb := '[]'; r2 record; c smallint; pay integer[];
   d date := (now() at time zone 'Asia/Seoul')::date; begin
   if me is null then return '{"e":"login"}'; end if;
@@ -122,6 +124,7 @@ declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smalli
   perform public.bt_adv();
   if q in (0, 1) then
     select * into s from public.bt_slots where slot = q;
+    if p_round is not null and p_round <> s.round then s.done := true; end if;
     -- 나가 있는 동안 끝나고 새 쓰레기로 바뀜: 새 자리는 멀리 있으므로 이번에는 참여시키지 않음
     update public.bt_people set until = seen + interval '10 seconds' where user_id = me and slot = q and round < s.round and until > seen + interval '10 seconds';
     if found then s.done := true; end if;
