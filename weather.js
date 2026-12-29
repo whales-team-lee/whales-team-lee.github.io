@@ -64,7 +64,7 @@ function* snowCap(im,w,h,{leaf,flower,cap}){
  /* 옆으로 이어지지 않은 가는 줄은 지움 */
  for(let y=0;y<H;y++){if(!(y&63))yield;for(let x=0;x<W;){if(!o[(y*W+x)*4+3]){x++;continue}let e=x;while(e<W&&o[(y*W+e)*4+3])e++;if(e-x<6)for(let i=x;i<e;i++)o[(y*W+i)*4+3]=0;x=e}}
  g.putImageData(O,0,0);const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').drawImage(v,0,0);v.width=v.height=0;return q}   /* 읽기용 그림은 버리고 그리기용으로 옮겨 둠 */
-const capOpt=e=>({leaf:!/^club_\d\d$|container|billboard|banner|parasol/.test(e),flower:/^(placed-(aquavilla|shop_gear|classroom)|nature|landscape|add-)|pot|flower/.test(e),cap:/^club_\d\d$/.test(e)?14:/^(nature|landscape)/.test(e)?12:/^placed|roof|container|billboard/.test(e)?9:6});
+const capOpt=e=>({leaf:!/^club_\d\d(-roof)?$|container|billboard|banner|parasol/.test(e),flower:/^(placed-(aquavilla|shop_gear|classroom)|nature|landscape|add-)|pot|flower/.test(e),cap:/^club_\d\d(-roof)?$/.test(e)?14:/^(nature|landscape)/.test(e)?12:/^placed|roof|container|billboard/.test(e)?9:6});
 /* 큰 건물 하나를 다 만들면 느린 휴대폰이 멈칫하므로, 화면마다 0.004초어치씩 나눠 만듦(capRun). 안 보이는 것은 오래된 순서로 비움 */
 const CAP=new Map(),JOB=[];let capMax=0;
 function cap(o,im){const v=CAP.get(o.src);if(!v){CAP.set(o.src,{at:T});JOB.push([o.src,snowCap(im,o.w,o.h,capOpt(o.el))]);return null}v.at=T;return v.width?v:null}
@@ -93,7 +93,7 @@ function step(){[vw,vh,dpr]=E.vs();T=performance.now();const raw=(T-last)/1000||
  const W0=S.W;S.W=cl(S.W+(q[1]?dt/90:S.play?-dt/1.5:-dt/600));                        /* 눈은 1분 반에 걸쳐 쌓이고, 그치면 10분에 걸쳐 녹음 */
  if(W0>0&&!S.W)capFree(true);else if(CAP.size>70&&T-freeAt>1000){freeAt=T;capFree(false)}}
 /* 빛이 나는 물건만 한 번 추려 둠(물건 수가 바뀌면 다시) */
-const lights=objs=>LN===objs.length?LT:(LN=objs.length,LT=objs.filter(o=>/^(streetlamp|statue)|campfire/.test(o.el)||G[o.el]||BB[o.el]||CLUB&&/^club_\d\d$/.test(o.el)));
+const lights=objs=>LN===objs.length?LT:(LN=objs.length,LT=objs.filter(o=>/^(streetlamp|statue)|campfire|_lamp$/.test(o.el)||G[o.el]||BB[o.el]||CLUB&&/^club_\d\d$/.test(o.el)));
 function post(objs){if(!E||!S.on)return;const t0=performance.now(),s=cam.s,n=lit(),nt=night();
  let a=amb(S.h,S.rise);const dy=1-nt*.75;a=mix(a,[a[0]*.80,a[1]*.84,a[2]*.89],S.C*dy);a=mix(a,[a[0]*.78,a[1]*.83,a[2]*.92],S.R*dy);if(S.W)a=mix(a,[a[0]*1.06,a[1]*1.07,a[2]*1.09].map(v=>Math.min(255,v)),S.W*nt);
  if(a[0]<253||a[1]<253||a[2]<253){const k=.25,w=Math.ceil(vw*k),h=Math.ceil(vh*k);if(!lb){lb=document.createElement('canvas');lg=lb.getContext('2d')}if(lb.width!==w||lb.height!==h){lb.width=w;lb.height=h}
@@ -105,14 +105,14 @@ function post(objs){if(!E||!S.on)return;const t0=performance.now(),s=cam.s,n=lit
     if(G[o.el])for(const q of G[o.el])L(o.x+q[0],o.y+q[1],q[2],q[3],q[4]);
     if(BB[o.el])L(o.x+138,o.y+165,250,WHITE,.8);
     if(CLUB&&/^club_\d\d$/.test(o.el)){L(o.x+o.w*.3,o.y+o.h*.72,o.w*.5,WARM,.95);L(o.x+o.w*.72,o.y+o.h*.72,o.w*.5,WARM,.9);L(o.x+o.w*.5,o.y+o.h*.98,o.w*.62,WARM,.7)}
-    if(/campfire/.test(o.el))L(o.x+45,o.y+40,240,[255,150,70],1);if(/^statue/.test(o.el))L(o.x+o.w/2,o.y+o.h*.6,170,WHITE,.8)}
+    if(/_lamp$/.test(o.el)){L(o.x+o.w/2,o.y+o.h-10,170,WARM,.9);L(o.x+o.w/2,o.y+18,75,WHITE,.8)}if(/campfire/.test(o.el))L(o.x+45,o.y+40,240,[255,150,70],1);if(/^statue/.test(o.el))L(o.x+o.w/2,o.y+o.h*.6,170,WHITE,.8)}
    if(!CLUB)for(const q of POOL){L((q[0]+q[4])/2,(q[1]+q[5])/2,(q[4]-q[0])*.62,[90,190,235],.8)}
    const[px,py]=E.me();if(T<fla)L(px,py-30,300,[255,250,238],.85*nt);else L(px,py-20,105,[150,160,190],.55*nt);
    for(const[x,y]of E.tri())L(x,y-26,62,[190,190,190],.8*nt);lg.globalAlpha=1}
   soft();cx.globalCompositeOperation='multiply';cx.drawImage(lb,0,0,vw,vh);sharp();cx.globalCompositeOperation='source-over'}
  /* 전구와 창의 번짐 */
  if(n>.02){cx.globalCompositeOperation='lighter';const g=(x,y,r,c,p)=>{const sx=X(x),sy=Y(y),q=r*s;if(sx<-q||sy<-q||sx>vw+q||sy>vh+q)return;cx.globalAlpha=cl(p*n);cx.drawImage(glow(c),sx-q,sy-q,q*2,q*2)};
-  for(const o of lights(objs)){if(/^streetlamp/.test(o.el)){g(o.x+17,o.y+14,30,WARM,.95);g(o.x+17,o.y+120,130,[255,170,80],.2)}else if(G[o.el]&&o.x<cam.x+vw/s+200&&o.x+o.w>cam.x-200)for(const q of G[o.el])g(o.x+q[0],o.y+q[1],q[2]*.75,q[3],.13);if(CLUB&&/campfire/.test(o.el))g(o.x+45,o.y+30,70,[255,140,60],.5+.12*Math.sin(T/90))}
+  for(const o of lights(objs)){if(/^streetlamp/.test(o.el)){g(o.x+17,o.y+14,30,WARM,.95);g(o.x+17,o.y+120,130,[255,170,80],.2)}else if(G[o.el]&&o.x<cam.x+vw/s+200&&o.x+o.w>cam.x-200)for(const q of G[o.el])g(o.x+q[0],o.y+q[1],q[2]*.75,q[3],.13);if(CLUB&&/_lamp$/.test(o.el))g(o.x+o.w/2,o.y+18,28,WARM,.9);if(CLUB&&/campfire/.test(o.el))g(o.x+45,o.y+30,70,[255,140,60],.5+.12*Math.sin(T/90))}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
  if(!CLUB)sea(nt);
  /* 구름 그림자 */

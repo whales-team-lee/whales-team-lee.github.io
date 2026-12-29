@@ -19,9 +19,11 @@ SX, SY, ROAD, EDGE = 17.7, 12.0, 4.0, 3.0    # 땅 크기, 땅 사이 길 폭, �
 GATE = (5.25, 6.75)                       # 출입구: 땅의 오른쪽 앞 변(x = SX)에서 y가 이 사이
 JEJU = 'club_01'                          # 운영전고칠것: 팀 이름 '제주 숨비'와 벽 광고 글은 가상. 이 땅의 1층 흰 건물 대신 제주 돌집(종류 4). 명예의 전당 왼쪽 뒤, 앞에 검은 건물
 TEAMS = {'club_15': 'light', 'club_08': 'hanok', 'club_11': 'bali',
-         'club_03': 'greek', 'club_09': 'cont', 'club_14': 'log'}   # 운영전고칠것: 팀 이름(등대지기·달빛잠영·망고다이브·코발트숨·부두다이브·모닥불다이브)과 벽 광고 글은 가상
+         'club_03': 'greek', 'club_09': 'cont', 'club_14': 'log',
+         'club_05': 'ship', 'club_07': 'brick', 'club_12': 'glass'}   # 운영전고칠것: 팀 이름(등대지기·달빛잠영·망고다이브·코발트숨·부두다이브·모닥불다이브·노을나루·골목다이브·온실다이브)과 벽 광고 글은 가상
 #   예시 건물 더하기: teams/이름.svg(묶음 plot·rear·body·props·fence + 끝 글자)와 teams/이름.json(막힘표, 단위 m)을 넣고 위 표에 '땅': '이름' 한 줄 → svg·serve·pack 다시.
 #   막힘표의 이름표(id) 하나가 그림 하나. 건물에 딸린 낮은 디딤판(높이 0.25m 이하)은 막지 않고, 바닥 묶음(연못·풀장)은 막기만 함. 원래 있던 건물은 저절로 빠짐
+#   사람 머리 위로 나온 지붕(배 이물·차양)은 묶음 roof로 따로: 막지 않고, 그 밑에 선 사람을 가림
 LEV = [[3, 1, 2, 3, 1], [2, 3, 0, 2, 3], [1, 2, 3, 1, 2]]      # 건물 종류: 원본과 같은 순서(왼쪽 → 오른쪽). 0 = 명예의 전당
 HALL = -7                                 # 명예의 전당을 뒤로 옮긴 거리(v). 둥근 단의 앞쪽이 땅을 0.23m 넘던 것 → 5.95m씩으로 땅 안에
 RX, RY = 1.5 * SX + ROAD + EDGE, 2.5 * SY + 2 * ROAD + EDGE  # 걷는 마름모의 반 폭(m)
@@ -41,6 +43,7 @@ def team(name):
         k, i, h, b = q['묶음'][:-1], q['id'], q['높이'], [q['x0'], q['x1'], q['y0'], q['y1']]
         if k == 'body' and h <= .25: continue
         if k != 'plot': pic.setdefault(i, [q['묶음'], b])
+        if k == 'roof': continue
         if k == 'body': high = max(high, h)
         block.append((b, dict(body=.22, plot=.1, props=.12).get(k, .15)))
     return pic, block, high
@@ -161,7 +164,7 @@ def pack(wd, out):
         g = lambda q, r=r: [q[0] - r, q[1] + r, q[2] - r, q[3] + r]
         if n in TEAMS.values():
             pic, bl, high = team(n); block += [g(mv(q), e) for q, e in bl]
-            for k, (_, q) in pic.items(): put(f'{n}_{k}', i if k.startswith('body') else i + '-' + k, mv(q), u, v)
+            for k, (_, q) in pic.items(): put(f'{n}_{k}', i if k.startswith('body') else i + '-roof' if k.startswith('roof') else i + '-' + k, mv(q), u, v)
         else: put(f'body{n}', i, mv(BODY[n]), u, v, g(mv(BODY[n])))
         for k, q in PROP.get(n, {}).items(): put(k, i + '-' + k, mv(q), u, v, g(mv(q), .12))
         for k, q in RAIL.get(n, {}).items(): put(k, i + '-' + k, mv(q), u, v)
