@@ -47,7 +47,9 @@ declare g jsonb; ot text := w->>'ot'; sc text := w->>'sc'; need text; k text; v 
     end loop;
     if g->>'nclip' is null then g := g - 'nmode'; end if;
     v := g->>'fin';
-    if v is not null and not (o ? (case when v = 'mermaid' then 'g_fin_mermaid_' || coalesce(g->>'rail', '') else 'g_fin_' || v end)) then g := g - 'fin' - 'rail' - 'fdir'; end if;
+    -- 2026-12-29: 아이스핀 화이트·블랙은 상품 하나라 둘 중 하나만 가져도 됨. pk 풋포켓 색, bl 블레이드 색
+    if v is null or not (case when v = 'mermaid' then o ? ('g_fin_mermaid_' || coalesce(g->>'rail', '')) when v in ('ice_white', 'ice_black') then o ? 'g_fin_ice_white' or o ? 'g_fin_ice_black' else o ? ('g_fin_' || v) end) then g := g - 'fin' - 'rail' - 'fdir' - 'pk' - 'bl';
+    elsif v = 'night_carbon' and coalesce(g->>'rail', '') not in ('black', 'white') then g := g || '{"rail":"black"}'; end if;   -- 나이트 카본핀 레일은 블랙·화이트만
     if g->>'shoe' is not null and not (o ? ('g_shoe_' || (g->>'shoe'))) then g := g - 'shoe'; end if;
     if jsonb_typeof(g->'belt') = 'object' then
       if not (o ? 'g_belt') then g := g - 'belt';
@@ -71,10 +73,11 @@ declare w jsonb; r jsonb; g jsonb; gg jsonb; o jsonb; begin
   -- 2026-12-22: 체인지로브(robe)·하드케이스(hcase)도
   -- 2026-12-22: 노즈클립(nclip)·노즈클립 차림(nmode)도
   -- 2026-12-23: 메쉬백팩(bag)도
+  -- 2026-12-29: 핀 풋포켓(pk)·블레이드(bl) 색도
   -- 2026-12-25: 마스크를 머리에 올린 것(mup)도. 게임에 새 차림 값을 더하면 아래 목록에도 더할 것
   g := w->'gear';
   if jsonb_typeof(g) = 'object' then
-    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','mup','dc','fin','rail','fdir','shoe','robe','bag','hcase','nclip','nmode']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
+    gg := (select coalesce(jsonb_object_agg(k, g->>k), '{}') from unnest(array['mask','mup','dc','fin','rail','pk','bl','fdir','shoe','robe','bag','hcase','nclip','nmode']) k where (g->>k) ~ '^[a-z0-9_]{1,24}$');
     if jsonb_typeof(g->'belt') = 'object' and (g->'belt'->>'band') ~ '^#[0-9a-fA-F]{6}$' and (g->'belt'->>'buckle') ~ '^#[0-9a-fA-F]{6}$' then
       gg := gg || jsonb_build_object('belt', jsonb_build_object('band', g->'belt'->>'band', 'buckle', g->'belt'->>'buckle',
         'ws', coalesce((select jsonb_agg(e) from (select e from jsonb_array_elements_text(case when jsonb_typeof(g->'belt'->'ws') = 'array' then g->'belt'->'ws' else '[]' end) with ordinality q(e, i) where e ~ '^#[0-9a-fA-F]{6}$' and i <= 5) z), '[]')));

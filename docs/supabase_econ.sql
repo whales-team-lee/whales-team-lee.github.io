@@ -93,6 +93,7 @@ insert into public.econ_items(item, price) values
   ('g_dc_white', 550),
   ('g_fin_aurora_cool', 300),
   ('g_fin_aurora_warm', 300),
+  ('g_fin_basic', 350),
   ('g_fin_bi2', 450),
   ('g_fin_ice_black', 200),
   ('g_fin_ice_white', 200),

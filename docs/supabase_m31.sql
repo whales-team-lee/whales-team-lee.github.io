@@ -77,7 +77,9 @@ declare g jsonb; ot text := w->>'ot'; sc text := w->>'sc'; need text; k text; v 
     end loop;
     if g->>'nclip' is null then g := g - 'nmode'; end if;
     v := g->>'fin';
-    if v is not null and not (o ? (case when v = 'mermaid' then 'g_fin_mermaid_' || coalesce(g->>'rail', '') else 'g_fin_' || v end)) then g := g - 'fin' - 'rail' - 'fdir'; end if;
+    -- 2026-12-29: 아이스핀 화이트·블랙은 상품 하나라 둘 중 하나만 가져도 됨. pk 풋포켓 색, bl 블레이드 색
+    if v is null or not (case when v = 'mermaid' then o ? ('g_fin_mermaid_' || coalesce(g->>'rail', '')) when v in ('ice_white', 'ice_black') then o ? 'g_fin_ice_white' or o ? 'g_fin_ice_black' else o ? ('g_fin_' || v) end) then g := g - 'fin' - 'rail' - 'fdir' - 'pk' - 'bl';
+    elsif v = 'night_carbon' and coalesce(g->>'rail', '') not in ('black', 'white') then g := g || '{"rail":"black"}'; end if;   -- 나이트 카본핀 레일은 블랙·화이트만
     if g->>'shoe' is not null and not (o ? ('g_shoe_' || (g->>'shoe'))) then g := g - 'shoe'; end if;
     if jsonb_typeof(g->'belt') = 'object' then
       if not (o ? 'g_belt') then g := g - 'belt';

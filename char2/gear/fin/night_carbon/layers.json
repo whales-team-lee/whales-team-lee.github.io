@@ -49,9 +49,6 @@
   "default": "black",
   "colors": {
    "white": "#ffffff",
-   "pink": "#ed5099",
-   "blue": "#179dda",
-   "red": "#f14c51",
    "black": "#232330"
   }
  },
@@ -70,5 +67,23 @@
  "strap": {
   "style": "cross",
   "kit": "핀_공통끈 V3"
+ },
+ "tint": {
+  "pk": {
+   "default": "black",
+   "colors": {
+    "white": {
+     "#1c1f26": "#f1f2f1",
+     "#171920": "#d9dde3",
+     "#080a10": "#8d96a5",
+     "#343842": "#c3cad4",
+     "#07080e": "#8d96a5",
+     "#656974": "#8d98a8",
+     "#1d2027": "#f1f2f1",
+     "#494d56": "#8d98a8"
+    },
+    "black": {}
+   }
+  }
  }
 }

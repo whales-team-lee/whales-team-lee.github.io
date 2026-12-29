@@ -80,5 +80,27 @@
    "black": "#232330"
   }
  },
- "name": "아이스핀 (흰 풋포켓)"
+ "name": "아이스핀 (흰 풋포켓)",
+ "tint": {
+  "pk": {
+   "default": "white",
+   "colors": {
+    "white": {},
+    "blue": {
+     "#fffefd": "#2b78dc",
+     "#d4dee6": "#215294",
+     "#9eacba": "#bfd6f4",
+     "#ffffff": "#2b78dc",
+     "#b4c3ce": "#bfd6f4"
+    },
+    "red": {
+     "#fffefd": "#be2f2d",
+     "#d4dee6": "#7c2428",
+     "#9eacba": "#ecc1c0",
+     "#ffffff": "#be2f2d",
+     "#b4c3ce": "#ecc1c0"
+    }
+   }
+  }
+ }
 }

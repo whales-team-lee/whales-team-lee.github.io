@@ -64,5 +64,55 @@
   "back_over": "back_over_up",
   "left_behind": "left_behind_up",
   "right_behind": "right_behind_up"
+ },
+ "tint": {
+  "pk": {
+   "default": "black",
+   "colors": {
+    "white": {
+     "#1a1d26": "#f1f2f1",
+     "#10131b": "#c3cad4",
+     "#323847": "#d5dbe3",
+     "#78808c": "#8d98a8",
+     "#474c57": "#8d98a8",
+     "#20212a": "#f1f2f1",
+     "#20232d": "#f1f2f1",
+     "#525c6a": "#8d98a8"
+    },
+    "black": {}
+   }
+  },
+  "rail": {
+   "default": "mint",
+   "colors": {
+    "white": {
+     "#41d3c4": "#f4f6f8",
+     "#ecf7f5": "#f4f6f8"
+    },
+    "gold": {
+     "#41d3c4": "#f0b93a",
+     "#ecf7f5": "#f0b93a"
+    },
+    "blue": {
+     "#41d3c4": "#179dda",
+     "#ecf7f5": "#179dda"
+    },
+    "pink": {
+     "#41d3c4": "#ed5099",
+     "#ecf7f5": "#ed5099"
+    },
+    "mint": {
+     "#ecf7f5": "#41d3c4"
+    },
+    "red": {
+     "#41d3c4": "#e0423f",
+     "#ecf7f5": "#e0423f"
+    },
+    "orange": {
+     "#41d3c4": "#f58a3c",
+     "#ecf7f5": "#f58a3c"
+    }
+   }
+  }
  }
 }

@@ -70,5 +70,31 @@
  "strap": {
   "style": "cross",
   "kit": "핀_공통끈 V3"
+ },
+ "tint": {
+  "pk": {
+   "default": "white",
+   "colors": {
+    "black": {
+     "#fffefa": "#1a1d26",
+     "#e2e5e5": "#171923",
+     "#b2b2ad": "#080a10",
+     "#b5b5b1": "#10131b",
+     "#d3d9df": "#363c49",
+     "#676976": "#080a10",
+     "#a2a7af": "#787f8a"
+    },
+    "purple": {
+     "#fffefa": "#8e5ccd",
+     "#e2e5e5": "#6b489c",
+     "#b2b2ad": "#402f61",
+     "#b5b5b1": "#5e408b",
+     "#d3d9df": "#ae8adb",
+     "#676976": "#402f61",
+     "#a2a7af": "#ddcef0"
+    },
+    "white": {}
+   }
+  }
  }
 }

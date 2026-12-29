@@ -33,7 +33,7 @@ update public.econ_items i set lv = v.lv from (values
   (6, 'hair_cathood_pink hair_cathood_white hair_meshhat'),
   (7, 'g_shoe_clog_black g_shoe_clog_lavender g_shoe_clog_lemon g_shoe_clog_mint g_shoe_clog_pink g_shoe_clog_sky'),
   (8, 'g_hcase_black g_hcase_blue g_hcase_desert_tan g_hcase_orange g_hcase_silver g_hcase_yellow g_mask_jjapollo_black g_mask_jjapollo_black_blue g_mask_jjapollo_black_pink g_mask_jjapollo_black_purple g_mask_jjapollo_white g_mask_jjapollo_white_gold g_mask_jjapollo_white_pink g_mask_jjapollo_white_purple'),
-  (10, 'g_fin_mermaid_blue g_fin_mermaid_mint g_fin_mermaid_orange g_fin_mermaid_pink g_fin_mermaid_purple g_mask_haenyeo_black g_mask_haenyeo_white g_nclip_aqua g_nclip_azure g_nclip_black g_nclip_clear g_nclip_lime g_nclip_navy g_nclip_orange g_nclip_ruby suit_basic'),
+  (10, 'g_fin_basic g_fin_mermaid_blue g_fin_mermaid_mint g_fin_mermaid_orange g_fin_mermaid_pink g_fin_mermaid_purple g_mask_haenyeo_black g_mask_haenyeo_white g_nclip_aqua g_nclip_azure g_nclip_black g_nclip_clear g_nclip_lime g_nclip_navy g_nclip_orange g_nclip_ruby suit_basic'),
   (11, 'g_robe_a g_robe_bb g_robe_nv g_robe_ol g_robe_or g_robe_pl g_robe_rd g_robe_sk g_robe_tl'),
   (12, 'g_bag_s_lm g_bag_s_lv g_bag_s_mt g_bag_s_pk g_bag_s_sk'),
   (13, 'suit_camo suit_ss01_bk suit_ss01_mt suit_ss01_pk suit_ss01_pu suit_ss01_wh suit_ss01_ye'),
@@ -68,6 +68,7 @@ declare me uuid := auth.uid(); pr integer; need integer; d jsonb; rv integer; ow
   select price, lv into pr, need from public.econ_items where item = p_item;
   if pr is null then return '{"e":"item"}'; end if;
   n := case when coalesce(w.done, false) then 0 else pr end;   -- 전에 값을 냈는데 저장에 없는 것은 값 없이 돌려줌
+  if n > 0 and p_item in ('g_fin_ice_white', 'g_fin_ice_black') and own ?| array['g_fin_ice_white', 'g_fin_ice_black'] then return '{"e":"item"}'; end if;   -- 2026-12-29 아이스핀은 상품 하나: 옛 화면에서 남은 한 가지를 또 사지 않게
   if n > 0 and need > (select x.lv from public.chat_who(me) x) then return '{"e":"lv"}'; end if;
   if public.econ_int(d->>'wr_pearl') < n then return '{"e":"gem"}'; end if;
   val := case when n > 0 then n else w.price end;
@@ -138,6 +139,7 @@ declare me uuid := auth.uid(); pr integer; need integer; wait bigint; d jsonb; b
   select data into d from public.player_saves where user_id = me for update;
   if d is null then return '{"e":"save"}'; end if;
   if exists (select 1 from public.econ_own where user_id = me and item = p_item) then return '{"ok":true,"had":true}'; end if;
+  if p_item in ('g_fin_ice_white', 'g_fin_ice_black') and (public.econ_arr(d->>'wr_own2') ?| array['g_fin_ice_white', 'g_fin_ice_black'] or exists (select 1 from public.econ_own where user_id = me and item in ('g_fin_ice_white', 'g_fin_ice_black'))) then return '{"e":"item"}'; end if;
   if need > (select w.lv from public.chat_who(me) w) then return '{"e":"lv"}'; end if;
   select coalesce(sum(price), 0) into wait from public.econ_own where user_id = me and not done and at > now() - interval '10 minutes';  -- 샀지만 아직 저장에 안 들어온 것
   if public.econ_int(d->>'wr_pearl') - wait < pr then return '{"e":"gem"}'; end if;
