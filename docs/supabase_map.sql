@@ -114,7 +114,7 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
     -- 2026-12-25: 산책시키는 강아지(2026-12-27 여섯 마리)와 동작 (Lv10부터 — 레벨은 아래 update에서 확인)
     'dg', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') then p->>'dg' end, 'da', case when p->>'dg' in ('white','yellow','baduki','black','choco','gray') and p->>'da' in ('run','rest','sniff') then p->>'da' end));
   -- 2026-12-29: 사진 스팟(반지름 4.5 = m13/walk.json photo.r) 안에서 고른 포즈. 존 밖이면 저절로 빠짐
-  z := (mx - 169) ^ 2 + (my - 145) ^ 2 < 20.25;
+  z := (mx - 97) ^ 2 + (my - 140) ^ 2 < 20.25;
   if z and p->>'q' in ('wave','ok','v','heart','sit') then s := s || jsonb_build_object('q', p->>'q'); end if;
   if s->>'a' = 'sit' then s := s || jsonb_build_object('s', jsonb_build_array(coalesce(public.map_num(p->'s'->0, -2, 3), 0), case when p->'s'->1 = '1' then 1 else 0 end, coalesce(public.map_num(p->'s'->2, -3, 3), 0.12), coalesce(public.map_num(p->'s'->3, -3, 3), 0.12))); end if;
   n := coalesce(public.map_num(p->'n', 0, 1000000), 0)::integer;
@@ -143,7 +143,7 @@ declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   return r;
 end $$;
 
--- 단체사진 (2026-12-25): 사진 스팟(게임 좌표 169, 145 = m13/walk.json photo) 3 m 안에 있는 회원을 100명까지. 찍을 때만 부름, 저장하지 않음
+-- 단체사진 (2026-12-25, 지금은 옛 화면만 부름. 자리도 옛 자리 그대로 둠): 옛 사진 스팟(게임 좌표 169, 145) 3 m 안에 있는 회원을 100명까지. 찍을 때만 부름, 저장하지 않음
 --   모두의 사진에서 줄이 같게 순서는 날짜와 표시(tag)로 정함. 내가 스팟에 없으면 빈 목록. 게임·채팅·훈련 화면을 연 사람, 차단한 사람은 뺌
 create or replace function public.photo_people() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := auth.uid(); begin

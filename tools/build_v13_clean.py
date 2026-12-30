@@ -208,8 +208,8 @@ TREE_MOVE = {'nature-029': (147.0 - 125.5, 192.0 - 185.8),
 # 2026-12-23 사용자: 단체사진 스팟 깃발(97.5, 94 m)을 보트 입장 스팟(76.5, 72.5 m)과 같은 줄, 오른쪽 8 m(84.5, 72.5 m)로. 게임 walk.json photo (169, 145)
 # OLD=1 이면 옛 자리·옛 산호 (바뀐 곳만 맵 조각에 덮으려고 옛 그림과 비교할 때만)
 OLD = os.environ.get('OLD') == '1'
-if not OLD:
-    TREE_MOVE['beach-activity-flag'] = (84.5 - 97.5, 72.5 - 94.0)
+# 2026-12-30: 깃발과 점선은 바닥에 굽지 않음(게임이 따로 그림, tools/photo_spot.py). 스팟은 산호 바다 앞 (97, 140)
+s = strip_group(s, 'beach-activity-flag')
 for gid, (dxm, dym) in TREE_MOVE.items():
     dxp, dyp = 32 * (dxm - dym), 16 * (dxm + dym)
     for g_ in (gid, 'shadow-' + gid):

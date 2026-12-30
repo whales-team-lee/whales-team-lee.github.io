@@ -33,11 +33,11 @@ declare me uuid := auth.uid(); n timestamp := now() at time zone 'Asia/Seoul'; t
   select * into r from public.photo_pics p where p.day = v_d and p.slot = v_s;
   if not found and p_new and extract(minute from t) * 60 + extract(second from t) < 3090 then
     -- 부른 회원도 지금 존 안이어야 함 (반지름 4.5 = m13/walk.json photo.r, map_sync와 같게)
-    if not exists(select 1 from public.map_here m where m.user_id = me and m.at > now() - interval '8 seconds' and (m.x - 169) ^ 2 + (m.y - 145) ^ 2 < 20.25) then return '{"e":"out"}'; end if;
+    if not exists(select 1 from public.map_here m where m.user_id = me and m.at > now() - interval '8 seconds' and (m.x - 97) ^ 2 + (m.y - 140) ^ 2 < 20.25) then return '{"e":"out"}'; end if;
     -- 줄 순서는 표시(tag) 순 (게임 미리보기와 같게). 100명이 넘으면 깃발에 가까운 100명, 부른 회원은 늘 들어감
     select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('k', q.look, 'q', q.st->>'q')) order by q.tag collate "C"), array_agg(q.user_id) into v_l, ids
-      from (select m.user_id, m.tag, m.look, m.st from public.map_here m where m.at > now() - interval '8 seconds' and (m.x - 169) ^ 2 + (m.y - 145) ^ 2 < 20.25
-        order by (m.user_id = me) desc, (m.x - 169) ^ 2 + (m.y - 145) ^ 2 limit 100) q;
+      from (select m.user_id, m.tag, m.look, m.st from public.map_here m where m.at > now() - interval '8 seconds' and (m.x - 97) ^ 2 + (m.y - 140) ^ 2 < 20.25
+        order by (m.user_id = me) desc, (m.x - 97) ^ 2 + (m.y - 140) ^ 2 limit 100) q;
     insert into public.photo_pics(day, slot, solo, l) values (v_d, v_s, jsonb_array_length(v_l) = 1, v_l) on conflict do nothing;   -- 먼저 온 부름이 적는 중이면 끝나기를 기다림
     if found then insert into public.photo_hits(user_id, day, slot) select u, v_d, v_s from unnest(ids) u on conflict do nothing;
       delete from public.photo_hits x where (x.day, x.slot) <> (v_d, v_s); end if;   -- 지우기 예약이 한 번 빠졌어도 지난 회차 표시가 남지 않게

@@ -197,7 +197,7 @@ declare d jsonb; w jsonb; x numeric; need numeric; begin
   begin
     x := coalesce((d->>'wr_exp')::numeric, 0);
     while lv < 99 loop
-      need := case when lv < 10 then 100 + 30 * (lv - 1) else round(370 + 0.5 * (lv - 10) ^ 2) end;
+      need := case when lv < 10 then 100 + 30 * (lv - 1) else round(370 + 0.5 * (lv - 10) * (lv - 10)) end;
       exit when x < need; x := x - need; lv := lv + 1;
     end loop;
   exception when others then lv := 1; end;

@@ -300,7 +300,7 @@ pxb, pyb = round((BUDDY_O[0] + 8.6) * U, 2), round((BUDDY_O[1] + .55) * U, 2)
 portals.append({'id': 'buddy', 'type': 'scene', 'label': '버디 매칭방', 'x': pxb, 'y': pyb, 'marker': True})
 tri.append(['buddy', pxb, pyb, '버디 매칭방', False])
 flag = MAP['beachActivityFlag']
-photo = {'x': 169.0, 'y': 145.0, 'r': flag['circleDiameterM'] / 2 * U}   # 2026-12-23 사용자: 깃발을 입장 스팟 오른쪽 8 m로 (tools/build_v13_clean.py TREE_MOVE 'beach-activity-flag')
+photo = {'x': 97.0, 'y': 140.0, 'r': 4.5}   # 2026-12-30 대표: 산호 바다 앞으로. 점선·깃발은 tools/photo_spot.py가 만들고 게임이 따로 그림
 # 길 끝 안내 (숙소·NEW 맵): 바닥 글씨 자리
 # 2026-12-08: 숙소가 아쿠아빌라로 옮겨 숙소 길 끝(exit-south-east)은 없앰 (길이 아쿠아빌라 앞에서 끝남)
 exits = [{'id': r['exitId'], 'text': r['text'], 'x': r['worldCenterM'][0] * U, 'y': (179.85 if r['exitId'] == 'exit-south-west' else r['worldCenterM'][1]) * U}
@@ -369,7 +369,7 @@ xs, ys = [q[0] for q in bp], [q[1] for q in bp]
 sea_tri = [t for t in tri if t[0] == 'sea'][0]
 trash = {'kinds': tk, 'poly': bp, 'box': [min(xs), max(xs), min(ys), max(ys)],
          # 놓지 않는 곳: 바다 입장 스팟, 사진 스팟(깃발), 마필고수, 로컬다이버가 거니는 물가
-         'avoid': [[sea_tri[1], sea_tri[2], 6], [photo['x'], photo['y'], photo['r'] + 4], [npc['mfg'][0], npc['mfg'][1], 3], [npc['t185'][0], npc['t185'][1], 3]],
+         'avoid': [[sea_tri[1], sea_tri[2], 6], [photo['x'], photo['y'], 7.0], [npc['mfg'][0], npc['mfg'][1], 3], [npc['t185'][0], npc['t185'][1], 3]],
          'avoidRect': [npc['localArea']]}
 # 큰 쓰레기 자리 후보 (CLAUDE.md: 해변 좌우 끝쪽 랜덤). 화면 왼쪽 끝·오른쪽 끝 해변에서
 # 주변 2m가 모두 걸을 수 있고, 입장 스팟·사진 스팟·NPC·파라솔·깃발 배너와 떨어진 곳
