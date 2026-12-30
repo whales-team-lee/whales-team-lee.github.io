@@ -970,6 +970,45 @@ PATCH += [
   ('src/arena2.css', "#lobby>.hero{width:118px;", "#lobby>.hero{min-height:44px;object-fit:contain;width:118px;"),
 ]
 
+PATCH += [
+  # 56. (2026-12-30) 대전 중 10초 넘게 끊기면 화면이 먼저 '접속 실패'로 끝내 돌아올 수 없던 것 → 계속 다시 붙음(15초 뒤에는 2초마다).
+  #     끊긴 사람이 지는 시간은 서버 규칙 그대로(tools/mc-match, 10초+SEEN): 그 안에 돌아오면 이어 하고, 넘었으면 서버가 준 결과를 보여 줌. 2:2에서 빠진 뒤에도 경기가 이어지는 중이면(expired) 빠졌다고 알림.
+  #     경기 화면에서는 #note가 안 보여 끊긴 줄 모르던 것 → 아래쪽에 '재접속 중…' 알약(recon)
+  ('src/arena.ts', "if(!trial&&Date.now()-lastContact<10000){note.textContent=RECON}else error()}finally{busy--}",
+   "if(!trial&&e?.message!=='expired'){note.textContent=RECON;recon(begun)}else if(!trial)out2();else error()}finally{busy--}"),
+  ('src/arena.ts', "let beat=0\nsetInterval(()=>{if(!trial&&!begun&&++beat%2)return/* 기다리는 동안은 1초마다 */;",
+   "let beat=0\nsetInterval(()=>{if(!trial&&!begun&&++beat%2)return/* 기다리는 동안은 1초마다 */;if(!trial&&begun&&Date.now()-lastContact>15000&&++beat%4)return/* 오래 끊겼으면 2초마다 */;"),
+  ('src/arena.ts', "out=r;if(note.textContent===RECON)note.textContent='';", "out=r;recon(false);if(note.textContent===RECON)note.textContent='';"),
+  ('src/arena.ts', "async function lost(){\n playing=false;",
+   "let RC:HTMLElement|null=null\nfunction recon(on:boolean){\n if(!on){RC?.remove();RC=null;return}if(RC)return\n"
+   " RC=document.createElement('div');RC.setAttribute('role','status');RC.textContent=RECON\n"
+   " RC.style.cssText='position:fixed;left:50%;bottom:3.5%;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:86vw;background:#FFFDF8;border:2px solid #008183;border-radius:14px;padding:8px 16px;font:900 14px/1.45 Noto Sans KR,sans-serif;color:#123F50;text-align:center;pointer-events:none'\n document.body.append(RC)\n}\n"
+   "function out2(){\n recon(false);note.textContent='';playing=false;token='';sessionStorage.removeItem(sessionKey);main.classList.remove('playing');document.body.classList.remove('ar-urgent')\n"
+   " info(pop,tr('연결 끊김','Disconnected'),tr('연결이 오래 끊겨 경기에서 빠졌어요','You were disconnected too long and left the match'))\n"
+   " pop.onclose=()=>location.replace('./arena.html?mode=2')\n}\nasync function lost(){\n recon(false);playing=false;"),
+  # 결과를 볼 수 있는 것은 끊겼던 사람뿐(스스로 나가면 화면을 떠남): '경기를 나갔어요' → 트리플매치와 같은 글
+  ('src/arena.ts', "r.forfeited?tr('경기를 나갔어요','You left the match')", "r.forfeited?tr('연결이 오래 끊겨서 졌어요','You were disconnected too long')"),
+]
+
+def link_ver(M):
+    """게임 안에서 서로 넘어가는 주소에도 리조트 index.html과 같은 번호(v)를 붙임 (2026-12-30): 화면(html)이 바뀌었는데 옛 html이 남은 휴대폰이 지워진 옛 js를 찾지 않게.
+    빌드 전에 고쳐야 js 파일 이름도 함께 바뀜. 번호는 index.html의 marine-connect 주소 6곳만 올리고 다시 빌드"""
+    import re
+    s = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+    v = re.findall(r"mcOpen\('(?:index|triple)\.html\?v=(\d+)'|'triple_arena\.html\?v=(\d+)'|'&v=(\d+)'\)|marine-connect/index\.html\?aqua=1&v=(\d+)|marine-connect/aqua\.html\?v=(\d+)", s)
+    v = [''.join(x) for x in v]; assert len(v) == 6 and len(set(v)) == 1, v
+    n = 0
+    for d in [os.path.join(M, 'src'), M]:
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(('.ts', '.html')): continue
+            p = os.path.join(d, f); s = open(p, encoding='utf-8').read()
+            t, k = re.subn(r"\./(index|stages|arena|gallery|solo|practice|triple(?:_[a-z]+)?)\.html(\?)?", lambda m: './' + m[1] + '.html?v=' + v[0] + ('&' if m[2] else ''), s)
+            t, j = re.subn(r'href=(["\'])\./\1', 'href="./index.html?v=' + v[0] + '"', t); k += j  # 홈으로
+            if k: open(p, 'w', encoding='utf-8').write(t); n += k
+    p = os.path.join(M, 'src', 'dexPage.ts'); s = open(p, encoding='utf-8').read(); a = ")+'?aqua=1'"; assert s.count(a) == 1  # 도감에서 돌아가는 주소: 이미 ?v= 가 붙었으므로 &
+    open(p, 'w', encoding='utf-8').write(s.replace(a, ")+'&aqua=1'"))
+    assert n > 30, n; print('link_ver', v[0], n)
+
 def add_triple(M):
     for f, a, b in TRIPLE_PATCH:
         p = os.path.join(M, f); s = open(p, encoding='utf-8').read()
@@ -1062,6 +1101,7 @@ def main():
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
     add_triple(M)
+    link_ver(M)
     one_font(M)
     T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
     pad_art(os.path.join(M, 'public'))  # 빌드 전에 있어야 모양 파일의 주소가 바르게 바뀜

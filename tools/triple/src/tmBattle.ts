@@ -98,7 +98,7 @@ async function sync(full=0){
   else{const got=Math.max(0,r.n-acked);picks=picks.slice(got);acked=r.n}
   if(r.foe)foe=r.foe;draw()
   if(r.out!==undefined){void finish(r);return}
- }catch(e:any){const m=e?.message;if(m==='session'){void lost();return}if(now()-contact>AWAY+2000){done({void:true,cut:true,sub:tr('인터넷 연결이 끊겨 경기를 이어갈 수 없어요.','The connection was lost.')});return}offline=true}
+ }catch(e:any){const m=e?.message;if(m==='session'){void lost();return}offline=true/* 끊겨도 여기서 끝내지 않고 계속 다시 붙음: 오래 끊겼으면 돌아왔을 때 서버가 결과를 알려 줌 (2026-12-30) */}
  finally{sending=false}
  if(again){again=false;void sync()}
 }
@@ -127,7 +127,7 @@ const clock=setInterval(()=>{if(!started&&!ended)say(offline?tr('다시 연결�
  say(offline?tr('다시 연결하는 중…','Reconnecting…'):now()<begin-5000?tr('곧 시작해요','Starting soon'):foe.gone?tr('상대가 나갔어요','Rival left'):over&&!me.done?tr('결과를 확인하는 중…','Checking the result…'):now()<shakeUntil?tr('잠깐 쉬어요 ','Wait ')+Math.ceil((shakeUntil-now())/1000):'')
  if(!l&&!over){over=true;void sync();setTimeout(()=>void sync(),GRACE+350)}
 },100)
-let next=now()+700;setInterval(()=>{if(ended||now()<next)return;next=now()+(!started?700:now()<begin?1500:offline||!left()?1200:SYNC);if(started&&now()<begin-300&&(!soft||now()>begin-900))return;void sync()},200)
+let next=now()+700;setInterval(()=>{if(ended||now()<next)return;next=now()+(!started?700:now()<begin?1500:offline&&now()-contact>AWAY?2500:offline||!left()?1200:SYNC);if(started&&now()<begin-300&&(!soft||now()>begin-900))return;void sync()},200)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync()})
 function done(x:any){if(ended)return;ended=true;clearInterval(clock);musicRate(1);sessionStorage.removeItem(KEY);sessionStorage.setItem('tm:end',JSON.stringify({code:S.code,demo:S.demo,score:[0,0],...x}));lobby()}
 const claim=()=>settle(S.token,n=>change(w=>{w.pearls+=n}))

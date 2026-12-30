@@ -766,7 +766,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인<em></em></button>  <button class="di" id="dBug" type="button" data-dact="bugadm"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고 확인<em></em></button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPho" type="button" data-dact="phoadm"><i><img src="logbook/icons/screenshot.svg" alt=""></i>공식 단체사진</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div></div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V223</div>
+ <div class="dver">V224</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -801,7 +801,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="special.js?v=2"></script><!-- 보물찾기(수·토)·고양이 찾기(일) -->
 <script src="account.js?v=1252"></script>
 <script src="album.js?v=7"></script><!-- 단체사진 앨범 (이 휴대폰에만) -->
-<script src="lang_en.js?v=1269"></script>
+<script src="lang_en.js?v=1270"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
 <script src="char2/gear/gear.js?v=1230"></script><!-- 2026-12-21 장비 5종 그리기 (gear.js 머리말) -->
 <script>
@@ -1708,8 +1708,8 @@ roomEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||
   else if(a==='wishadmok'){wishAdmin(true)}
   else if(a==='wishok'){wishOk(b)}
   else if(a==='wishadd'){wishSend()}
-  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1252" title="아쿠아리움 꾸미기" allow="autoplay"></iframe>`);roomEl.querySelector('.rx.back').dataset.act='gbaq';gFull()}/* 방명록 수조의 설정(톱니)에서 엶 = 마린커넥트 아쿠아리움(같은 수집 기록·진주). 닫으면 내 방명록 (2026-12-28 대표님, 전에는 아쿠아빌라 버튼) */
-  else if(a==='mconnect'){mcOpen('index.html?v=1252')}else if(a==='tmatch'){mcOpen('triple.html?v=1252','tm')}
+  else if(a==='myaqua'){if(TM&&!TM.done){TM.c.aqv=1;tmSave()}waveSet(false);window.WR_GAME='mc';store('whales:lang',LANG==='en'?'en':'ko');sub(`<iframe class="ldw mcw" data-aq="1" src="marine-connect/index.html?aqua=1&v=1253" title="아쿠아리움 꾸미기" allow="autoplay"></iframe>`);roomEl.querySelector('.rx.back').dataset.act='gbaq';gFull()}/* 방명록 수조의 설정(톱니)에서 엶 = 마린커넥트 아쿠아리움(같은 수집 기록·진주). 닫으면 내 방명록 (2026-12-28 대표님, 전에는 아쿠아빌라 버튼) */
+  else if(a==='mconnect'){mcOpen('index.html?v=1253')}else if(a==='tmatch'){mcOpen('triple.html?v=1253','tm')}
   else if(a==='sem'){const u=b.dataset.url;if(u){window.open(u,'_blank','noopener');return}toast('준비중');b.classList.add('soon');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('soon'),2200)}
   else if(a==='qretry'){if(G.gem<1){toast('진주가 모자라요. 출석·요가로 모아 보세요');return}const d=qDay();G.gem-=1;d.fail=0;store('wr_qd',JSON.stringify(d));save();drawStats();toast('진주 1개로 다시 도전해요');showQuiz()}
   else if(a==='soon'){toast('준비중')}
@@ -1903,7 +1903,7 @@ function aqMine(){try{const s=tmAq(),o=(jget('whales:local:wallet:v1',{})||{}).o
 const gaNo=t=>`<p class="gaq0"><img src="logbook/icons/whale.webp" alt="">${t}</p>`,gaBad='아쿠아리움을 불러오지 못했어요',gaIn=(a,me)=>!a?me?gaNo(gaBad):'':Object.keys(a.f||{}).length?`<div class="gaq" id="gbAq" role="img" aria-label="대표 아쿠아리움"></div>`:gaNo(me?'대표 아쿠아리움에 아직 생물이 없어요':'아쿠아리움에 아직 생물이 없어요'),
   gaHTML=(a,me)=>me?`<div class="gaqw">${gaIn(a,1)}<button type="button" class="gaqb" data-act="myaqua" aria-label="아쿠아리움 꾸미기"><img src="logbook/icons/settings.webp" alt=""></button></div>`:gaIn(a);
 function gaShow(a){const el=document.getElementById('gbAq');if(!el)return;gaFit();roomEl.scrollTop=0;const f=document.createElement('iframe'),bad=()=>{clearTimeout(t);if(el.closest('.gaqw'))el.outerHTML=gaNo(gaBad);else el.remove()},t=setTimeout(bad,15000);/* 못 받으면 방명록만, 내 것은 설정 버튼을 남김 */f.title='대표 아쿠아리움';f.tabIndex=-1;
-  f.onload=()=>{try{f.contentWindow.WR_AQ.show(a);clearTimeout(t);el.classList.add('on')}catch(e){bad()}};f.src='marine-connect/aqua.html?v=1252';el.append(f)}
+  f.onload=()=>{try{f.contentWindow.WR_AQ.show(a);clearTimeout(t);el.classList.add('on')}catch(e){bad()}};f.src='marine-connect/aqua.html?v=1253';el.append(f)}
 let gaW=0;function gaFit(){const el=document.getElementById('gbAq');if(!el)return;gaW=roomEl.clientWidth;const c=getComputedStyle(roomEl);roomEl.style.setProperty('--gah',Math.round((roomEl.clientHeight-(parseFloat(c.paddingTop)||0))*.75))}
 addEventListener('resize',()=>setTimeout(()=>{if(roomEl.clientWidth!==gaW)gaFit()},80));/* 돌렸을 때만 다시 잼: 자판이 올라와도 수조 높이는 그대로라 적는 칸이 튀지 않음 */
 /* u가 없으면 내 방명록. nest: 방명록에서 글쓴이의 방명록으로 건너감(뒤로 = 보던 방명록) */
@@ -3226,7 +3226,7 @@ function yogaTick(){const m=clockMin(),on=!!(P.sit&&P.sit.kind==='mat');
 var OSES={ph:[['am',530],['pm',770]],bo:[['am',540,545],['pm',780,785]]},osSaid={},osCd=null;
 function osDone(k){return jget('wr_oses_'+today(),[]).includes(k)}
 function osMark(k){const a=jget('wr_oses_'+today(),[]);if(a.includes(k))return false;a.push(k);store('wr_oses_'+today(),JSON.stringify(a));return true}
-/* q 고른 포즈(존에서 나가거나 사진이 정해지면 없어짐) · sh 찍는 중(서버 답을 기다림) · seen 화면이 뜬 회차 · did 끝난 회차 · arm 숫자 끝에 존 안이던 회차 · pend 보여 줄 사진 · mem 만들어 둔 사람 그림 · l 최근 공식 사진 여섯 장(lt 다시 받을 때, lk 받은 회차, lb 받는 중, le 못 받은 까닭, tb 작은 그림 그리는 중, tf 못 그린 것) · nt 바뀐 규칙 알림(1 묻는 중, 2 보여 줄 것, 3 끝) */
+/* q 고른 포즈(존에서 나가거나 사진이 정해지면 없어짐, 3·2·1 동안은 나갔다 와도 그대로) · sh 찍는 중(서버 답을 기다림) · seen 화면이 뜬 회차 · did 끝난 회차 · arm 숫자 끝에 존 안이던 회차 · pend 보여 줄 사진 · mem 만들어 둔 사람 그림 · l 최근 공식 사진 여섯 장(lt 다시 받을 때, lk 받은 회차, lb 받는 중, le 못 받은 까닭, tb 작은 그림 그리는 중, tf 못 그린 것) · nt 바뀐 규칙 알림(1 묻는 중, 2 보여 줄 것, 3 끝) */
 var PS={q:'',sh:0,seen:'',did:'',arm:'',armAt:0,pend:null,cur:null,mem:new Map(),nt:0,ntu:'',ntAt:0,tk:0,l:null,lt:0,lk:'',lb:0,le:'',tb:0,tf:new Set(),th:new Map(),box:''};
 const PQ={wave:['emote',0,1],ok:['emote',1,1],v:['photo',0,0],heart:['photo',0,1],sit:['sit',0,3]},PQN=[['wave','손들기'],['ok','오케이'],['v','브이'],['heart','하트'],['sit','앉기']];
 const PSCK='<i class="on"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.8 5.2l2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
@@ -3240,7 +3240,7 @@ function psWin(){const m=clockMin();for(const[id,t]of OSES.ph)if(m>=t-3&&m<t+5){
 function psLive(w=psWin()){return !!PS.sh||!!w&&w.left<=180&&PS.did!==w.s&&!osDone(w.k)}
 function psPo(w=psWin()){return !!w&&w.left>3&&psLive(w)&&psIn()}
 function photoTick(){if(CLUB)return;const n=performance.now();if(n-PS.tk<150)return;PS.tk=n;
-  const m=clockMin(),ins=psIn(),V=psView(),w=psWin(),day=today();if(!ins||!psLive(w))PS.q='';
+  const m=clockMin(),ins=psIn(),V=psView(),w=psWin(),day=today();if(!(ins||w&&w.left>0&&w.left<=3)||!psLive(w))PS.q='';/* 3·2·1 동안은 잠긴 포즈: 존을 잠깐 나갔다 와도 그대로 */
   if(!ins&&!riding()&&!BO.fl&&Math.hypot(P.x-PHOTO.x,P.y-PHOTO.y)<40)for(const[id,t]of OSES.ph){const s=day+id;if(m>=t-5&&m<t-.5&&!osSaid[s]&&!osDone('ph_'+id)){osSaid[s]=1;toast('5분 뒤 공식 단체사진이에요\n사진 스팟 안에 서 있으면 자동으로 찍혀요')}}
   if(ins)psNote();
   if(V){psTime(V,m,w);psAlb()}else if(PS.mem.size&&!roomOpen&&!PS.pend)PS.mem.clear();
@@ -3269,6 +3269,7 @@ const psXp=(k,see)=>{if(!osMark(k))return;if(see)setTimeout(()=>reward(10,0,'공
 async function psShoot(w,first){PS.sh++;try{await psShoot1(w,first)}finally{PS.sh--;PS.q=''}}/* 사진이 정해질 때까지는 포즈를 그대로 알림: 먼저 지우면 다른 회원이 부른 사진에 빠짐 */
 async function psShoot1(w,first){const see=onMap()||!!psView(),u=AC.uid;if(first&&see)psFlash();
   if(!acIn()){if(!first){if(w.left>-60&&see)toast('이번 사진은 이미 찍혔어요');return}PS.pend={d:w.d,s:w.id,guest:1,l:rpAdd([{me:1,k:JSON.parse(JSON.stringify(G.wear)),q:PS.q}],{d:w.d,s:w.id})};psXp(w.k,see);return}
+  if(first&&PS.q!==(OT.pq||'')){/* 잠긴 포즈가 아직 서버에 안 닿았으면 먼저 알리고 부름(길어도 2.5초) */OT.sent=OT.wait=0;for(const t=Date.now();PS.q!==(OT.pq||'')&&otOn()&&Date.now()-t<2500;)await new Promise(ok=>setTimeout(ok,60))}
   let r;const t0=Date.now();for(let i=0;i<5&&(!i||Date.now()-t0<9000);i++){await new Promise(ok=>setTimeout(ok,i?[900,2000,3000,4000][i-1]:400));r=await chRpc('photo_take',{p_new:first});if(u!==AC.uid||!acIn()||AC.stop)return;const e=r.err||r.d&&r.d.e;if(e==='out')OT.sent=OT.wait=0;/* 내 자리를 바로 다시 알리고 물음 */if(!r.err&&!/^(out|early|x)$/.test(e||''))break}
   const d=r.err?{}:r.d||{};if(d.me&&Array.isArray(d.l)){PS.pend={d:d.d,s:d.s,l:rpAdd(d.l,d.solo&&d)};psTop(PS.pend);psXp(w.k,see);return}
   if(first)psXp(w.k,false);/* 아래 안내를 덮지 않게 XP 글은 띄우지 않음 */if(!see)return;
@@ -3292,13 +3293,13 @@ const psMark=()=>document.querySelectorAll('[data-act=pspose]').forEach(x=>x.set
 /* 최근 공식 사진: 서버가 준 순서(새 것부터) 그대로. 5분마다, 회차가 지나면 바로 다시 받음.
    촬영 20초 전부터 사진이 정해질 때까지는 받지도 그리지도 않음(psHold): 숫자·포즈 잠금·photo_take가 늦어지지 않게 */
 const psHold=()=>{const w=psWin();return !!PS.sh||!!w&&w.left<=20&&psLive(w)},psKey=()=>{const m=clockMin();return today()+(m<530?0:m<770?1:2)};
-const psTop=x=>{if(PS.l){PS.l=[x,...PS.l.filter(a=>a.d+a.s!==x.d+x.s)].slice(0,6);PS.lk=psKey();PS.lt=Date.now()+3e5}PS.th.delete(x.d+x.s)};/* 방금 찍힌 사진을 맨 앞에 */
+const psTop=x=>{if(PS.l){PS.l=[x,...PS.l.filter(a=>a.d+a.s!==x.d+x.s)].slice(0,6);PS.lk=psKey();PS.lt=Date.now()+3e5}PS.th.delete(thK(x))};/* 방금 찍힌 사진을 맨 앞에 */
 async function psLoad(){PS.lb=1;const k=psKey();try{const r=await chRpc('photo_board',{}),w=psWin(),ok=!r.err&&r.d&&Array.isArray(r.d.l);PS.le=ok?'':offErr(r.err);if(ok)PS.l=r.d.l.map(x=>({d:x.d,s:x.s,l:rpAdd(x.l,x.solo&&x)}));PS.lk=k;PS.lt=Date.now()+(!ok||w&&w.left<=0?3e4:3e5)}finally{PS.lb=0}}
 function psAlb(){const E=document.getElementById('psL');if(!E)return;const hold=psHold(),L=PS.l||[];if(!hold&&!PS.lb&&(Date.now()>PS.lt||PS.lk!==psKey()))psLoad();
-  const g=L.length?L.map(x=>x.d+x.s+x.l.length).join():PS.l?'0':PS.le||'…';if(E.dataset.g!==g){E.dataset.g=g;
+  const g=L.length?L.map(thK).join():PS.l?'0':PS.le||'…';if(E.dataset.g!==g){E.dataset.g=g;
     E.classList.toggle('no',!L.length);E.innerHTML=L.length?L.map((x,i)=>offBtn(x,i,'psopn')).join(''):`<p class="shint">${PS.l?OFF0:PS.le||'불러오는 중…'}</p>`}
-  L.forEach((x,i)=>{const u=PS.th.get(x.d+x.s),s=E.children[i].firstElementChild;if(u&&!s.firstChild)s.innerHTML=`<img src="${u}" alt="">`});
-  if(hold||PS.tb)return;const x=L.find(x=>!PS.th.has(x.d+x.s)&&!PS.tf.has(x.d+x.s));if(!x)return;PS.tb=1;const live=()=>E.isConnected&&!roomEl.hidden&&!psHold();offThumb(x,live).then(u=>{if(!u&&live())PS.tf.add(x.d+x.s)}).finally(()=>{PS.tb=0})}
+  L.forEach((x,i)=>{const u=PS.th.get(thK(x)),s=E.children[i].firstElementChild;if(u&&!s.firstChild)s.innerHTML=`<img src="${u}" alt="">`});
+  if(hold||PS.tb)return;const x=L.find(x=>!PS.th.has(thK(x))&&!PS.tf.has(thK(x)));if(!x)return;PS.tb=1;const live=()=>E.isConnected&&!roomEl.hidden&&!psHold();offThumb(x,live).then(u=>{if(!u&&live())PS.tf.add(thK(x))}).finally(()=>{PS.tb=0})}
 /* ---- 줄 맞춰 그리기 (2026-12-25): 사진에서만 줄을 서고 실제 자리는 그대로, 쓰레기·입장 표식·NPC는 안 그림 ----
    지난 공식 사진도 볼 때마다 이걸로 다시 그림 → 줄 서는 규칙(gsRows·gsLay)을 고치면 지난 사진의 모습도 바뀜 */
 /* 줄의 가운데: 산호 바다 앞 물가. 사람이 많으면 모래 쪽으로 물러남(뒷줄이 산호를 밟지 않게) */
@@ -3385,13 +3386,15 @@ function offView(){Object.assign(PHV,{off:[],more:false,err:'',y:0});offMore()}
 async function offMore(after){const my=++PHV.n;PHV.wait=true;if(!after)offDraw();const E=document.getElementById('phO'),r=await chRpc('photo_board',after?{p_day:after.d,p_slot:after.s}:{});if(my!==PHV.n)return;PHV.wait=false;
   if(r.err||!r.d||!Array.isArray(r.d.l))PHV.err=offErr(r.err);else{const l=r.d.l;PHV.err='';PHV.more=l.length===6;PHV.last=l.at(-1);PHV.off.push(...l.map(x=>({d:x.d,s:x.s,l:rpAdd(x.l,x.solo&&x)})));PHV.off.sort((a,b)=>a.d+a.s<b.d+b.s?1:-1)/* 새 것부터: 같은 날은 오후가 먼저 */}if(phOn(E))offDraw(roomEl.scrollTop)}
 const OFF0='아직 없어요. 08:50, 12:50에 스팟에서 찍어요';
-async function offThumb(x,live){const k=x.d+x.s;let c=null;try{c=await gsMake(x.l,live,()=>{},{W:300,H:230,D:1.6})}catch(e){}if(!c||!live())return '';const u=c.toDataURL('image/jpeg',.85);PS.th.set(k,u);if(PS.th.size>60)PS.th.delete(PS.th.keys().next().value);return u}
+/* 작은 그림의 이름표: 날짜·오전오후 + 사람 목록. 운영자가 한 사람을 내리면 이름표가 달라져 새로 그림 (2026-12-30) */
+function thK(x){if(!x.tk){let h=5381;for(const c of JSON.stringify(x.l))h=(h*33^c.charCodeAt(0))>>>0;x.tk=x.d+x.s+h}return x.tk}
+async function offThumb(x,live){const k=thK(x);let c=null;try{c=await gsMake(x.l,live,()=>{},{W:300,H:230,D:1.6})}catch(e){}if(!c||!live())return '';const u=c.toDataURL('image/jpeg',.85);PS.th.set(k,u);if(PS.th.size>60)PS.th.delete(PS.th.keys().next().value);return u}
 /* 사진만 이어서(2026-12-30 대표). 날짜는 눌러서 크게 연 화면에. 빈 칸도 눌러짐 */
 const offDay2=x=>`${offDay(x.d)} · ${KT(psHM[x.s])}`,offBtn=(x,i,a)=>`<button type="button" data-act="${a}" data-i="${i}" aria-label="${offDay2(x)}"><span></span></button>`;
 async function offDraw(y){const L=PHV.off,h=L.length?`<div class="gd">${L.map((x,i)=>offBtn(x,i,'offopen')).join('')}</div>`:'';
   sub(`<div class="ps" id="phO"><p class="ft">공식 사진은 모두가 볼 수 있어요</p>${h}${PHV.wait?'<p class="shint">불러오는 중…</p>':PHV.err?`<p class="shint">${PHV.err}</p>`:!L.length?`<p class="shint">${OFF0}</p>`:PHV.more?'<button type="button" class="opt phx" data-act="offmore">더 보기</button>':''}</div>`);phTop(y);
-  const E=document.getElementById('phO'),live=()=>phOn(E);E.querySelectorAll('.gd button').forEach(b=>{const x=L[b.dataset.i],u=PS.th.get(x.d+x.s);if(u)b.firstElementChild.innerHTML=`<img src="${u}" alt="">`});
-  for(const b of E.querySelectorAll('.gd button')){const x=L[b.dataset.i],k=x.d+x.s;if(PS.th.has(k))continue;const u=await offThumb(x,live);if(!live())return;if(!u)continue;b.firstElementChild.innerHTML=`<img src="${u}" alt="">`}}
+  const E=document.getElementById('phO'),live=()=>phOn(E);E.querySelectorAll('.gd button').forEach(b=>{const x=L[b.dataset.i],u=PS.th.get(thK(x));if(u)b.firstElementChild.innerHTML=`<img src="${u}" alt="">`});
+  for(const b of E.querySelectorAll('.gd button')){const x=L[b.dataset.i];if(PS.th.has(thK(x)))continue;const u=await offThumb(x,live);if(!live())return;if(!u)continue;b.firstElementChild.innerHTML=`<img src="${u}" alt="">`}}
 function offOpen(x){if(x)psOpen(x)}
 /* 운영자: 공식 단체사진 날짜별. 회원 번호가 없으므로 본인이 이메일로 알려 준 날짜와 자리로, 번호를 눌러 그 한 사람을 내리거나 사진을 통째로 내림 */
 let phoM='';
@@ -3404,7 +3407,7 @@ async function phoOpen(d,s){sub(`<div class="q">${offWhen({d,s})}</div><p class=
   /* 게시판과 줄이 같아야 자리를 찾을 수 있음: 주민도 함께 그리고 회원에게만 번호. 번호는 보이는 줄 순서(뒷줄 왼쪽부터) */
   const M=x.l.map((p,i)=>({...p,i})),F=rpAdd(M,x.solo&&x),o=gsLay(F.map(p=>p.q)).ord,N=o.map(i=>F[i]).filter(p=>p.i!==undefined);N.forEach((p,j)=>p.no=j+1);const c=await gsMake(F,live,k=>{T.textContent='사진을 만드는 중이에요 '+k},{W:390,H:560});if(!c||!live())return;
   T.textContent='번호를 누르면 그 사람만 내릴 수 있어요.';const P_=document.getElementById('phoP');P_.innerHTML=`<img class="shot" src="${c.toDataURL('image/jpeg',.9)}" alt="공식 단체사진"><div class="phop">${N.map(p=>`<button type="button" data-i="${p.i}">${p.no}</button>`).join('')}</div><button type="button" class="opt phx" data-all="1">사진 통째로 내리기</button>`;
-  P_.onclick=e=>{const b=e.target.closest('button');if(!b)return;const all=!!b.dataset.all;askDel((all?'이 사진을 게시판에서 내릴까요?':b.textContent+'번을 이 사진에서 내릴까요?')+'<br>되돌릴 수 없어요','내리기',async()=>{const q=await chRpc(all?'photo_admin_drop':'photo_admin_pick',all?{p_day:d,p_slot:s}:{p_day:d,p_slot:s,p_i:+b.dataset.i,p_n:x.l.length});if(q.err||!q.d||!q.d.ok){toast(q.d&&q.d.e==='old'?'그사이 사진이 바뀌었어요':'내리지 못했어요');if(!q.err)phoOpen(d,s);return}PS.th.delete(d+s);PS.lt=0;toast('내렸어요');all?phoAdmin(0):phoOpen(d,s)})}}
+  P_.onclick=e=>{const b=e.target.closest('button');if(!b)return;const all=!!b.dataset.all;askDel((all?'이 사진을 게시판에서 내릴까요?':b.textContent+'번을 이 사진에서 내릴까요?')+'<br>되돌릴 수 없어요','내리기',async()=>{const q=await chRpc(all?'photo_admin_drop':'photo_admin_pick',all?{p_day:d,p_slot:s}:{p_day:d,p_slot:s,p_i:+b.dataset.i,p_n:x.l.length});if(q.err||!q.d||!q.d.ok){toast(q.d&&q.d.e==='old'?'그사이 사진이 바뀌었어요':'내리지 못했어요');if(!q.err)phoOpen(d,s);return}PS.lt=0;toast('내렸어요');all?phoAdmin(0):phoOpen(d,s)})}}
 
 // ---------- portals
 function nearestPortal(x,y,pred){let b=null,bd=1e9;for(const p of W.portals){if(pred&&!pred(p))continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=p}}return b}
@@ -3578,7 +3581,7 @@ function goLink(){const Q=new URLSearchParams(location.search),keep=v=>{try{v?se
     if(c&&kkIn()){keep();/* 카드를 닫으면 초대도 버림 */inviteCard(tm,c,at);return}const
     go=()=>{if(!J.hidden){setTimeout(go,700);return}keep();/* 첫 화면에서 바로 로그인하러 갈 수 있어 여기서 지움 */try{history.replaceState(null,'',location.pathname)}catch(e){}if(Date.now()-at>=6e5)return;/* 가입 화면에서 기다리는 사이 10분이 지남 */
       if(!acIn()){keep(g+':'+c+':'+at+(AC.out?':1':''));/* 로그인이 풀린 회원은 묻지 않고 바로 카카오로 가므로 보냈다는 표시(:1). 없으면 뒤로를 눌러도 또 카카오로 감 */toast('대전은 카카오 회원만 할 수 있어요');askKakao();const b=document.getElementById('jBack');if(b)b.addEventListener('click',()=>keep());return}/* 로그인하고 돌아오면 대전 화면으로. 뒤로를 누르면 초대도 버림 */
-      roomDoor=null;openRoom('arcade');tm?mcOpen('triple_arena.html?v=1252'+(c?'&code='+c:''),'tm'):mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1252')};go();return}/* 대전 초대 링크 (2026-12-22) */
+      roomDoor=null;openRoom('arcade');tm?mcOpen('triple_arena.html?v=1253'+(c?'&code='+c:''),'tm'):mcOpen('arena.html?mode=2'+(c?'&code='+c:'')+'&v=1253')};go();return}/* 대전 초대 링크 (2026-12-22) */
   if(g!=='wish')return;const J=document.getElementById('join'),go=()=>{if(!J.hidden){setTimeout(go,700);return}try{history.replaceState(null,'',location.pathname)}catch(e){}wishOpen()};go()}
 
 // ---------- 지도 보기: 전체 맵 + 내 위치, 누르면 그곳으로 걸어감
@@ -3904,7 +3907,7 @@ async function otSync(){if(OT.busy)return;const now=Date.now();if(OT.m.size&&now
   o.kv=[...OT.m.values()].filter(q=>q.kv).map(q=>q.u+':'+q.kv);/* 2026-12-22: 이미 받은 차림 — 그대로인 사람은 서버가 차림을 빼고 보냄 */
   OT.busy=true;OT.sent=now;OT.pz=pz;let X={};try{if(o.f)await AC.sync();X=otX(now);let r=await chRpc(OT.old?'map_sync':'map_tick',{p:OT.old?o:{...o,xt:X}});
     if(!OT.old){if(r.err==='PGRST202'){OT.old=true}/* 서버에 map_tick이 아직 없음: 예전처럼 따로 부름 */otXTake(X,r);r=r.err?r:{d:r.d&&r.d.m}}
-    if(r.err||!r.d||r.d.e){const e=r.err||(r.d&&r.d.e);OT.wait=Date.now()+(e==='PGRST202'?6e5:e==='fast'?600:/^(net|x|5)/.test(e)&&psIn()&&psSoon(30)?1200:/* 공식 사진 30초 전부터 존 안에서 끊기면 곧 다시: 서버는 8초 안에 알린 사람만 찍음 */e==='soon'||e==='login'||e==='ban'?6e4:8000)}/* PGRST202: 서버 함수가 아직 없음 */
+    if(r.err||!r.d||r.d.e){const e=r.err||(r.d&&r.d.e);OT.wait=Date.now()+(e==='PGRST202'?6e5:e==='fast'?600:/^(net|x|5)/.test(e)&&psIn()&&(psSoon(30)||PS.sh)?1200:/* 공식 사진 30초 전부터 존 안에서 끊기면 곧 다시: 서버는 8초 안에 알린 사람만 찍음 */e==='soon'||e==='login'||e==='ban'?6e4:8000)}/* PGRST202: 서버 함수가 아직 없음 */
     else{OT.key=key;OT.pq=o.q;OT.ok=Date.now();if(o.f&&(!OT.look||now-(OT.lookAt||0)>6000)){OT.look=look;OT.lookAt=now}otGot(r.d.l)}}finally{OT.busy=false;otXFree(X)}}
 /* 2026-12-22 전송량 줄이기: 맵 알림(map_tick)에 때가 된 것을 같이 실어 보냄 — 외치기·큰 쓰레기·보트 상태·알림. 각자의 원래 주기를 그대로 지키고, 실린 것은 따로 부르지 않음(busy) */
 /* 맵 알림이 잘 가는 동안은 따로 부르는 쪽이 4초 더 기다림 — 맵 알림에 먼저 실리게 */
@@ -4145,10 +4148,11 @@ function otWho(o,sh){if(document.querySelector('.hsheet')||roomOpen)return;const
     else if(w==='blk')c.innerHTML=`${HX}<b class="ht">${ESC(n)}님을 차단할까요?</b><p class="hs">이 사람의 캐릭터와 말, 쪽지가 나에게만 안 보여요.<br>상대에게는 알리지 않아요.</p><button type="button" data-w="blk2" class="go">차단하기</button><button type="button" data-w="back" class="nn">뒤로</button>`;
     else{c.querySelectorAll('button').forEach(z=>z.disabled=true);const rp=b.dataset.r,r=rp?sh?await chRpc('sh_report',{p_id:sh.id,p_reason:rp}):await chRpc('dm_report_who',{p_u:u,p_reason:rp}):await chRpc('dm_block',{p_u:u});end();if(r.err||r.d.e){chErr(r.d);return}if(!rp)OT.m.delete(u);if(!rp||sh)shoutDrop(rp?x=>x.id===sh.id:x=>x.u===u);toast(rp?'신고했어요':'차단했어요')}})}
 /* 몸 그림은 픽셀 계산이 무거워(한 장 0.1초 안팎) Worker에서 만듦 → 화면이 끊기지 않음. 준비됐으면 true */
-function otBody(hk,k){if(hk.light)return false;hk.bc=hk.bc||{};if(hk.bc[k])return true;if(hk.mat==='tank'){hk.bc[k]=c2Body(hk,k);return true}if(OT.wk===undefined)try{const bl=new Blob([`const c2IsSkin=${c2IsSkin};${c2SkinPx};${c2BodyPx};onmessage=e=>{const {b,l,pa,t,p}=e.data;c2SkinPx(b,t);c2BodyPx(b,l,pa,p);postMessage(b,[b.buffer])}`],{type:'text/javascript'});OT.wk=new Worker(URL.createObjectURL(bl));OT.wk.onerror=()=>{OT.wk=null;OT.wkb=false}}catch(e){OT.wk=null}
-  if(!OT.wk)return true;if(OT.wkb&&performance.now()-OT.wkt<3000)return false;OT.wkb=true;OT.wkt=performance.now();/* 답이 3초 넘게 없으면 다시 보냄 */const W0=hk.body[k],W=W0.width,H=W0.height,fit=im=>{const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,W,H).data},b=fit(W0),l=fit(hk.lay[k]),pa=hk.panel[k]?fit(hk.panel[k]):null;
-  OT.wk.onmessage=e=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.putImageData(new ImageData(e.data,W,H),0,0);if(hk.logo[k])x.drawImage(hk.logo[k],0,0);hk.bc[k]=c;OT.wkb=false};
-  OT.wk.postMessage({b,l,pa,t:SKT[hk.w.sk],p:c2Par(hk,k)},[b.buffer,l.buffer,...(pa?[pa.buffer]:[])]);return false}
+function otStop(){if(OT.wk)OT.wk.terminate();OT.wk=null;OT.wkb=false;OT.wq.clear()}
+function otBody(hk,k){if(hk.light)return false;hk.bc=hk.bc||{};if(hk.bc[k])return true;if(hk.mat==='tank'){hk.bc[k]=c2Body(hk,k);return true}if(OT.wk===undefined)try{const bl=new Blob([`const c2IsSkin=${c2IsSkin};${c2SkinPx};${c2BodyPx};onmessage=e=>{const {b,l,pa,t,p,id}=e.data;c2SkinPx(b,t);c2BodyPx(b,l,pa,p);postMessage({b,id},[b.buffer])}`],{type:'text/javascript'});OT.wk=new Worker(URL.createObjectURL(bl));OT.wq=new Map;OT.wn=0;
+  /* 답마다 요청 번호를 붙여 그 번호의 사람에게만 넣음: 3초 넘게 늦은 답이 다음 사람 옷으로 들어가던 것 (2026-12-30) */OT.wk.onmessage=({data:{b,id}})=>{const q=OT.wq.get(id);if(!q)return;const {hk,k,W,H}=q;OT.wq.delete(id);OT.wka=performance.now();if(id===OT.wn)OT.wkb=false;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.putImageData(new ImageData(b,W,H),0,0);if(hk.logo[k])x.drawImage(hk.logo[k],0,0);hk.bc[k]=c};OT.wk.onerror=otStop}catch(e){OT.wk=null}
+  if(!OT.wk)return true;if(OT.wkb&&performance.now()-OT.wkt<3000)return false;if(OT.wq.size>4){if(performance.now()-(OT.wka||0)<15000)return false;otStop();return true}/* 다섯 번 물어도 15초 동안 답이 하나도 없으면 멈춘 것: 끄고 화면 쪽에서 그림 */OT.wkb=true;OT.wkt=performance.now();/* 답이 3초 넘게 없으면 다시 보냄 */const W0=hk.body[k],W=W0.width,H=W0.height,fit=im=>{const q=document.createElement('canvas');q.width=W;q.height=H;const x=q.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);return x.getImageData(0,0,W,H).data},b=fit(W0),l=fit(hk.lay[k]),pa=hk.panel[k]?fit(hk.panel[k]):null;
+  const id=++OT.wn;OT.wq.set(id,{hk,k,W,H});OT.wk.postMessage({b,l,pa,t:SKT[hk.w.sk],p:c2Par(hk,k),id},[b.buffer,l.buffer,...(pa?[pa.buffer]:[])]);return false}
 setInterval(otSync,300);document.addEventListener('visibilitychange',()=>{if(!document.hidden)OT.sent=0});
 /* ===== 배 타고 이동 (2026-12-22): 바다 · 보트에서 '보트탑승' → 앉아서 부이까지 → 도착하면 수심 이미지 트레이닝.
    카카오 회원은 같은 배에 함께 탐(한 척 6명) — 자리와 출발 시각은 서버 boat_sync(docs/supabase_boat.sql, 시간 숫자를 바꾸면 함께). 비회원·서버 실패는 혼자.
