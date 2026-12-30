@@ -990,6 +990,25 @@ PATCH += [
   ('src/arena.ts', "r.forfeited?tr('경기를 나갔어요','You left the match')", "r.forfeited?tr('연결이 오래 끊겨서 졌어요','You were disconnected too long')"),
 ]
 
+# ── 아쿠아리움 생물 움직임 (2026-12-30 대표): 새 파일은 tools/aqua/ 에 있고 빌드 때 src/ 에 더해 넣음. 그림은 지금 tiles/*.webp 그대로
+#    aquaMoves.ts 종마다 어떻게 휘는지 · aquaAlive.ts 그리는 엔진(WebGL2) · aquaLive.ts 수조와 잇는 곳. WebGL이 없거나 '동작 줄이기'면 예전 그림
+AQUA = os.path.join(REPO, 'tools', 'aqua')
+PATCH += [
+  ('src/aquarium.ts', "import {read} from './wallet'\n", "import {read} from './wallet'\nimport {wake,rest,type LiveFish} from './aquaLive'\n"),
+  ('src/aquarium.ts', "type Fish={el:HTMLElement,img:HTMLImageElement,x:number,y:number,alive:boolean,s?:number,dir?:1|-1}", "type Fish=LiveFish&{x:number,y:number,dir?:1|-1}"),
+  # 비스듬한 생물: 날치·클리오네·물뱀도 바로 세움
+  ('src/aquarium.ts', "'042':19,'043':45}", "'042':19,'043':45,'047':-8,'053':-25,'078':-43}"),
+  ('src/aquarium.ts', " cover?:HTMLElement\n", " cover?:HTMLElement\n /** 다른 화면에 가려졌는지 (가려진 동안 그리지 않음) */\n over?:()=>boolean\n"),
+  ('src/aquarium.ts', "f.el.remove()}this.fish=[]}", "f.el.remove()}this.fish=[];rest(this)}"),
+  ('src/aquarium.ts', "  this.fish.push(f)\n", "  this.fish.push(f);wake(this,f,img)\n"),
+  ('src/aquarium.ts', "   el.animate([{transform:`translate(${sx}px,${ty}px)`},{transform:`translate(${tx}px,${ty}px)`}],{duration:1600,delay:opts.delay||0,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'}).onfinish=",
+   "   ;(f.mv=el.animate([{transform:`translate(${sx}px,${ty}px)`},{transform:`translate(${tx}px,${ty}px)`}],{duration:1600,delay:opts.delay||0,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'})).onfinish="),
+  ('src/aquarium.ts', "  f.x=nx;f.y=ny\n", "  f.x=nx;f.y=ny;f.mv=a\n"),
+  ('src/home.ts', "import {Tank,aquaSettings,", "import {look} from './aquaLive'\nimport {Tank,aquaSettings,"),
+  ('src/home.ts', "f.img.src.endsWith('/'+one+'.webp')", "f.el.dataset.id===one"),
+  ('src/home.ts', "function fillViewer(){\n", "tank.over=big.over=()=>!panel.hidden // 꾸미기 창이 덮은 동안\nnew MutationObserver(look).observe(panel,{attributes:true,attributeFilter:['hidden']})\nfunction fillViewer(){\n"),
+]
+
 def link_ver(M):
     """게임 안에서 서로 넘어가는 주소에도 리조트 index.html과 같은 번호(v)를 붙임 (2026-12-30): 화면(html)이 바뀌었는데 옛 html이 남은 휴대폰이 지워진 옛 js를 찾지 않게.
     빌드 전에 고쳐야 js 파일 이름도 함께 바뀜. 번호는 index.html의 marine-connect 주소 6곳만 올리고 다시 빌드"""
@@ -1101,6 +1120,8 @@ def main():
         assert s.count(a) == 1, (f, a[:60], s.count(a))
         open(p, 'w', encoding='utf-8').write(s.replace(a, b))
     add_triple(M)
+    for f in sorted(os.listdir(AQUA)):
+        if f.endswith('.ts'): shutil.copy(os.path.join(AQUA, f), os.path.join(M, 'src'))
     link_ver(M)
     one_font(M)
     T = os.path.join(M, 'public', 'tiles'); tile_art(T, os.path.join(T, 't'))
