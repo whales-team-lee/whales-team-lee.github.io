@@ -1009,6 +1009,14 @@ PATCH += [
   ('src/home.ts', "function fillViewer(){\n", "tank.over=big.over=()=>!panel.hidden // 꾸미기 창이 덮은 동안\nnew MutationObserver(look).observe(panel,{attributes:true,attributeFilter:['hidden']})\nfunction fillViewer(){\n"),
 ]
 
+PATCH += [
+  # 53. (2026-12-31 대전 확인 → 2027-01-01 사용자 '네, 맡겨 주세요') 상대가 나가 0점으로 이기면 진주가 없는 까닭을 한 줄로(트리플매치 tmBattle.ts prize와 같은 말투).
+  #     서버 mc_battle_pay가 why:'zero'를 준 때만. 오늘 상한을 다 받은 안내와 진주·승수 계산은 그대로
+  ('src/battleRewards.ts', "export type BattleReward={pearls:number,capped:boolean,", "export type BattleReward={pearls:number,capped:boolean,why?:string,"),
+  ('src/battleRewards.ts', " return {pearls:+d.p||0,capped:!!d.capped,goals}\n", " return {pearls:+d.p||0,capped:!!d.capped,why:d.why||'',goals}\n"),
+  ('src/arena.ts', "p.capped?tr('\\n오늘 대전 보상 완료',", "p.why==='zero'?tr('\\n한 쌍도 못 맞춰서 진주는 없어요','\\nNo pearls: you made no matches'):p.capped?tr('\\n오늘 대전 보상 완료',"),
+]
+
 def link_ver(M):
     """게임 안에서 서로 넘어가는 주소에도 리조트 index.html과 같은 번호(v)를 붙임 (2026-12-30): 화면(html)이 바뀌었는데 옛 html이 남은 휴대폰이 지워진 옛 js를 찾지 않게.
     빌드 전에 고쳐야 js 파일 이름도 함께 바뀜. 번호는 index.html의 marine-connect 주소 6곳만 올리고 다시 빌드"""
