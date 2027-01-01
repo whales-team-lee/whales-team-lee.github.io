@@ -128,7 +128,7 @@ declare me uuid := auth.uid(); h public.map_here; w record; b jsonb; mx real; my
 end $$;
 
 -- 2026-12-22 전송량 줄이기: 맵에 있을 때 2.5초마다 부르는 함수 하나. 맵 자리(m)와 함께, 때가 된 것만 같이 받음 (따로 부르면 응답마다 머리글이 붙어 전송량이 늘어남)
--- p.xt: st(작은 쓰레기, 2026-12-29부터 옛 화면만) · sh {after}(외치기) · bt 슬롯, br 몇 번째(큰 쓰레기) · pb {after,h}(조약돌) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
+-- p.xt: st(작은 쓰레기, 2026-12-29부터 옛 화면만) · sh {after}(외치기) · bt 슬롯, br 몇 번째, bg 받은 표시를 남기는 화면(큰 쓰레기) · pb {after,h}(조약돌) · bo {a,n}(보트 상태만, 타기·내리기는 boat_sync로) · me(알림·정지). 하나가 실패해도 나머지는 보냄
 create or replace function public.map_tick(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if auth.uid() is null then return '{"e":"login"}'; end if;
@@ -139,7 +139,7 @@ declare x jsonb := coalesce(p->'xt', '{}'); r jsonb; begin
   if x ? 'st' then begin r := r || jsonb_build_object('st', public.st_sync()); exception when others then r := r || '{"st":{"e":"x"}}'; end; end if;
   if x ? 'pb' then begin r := r || jsonb_build_object('pb', public.peb_sync(coalesce(x->'pb', '{}'))); exception when others then r := r || '{"pb":{"e":"x"}}'; end; end if;   -- 조약돌 (docs/supabase_peb.sql, 2026-12-23)
   if x ? 'bo' then begin r := r || jsonb_build_object('bo', public.boat_sync(coalesce(x->'bo', '{}') - 'op')); exception when others then r := r || '{"bo":{"e":"x"}}'; end; end if;
-  if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1), (x->>'br')::integer)); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
+  if x ? 'bt' then begin r := r || jsonb_build_object('bt', public.bt_sync(coalesce((x->>'bt')::integer, -1), (x->>'br')::integer, coalesce(x->>'bg' = '1', false))); exception when others then r := r || '{"bt":{"e":"x"}}'; end; end if;
   return r;
 end $$;
 

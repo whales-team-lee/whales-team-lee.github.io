@@ -766,7 +766,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
  <button class="di" id="dCert" type="button" data-dact="certadm"><i><img src="logbook/icons/m_cert.svg" alt=""></i>자격 확인<em></em></button>  <button class="di" id="dWish" type="button" data-dact="wishadm"><i><img src="logbook/icons/star_on.webp" alt=""></i>바라는 점 확인<em></em></button>  <button class="di" id="dBug" type="button" data-dact="bugadm"><i><img src="logbook/icons/bug.svg" alt=""></i>버그 신고 확인<em></em></button>  <button class="di" id="dEcon" type="button" data-dact="econadm"><i><img src="logbook/icons/m_report.svg" alt=""></i>저장 검사 기록</button>  <button class="di" id="dGb" type="button" data-dact="gbadm"><i><img src="logbook/icons/m_gbuy.svg" alt=""></i>공동구매 관리</button>  <button class="di" id="dPho" type="button" data-dact="phoadm"><i><img src="logbook/icons/screenshot.svg" alt=""></i>공식 단체사진</button>  <button class="di" id="dPeb" type="button" data-dact="pebadm"><i><img src="logbook/icons/c_drag.svg" alt=""></i>조약돌 처음 배치로</button>
  </div></div>
  <div class="dbot"><hr><button class="dshot" type="button" data-dact="shot"><i><img src="logbook/icons/screenshot.svg" alt=""></i>스크린샷</button></div>
- <div class="dver">V226</div>
+ <div class="dver">V227</div>
 </div></div>
 <div class="join" id="join" hidden><div class="jc"></div></div>
 <div class="av" id="av" hidden role="dialog" aria-label="꾸미기"><div class="ap">
@@ -799,7 +799,7 @@ $('ldY').innerHTML=s;s='';/* 햇살은 부이 뒤, 물결 선은 부이 앞 */
 <script src="plaza.js?v=1222"></script><!-- 중앙광장 바닥·크리스마스 트리 -->
 <script src="weather.js?v=5"></script><!-- 시간·날씨 (서울) -->
 <script src="special.js?v=2"></script><!-- 보물찾기(수·토)·고양이 찾기(일) -->
-<script src="account.js?v=1252"></script>
+<script src="account.js?v=1253"></script>
 <script src="album.js?v=7"></script><!-- 단체사진 앨범 (이 휴대폰에만) -->
 <script src="lang_en.js?v=1271"></script>
 <script src="char2/gear/belt.js?v=1221b"></script>
@@ -3914,7 +3914,7 @@ async function otSync(){if(OT.busy)return;const now=Date.now();if(OT.m.size&&now
 function otRide(){return otOn()&&!OT.old&&Date.now()-OT.ok<9000}
 function otX(now){const x={};if(OT.old)return x;
   if(!SHO.busy&&onMap()&&now-SHO.at>SHOUT_POLL){x.sh={after:SHO.last||''};SHO.busy=true;SHO.at=now}
-  if(!BTV.busy&&now-Math.max(BTV.at,BTV.tr||0)>=3800&&(P.clean||BTV.left||BTV.back||!BTV.ok||now-BTV.at>20000||BT.some(t=>Math.hypot(t.x-P.x,t.y-P.y)<40))){x.bt=btArg();x.br=BTV.round;BTV.busy=true;BTV.tr=now}
+  if(!BTV.busy&&now-Math.max(BTV.at,BTV.tr||0)>=3800&&(P.clean||BTV.left||BTV.back||!BTV.ok||now-BTV.at>20000||BT.some(t=>Math.hypot(t.x-P.x,t.y-P.y)<40))){x.bt=btArg();x.br=BTV.round;x.bg=1;BTV.busy=true;BTV.tr=now}
   if(!BO.busy&&!BO.me&&!roomOpen&&now>=BO.fail&&!BO.s.some(b=>b.dep)&&P.y<215&&Math.hypot(P.x-195,P.y-140)<85&&now-BO.at>=3000){x.bo={n:BO.n};BO.busy=true;BO.t0=now}/* 배에 타거나 출발 준비 중이면 보트는 따로 1.8초마다 */
   if(!PBV.nt&&pbDue(now)){x.pb=pbArg();PBV.busy=true;PBV.tr=now}/* 조약돌 (2026-12-23) */
   if(AC.meDue&&AC.meDue()){x.me=1;AC.meAt=now}
@@ -4485,7 +4485,7 @@ let btSaveT=0;
 function btTick(dt,moving){P.clean=null;const now=Date.now(),sv=btSv();if(acIn()&&!sv&&!BTV.fail){for(const t of BT)t.tip=0;return}/* 회원: 서버 상태를 받기 전에는 그리지 않음 */
   if(!sv)for(const t of BT)if(t.done&&now>=t.next){const [x,y]=btSpot(t.side,BT.filter(o=>o!==t));Object.assign(t,{x,y,k:btKind(),p:0,done:false,oth:0,meT:0,wk:btBy(x,y)});btSave()}
   let near=null,bd=4.6;for(const t of BT){if(t.wk&&(moving||P.path.length))t.wk=false;if(t.done||t.wk||(sv&&t.deny===t.round))continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;near=t}}
-  const full=+(store('wr_btday_'+today())||0)>=BT_DAY;if(near&&full){if(!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){fullSay('b',`오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);}near=null}/* 2026-12-21 사용자: 오늘 보상을 다 받으면 참여하지 않음 */if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
+  const full=+(store(btDk())||0)>=BT_DAY;if(near&&full){if(!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){fullSay('b',`오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);}near=null}/* 2026-12-21 사용자: 오늘 보상을 다 받으면 참여하지 않음 */if(near&&near.tip<=0)near.tip=12;for(const t of BT)if(t.tip>0)t.tip-=dt;
   if(near&&!moving&&!P.path.length&&!P.sit&&!P.emo&&!poolNow){P.clean=near;P.dir='up';/* 메인 다이버는 쓰레기 앞쪽(화면 아래)에서 등을 돌리고 줍기 *//* 자리(가운데·왼쪽·오른쪽)는 서버가 정함. 받기 전에는 서 있는 곳에서 기다림 */if(!sv)near.seat=0;else if(btTick.on!==near){near.seat=null;btSync()}const q=near.seat==null?null:seatPos(near,near.seat,btOff(near),btHalf(near)?1.9:2.3);if(q){P.x=q[0];P.y=q[1]}}
   if(P.clean)BTV.left=false;else if(sv&&btTick.on)BTV.left=true;/* 걸어서(또는 앉아서) 떠남: 서버에 -1 */btTick.on=P.clean;
   for(const t of BT){if(t.done)continue;const me=P.clean===t;
@@ -4504,11 +4504,13 @@ let btHid=null;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* 2026-12-21 베타: 카카오 회원은 모두 같은 큰 쓰레기 2개를 함께 치움 — 서버 docs/supabase_bt.sql (bt_sync). 비회원은 이 기기에서만(위 코드)
    서버 규칙: 혼자 1배·2명 2배·3명 4배, 최대 3명, 진행률 50% 전까지만 새로 참여, 끝나는 순간 옆에 있던 사람만 보상(team = 2명 이상) */
 var BTV={ok:false,fail:false,busy:false,at:0};function btSv(){return acIn()&&BTV.ok}
-function btPay(t,team){const dk='wr_btday_'+today(),dn=+(store(dk)||0),[bx,bp]=BT_PAY(t,team);if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward(bx,bp,(team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`+(dn+1>=BT_DAY?'\n오늘 큰 쓰레기 보상을 모두 받았어요':''))}}
+/* 오늘 횟수를 적는 칸: 회원은 서버와 같은 한국 날짜(해외에서 휴대폰 날짜가 달라도 안내와 횟수가 맞게, 2027-01-01), 비회원은 휴대폰 날짜 */
+function btDk(){return 'wr_btday_'+(acIn()?qkD().split('-').map(Number).join('-'):today())}
+function btPay(t,team){const dk=btDk(),dn=+(store(dk)||0),[bx,bp]=BT_PAY(t,team);if(dn>=BT_DAY)toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);else{store(dk,String(dn+1));reward(bx,bp,(team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${dn+1}/${BT_DAY})`+(dn+1>=BT_DAY?'\n오늘 큰 쓰레기 보상을 모두 받았어요':''))}}
 /* 서버에 알릴 것 (2026-12-25): 치우는 쓰레기 0·1 · 걸어서 떠남 -1 · 보기만 -2. 다른 앱에서 돌아오면 그 쓰레기를 먼저 알려야 나가 있던 시간이 채워짐(back) */
 function btArg(){const c=BTV.back||P.clean;BTV.cur=c||null;BTV.round=BTV.back?BTV.backR:c?c.round:null;/* 나가 있는 동안 새 쓰레기로 바뀌었으면 서버가 참여시키지 않게 */return BTV.arg=c?c.i:BTV.left?-1:-2}
 async function btSync(){if(BTV.busy||!acIn()||document.hidden)return;BTV.busy=true;BTV.tr=Date.now();const p_slot=btArg(),cur=BTV.cur;
-  const r=await chRpc('bt_sync',{p_slot,p_round:BTV.round??null});BTV.busy=false;btTake(r,cur)}
+  const r=await chRpc('bt_sync',{p_slot,p_round:BTV.round??null,p_keep:true});BTV.busy=false;btTake(r,cur)}
 function btTake(r,cur){
   if(r.err||!r.d||r.d.e||!r.d.s){if(!BTV.ok)BTV.fail=true;return}BTV.ok=true;BTV.fail=false;BTV.at=Date.now();const d=r.d;if(BTV.arg===-1)BTV.left=false;else if(BTV.back&&BTV.arg===BTV.back.i&&BTV.tr>=BTV.backT)BTV.back=null;
   for(const q of d.s){const t=BT[q.slot];if(!t)continue;const L=W.bigTrash[q.slot],sp=L&&L[q.spot%L.length];
@@ -4516,9 +4518,18 @@ function btTake(r,cur){
     if(P.clean===t&&cur===t)t.seat=q.me?+q.seat||0:t.seat;t.k=q.k;t.done=!!q.done;t.next=Date.now()+(+q.next||0);t.oth=Math.max(0,(+q.n||0)-(q.me?1:0));
     if(!q.me||Math.abs(t.p-q.p)>8)t.p=+q.p||0;if(t.done)t.p=btTime(t)}
   if(d.deny&&cur){cur.deny=cur.round;P.clean=null;toast(d.deny==='half'?'이미 절반 넘게 치운 쓰레기예요\n다음 쓰레기 때 함께해요':'이미 3명이 치우고 있어요')}
-  for(const w of d.w||[])if(w.full||w.p!=null)btPaySrv(w);else btPay({k:w.k},!!w.team)}/* 2026-12-23: 서버가 보상·하루 2회를 정함(docs/supabase_bt.sql bt_pay·bt_paid). 예전 서버면 게임 계산 */
-function btPaySrv(w){const dk='wr_btday_'+today();if(w.full){store(dk,String(BT_DAY));toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);return}
-  const n=Math.min(BT_DAY,+w.n||1);store(dk,String(n));reward(+w.x||0,+w.p||0,(w.team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${n}/${BT_DAY})`+(n>=BT_DAY?'\n오늘 큰 쓰레기 보상을 모두 받았어요':''))}
+  for(const w of d.w||[])if(w.i!=null&&!btGot(w,d.w))continue;else if(w.full||w.p!=null)btPaySrv(w);else btPay({k:w.k},!!w.team)}/* 2026-12-23: 서버가 보상·하루 2회를 정함(docs/supabase_bt.sql bt_pay·bt_paid). 예전 서버면 게임 계산 */
+/* 2027-01-01: 서버는 받은 표시(wr_btgot, '쪽-번호|진주|XP')가 회원 기록에 저장될 때까지 같은 보상을 다시 보냄 — 답을 잃어도 다음에 받음. 표시가 있으면 이미 받은 것.
+   표시와 진주·XP(튜토리얼 중에는 bank)가 모두 이 기기에 저장된 것을 확인하고, 하나라도 안 되면(자리 부족·로그아웃 중) 모두 되돌려 다음에 다시 받음.
+   표시는 서버가 지금도 보내는 것은 모두, 나머지는 최근 100개만 남김. W = 이번 답의 보상 전부 */
+function btGot(w,W){const was=store('wr_btgot');let L=jget('wr_btgot',[]);if(!Array.isArray(L))L=[];L=L.map(String);if(L.some(x=>x.startsWith(w.i+'|')))return false;const p=w.full?0:+w.p||0,x=w.full?0:+w.x||0,on=new Set(W.map(q=>q.i)),old=L.filter(v=>!on.has(v.split('|')[0])).slice(-100),v=JSON.stringify(L.filter(v=>on.has(v.split('|')[0])||old.includes(v)).concat(`${w.i}|${p}|${x}`));
+  store('wr_btgot',v);if(store('wr_btgot')===v){if(!p&&!x)return true;const tut=!!(TM&&!TM.done&&TM.L);G.gem+=p;G.exp+=x;save();
+    if(store('wr_pearl')===String(G.gem)&&store('wr_exp')===String(G.exp)&&(!tut||store('wr_tm')===JSON.stringify(TM)))return true;
+    btBack(was);G.gem-=p;if(tut)TM.bank=Math.max(0,(TM.bank||0)-x);else G.exp-=x;if(tut)tmSave();save()}
+  else btBack(was);return false}
+function btBack(v){if(v==null){if(AC.own?AC.own():!AC.stop)localStorage.removeItem('wr_btgot')}else store('wr_btgot',v)}
+function btPaySrv(w){const dk=btDk(),old=w.d&&w.d<qkD(),pay=s=>{if(w.i==null)reward(+w.x||0,+w.p||0,s);else{drawStats();toast(s)}};/* 번호가 있으면 진주·XP는 btGot가 이미 더함 *//* 어제 몫을 오늘 받음: 오늘 횟수는 그대로 */if(old){if(!w.full)pay(w.team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요');return}if(w.full){store(dk,String(BT_DAY));toast(`큰 쓰레기를 치웠어요\n오늘 큰 쓰레기 보상(${BT_DAY}회)은 모두 받았어요`);return}
+  const n=Math.min(BT_DAY,+w.n||1);store(dk,String(Math.max(n,+store(dk)||0)));pay((w.team?'큰 쓰레기를 함께 치웠어요':'큰 쓰레기를 치웠어요')+` (오늘 ${n}/${BT_DAY})`+(n>=BT_DAY?'\n오늘 큰 쓰레기 보상을 모두 받았어요':''))}
 setInterval(()=>{if(!acIn())return;const now=Date.now(),near=BT.some(t=>Math.hypot(t.x-P.x,t.y-P.y)<40);if(now-Math.max(BTV.at,BTV.tr||0)>=(otRide()?7800:3800)&&(P.clean||BTV.left||BTV.back||near||!BTV.ok||now-BTV.at>(otRide()?24000:20000)))btSync()},1000);
 function btLeft(t){const n=(P.clean===t?1:0)+t.oth,sec=Math.ceil((btTime(t)-t.p)/Math.max(1,btRate(Math.max(1,n))));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
 /* 2026-12-08: 큰 쓰레기는 그림 전체(그려진 네모 + 여유 8px)를 누르면 치우는 자리(쓰레기 앞 화면 아래쪽)로 걸어감. 두 번 누르면 빠르게

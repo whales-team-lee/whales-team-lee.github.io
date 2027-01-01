@@ -13,7 +13,8 @@ const L=localStorage,DEV=/^(wr_testopen|wr_wave3|wr_lang|wr_guide_lang|wr_sea_la
 const g=k=>L.getItem(k),s=(k,v)=>L.setItem(k,v);
 const keys=()=>{const a=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(MINE.test(k)&&!DEV.test(k))a.push(k)}return a.sort()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const send=k=>{if(LOCAL.test(k))return false;const m=DAY.exec(k);return !m||m[1]===today()};/* 지난 날짜 기록은 보내지 않음 */
+const kday=()=>new Date(Date.now()+(window.SRV_OFF||0)+324e5).toISOString().slice(0,10).split('-').map(Number).join('-');
+const send=k=>{if(LOCAL.test(k))return false;const m=DAY.exec(k);return !m||m[1]===(/^wr_btday_/.test(k)?kday():today())};/* 지난 날짜 기록은 보내지 않음. 큰 쓰레기 횟수 칸만 한국 날짜(index.html btDk, 2027-01-01) */
 const pick=f=>{const o={};for(const k of keys())if(f(k))o[k]=g(k);return o};
 const canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
 const hash=o=>{const t=canon(o);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
@@ -65,7 +66,7 @@ const clean=d=>{const o={};for(const k in d||{})if(MINE.test(k)&&!DEV.test(k)&&s
    한쪽만 바꾼 것은 바꾼 쪽, 둘 다 바꾼 것은 종류별로(목록은 모으고 지운 것은 지움, 진주·XP는 늘고 준 만큼 더함), 그 밖의 설정은 서버 것.
    마린커넥트는 서버 검사(docs/supabase_mcsave.sql)에 맞게: 한 단계의 보상은 한 번만 */
 const MGL={'wr_album':[x=>x.at,(a,b)=>b.at-a.at,200]/* 단체사진을 찍은 때 (album.js) */,'wr_tlog':[x=>x.at+'|'+x.k,(a,b)=>b.at-a.at,100],'depth-rehearsal-records':[x=>x.at||x.date||x.summary],'whales-empty-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100],'whales-full-lung-history-v01':[x=>x.date,(a,b)=>a.date<b.date?1:-1,100]};
-const MGS=/^(wr_own2|wr_seen|wr_sea_favs|wr_(trash13|oses|oyoga)_.*|whales:dex:(met|seen))$/,MGN=/^wr_(tp13|tn13)_/;
+const MGS=/^(wr_own2|wr_seen|wr_btgot|wr_sea_favs|wr_(trash13|oses|oyoga)_.*|whales:dex:(met|seen))$/,MGN=/^wr_(tp13|tn13)_/;
 function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const v=jp(x);return Array.isArray(v)?v:[]},obj=x=>{const v=typeof x==='string'?jp(x):x;return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
   const pick3=(b,m,t)=>m===b?t:t===b?m:t;/* 한쪽만 바꿨으면 그쪽, 둘 다면 서버 */
   const list=(b,m,t,id)=>{const mp=a=>{const r=new Map();for(const x of a)if(x!=null)r.set(String(id(x)),x);return r},b1=mp(b),m1=mp(m),t1=mp(t),out=[],q=x=>x===undefined?undefined:js(x);
@@ -114,6 +115,8 @@ function merge(B,M,T){const nb=!B;B=B||{};const o={},num=v=>+v||0,arr=x=>{const 
   const cf=d=>String(d).split('-').reduce((a,v)=>a*100+num(v),0),ck=q=>[...new Set([...arr(q.wr_ckd),q.wr_checkin].filter(d=>d&&typeof d==='string'))].sort((a,c)=>cf(a)-cf(c)),cb=ck(B),cm=ck(M),ct=ck(T),ca=ck({wr_ckd:js([...cm,...ct])});
   if(ca.length){o.wr_checkin=ca[ca.length-1];if(M.wr_ckd||T.wr_ckd)o.wr_ckd=js(ca.slice(-31))}
   const cn=nb?-cm.filter(d=>!ct.includes(d)&&(!ct.length||cf(d)>cf(ct[0]))).length:cm.filter(d=>ct.includes(d)&&!cb.includes(d)).length;if(!nb||T.wr_pearl!==undefined)p+=10*cn;if(!nb||T.wr_exp!==undefined)x+=20*cn;/* 기준도 서버 값도 없으면 이 기기 값을 그대로 쓰므로(출석까지 든 값) 다시 더하지 않음 */
+  /* 큰 쓰레기 보상(받은 표시 '쪽-번호|진주|XP'): 두 기기가 같은 것을 받았으면 한 번만. 기준을 모르면 진주가 서버 것이므로 표시도 서버 것 — 아직 저장 안 된 보상은 서버가 다시 보냄 (2027-01-01) */
+  {const gt=q=>arr(q.wr_btgot).map(String),gb=gt(B),gm=gt(M),gs=gt(T);if(!nb){for(const v of new Set(gm))if(gs.includes(v)&&!gb.includes(v)){const a=v.split('|');p+=num(a[1]);x+=num(a[2])}}else if(T.wr_pearl!==undefined){if(T.wr_btgot===undefined)delete o.wr_btgot;else o.wr_btgot=T.wr_btgot}}
   if(!nb){const td=today(),tr='wr_train_'+td,Q=o=>{const q=obj(o.wr_qst);return q.p||[]},bq=obj(B.wr_qst).d===obj(M.wr_qst).d?Q(B):[],q2=obj(M.wr_qst).d===obj(T.wr_qst).d?Q(M).filter(i=>Q(T).includes(i)&&!bq.includes(i)).length:0;
     p+=3*q2;x+=10*q2;
     const n=Math.max(0,Math.min(num(M[tr])-num(B[tr]),num(M[tr])+num(T[tr])-num(B[tr])-4));p+=10*n;x+=10*n}

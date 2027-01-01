@@ -35,7 +35,7 @@ alter table public.bt_people add column if not exists seat smallint not null def
 alter table public.bt_people add column if not exists until timestamptz;
 update public.bt_people set until = seen + interval '10 seconds' where until is null;
 alter table public.bt_people alter column until set default now(), alter column until set not null;
-create table if not exists public.bt_wins (               -- 끝나는 순간 치우고 있던 사람 (게임이 받아 가면 지움)
+create table if not exists public.bt_wins (               -- 끝나는 순간 치우고 있던 사람 (받은 표시가 회원 기록에 저장되면 지움)
   slot    smallint not null,
   round   integer not null,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -44,6 +44,9 @@ create table if not exists public.bt_wins (               -- 끝나는 순간 �
   at      timestamptz not null default now(),
   primary key (slot, round, user_id)
 );
+-- 2027-01-01: 처음 보낼 때 정한 '오늘 몇 번째'(0 = 2회를 넘어 보상 없음)와 그날. 비어 있으면 아직 한 번도 안 보냄
+alter table public.bt_wins add column if not exists n smallint;
+alter table public.bt_wins add column if not exists day date;
 -- 2026-12-23: 하루에 보상 받은 횟수 (한국 날짜, 2회까지)
 create table if not exists public.bt_paid (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -110,11 +113,14 @@ declare r record; n integer; t timestamptz; e timestamptz; pp double precision; 
 end $$;
 
 -- 게임이 4초마다: p_slot = 지금 치우는 쓰레기(0·1) · -1 걸어서 떠남 · -2 보기만(자리는 그대로). 예전 게임은 안 치울 때 늘 -1
--- 두 쓰레기 상태를 돌려줌. 끝난 쓰레기의 내 보상(w)은 한 번만 돌려줌
+-- 두 쓰레기 상태를 돌려줌. 끝난 쓰레기의 내 보상은 w
+-- 2027-01-01: p_keep = 받은 표시를 남기는 화면. 회원 기록(player_saves)의 wr_btgot에 그 번호(i = 쪽-번호)가 저장될 때까지 같은 보상을 다시 보냄 → 답을 잃어도 다음에 받음.
+--   게임은 표시가 있으면 더하지 않음. 옛 화면(p_keep 없음)은 전처럼 보내고 바로 지우되, 새 화면에 이미 보낸 것은 건드리지 않음
 -- 2026-12-29: p_round = 게임이 보고 있던 쓰레기 번호. 나가 있는 동안 새 쓰레기로 바뀌었으면(1분 뒤 나옴) 멀리서 참여되지 않게. 옛 화면은 안 보냄(전처럼)
 drop function if exists public.bt_sync(integer);
-create or replace function public.bt_sync(p_slot integer default -1, p_round integer default null) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; q integer := coalesce(p_slot, -2); w jsonb := '[]'; r2 record; c smallint; pay integer[];
+drop function if exists public.bt_sync(integer, integer);
+create or replace function public.bt_sync(p_slot integer default -1, p_round integer default null, p_keep boolean default false) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smallint; deny text := null; q integer := coalesce(p_slot, -2); w jsonb := '[]'; r2 record; c smallint; pay integer[]; got text := null; i text;
   d date := (now() at time zone 'Asia/Seoul')::date; begin
   if me is null then return '{"e":"login"}'; end if;
   if public.chat_ban(me, 'account') is not null then return '{"e":"ban"}'; end if;
@@ -142,17 +148,24 @@ declare me uuid := auth.uid(); s record; n integer; used smallint[]; free smalli
     end if;
   end if;
   -- 끝난 쓰레기의 내 보상: 하루 2회까지 p(진주)·x(XP)·n(오늘 몇 번째), 넘으면 full
-  for r2 in delete from public.bt_wins where user_id = me returning slot, kind, team loop
-    c := null;
-    insert into public.bt_paid as bp(user_id, day, n) values (me, d, 1)
-      on conflict (user_id, day) do update set n = bp.n + 1 where bp.n < 2
-      returning bp.n into c;
-    if c is null then
-      w := w || jsonb_build_array(jsonb_build_object('slot', r2.slot, 'k', r2.kind, 'team', r2.team, 'full', true));
-    else
-      pay := public.bt_pay(r2.kind, r2.team);
-      w := w || jsonb_build_array(jsonb_build_object('slot', r2.slot, 'k', r2.kind, 'team', r2.team, 'x', pay[1], 'p', pay[2], 'n', c));
+  for r2 in select b.* from public.bt_wins b where b.user_id = me and (coalesce(p_keep, false) or b.n is null) order by b.at, b.slot loop
+    i := r2.slot || '-' || r2.round;
+    if r2.n is null then                                       -- 처음 보냄: 오늘 몇 번째인지 한 번만 정함
+      c := null;
+      insert into public.bt_paid as bp(user_id, day, n) values (me, d, 1)
+        on conflict (user_id, day) do update set n = bp.n + 1 where bp.n < 2
+        returning bp.n into c;
+      r2.n := coalesce(c, 0); r2.day := d;
+      if coalesce(p_keep, false) then update public.bt_wins set n = r2.n, day = d where slot = r2.slot and round = r2.round and user_id = me;
+      else delete from public.bt_wins where slot = r2.slot and round = r2.round and user_id = me; end if;
+    else                                                       -- 이미 보냄: 회원 기록에 받은 표시가 저장됐으면 끝, 아니면 같은 보상을 다시
+      if got is null then got := coalesce((select data->>'wr_btgot' from public.player_saves where user_id = me), ''); end if;
+      if position('"' || i || '|' in got) > 0 then delete from public.bt_wins where slot = r2.slot and round = r2.round and user_id = me; continue; end if;
     end if;
+    pay := public.bt_pay(r2.kind, r2.team);
+    w := w || jsonb_build_array(jsonb_build_object('slot', r2.slot, 'k', r2.kind, 'team', r2.team)
+      || case when coalesce(p_keep, false) then jsonb_build_object('i', i, 'd', r2.day) else '{}' end
+      || case when r2.n = 0 then '{"full":true}' else jsonb_build_object('x', pay[1], 'p', pay[2], 'n', r2.n) end);
   end loop;
   return jsonb_build_object('deny', deny, 'w', w, 's', (select jsonb_agg(jsonb_build_object(
       'slot', b.slot, 'round', b.round, 'k', b.kind, 'spot', b.spot, 'p', b.p, 'done', b.done,
