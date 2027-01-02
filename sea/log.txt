@@ -1,0 +1,11 @@
+부이 파도 방향: 28곳, 좌표 있는 부이 155/155곳 
+물때(오늘·내일): 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+곡선: 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+관측소: 66건 중 성공 49, 실패 17, 다음으로 미룸 0 (96초)
+  실패 12건: 결과코드 40 OBSERVATION_STATION_TEMPORARILY_UNAVAILABLE
+  실패 4건: dtRecent 실패: Remote end closed connection without response
+  실패 1건: dtRecent 실패: The read operation timed out
+해양관측부이: 25건 중 성공 25, 실패 0, 다음으로 미룸 0 (26초)
+단기예보: 2건 중 성공 2, 실패 0, 다음으로 미룸 0 (3초)
+물때(3~15일째): 0건 중 성공 0, 실패 0, 다음으로 미룸 0 (0초)
+완료 2027-01-02 20:27 133초 {"warn": "ok", "typhoon": "0개", "kmabuoy": "155곳", "seoul": "sun (실황)", "rww3": "새 발표 없음 (지금 2027010200)", "tide": "0건, 실패 0, 미룸 0", "curve": "0건, 실패 0, 미룸 0", "obs": "66건, 실패 17, 미룸 0", "buoy": "24곳, 미룸 0", "wx": "2건, 실패 0, 미룸 0, 기준 20270102 2000", "mid": "202701021800, 빈 응답 0", "tide15": "0건, 실패 0, 미룸 0"} API 호출 {"warn": 1, "typhoon": 1, "apihub": 2, "seoul": 1, "dtRecent": 66, "twRecent": 25, "vilage": 2}
