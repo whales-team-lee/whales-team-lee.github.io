@@ -21,7 +21,7 @@
   - 판 성공 XP: 스테이지를 깰 때 WR_PEARL.win() (게임마다 10판, 판마다 XP 3)
   - 실시간 대전·타임어택·주간 순위: 오픈 전까지 '준비중'
 운영전고칠것: 실시간 대전 서버(tools/mc-match)는 Edge Function 무료 한도 월 50만 번(약 1,000판) — 넘으면 유료. 타임어택 기록은 V157부터 서버가 판을 다시 풀어 보고 서버가 잰 시간으로 올림(36). 주간 순위 보상(특별 생물)은 아직 없음
-운영전고칠것: 짧은 광고(tools/triple/src/tmAd.ts, 2026-12-27 대표)의 그림·글·주소는 예시 — 실제 광고로. 광고 하트는 하루 3번(rewards.ts adHeart, 서버 mc_check도 3번)
+짧은 광고는 tools/triple/src/tmAd.ts(2027-01-02부터 실제 광고). 광고 하트는 하루 3번(rewards.ts adHeart, 서버 mc_check도 3번)
 마린커넥트 기록(whales: 로 시작)은 2026-12-19부터 회원 기록에 함께 저장됨(account.js MINE, 이 기기에만 둘 것은 LOCAL).
 하트·아이템·생물·깬 단계·아쿠아리움 단계는 저장할 때 서버가 검사(docs/supabase_mcsave.sql, 38). 상점 가격·수조 가격·판 보상 규칙을 바꾸면 그 SQL도 같이 (실시간 대전 진주·목표 보상은 V156부터 서버 mc_battle_pay)
 """
@@ -769,6 +769,23 @@ PATCH += [
    "})\ntest('clear rewards by stars, milestones,"),
 ]
 
+# 바깥 테두리가 유독 두꺼운 생물 23종 (2027-01-02 대표): 타일 그림에서만 이만큼(256px 기준 px) 깎아 다른 생물과 두께를 맞춤. 도감·아쿠아리움의 원래 그림은 그대로
+THIN = {'088':2.75,'085':2.75,'083':2.75,'036':2.5,'082':2.5,'064':2.5,'080':2.25,'070':2.25,'031':2.25,'073':2,'077':2,'090':2,'078':1.75,'086':1.75,'100':1.75,
+        '072':1.5,'087':1.25,'081':1.25,'055':1.25,'069':1,'075':1,'043':.75,'071':.75}
+def thin(im, k):
+    """바깥 테두리를 k px 깎고 처음 크기로 다시 맞춤. 4배로 키워 네모·십자를 번갈아 깎아 둥글게"""
+    from PIL import Image, ImageChops, ImageFilter
+    S = 4; w, h = im.size; box = lambda a: a.point(lambda v: 255 if v > 24 else 0).getbbox()
+    b = im.resize((w*S, h*S), Image.LANCZOS); a = b.split()[3].point(lambda v: 255 if v > 127 else 0)
+    for i in range(round(k*S)):
+        if i % 2: a = a.filter(ImageFilter.MinFilter(3))
+        else:
+            n = a
+            for d in ((0, 1), (0, -1), (1, 0), (-1, 0)): a = ImageChops.darker(a, ImageChops.offset(n, *d))
+    a = a.filter(ImageFilter.GaussianBlur(1.5)); b.putalpha(a); c = b.crop(box(a)); o = box(im.split()[3])
+    f = min((o[2]-o[0])/c.size[0], (o[3]-o[1])/c.size[1]); c = c.resize((round(c.size[0]*f), round(c.size[1]*f)), Image.LANCZOS)
+    r = Image.new('RGBA', im.size); r.alpha_composite(c, ((w-c.size[0])//2, (h-c.size[1])//2)); return r
+
 def tile_art(src, out):
     """타일 전용 그림 (2026-12-21 사용자: 타일 속 생물이 작아 안 보임): 빈 가장자리를 잘라 타일 앞면(136×139 중 118×113)에 꽉 차게.
     납작한 생물은 머리 쪽을 조금 들어 올림. RIGHT = 오른쪽을 보는 납작한 생물"""
@@ -786,11 +803,12 @@ def tile_art(src, out):
             im = im.rotate(a if f[:3] in RIGHT else -a, Image.BICUBIC, expand=True); im = im.crop(box(im))
         k = min(BW/im.size[0], BH/im.size[1]); im = im.resize((round(im.size[0]*k), round(im.size[1]*k)), Image.LANCZOS)
         c = Image.new('RGBA', (CAN, CAN)); c.alpha_composite(im, ((CAN-im.size[0])//2, (CAN-im.size[1])//2))
+        if f[:3] in THIN: c = thin(c, THIN[f[:3]])
         c.save(os.path.join(out, f), quality=90, method=6)
 
 PATCH += [
-  # 49. (2026-12-27 대표) 짧은 광고: 화면은 두 게임이 함께 쓰는 tools/triple/src/tmAd.ts (그림 tools/triple/ui/ad_*.webp). 하트 +1(상점)·+30초(실패 창)는 화면 전체, 판이 끝나고 넘어갈 때 3판마다 가운데 카드. 39(광고 예시 그림)를 대신함
-  ('src/wallet.ts', "first?():boolean,buy?", "first?():boolean,ad?():boolean,buy?"),
+  # 49. (2026-12-27 대표) 짧은 광고: 화면은 두 게임이 함께 쓰는 tools/triple/src/tmAd.ts (그림 tools/triple/ui/ad_*.webp). 하트 +1(상점)·+30초(실패 창)와 판이 끝나고 넘어갈 때 3판마다, 모두 화면 가득 한 모양(2027-01-02). 39(광고 예시 그림)를 대신함
+  ('src/wallet.ts', "first?():boolean,buy?", "first?():boolean,ad?():boolean,adGo?(k:string):void,adOn?():boolean,buy?"),
   ('src/home.ts', "  show(tr('테스트 광고','Demo ad'),'WHALES · MARINE CONNECT','green');let elapsed=0\n  const progress=button(d,tr('취소','Cancel')+' · 5',()=>{clearInterval(timer);store()});progress.className='mcb b'\n  const timer=setInterval(()=>{if(!d.open||!progress.isConnected){clearInterval(timer);return}if(document.hidden)return;elapsed++;if(elapsed>=5){clearInterval(timer);if(change(v=>adHeart(v,Date.now())))wallet();store()}else progress.textContent=tr('취소','Cancel')+' · '+(5-elapsed)},1000)",
    "  fullAd(()=>{const got=change(v=>adHeart(v,Date.now()));wallet();store();if(got)collect('heart',en,d.querySelector('.shopgrid'))})"),
   ('src/home.ts', "ad.disabled=remaining===0;close()", "ad.disabled=remaining===0;if(remaining)preAd();close()"),

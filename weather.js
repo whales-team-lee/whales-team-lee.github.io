@@ -76,6 +76,7 @@ const soft=()=>{cx.imageSmoothingQuality='low'},sharp=()=>{cx.imageSmoothingQual
 function ground(){if(!E||!S.on)return;step();const s=cam.s;
  if(S.W>.01){const m=snowMask();if(m){const gw=E.ground().width,k=m.width/gw;cx.globalAlpha=S.W*.9;soft();cx.drawImage(m,cam.x*k,cam.y*k,vw/s*k,vh/s*k,0,0,vw,vh);sharp();cx.globalAlpha=1}}
  if(!CLUB){const pw=.35+S.C*.25+S.R*.65+S.N*.2,t=T/1000;cx.lineCap='round';for(let n=0;n<4;n++){const ph=(t*.11+n/4)%1,off=-150*(1-ph)*pw*1.6+14,al=Math.sin(ph*Math.PI)*(.25+pw*.4);cx.strokeStyle=`rgba(255,255,255,${al})`;cx.lineWidth=(3+pw*5)*s*(1-ph*.4);cx.beginPath();let on=false;for(let x=Math.floor(cam.x/40)*40;x<cam.x+vw/s+60;x+=40){const y=shore(x)+off+(Math.sin(x/90+t*.7+n*2)*13+Math.sin(x/37-t*.5+n)*5)*(.6+pw*.5);const a=X(x),b=Y(y);if(b<-60||b>vh+60){on=false;continue}on?cx.lineTo(a,b):cx.moveTo(a,b);on=true}cx.stroke()}}
+ if(!CLUB)sea(night());
 }
 /* ---- 물건 하나를 그린 바로 뒤: 지붕 눈, 켜진 창 ---- */
 function obj(o,a,b,im){if(!E||!S.on)return;const s=cam.s;
@@ -114,18 +115,26 @@ function post(objs){if(!E||!S.on)return;const t0=performance.now(),s=cam.s,n=lit
  if(n>.02){cx.globalCompositeOperation='lighter';const g=(x,y,r,c,p)=>{const sx=X(x),sy=Y(y),q=r*s;if(sx<-q||sy<-q||sx>vw+q||sy>vh+q)return;cx.globalAlpha=cl(p*n);cx.drawImage(glow(c),sx-q,sy-q,q*2,q*2)};
   for(const o of lights(objs)){if(/^streetlamp/.test(o.el)){g(o.x+17,o.y+14,30,WARM,.95);g(o.x+17,o.y+120,130,[255,170,80],.2)}else if(G[o.el]&&o.x<cam.x+vw/s+200&&o.x+o.w>cam.x-200)for(const q of G[o.el])g(o.x+q[0],o.y+q[1],q[2]*.75,q[3],.13);if(CLUB&&/_lamp$/.test(o.el))g(o.x+o.w/2,o.y+18,28,WARM,.9);if(CLUB&&/_light\d$/.test(o.el))g(o.x+o.w/2,o.y+12,16,WARM,.9);if(CLUB&&/campfire/.test(o.el))g(o.x+45,o.y+30,70,[255,140,60],.5+.12*Math.sin(T/90))}
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
- if(!CLUB)sea(nt);
+ if(SL){cx.globalCompositeOperation='lighter';cx.drawImage(sv,0,0,vw*SL.k,SL.h*SL.k,0,0,vw,SL.h);cx.globalCompositeOperation='source-over';SL=null}
  /* 구름 그림자 */
  if(S.C>.02&&nt<.9){for(let i=0;i<5;i++){const w=E.ground().width,x=((i*977+T*.022)%(w+1600))-800,y=i*1310%E.ground().height;for(const[u,v,r]of[[0,0,520],[330,90,420],[-300,120,380]]){const q=r*s,sx=X(x+u),sy=Y(y+v);if(sx<-q||sy<-q||sx>vw+q||sy>vh+q)continue;cx.globalAlpha=.20*S.C*(1-nt);cx.drawImage(glow([30,46,70]),sx-q,sy-q*.6,q*2,q*1.2)}}cx.globalAlpha=1}
  rain();snow();
  ms+=(performance.now()-t0-ms)*.05}
-/* 밤바다: 달빛과 야광 플랑크톤. 해질녘: 물에 번지는 해 */
+/* 밤바다: 달빛과 야광 플랑크톤. 해질녘: 물에 번지는 해.
+   빛은 땅을 그릴 때 따로 둔 그림(sv)에 먼저 그리고, 그 위로 배·사람·부이·거북을 그리는 동안 같은 모양을 sv에서 지운 뒤(cut), 마지막에 얹음 → 배 위에는 비치지 않음 (2027-01-02 대표) */
+let sv,sg,SL=null;
+function cutDraw(...a){CanvasRenderingContext2D.prototype.drawImage.apply(cx,a);if(cut.no||cx.globalCompositeOperation!=='source-over')return;const m=cx.getTransform(),k=SL.k/dpr;sg.setTransform(m.a*k,m.b*k,m.c*k,m.d*k,m.e*k,m.f*k);sg.globalAlpha=Math.min(1,cx.globalAlpha/.3);sg.drawImage(...a)}
+/* cut(맵x,맵y): 그 자리가 빛에 닿으면 지우기 시작, cutEnd에서 끝. cut(0,0,그리기)는 그 그리기 동안만 */
+function cut(x,y,f){const on=SL&&!cx.hasOwnProperty('drawImage')&&(f||Y(y)-90*cam.s<SL.h&&y-90<shore(x));if(on)cx.drawImage=cutDraw;if(f)try{f()}finally{if(on)cutEnd()}}
+const cutEnd=()=>{if(SL)delete cx.drawImage;cut.no=false};
 const PL=[];for(let i=0;i<620;i++)PL.push([i*4104/620+(i*37%29),-Math.pow((i*61%100)/100,2)*330-4,i*2.4%6.28,.6+(i*17%10)/9]);
-function sea(nt){const s=cam.s,t=T/1000,dusk=cl(1-Math.abs(S.h-1)/8)*(1-S.C*.75);if(cam.y>3200)return;cx.globalCompositeOperation='lighter';
- const col=(x,c,p)=>{for(let i=0;i<46;i++){const y=60+i*52,w=(46+Math.sin(i*2.1+t*1.3)*30+i*3.4),yy=y+Math.sin(t+i)*5,xx=x+Math.sin(i*1.7+t*.8)*26;if(yy>shore(xx)-40)break;const sx=X(xx),sy=Y(yy);if(sy<-20||sy>vh+20)continue;cx.globalAlpha=p*(.55+.45*Math.sin(t*1.9+i*2.7));cx.drawImage(glow(c),sx-w*s,sy-15*s,w*2*s,30*s)}};
+function sea(nt){const s=cam.s,t=T/1000,dusk=cl(1-Math.abs(S.h-1)/8)*(1-S.C*.75);SL=null;const pk=cl((nt-.45)*2);if(cam.y>3200||nt<=.05&&dusk<=.03)return;
+ const H=Math.min(vh,Math.ceil(Math.max(Y(shore(cam.x)),Y(shore(cam.x+vw/s)))+30*s));if(H<=0)return;const k=Math.min(1,Math.sqrt(6e5/(vw*vh))),w0=Math.ceil(vw*k),h0=Math.ceil(vh*k);if(!sv){sv=document.createElement('canvas');sg=sv.getContext('2d')}if(sv.width!==w0||sv.height!==h0){sv.width=w0;sv.height=h0}
+ sg.setTransform(k,0,0,k,0,0);sg.globalAlpha=1;sg.globalCompositeOperation='source-over';sg.clearRect(0,0,vw,H+2);sg.globalCompositeOperation='lighter';let any=0;
+ const col=(x,c,p)=>{for(let i=0;i<46;i++){const y=60+i*52,w=(46+Math.sin(i*2.1+t*1.3)*30+i*3.4),yy=y+Math.sin(t+i)*5,xx=x+Math.sin(i*1.7+t*.8)*26;if(yy>shore(xx)-40)break;const sx=X(xx),sy=Y(yy);if(sy<-20||sy>vh+20)continue;if(sx<-w*s||sx>vw+w*s)continue;any=1;sg.globalAlpha=p*(.55+.45*Math.sin(t*1.9+i*2.7));sg.drawImage(glow(c),sx-w*s,sy-15*s,w*2*s,30*s)}};
  if(nt>.05)col(2650,[205,222,255],.38*nt*(1-S.C*.7));if(dusk>.03)col(2350,[255,205,140],.42*dusk);
- const pk=cl((nt-.45)*2);if(pk>0)for(const p of PL){const y=shore(p[0])+p[1]+Math.sin(t*.8+p[2])*7,sx=X(p[0]),sy=Y(y);if(sx<-20||sy<-20||sx>vw+20||sy>vh+20)continue;const q=(4+p[3]*5)*s,b=Math.max(0,Math.sin(t*(.7+p[3]*.7)+p[2]*3));cx.globalAlpha=pk*b*b*.95;cx.drawImage(glow([70,205,255]),sx-q*2,sy-q,q*4,q*2)}
- cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+ if(pk>0)for(const p of PL){const y=shore(p[0])+p[1]+Math.sin(t*.8+p[2])*7,sx=X(p[0]),sy=Y(y);if(sx<-20||sy<-20||sx>vw+20||sy>vh+20)continue;const q=(4+p[3]*5)*s,b=Math.max(0,Math.sin(t*(.7+p[3]*.7)+p[2]*3));if(b<.05)continue;any=1;sg.globalAlpha=pk*b*b*.95;sg.drawImage(glow([70,205,255]),sx-q*2,sy-q,q*4,q*2)}
+ sg.globalCompositeOperation='destination-out';if(any)SL={k,h:H}}
 const area=()=>cl(vw*vh/330000,.6,2.2);
 function rain(){if(S.R<.02){drops.length=spl.length=0;return}const n=150*area()*few|0;while(drops.length<n)drops.push([Math.random()*(vw+120)-20,Math.random()*vh,.6+Math.random()*.7]);drops.length=n;
  cx.strokeStyle=`rgba(222,236,250,${.42*S.R})`;cx.lineWidth=1.15;cx.beginPath();for(const d of drops){d[1]+=d[2]*980*D;d[0]-=d[2]*170*D;if(d[1]>vh+20){d[1]=-20-Math.random()*60;d[0]=Math.random()*(vw+160)}cx.moveTo(d[0],d[1]);cx.lineTo(d[0]+3.4*d[2],d[1]-20*d[2])}cx.stroke();
@@ -161,4 +170,4 @@ const flash=()=>{fla=performance.now()+1200};
 /* 숨은 것을 찾는 놀이 중에는 누구나 같게 낮·맑음으로. 끝나면 쌓였던 눈까지 그대로 돌아옴 */
 const DAY=[45,false];let keepW=0;function play(on){if(!!S.play===!!on)return;S.play=!!on;if(on)keepW=S.W;else{S.W=keepW;sunAt=-1e9}}
 function set(on){S.on=on;if(on){snap();pull()}else capFree(true)}
-return{init(o){E=o;({cx,cam,P,W2S,CLUB}=o);S.on=o.on;try{take(JSON.parse(sessionStorage.getItem('wx')||'null'))}catch(e){}try{const p=JSON.parse(sessionStorage.getItem('wxp')||'null');sessionStorage.removeItem('wxp');if(p)pick(p.t,p.w)}catch(e){}snap();pull()},pick,PK,ground,obj,post,set,flash,play,S,sun,min:nowMin,get wx(){return fresh()?S.wx:null},stat:()=>({ms,fps,few,cap:CAP.size,mb:[...CAP.values()].reduce((a,v)=>a+(v.width||0)*(v.height||0)*4/1e6,0),big:capMax,job:JOB.length})}})();
+return{init(o){E=o;({cx,cam,P,W2S,CLUB}=o);S.on=o.on;try{take(JSON.parse(sessionStorage.getItem('wx')||'null'))}catch(e){}try{const p=JSON.parse(sessionStorage.getItem('wxp')||'null');sessionStorage.removeItem('wxp');if(p)pick(p.t,p.w)}catch(e){}snap();pull()},pick,PK,ground,obj,post,cut,cutEnd,set,flash,play,S,sun,min:nowMin,get wx(){return fresh()?S.wx:null},stat:()=>({ms,fps,few,cap:CAP.size,mb:[...CAP.values()].reduce((a,v)=>a+(v.width||0)*(v.height||0)*4/1e6,0),big:capMax,job:JOB.length})}})();
